@@ -1,0 +1,24 @@
+
+# Informations confidentielles
+.env
+.env.*
+
+# Environnements virtuels Python
+.venv/
+venv/
+
+# Fichiers Python temporaires
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Documents importés
+uploads/
+
+# Fichiers de configuration locaux
+.vscode/
+.idea/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
