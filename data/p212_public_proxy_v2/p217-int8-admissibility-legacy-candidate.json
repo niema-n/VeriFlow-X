@@ -1,0 +1,10 @@
+{
+ "iou_loss": -0.01582595643596696,
+ "recall_loss": -0.02254066452936876,
+ "mean_mask_disagreement": 0.07010282137834098,
+ "frames": 142,
+ "admissible": false,
+ "rule": "p217-protocol: IoU loss<=0.02, recall loss<=0.02, mean mask disagreement<=1% of page pixels; VAL positives (manifest-p215); frozen P2.14 candidate T2-seed2613 (NOT a P2.15 candidate)",
+ "fp32_sha256": "e0535a5ddd3980b6e8237791ac180942677639e08eca85542a551b2e923e0e7f",
+ "int8_sha256": "a183d2b25f4559dfa48a422ae495061789b6dd809cb6cf975bd4964f1359b5ce"
+}

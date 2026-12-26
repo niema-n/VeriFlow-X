@@ -1,0 +1,45 @@
+{
+  "schema": "P212-public-alt-protocol",
+  "version": "1.0.0",
+  "frozen_on": "2026-12-22",
+  "purpose": "Decide GO / NO-GO for P2.13 (cause ablations and training options) when the original P2.12 real-invoice pilot cannot be completed. It authorises ablation work on public non-financial data only.",
+  "does_not": [
+    "replace or relax the original P2.12 protocol, its manifest (data/p212_real/manifest-v1.json) or its QC criteria",
+    "change any P2.5 / P2.15 threshold (IoU 0.85, Dice 0.92, recall 0.95, contour 0.90, FP 2%, latency 150/300 ms, RAM 4 GB, robustness 99%)",
+    "qualify the product: SmartDoc pages are not invoices, negatives are photographs; P2.15 still needs real invoices",
+    "grant access to TEST, or authorise any training run (a separate explicit authorisation is needed for P2.14)"
+  ],
+  "decision_rule": "GO iff every required check passes; NO-GO iff any required check fails; otherwise PENDING with the list of missing evidence. Checks are evaluated by scripts/v3_cv/p212_public_gate.py from evidence files, never by hand.",
+  "checks": {
+    "A_integrity": {
+      "A1_archive": "official size 1516923675 and MD5 4b4c2e94fb1b8d9180d7ad07c4acffa5 verified, tar members free of unsafe paths",
+      "A2_manifest": "manifest-v2 validates: file hashes, masks rebuilt from official quadrilaterals, no leakage across partitions",
+      "A3_rights": "every negative has an individual verified CC BY 2.0 landing-page evidence; SmartDoc CC BY 4.0 attribution recorded",
+      "A4_frozen_rules": "protocol-v2.1.json hash equals the hash stored in the manifest; DEV partition frozen"
+    },
+    "B_independence": {
+      "min_positive_physical_documents": {"TRAIN": 15, "VAL": 5, "DEV": 5},
+      "min_positive_videos": {"TRAIN": 30, "VAL": 5, "DEV": 5},
+      "min_negative_authors": {"TRAIN": 20, "VAL": 5, "DEV": 5},
+      "min_positives": {"TRAIN": 120, "VAL": 25, "DEV": 25},
+      "min_negatives": {"TRAIN": 20, "VAL": 5, "DEV": 5},
+      "min_negative_families_present": {"TRAIN": 3, "VAL": 3, "DEV": 3},
+      "note": "false-positive rate cannot be shown <= 2% with fewer than ~150 negatives; it is therefore reported but excluded from this decision"
+    },
+    "C_human_review": {
+      "C1": "DEV and VAL: 100% of images reviewed; the review validator passes (single reviewer, so inter-annotator IoU is NOT claimed)",
+      "C2": "TRAIN: stratified sample of at least 20% (every document and every background represented) reviewed with at least 95% accepted masks; below 95%, the whole TRAIN partition must be reviewed",
+      "C3": "all negatives reviewed: no target document visible; rejected images are removed before any use",
+      "C4": "occlusion, low light, strong perspective, blur and clutter set by the reviewer on DEV and VAL positives"
+    },
+    "D_tooling": {
+      "D1_parity": "PyTorch vs ONNX on identical 512x512 tensors for every public image, both models, max |logit| difference <= 1e-3",
+      "D2_geometry": "the input geometry used for training and for ONNX deployment is fixed in writing (padding variant or dynamic-shape export validated)"
+    },
+    "E_need_for_training": {
+      "E1": "On reviewed VAL positives, the best of OpenCV / U-Net P2.8 / U-Net P2.10, under the best pre-registered preprocessing, fails at least one frozen P2.5 quality threshold with a document-level bootstrap 95% interval entirely below that threshold",
+      "E2": "the failure persists when preprocessing is controlled (otherwise the cause is geometry, not the model, and P2.13 is restricted to the preprocessing / dynamic-export fix)",
+      "E3": "DEV has not been scored by any method before the freeze; DEV is scored once, at P2.14 gate"
+    }
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "schema": "P215-training-config",
+  "frozen_on": "2026-12-22",
+  "authorisation": "NONE: running anything but --dry-run/--pilot needs the explicit P2.15 authorisation",
+  "geometry": "pad_top_left",
+  "size": 512,
+  "batch_size": 8,
+  "workers": 2,
+  "amp": true,
+  "min_epochs": 5,
+  "patience": 4,
+  "max_epochs": 12,
+  "per_run_budget_s": 2100,
+  "campaign_budget_s": 25200,
+  "lr_finetune": 0.0001,
+  "lr_scratch": 0.0003,
+  "replay_ratio": 1.0,
+  "synthetic_extent": true,
+  "init_checkpoint": "p213/reference/unet-p210.pt",
+  "init_checkpoints": {
+    "t2": "p215/reference/T2-seed2613-best_candidate.pt"
+  },
+  "eligible": {
+    "recall": 0.95,
+    "fp": 0.02
+  },
+  "overfit": {
+    "train_iou": 0.99,
+    "stale": 4
+  },
+  "onnx_parity_tolerance": 0.001,
+  "seeds_lobo": [
+    2615
+  ],
+  "seeds_final": [
+    2615,
+    2616
+  ],
+  "lobo": {
+    "folds": [
+      "background01",
+      "background02",
+      "background03",
+      "background04",
+      "background05"
+    ],
+    "arms": [
+      "A1",
+      "A2"
+    ],
+    "max_epochs": 8,
+    "per_run_budget_s": 1500,
+    "export": false
+  },
+  "final": {
+    "arms": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "max_epochs": 12,
+    "per_run_budget_s": 2100,
+    "export": true
+  },
+  "arms": {
+    "A1": {
+      "init": "p210",
+      "aug": "full",
+      "negative_weight": 1.5,
+      "role": "P2.13 T2 recipe on the extended real data (5 backgrounds incl. real clutter)"
+    },
+    "A2": {
+      "init": "p210",
+      "aug": "full_clutter",
+      "negative_weight": 2.0,
+      "role": "A1 + rectangular distractors pasted around the page + negatives weighted 2.0"
+    },
+    "A3": {
+      "init": "t2",
+      "aug": "full_clutter",
+      "negative_weight": 2.0,
+      "role": "warm start from the frozen P2.14 candidate T2-seed2613, A2 recipe"
+    },
+    "A2_384": {
+      "init": "p210",
+      "aug": "full_clutter",
+      "negative_weight": 2.0,
+      "size": 384,
+      "role": "P2.16: A2 recipe trained and exported at 384 px (CPU latency)"
+    },
+    "A2_256": {
+      "init": "p210",
+      "aug": "full_clutter",
+      "negative_weight": 2.0,
+      "size": 256,
+      "role": "P2.16: A2 recipe trained and exported at 256 px"
+    }
+  },
+  "sizes": {
+    "arms": [
+      "A2_384",
+      "A2_256"
+    ],
+    "seeds": [
+      2615
+    ],
+    "max_epochs": 12,
+    "per_run_budget_s": 1500,
+    "export": true
+  },
+  "protocol": "data/p212_public_proxy_v2/p217-protocol.json",
+  "early_abort": {
+    "after_epoch": 3,
+    "min_val_score": 0.6
+  },
+  "progressive": {
+    "schema": "P215-progressive-plan",
+    "total_budget_s": 10800,
+    "early_abort": {
+      "after_epoch": 3,
+      "min_val_score": 0.6
+    },
+    "stage1": {
+      "fold": "background05",
+      "arms": [
+        "A1",
+        "A2"
+      ],
+      "seed": 2615,
+      "max_epochs": 5,
+      "per_run_budget_s": 1000,
+      "continue_if_best_fold_iou_ge": 0.45
+    },
+    "stage2": {
+      "folds": [
+        "background01",
+        "background02",
+        "background03",
+        "background04"
+      ],
+      "max_epochs": 5,
+      "per_run_budget_s": 1000,
+      "stop_if_worst_fold_iou_lt": 0.4
+    },
+    "stage3": {
+      "runs": [
+        {
+          "arm": "family",
+          "seed": 2615,
+          "max_epochs": 10
+        },
+        {
+          "arm": "family",
+          "seed": 2616,
+          "max_epochs": 10
+        },
+        {
+          "arm": "A3",
+          "seed": 2615,
+          "max_epochs": 6
+        }
+      ],
+      "per_run_budget_s": 1500
+    },
+    "stage4_optional": {
+      "arm": "A2_384",
+      "seed": 2615,
+      "max_epochs": 10,
+      "per_run_budget_s": 900,
+      "only_if_remaining_budget_s_ge": 1200
+    },
+    "family_rule": "A2 if its bg05-fold IoU >= A1's and its VAL false positives <= A1's, else A1",
+    "lobo_diagnostic_gates": {
+      "mean_iou_min": 0.8,
+      "worst_fold_iou_min": 0.6,
+      "mean_recall_min": 0.85
+    }
+  }
+}

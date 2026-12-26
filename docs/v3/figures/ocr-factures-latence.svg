@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="870" height="256" font-family="Segoe UI, Arial, sans-serif" font-size="12" role="img" aria-label="OCR sur factures : latence médiane par page (s, CPU)">
+<rect width="100%" height="100%" fill="#ffffff"/><text x="12" y="22" font-size="14" font-weight="600" fill="#0f172a">OCR sur factures : latence médiane par page (s, CPU)</text>
+<rect x="12" y="34" width="10" height="10" fill="#4f46e5"/><text x="28" y="43" fill="#334155">médiane</text>
+<rect x="162" y="34" width="10" height="10" fill="#0d9488"/><text x="178" y="43" fill="#334155">p95</text>
+<text x="252" y="76.0" text-anchor="end" fill="#0f172a">Tesseract (psm 3)</text>
+<rect x="260" y="56" width="14.9" height="13" rx="2" fill="#4f46e5"/><text x="279.9" y="67" fill="#334155">0.86 s</text>
+<rect x="260" y="72" width="29.1" height="13" rx="2" fill="#0d9488"/><text x="294.1" y="83" fill="#334155">1.68 s</text>
+<text x="252" y="120.0" text-anchor="end" fill="#0f172a">Tesseract (psm 6)</text>
+<rect x="260" y="100" width="13.7" height="13" rx="2" fill="#4f46e5"/><text x="278.7" y="111" fill="#334155">0.79 s</text>
+<rect x="260" y="116" width="28.3" height="13" rx="2" fill="#0d9488"/><text x="293.3" y="127" fill="#334155">1.63 s</text>
+<text x="252" y="164.0" text-anchor="end" fill="#0f172a">EasyOCR</text>
+<rect x="260" y="144" width="261.0" height="13" rx="2" fill="#4f46e5"/><text x="526.0" y="155" fill="#334155">15.06 s</text>
+<rect x="260" y="160" width="503.2" height="13" rx="2" fill="#0d9488"/><text x="768.2" y="171" fill="#334155">29.03 s</text>
+<line x1="260" y1="52" x2="260" y2="188" stroke="#94a3b8"/>
+<text x="12" y="248" fill="#64748b" font-size="11">Source : data/p1_ocr/final/p115-table.md</text>
+</svg>

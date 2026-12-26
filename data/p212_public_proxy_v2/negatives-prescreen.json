@@ -1,0 +1,28 @@
+{
+  "schema": "P212-public-proxy-v2-negatives-prescreen",
+  "reviewer": "automated agent visual pre-screen on contact sheets; NOT the human acceptance, which remains pending in CVAT",
+  "date": "2026-12-21",
+  "decisions": {
+    "9062af": {"action": "exclude", "note": "audio mixing desk, not a laptop/screen (label noise)"},
+    "e87640": {"action": "exclude", "note": "plotter printing a large drawing: printed sheet, too close to a target document"},
+    "50cf0e": {"action": "exclude", "note": "user-interface illustration, not a real photograph"},
+    "843b65": {"action": "recategorize", "scenario": "negative_other_distractor", "note": "laptop keyboard only, no screen visible"},
+    "4bd22c": {"action": "recategorize", "scenario": "negative_other_distractor", "note": "laptop keyboard only, no screen visible"},
+    "fed5ef": {"action": "recategorize", "scenario": "negative_other_distractor", "note": "keyboard close-up, no screen visible"},
+    "14be91": {"action": "recategorize", "scenario": "negative_other_distractor", "note": "keyboard close-up, no screen visible"},
+    "0e0976": {"action": "recategorize", "scenario": "negative_other_distractor", "note": "keyboard and hinge, screen barely visible"},
+    "5bcc87": {"action": "recategorize", "scenario": "negative_other_distractor", "note": "children with a laptop, screen not visible"},
+    "55709f": {"action": "recategorize", "scenario": "negative_screen_light", "note": "laptop with lit screen"},
+    "f3b046": {"action": "recategorize", "scenario": "negative_screen_light", "note": "laptop with lit screen on a box"},
+    "96dac0": {"action": "recategorize", "scenario": "negative_screen_light", "note": "handheld with lit screen"},
+    "a7e5d2": {"action": "recategorize", "scenario": "negative_screen_light", "note": "lit computer screens"},
+    "8b0310": {"action": "recategorize", "scenario": "negative_screen_light", "note": "laptop with lit screen"},
+    "e4de4f": {"action": "recategorize", "scenario": "negative_screen_light", "note": "lit tablet in a dark room"},
+    "eebeca": {"action": "flag", "note": "sheet music visible: document-like hard negative; human decides"},
+    "caec78": {"action": "flag", "note": "sheet music visible: document-like hard negative; human decides"},
+    "55d391": {"action": "flag", "note": "open book with printed text pages: document-like hard negative; human decides"},
+    "ba965d": {"action": "flag", "note": "open book with printed text pages: document-like hard negative; human decides"},
+    "6e9dcd": {"action": "flag", "note": "book covers, small printed text; human decides"}
+  },
+  "uncovered_after_prescreen": ["negative_screen_dark (no genuinely dark/off screen found)", "negative_empty (absence of a label is not proof of absence of a document)"]
+}

@@ -1,0 +1,383 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { apiJson, asRole, csrfHeaders, fixture, invoiceNumber, shot, waitBatchDone, watchConsole } from "./helpers";
+
+interface Doc { id: number; document_type: string; supplier: string }
+interface Export { invoices: { invoice_id: number; document_id: number; fields: Record<string, string | null>; validation: { status: string; human_corrections: unknown[] } }[] }
+
+test.describe.configure({ mode: "serial" });
+
+async function expectNoSeriousA11y(page: Page, label: string) {
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  expect(serious.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" ; ")}`), `Accessibilité (${label})`).toEqual([]);
+}
+
+test("coque : navigation, thème clair/sombre, indicateur d'API, accessibilité", async ({ page }, info) => {
+  const console_ = watchConsole(page, info);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Tableau de bord" })).toBeVisible();
+  for (const name of ["Tableau de bord", "Documents", "Capture caméra / vidéo", "Smart Matching", "Anomalies", "Intégrations", "Exports et suivi"]) {
+    await expect(page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name })).toBeVisible();
+  }
+  await expect(page.getByText(/^API \d/)).toBeVisible();
+  await expect(page.getByText("Mode local")).toBeVisible();
+  const toggle = page.getByRole("button", { name: /changer de thème/ });
+  await toggle.click(); // système -> clair
+  await toggle.click(); // clair -> sombre
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.waitForTimeout(400);
+  await shot(page, "01-dashboard-sombre");
+  await expectNoSeriousA11y(page, "dashboard sombre");
+  await toggle.click(); // sombre -> système
+  await toggle.click(); // système -> clair
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await page.waitForTimeout(400);
+  await expectNoSeriousA11y(page, "dashboard clair");
+  await page.goto("/route-inconnue");
+  await expect(page.getByText("Page introuvable")).toBeVisible();
+  await console_.assertNone();
+});
+
+test("dashboard : KPI égaux aux données réelles de l'API", async ({ page, request }, info) => {
+  const console_ = watchConsole(page, info);
+  const docs = await apiJson<Doc[]>(request, "/api/v1/documents/");
+  const exp = await apiJson<Export>(request, "/api/v1/invoices?limit=5000");
+  await page.goto("/");
+  const value = (label: string) => page.locator("section[aria-label='Indicateurs clés']").getByText(label, { exact: true }).locator("xpath=following-sibling::p[1]");
+  await expect(value("Documents")).toHaveText(String(docs.length));
+  await expect(value("Factures structurées")).toHaveText(String(exp.invoices.length));
+  const pending = exp.invoices.filter((i) => i.validation.status === "pending").length;
+  await expect(page.getByText(new RegExp(`${pending} en attente`))).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Documents importés par jour" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Connecteurs" })).toBeVisible();
+  await shot(page, "02-dashboard");
+  await console_.assertNone();
+});
+
+test("documents : recherche, filtres, import PDF, suivi du lot, viewer, téléchargement", async ({ page, request }, info) => {
+  const console_ = watchConsole(page, info);
+  await page.goto("/documents");
+  await expect(page.getByTestId("document-row").first()).toBeVisible();
+  const before = (await apiJson<Doc[]>(request, "/api/v1/documents/")).length;
+  await page.getByLabel("Recherche").fill("F2026P0002");
+  await expect(page.getByTestId("document-row")).toHaveCount(1);
+  await page.getByLabel("Recherche").fill("");
+  await page.getByLabel("Type", { exact: true }).selectOption("purchase_order");
+  const orders = (await apiJson<Doc[]>(request, "/api/v1/documents/")).filter((d) => d.document_type === "purchase_order").length;
+  await expect(page.getByTestId("document-row")).toHaveCount(orders);
+  await page.getByRole("button", { name: "Réinitialiser" }).click();
+  await page.getByLabel("Par page").selectOption("10");
+  await expect(page.getByRole("button", { name: "Suivant" })).toBeVisible();
+  await shot(page, "03-documents-liste");
+
+  // Import d'un PDF natif neuf : le traitement est asynchrone et suivi jusqu'à « Terminé ».
+  await page.getByTestId("file-input").setInputFiles(fixture("facture-e2e.pdf"));
+  await expect(page.getByRole("list", { name: "Fichiers sélectionnés" })).toContainText("facture-e2e.pdf");
+  await page.getByLabel("Fournisseur").fill("Synthetix Fournitures P2");
+  await page.getByRole("button", { name: /Importer/ }).click();
+  await expect(page.getByText("Lot accepté")).toBeVisible();
+  await waitBatchDone(page);
+  await expect(page.getByTestId("batch-row").first().getByText("Terminé")).toBeVisible();
+  await page.getByLabel("Recherche").fill(invoiceNumber());
+  await expect(page.getByTestId("document-row")).toHaveCount(1, { timeout: 30_000 });
+  expect((await apiJson<Doc[]>(request, "/api/v1/documents/")).length).toBe(before + 1);
+  await shot(page, "04-documents-import-suivi");
+
+  // Viewer
+  await page.getByTestId("document-row").getByRole("link", { name: /^#\d+$/ }).click();
+  await expect(page.getByTestId("document-viewer")).toBeVisible();
+  await expect(page.getByTestId("page-indicator")).toHaveText("Page 1/1");
+  await expect(page.locator("canvas")).toBeVisible();
+  await page.getByRole("button", { name: "Zoom avant" }).click();
+  await expect(page.getByTestId("zoom-indicator")).toHaveText("120 %");
+  await page.getByRole("button", { name: "Pivoter à droite" }).click();
+  await expect(page.getByTestId("rotation-indicator")).toHaveText("90°");
+  await page.getByRole("button", { name: "Pivoter à gauche" }).click();
+  await expect(page.getByTestId("rotation-indicator")).toHaveText("0°");
+  await expect(page.getByRole("table", { name: "Champs extraits" })).toContainText(invoiceNumber());
+  await expect(page.getByRole("table", { name: "Champs extraits" })).toContainText("144,00");
+  await expect(page.getByText("Source : Texte natif du PDF")).toBeVisible();
+  await shot(page, "05-document-viewer-champs");
+  await page.getByRole("tab", { name: "Texte et provenance" }).click();
+  await expect(page.getByTestId("raw-text")).toContainText(invoiceNumber());
+  await expect(page.getByRole("region", { name: "Provenance par page" })).toContainText("Texte natif (PyMuPDF)");
+  // exigence d'origine conservée : aucun pourcentage de confiance n'est affiché pour un texte natif
+  await expect(page.getByRole("tabpanel")).not.toContainText(/confiance[^.]{0,20}\d{1,3}\s?%/i);
+  await shot(page, "06-document-intelligence");
+  await page.getByRole("tab", { name: "Lignes" }).click();
+  await expect(page.getByRole("table", { name: "Lignes extraites" })).toContainText("Écrou inox M8");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Télécharger l'original" }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
+  await expectNoSeriousA11y(page, "détail du document");
+  await console_.assertNone();
+});
+
+test("visionneuse multipage : navigation entre pages, zoom et rotation", async ({ page, request }, info) => {
+  const console_ = watchConsole(page, info);
+  const before = (await apiJson<Doc[]>(request, "/api/v1/documents/")).length;
+  const sent = await request.post("/api/v1/batches", { headers: { ...(await csrfHeaders(request)), "Idempotency-Key": `p4-e2e-3p-${invoiceNumber()}` }, multipart: { document_type: "invoice", supplier: "Synthetix Fournitures P2", files: { name: "facture-3-pages.pdf", mimeType: "application/pdf", buffer: readFileSync(fixture("facture-3-pages.pdf")) } } });
+  expect(sent.status()).toBe(202);
+  await expect.poll(async () => (await apiJson<Doc[]>(request, "/api/v1/documents/")).length, { timeout: 90_000, intervals: [1500] }).toBe(before + 1);
+  const docs = await apiJson<Doc[]>(request, "/api/v1/documents/");
+  await page.goto(`/documents/${Math.max(...docs.map((d) => d.id))}`);
+  await expect(page.getByTestId("page-indicator")).toHaveText("Page 1/3");
+  await expect(page.getByRole("button", { name: "Page précédente" })).toBeDisabled();
+  await page.getByRole("button", { name: "Page suivante" }).click();
+  await expect(page.getByTestId("page-indicator")).toHaveText("Page 2/3");
+  await page.getByRole("button", { name: "Page suivante" }).click();
+  await expect(page.getByTestId("page-indicator")).toHaveText("Page 3/3");
+  await expect(page.getByRole("button", { name: "Page suivante" })).toBeDisabled();
+  await page.getByRole("button", { name: "Pivoter à droite" }).click();
+  await expect(page.getByTestId("rotation-indicator")).toHaveText("90°");
+  await expect(page.locator("canvas")).toBeVisible();
+  await shot(page, "21-viewer-multipage");
+  await console_.assertNone();
+});
+
+test("revue humaine : validation, motif obligatoire, conflit de modification, historique", async ({ page, request }, info) => {
+  const console_ = watchConsole(page, info);
+  const exp = await apiJson<Export>(request, "/api/v1/invoices?limit=5000");
+  const target = exp.invoices.filter((i) => i.fields.invoice_number === invoiceNumber())[0];
+  expect(target, "facture importée par le test précédent").toBeTruthy();
+  await page.goto(`/documents/${target.document_id}`);
+  await page.getByRole("tab", { name: "Revue humaine" }).click();
+  await expect(page.getByText("Aucune approbation automatique")).toBeVisible();
+  await expect(page.getByRole("button", { name: /approuver|rejeter/i })).toHaveCount(0);
+
+  // formats et motif refusés localement
+  await page.getByLabel("Champ", { exact: true }).selectOption("total_ttc");
+  await page.getByLabel(/Nouvelle valeur/).fill("144,00x");
+  await page.getByRole("button", { name: "Enregistrer la correction" }).click();
+  await expect(page.getByText(/Montant attendu/)).toBeVisible();
+  await expect(page.getByText(/Motif obligatoire/)).toBeVisible();
+
+  // conflit : la valeur change côté API pendant que le formulaire est ouvert
+  await page.getByLabel("Champ", { exact: true }).selectOption("customer_name");
+  const current = await page.getByTestId("current-value").innerText();
+  const concurrent = await request.patch(`/api/v1/invoices/${target.invoice_id}/correct`, { headers: await csrfHeaders(request), data: { field_name: "customer_name", new_value: `Client concurrent ${Date.now() % 1000}`, reason: "modification concurrente (test)", expected_value: current } });
+  expect(concurrent.ok()).toBeTruthy();
+  await page.getByLabel(/Nouvelle valeur/).fill("Client saisi dans l'interface");
+  await page.getByLabel(/Motif/).fill("lu sur le document original, page 1");
+  await page.getByRole("button", { name: "Enregistrer la correction" }).click();
+  await expect(page.getByText("Conflit de modification")).toBeVisible();
+  await shot(page, "07-revue-conflit");
+
+  // après rechargement de la valeur actuelle, la correction passe et l'historique la liste
+  await expect(page.getByTestId("current-value")).not.toHaveText(current, { timeout: 15_000 });
+  await page.getByRole("button", { name: "Enregistrer la correction" }).click();
+  await expect(page.getByText("Correction enregistrée")).toBeVisible();
+  const history = page.getByRole("table", { name: "Historique des corrections" });
+  await expect(history).toContainText("Client saisi dans l'interface");
+  await expect(history.locator("tbody tr")).toHaveCount(2, { timeout: 20_000 });
+  await expect(page.getByText("En attente de revue").first()).toBeVisible(); // jamais approuvée
+  await shot(page, "08-revue-historique");
+  await console_.assertNone();
+});
+
+test("Smart Matching : rapprochement cohérent, écart de quantité, aucune approbation", async ({ page, request }, info) => {
+  const console_ = watchConsole(page, info);
+  const docs = await apiJson<Doc[]>(request, "/api/v1/documents/");
+  const invoice = docs.filter((d) => d.document_type === "invoice").map((d) => d.id).sort((a, b) => a - b);
+  const po = docs.find((d) => d.document_type === "purchase_order")!.id;
+  const bl = docs.find((d) => d.document_type === "delivery_note")!.id;
+  await page.goto("/matching");
+  await page.getByLabel("Bon de commande").selectOption(String(po));
+  await page.getByLabel(`#${bl} · Synthetix Fournitures P2`).check();
+  await page.getByLabel("Facture", { exact: true }).selectOption(String(invoice[0]));
+  await page.getByTestId("run-matching").click();
+  await expect(page.getByTestId("matching-result")).toBeVisible();
+  await expect(page.getByText("Aucune anomalie de rapprochement")).toBeVisible();
+  await expect(page.getByText("Approbation financière : aucune")).toBeVisible();
+  await shot(page, "09-matching-coherent");
+  await page.getByLabel("Facture", { exact: true }).selectOption(String(invoice[1]));
+  await page.getByTestId("run-matching").click();
+  await expect(page.getByTestId("matching-anomalies")).toContainText("Facturé différent du livré");
+  await expect(page.getByText("Écarts constatés")).toBeVisible();
+  await shot(page, "10-matching-ecarts");
+  await console_.assertNone();
+});
+
+test("centre des anomalies : filtres et navigation vers le document", async ({ page, request }, info) => {
+  const console_ = watchConsole(page, info);
+  // Données d'anomalies RÉELLES : une facture aux montants incohérents et un doublon probable de la facture nominale du test.
+  for (const name of ["facture-incoherente.pdf", "facture-doublon.pdf"]) {
+    const sent = await request.post("/api/v1/batches", { headers: { ...(await csrfHeaders(request)), "Idempotency-Key": `p4-e2e-${name}-${invoiceNumber()}` }, multipart: { document_type: "invoice", supplier: "Synthetix Fournitures P2", files: { name, mimeType: "application/pdf", buffer: readFileSync(fixture(name)) } } });
+    expect(sent.status(), await sent.text()).toBe(202);
+  }
+  await expect.poll(async () => (await apiJson<Export>(request, "/api/v1/invoices?limit=5000")).invoices.length, { timeout: 120_000, intervals: [2000] }).toBeGreaterThanOrEqual(8);
+  await page.goto("/anomalies");
+  await expect(page.getByTestId("anomaly-row").first()).toBeVisible();
+  await expect(page.getByText(/Doublon probable/).first()).toBeVisible();
+  const total = await page.getByTestId("anomaly-row").count();
+  await page.getByLabel("Gravité").selectOption("high");
+  await expect(page.getByText(/Doublon probable|ncoh/).first()).toBeVisible();
+  const high = await page.getByTestId("anomaly-row").count();
+  expect(high).toBeGreaterThan(0);
+  expect(high).toBeLessThanOrEqual(total);
+  await page.getByRole("button", { name: "Réinitialiser" }).click();
+  await shot(page, "11-anomalies");
+  await page.getByTestId("anomaly-row").first().getByRole("link").click();
+  await expect(page).toHaveURL(/\/documents\/\d+$/);
+  await console_.assertNone();
+});
+
+test("hub d'intégrations : « Non configuré », double verrou, aucun secret, aucune connexion réelle", async ({ browser }, info) => {
+  const admin = await asRole(browser, "admin"); // P5 : seul l'administrateur configure et connecte les connecteurs
+  const page = admin.page;
+  const console_ = watchConsole(page, info);
+  await page.goto("/integrations");
+  await expect(page.getByTestId("redirect-uri")).toHaveText("http://127.0.0.1:18090/api/v1/connectors/oauth/callback");
+  await page.getByTestId("add-connector").click();
+  await page.getByLabel("Fournisseur", { exact: true }).selectOption("graph_drive");
+  await page.getByLabel("Nom du connecteur").fill(`e2e OneDrive ${Date.now() % 100000}`);
+  await page.getByLabel("Fournisseur associé aux documents").fill("Synthetix Fournitures P2");
+  await page.getByLabel("drive_id OneDrive").fill("drive-e2e");
+  await page.getByLabel("folder_id du dossier").fill("folder-e2e");
+  await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+  await expect(page.getByText("Connecteur configuré")).toBeVisible();
+  const card = page.getByTestId("connector-card").filter({ hasText: "e2e OneDrive" }).first();
+  await expect(card.getByText("Non configuré").first()).toBeVisible();
+  await expect(card.getByTestId("sync")).toHaveCount(0); // pas de synchronisation sans accès réel
+  await card.getByLabel("Synchronisation périodique").selectOption("30");
+  await expect(card.getByTestId("lock-state")).toContainText("éteint (CONNECTOR_SCHEDULER_ENABLED)");
+  await expect(card.getByTestId("lock-state")).toContainText("Aucune synchronisation automatique ne s'exécute");
+  await card.getByTestId("connect").click();
+  await expect(page.getByText(/Client OAuth non utilisable/)).toBeVisible();
+  await shot(page, "12-integrations");
+  const html = await page.content();
+  expect(html).not.toMatch(/access_token|refresh_token|client_secret|Bearer /);
+  await expectNoSeriousA11y(page, "intégrations");
+  await console_.assertNone();
+  await admin.close();
+});
+
+test("exports JSON/CSV et suivi des traitements", async ({ browser }, info) => {
+  const validator = await asRole(browser, "validator"); // P5 : l'export téléchargeable exige exports:read (validateur, auditeur, administrateur)
+  const { page, request } = validator;
+  const console_ = watchConsole(page, info);
+  const exp = await apiJson<Export>(request, "/api/v1/invoices?limit=5000");
+  await page.goto("/exports");
+  await expect(page.getByTestId("export-counts")).toContainText(`${exp.invoices.length} facture(s)`);
+  const json = page.waitForEvent("download");
+  await page.getByTestId("export-json").click();
+  const jsonFile = await json;
+  expect(jsonFile.suggestedFilename()).toBe("veriflow-factures.json");
+  const body = JSON.parse(readFileSync((await jsonFile.path())!, "utf-8"));
+  expect(body.schema_version).toBe("veriflow-export-1");
+  expect(body.count).toBe(exp.invoices.length);
+  const csv = page.waitForEvent("download");
+  await page.getByTestId("export-csv").click();
+  const csvFile = await csv;
+  const lines = readFileSync((await csvFile.path())!, "utf-8").trim().split(/\r?\n/);
+  expect(lines.length).toBeGreaterThan(1);
+  await expect(page.getByText("Historique des synchronisations").first()).toBeVisible();
+  await shot(page, "13-exports-suivi");
+  await expectNoSeriousA11y(page, "exports");
+  await console_.assertNone();
+  await validator.close();
+});
+
+test("capture : image, vidéo MP4, webcam simulée, coins modifiables, transmission à l'OCR", async ({ page, request }, info) => {
+  const console_ = watchConsole(page, info);
+  const before = (await apiJson<Doc[]>(request, "/api/v1/documents/")).length;
+  await page.goto("/capture");
+  await expect(page.getByText("Revue humaine obligatoire")).toBeVisible();
+
+  // --- vidéo MP4 : sélection (qualité, doublons, bureau vide)
+  await page.getByRole("tab", { name: "Vidéo MP4" }).click();
+  await page.getByTestId("video-input").setInputFiles(fixture("desk-1440p.mp4"));
+  await expect(page.getByText(/2 capture\(s\) proposée\(s\)/)).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText(/Écartées/)).toBeVisible();
+  await expect(page.getByTestId("tray").locator("li")).toHaveCount(2);
+  await shot(page, "14-capture-video");
+
+  // --- webcam simulée (fichier vidéo synthétique) : permission explicite, résolution négociée, capture manuelle et automatique
+  await page.getByRole("tab", { name: "Webcam" }).click();
+  await expect(page.getByText("La caméra reste éteinte tant que vous ne l'activez pas")).toBeVisible();
+  await page.getByRole("button", { name: "Activer la caméra" }).click();
+  await expect(page.getByTestId("negotiation")).toContainText("Résolution reçue", { timeout: 15_000 });
+  await page.getByTestId("capture-manual").click();
+  await expect(page.getByTestId("capture-status")).toContainText("Capture manuelle ajoutée", { timeout: 30_000 });
+  await expect(page.getByTestId("tray").locator("li")).toHaveCount(3);
+  await page.getByRole("switch", { name: "Capture automatique assistée" }).click();
+  await expect(page.getByTestId("capture-status")).toContainText(/retenue|doublon|écartée/i, { timeout: 30_000 });
+  await shot(page, "15-capture-webcam");
+  await page.getByRole("button", { name: "Arrêter la caméra" }).click();
+
+  // --- image : détection, modification des coins au clavier, redressement, transmission
+  await page.getByRole("tab", { name: "Image" }).click();
+  await page.getByTestId("image-input").setInputFiles(fixture("desk-photo-1440p.png"));
+  await expect(page.getByTestId("tray").locator("li").last()).toBeVisible();
+  const items = await page.getByTestId("tray").locator("li").count();
+  await page.getByTestId("tray").locator("li").nth(items - 1).getByRole("button", { name: /Sélectionner/ }).click();
+  await expect(page.getByTestId("candidate-review")).toContainText("Document détecté (OpenCV)");
+  await page.getByTestId("corner-0").focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+  await expect(page.getByTestId("corner-0")).toHaveAttribute("aria-valuetext", /x \d+, y \d+/);
+  await shot(page, "16-capture-coins");
+  await page.getByTestId("rectify").click();
+  await expect(page.getByTestId("rectified")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("rectified")).toContainText("DPI");
+  await shot(page, "17-capture-redresse");
+  await expect(page.getByTestId("transmit")).toBeDisabled(); // fournisseur obligatoire
+  await page.getByTestId("rectified").getByLabel("Fournisseur").fill("Synthetix Fournitures P2");
+  const original = page.waitForEvent("download");
+  await page.getByTestId("transmit").click();
+  expect((await original).suggestedFilename()).toMatch(/^capture-originale-.*\.(png|jpg)$/); // capture originale conservée
+  await expect(page.getByText("Capture transmise à l'OCR")).toBeVisible();
+  await page.getByTestId("followup").click();
+  await expect(page).toHaveURL(/\/exports$/);
+  await waitBatchDone(page);
+  expect((await apiJson<Doc[]>(request, "/api/v1/documents/")).length).toBe(before + 1);
+  await console_.assertNone();
+});
+
+test("sécurité : rappel OAuth non relayé, origines étrangères refusées, CSP stricte", async ({ page, request, baseURL }) => {
+  expect((await request.get("/api/v1/connectors/oauth/callback?code=x&state=y")).status()).toBe(404);
+  expect((await request.put("/api/v1/invoices/1/correct", { data: {} })).status()).toBe(405);
+  expect((await request.get("/api/v1/connectors", { headers: { Origin: "http://evil.example" } })).status()).toBe(403);
+  expect((await request.post("/api/v1/captures/analyze", { headers: { "Sec-Fetch-Site": "cross-site" }, multipart: { image: { name: "x.png", mimeType: "image/png", buffer: Buffer.from("x") } } })).status()).toBe(403);
+  const response = await page.goto("/");
+  const csp = response!.headers()["content-security-policy"];
+  expect(csp).toContain("script-src 'self'");
+  expect(csp).not.toMatch(/unsafe-inline|unsafe-eval/);
+  expect(response!.headers()["permissions-policy"]).toContain("camera=(self)");
+  expect(await page.evaluate(() => document.querySelectorAll("script:not([src])").length)).toBe(0);
+  expect(baseURL).toMatch(/127\.0\.0\.1/);
+});
+
+test("indisponibilité réseau et responsive mobile", async ({ page }, info) => {
+  const console_ = watchConsole(page, info);
+  await page.goto("/documents");
+  await expect(page.getByTestId("document-row").first()).toBeVisible();
+  await page.route("**/api/v1/**", (route) => route.abort());
+  // P5 : une session connue n'est pas fermée par une panne passagère ; le bandeau « API injoignable » apparaît au prochain relevé (15 s).
+  await expect(page.getByText("Le serveur local ne répond pas", { exact: false }).first()).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByRole("navigation", { name: "Navigation principale" }).first()).toBeVisible();
+  await shot(page, "18-reseau-indisponible");
+  // un rechargement pendant la panne ne peut plus identifier l'utilisateur : écran de connexion avec la cause, aucune donnée protégée
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Se connecter" })).toBeVisible();
+  await expect(page.getByText("Le serveur local ne répond pas", { exact: false }).first()).toBeVisible();
+  await page.unroute("**/api/v1/**");
+  await page.reload();
+  await expect(page.getByTestId("document-row").first()).toBeVisible();
+  await expect(page.getByText("Le serveur local ne répond pas")).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Ouvrir le menu" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeHidden();
+  await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+  await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
+  await shot(page, "19-mobile-menu");
+  await page.getByRole("link", { name: "Documents", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+  expect(overflow, "pas de défilement horizontal de la page en mobile").toBe(false);
+  await shot(page, "20-mobile-documents");
+  await console_.assertNone();
+});

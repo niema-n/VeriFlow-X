@@ -1,0 +1,18 @@
+{
+  "seed": 2608,
+  "epochs": 8,
+  "min_epochs": 5,
+  "batch_size": 8,
+  "train_size": 256,
+  "learning_rate": 0.0003,
+  "patience": 3,
+  "gpu_budget_seconds": 5400,
+  "dev_input_long_side": 512,
+  "onnx_opset": 18,
+  "onnx_cpu_repetitions": 50,
+  "torch_version": "2.15.0",
+  "torchvision_version": "0.29.2",
+  "onnx_version": "1.24.0",
+  "onnxscript_version": "0.7.2",
+  "onnxruntime_version": "1.31.1"
+}

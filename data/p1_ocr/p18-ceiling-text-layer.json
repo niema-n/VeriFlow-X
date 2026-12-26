@@ -1,0 +1,14 @@
+{
+ "synthetic": {
+  "documents": 4,
+  "fields": 28,
+  "correct": 1.0
+ },
+ "ieb_pdf": {
+  "documents": 10,
+  "fields": 64,
+  "abstention": 0.859,
+  "correct": 0.125,
+  "wrong": 0.016
+ }
+}

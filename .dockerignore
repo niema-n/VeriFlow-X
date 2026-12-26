@@ -1,0 +1,33 @@
+# Secrets et configuration locale
+.env
+.env.*
+# Environnements, caches et données locales
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+.idea/
+uploads/
+data/
+# Hors image : dépôt, tests, documentation, scripts de laboratoire
+.git/
+.gitignore
+tests/
+docs/
+scripts/
+# P4.5 : le pipeline OpenCV réutilisé par les routes de capture (baseline.py, live_capture.py et ses deux dépendances)
+!scripts/v3_cv/
+scripts/v3_cv/*
+!scripts/v3_cv/baseline.py
+!scripts/v3_cv/live_capture.py
+!scripts/v3_cv/p212_capture.py
+!scripts/v3_cv/p212_corpus.py
+# Interface React : seule la version construite (frontend/dist) est livrée, ni sources ni node_modules ni résultats de tests
+frontend/app/
+ai/
+*.md
+compose.yaml
+Dockerfile
+.dockerignore

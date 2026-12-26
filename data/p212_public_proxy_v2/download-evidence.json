@@ -1,0 +1,23 @@
+{
+ "url": "https://zenodo.org/api/records/1230218/files/testDataset.tar.gz/content",
+ "bytes": 1516923675,
+ "md5": "4b4c2e94fb1b8d9180d7ad07c4acffa5",
+ "license": "CC-BY-4.0",
+ "sha256": "31345cef623673fa6324f939e70b6f001a0d3d0539b08dbe8b222f0bccdca640",
+ "md5_measured": "4b4c2e94fb1b8d9180d7ad07c4acffa5",
+ "verified_bytes": 1516923675,
+ "independent_md5_check": "md5sum agreed",
+ "tar_members_files": 303,
+ "unsafe_members": [],
+ "by_extension": {
+  ".avi": 150,
+  ".xml": 152,
+  "": 1
+ },
+ "uncompressed_bytes": 1533003985,
+ "extracted_gt_files": 150,
+ "extracted_videos_and_gt_for_retained_pairs": 132,
+ "retained_pairs": 66,
+ "extraction_dir_outside_repo": true,
+ "download_notes": "resumed with HTTP Range after Zenodo throughput collapsed twice; final MD5 and size checked by the downloader and by md5sum"
+}

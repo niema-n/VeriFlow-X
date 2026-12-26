@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Identité VeriFlow X : indigo profond (confiance, sérieux financier) + turquoise (flux, vérification). Contrastes AA vérifiés pour le texte. */
+:root {
+  --background: #f6f7fb;
+  --foreground: #14172b;
+  --card: #ffffff;
+  --card-foreground: #14172b;
+  --muted: #eceef6;
+  --muted-foreground: #4b5170;
+  --border: #d9dcec;
+  --input: #c5c9de;
+  --primary: #3730a3;
+  --primary-foreground: #ffffff;
+  --accent: #0f766e;
+  --accent-foreground: #ffffff;
+  --success: #166534;
+  --success-soft: #dcfce7;
+  --warning: #92400e;
+  --warning-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --info: #1d4ed8;
+  --info-soft: #dbeafe;
+  --ring: #4f46e5;
+  --sidebar: #1c1a4b;
+  --sidebar-foreground: #e6e7f7;
+  --sidebar-muted: #aeb1d6;
+  --sidebar-active: #2e2a78;
+}
+.dark {
+  --background: #0d0f1c;
+  --foreground: #e7e9f6;
+  --card: #151830;
+  --card-foreground: #e7e9f6;
+  --muted: #1d2140;
+  --muted-foreground: #aab0d3;
+  --border: #2b3060;
+  --input: #3a4075;
+  --primary: #8b86ff;
+  --primary-foreground: #0d0f1c;
+  --accent: #2dd4bf;
+  --accent-foreground: #04201d;
+  --success: #86efac;
+  --success-soft: #11321f;
+  --warning: #fcd34d;
+  --warning-soft: #3a2a08;
+  --danger: #fca5a5;
+  --danger-soft: #3d1414;
+  --info: #93c5fd;
+  --info-soft: #14284d;
+  --ring: #a5a1ff;
+  --sidebar: #0a0b18;
+  --sidebar-foreground: #e7e9f6;
+  --sidebar-muted: #9aa0cc;
+  --sidebar-active: #1d2140;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-active: var(--sidebar-active);
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+.tabular { font-variant-numeric: tabular-nums; }

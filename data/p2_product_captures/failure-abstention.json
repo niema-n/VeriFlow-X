@@ -1,0 +1,47 @@
+{
+ "manuelle_floue_fort": {
+  "capture_dpi": 130.6,
+  "fields": {
+   "invoice_number": null,
+   "invoice_date": null,
+   "vendor_name": null,
+   "subtotal": null,
+   "tax": null,
+   "total": null,
+   "currency": null
+  },
+  "verification_status": null,
+  "needs_review": null,
+  "text_chars": 3
+ },
+ "manuelle_720p_basse_resolution": {
+  "capture_dpi": 87.1,
+  "fields": {
+   "invoice_number": null,
+   "invoice_date": null,
+   "vendor_name": null,
+   "subtotal": null,
+   "tax": null,
+   "total": null,
+   "currency": "EUR"
+  },
+  "verification_status": null,
+  "needs_review": null,
+  "text_chars": 201
+ },
+ "manuelle_bureau_vide": {
+  "capture_dpi": 130.6,
+  "fields": {
+   "invoice_number": null,
+   "invoice_date": null,
+   "vendor_name": null,
+   "subtotal": null,
+   "tax": null,
+   "total": null,
+   "currency": null
+  },
+  "verification_status": null,
+  "needs_review": null,
+  "text_chars": 0
+ }
+}

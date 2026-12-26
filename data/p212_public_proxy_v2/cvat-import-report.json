@@ -1,0 +1,23 @@
+[
+  {
+    "task_id": 50,
+    "name": "P212-public-proxy-v2-DEV",
+    "images": 37,
+    "polygons_imported": 30,
+    "url": "http://localhost:8088/tasks/50"
+  },
+  {
+    "task_id": 51,
+    "name": "P212-public-proxy-v2-VAL",
+    "images": 37,
+    "polygons_imported": 30,
+    "url": "http://localhost:8088/tasks/51"
+  },
+  {
+    "task_id": 52,
+    "name": "P212-public-proxy-v2-TRAIN-sample",
+    "images": 98,
+    "polygons_imported": 66,
+    "url": "http://localhost:8088/tasks/52"
+  }
+]

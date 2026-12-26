@@ -1,0 +1,146 @@
+{
+  "protocol": "P212-public-alt-protocol-ai@2.0.0",
+  "decision": "GO_AVEC_RESERVES",
+  "checks": [
+    {
+      "check": "A1_archive",
+      "status": "pass",
+      "detail": {
+        "verified_bytes": 1516923675,
+        "md5_measured": "4b4c2e94fb1b8d9180d7ad07c4acffa5",
+        "sha256": "31345cef623673fa6324f939e70b6f001a0d3d0539b08dbe8b222f0bccdca640"
+      }
+    },
+    {
+      "check": "A2_manifest",
+      "status": "pass",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "images": 343,
+        "manifest_sha256": "b9135e532b2e7e0b701dae2217a3676f46e2e78ecad48deea2e80e41191860a8"
+      }
+    },
+    {
+      "check": "A3_rights",
+      "status": "pass",
+      "detail": "46 negatives checked individually"
+    },
+    {
+      "check": "A4_frozen_rules",
+      "status": "pass",
+      "detail": "protocol hash matches"
+    },
+    {
+      "check": "D1_parity",
+      "status": "pass",
+      "detail": {
+        "unet-p28": 5.446374416351318e-06,
+        "unet-p210": 0.0003490447998046875
+      }
+    },
+    {
+      "check": "B_independence",
+      "status": "pass",
+      "detail": {
+        "effective_images": {
+          "TRAIN": 268,
+          "VAL": 36,
+          "DEV": 37
+        },
+        "negatives": {
+          "TRAIN": 31,
+          "VAL": 6,
+          "DEV": 7
+        },
+        "negative_authors": {
+          "TRAIN": 31,
+          "VAL": 6,
+          "DEV": 7
+        }
+      }
+    },
+    {
+      "check": "R1_register_complete",
+      "status": "pass",
+      "detail": {
+        "accepted_by_ai": 140,
+        "accepted_by_ai_with_reservation": 30,
+        "excluded_by_ai": 2
+      }
+    },
+    {
+      "check": "R2_official_quads_untouched",
+      "status": "pass",
+      "detail": "0 corrections applied, 0 proposals pending"
+    },
+    {
+      "check": "R3_exclusions_documented",
+      "status": "pass",
+      "detail": [
+        "openimages_55d391da105421e9",
+        "openimages_ba965d3fd74e1e61"
+      ]
+    },
+    {
+      "check": "R4_dev_uncertainty_documented",
+      "status": "pass",
+      "detail": {
+        "frames": 30,
+        "median_iou_ceiling": 0.912,
+        "min_iou_ceiling": 0.902,
+        "max_iou_ceiling": 0.919
+      }
+    },
+    {
+      "check": "R5_human_protocol_untouched",
+      "status": "pass",
+      "detail": "human checks C1-C4 still pending"
+    },
+    {
+      "check": "D2_geometry",
+      "status": "pass",
+      "detail": {
+        "chosen": "pad_top_left"
+      }
+    },
+    {
+      "check": "E1_headroom",
+      "status": "pass",
+      "detail": {
+        "best_overall": "unet-p28|rectangular",
+        "failed_thresholds": [
+          "iou",
+          "dice",
+          "contour"
+        ],
+        "best_unet": "unet-p28|rectangular",
+        "best_unet_failed_thresholds": [
+          "iou",
+          "dice",
+          "contour"
+        ]
+      }
+    },
+    {
+      "check": "E2_not_preprocessing",
+      "status": "pass",
+      "detail": "unet-p28|rectangular"
+    },
+    {
+      "check": "E3_dev_untouched",
+      "status": "pass",
+      "detail": ""
+    }
+  ],
+  "failed": [],
+  "pending": [],
+  "reservations": [
+    "labels are official SmartDoc annotations, not validated by a human reviewer",
+    "DEV edges shared with the sheet pile are indeterminate up to about 40 px",
+    "SmartDoc pages are not invoices; negatives are fixed photographs; 6-7 negatives per partition cannot test the 2% false-positive criterion",
+    "4 DEV frames flagged eyeball and left unresolved"
+  ],
+  "human_protocol_decision": "PENDING",
+  "scope": "a GO of any kind authorises only preparation and CPU-only, no-training work of P2.13; P2.14 training still needs its own explicit authorisation, and P2.15 qualification still needs real invoices"
+}

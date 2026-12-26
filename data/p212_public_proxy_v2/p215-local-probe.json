@@ -1,0 +1,60 @@
+{
+ "hardware": {
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9",
+  "torch": "2.15.0+cpu",
+  "torch_cuda_build": null,
+  "cuda_available": false,
+  "cpu_logical": 12,
+  "cpu_physical": 10,
+  "ram_total_gb": 31.6,
+  "ram_available_gb": 9.7,
+  "onnxruntime": "1.31.1",
+  "ort_providers": [
+   "AzureExecutionProvider",
+   "CPUExecutionProvider"
+  ]
+ },
+ "train_step": {
+  "512px_batch4": {
+   "seconds_per_step_median_excluding_first": 7.314433799940161,
+   "seconds_per_sample": 1.8286084499850404,
+   "rss_gb": 0.6444129943847656
+  },
+  "512px_batch8": {
+   "seconds_per_step_median_excluding_first": 13.051845300011337,
+   "seconds_per_sample": 1.631480662501417,
+   "rss_gb": 0.87384033203125
+  },
+  "384px_batch4": {
+   "seconds_per_step_median_excluding_first": 3.1950552000198513,
+   "seconds_per_sample": 0.7987638000049628,
+   "rss_gb": 0.5196990966796875
+  },
+  "384px_batch8": {
+   "seconds_per_step_median_excluding_first": 7.755463500041515,
+   "seconds_per_sample": 0.9694329375051893,
+   "rss_gb": 0.7136955261230469
+  },
+  "256px_batch4": {
+   "seconds_per_step_median_excluding_first": 1.7054443000815809,
+   "seconds_per_sample": 0.4263610750203952,
+   "rss_gb": 0.5233230590820312
+  },
+  "256px_batch8": {
+   "seconds_per_step_median_excluding_first": 2.9127825000323355,
+   "seconds_per_sample": 0.36409781250404194,
+   "rss_gb": 0.5422821044921875
+  }
+ },
+ "loader": {
+  "base": {
+   "seconds_per_sample_single_process": 0.36026585624858853
+  },
+  "full_clutter": {
+   "seconds_per_sample_single_process": 0.6397929406230105
+  }
+ },
+ "torch_cpu_inference_512_s": 0.5022548399865627,
+ "peak_rss_gb": 0.6669692993164062
+}

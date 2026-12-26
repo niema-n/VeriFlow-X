@@ -1,0 +1,144 @@
+{
+ "documents": 3,
+ "csv_rows": 3,
+ "results": {
+  "1440p": {
+   "capture": {
+    "estimated_dpi": 128.8,
+    "low_resolution": false,
+    "perspective_corrected": true,
+    "review_required": true,
+    "financial_approval": false,
+    "upscale_factor": null
+   },
+   "negotiated_resolution": {
+    "requested": null,
+    "actual": [
+     2560,
+     1440
+    ],
+    "source": "file",
+    "matched": true,
+    "warning": null
+   },
+   "rejections": {},
+   "png": "C:\\Users\\nassi\\AppData\\Local\\VeriFlowX-P3\\fullpath\\captures-1440p\\19e8fb9b9cc8477da48c6caed9ff3c4a.png",
+   "batch_http": 202,
+   "export": {
+    "fields": {
+     "invoice_number": null,
+     "invoice_date": "2026-11-15",
+     "supplier": null,
+     "customer": null,
+     "subtotal_ht": "38.00",
+     "vat_amount": "7.60",
+     "total_ttc": "45.60",
+     "currency": "EUR"
+    },
+    "validation": {
+     "status": "pending",
+     "requires_review": true
+    },
+    "provenance": {
+     "extraction_method": "hybrid",
+     "extracted_at": "2026-12-22T22:33:07.418657",
+     "text_source": "ocr",
+     "withheld_fields": [],
+     "ocr_engines": [
+      "easyocr"
+     ],
+     "amounts_consistent": true
+    },
+    "anomalies": [
+     "Champs non d\u00e9tect\u00e9s ou non fiables : invoice_number, supplier, customer."
+    ]
+   }
+  },
+  "1080p": {
+   "capture": {
+    "estimated_dpi": 96.6,
+    "low_resolution": true,
+    "perspective_corrected": true,
+    "review_required": true,
+    "financial_approval": false,
+    "upscale_factor": 1.5
+   },
+   "negotiated_resolution": {
+    "requested": null,
+    "actual": [
+     1920,
+     1080
+    ],
+    "source": "file",
+    "matched": true,
+    "warning": null
+   },
+   "rejections": {},
+   "png": "C:\\Users\\nassi\\AppData\\Local\\VeriFlowX-P3\\fullpath\\captures-1080p\\c1ceb62a7b2f4921bf10cffd3c181bf1.png",
+   "batch_http": 202,
+   "export": {
+    "fields": {
+     "invoice_number": null,
+     "invoice_date": null,
+     "supplier": null,
+     "customer": null,
+     "subtotal_ht": "38.00",
+     "vat_amount": "7.60",
+     "total_ttc": "45.60",
+     "currency": "EUR"
+    },
+    "validation": {
+     "status": "pending",
+     "requires_review": true
+    },
+    "provenance": {
+     "extraction_method": "hybrid",
+     "extracted_at": "2026-12-22T22:33:18.221136",
+     "text_source": "ocr",
+     "withheld_fields": [],
+     "ocr_engines": [
+      "easyocr"
+     ],
+     "amounts_consistent": true
+    },
+    "anomalies": [
+     "Champs non d\u00e9tect\u00e9s ou non fiables : invoice_number, invoice_date, supplier, customer."
+    ]
+   }
+  },
+  "pdf_natif": {
+   "png": "C:\\Users\\nassi\\AppData\\Local\\VeriFlowX-Dev\\v2-phase0\\corpus-synthetique\\pdf\\facture-nominale.pdf",
+   "batch_http": 202,
+   "export": {
+    "fields": {
+     "invoice_number": "F2026P0001",
+     "invoice_date": "2026-11-15",
+     "supplier": "Synthetix Fournitures P2",
+     "customer": "VeriFlow Essais P2",
+     "subtotal_ht": "38.00",
+     "vat_amount": "7.60",
+     "total_ttc": "45.60",
+     "currency": "EUR"
+    },
+    "validation": {
+     "status": "pending",
+     "requires_review": false
+    },
+    "provenance": {
+     "extraction_method": "hybrid",
+     "extracted_at": "2026-12-22T22:33:18.300979",
+     "text_source": "native",
+     "withheld_fields": [],
+     "ocr_engines": [],
+     "amounts_consistent": true
+    },
+    "anomalies": []
+   }
+  }
+ },
+ "no_automatic_approval": true,
+ "images_requiring_review": [
+  1,
+  2
+ ]
+}

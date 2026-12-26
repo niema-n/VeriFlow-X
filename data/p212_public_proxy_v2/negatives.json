@@ -1,0 +1,2425 @@
+{
+  "schema": "P212-public-proxy-v2-negatives",
+  "seed": "P212-public-proxy-v2-negatives-2026-12-21",
+  "metadata_csv_sha256": "ed93a0e121fe345effdfc7359b848dbc64a1ff6778c8c73563157cb500b33a17",
+  "selection_rule": "per category: CC-BY-2.0 per CSV, mask area >= threshold, one image per author, SHA-256(seed:id) order, excluding every image already used or rejected in v1/staging; Flickr page confirmed per image; no model output used",
+  "screen_state_rule": {
+    "dark_max_mean_gray": 70.0,
+    "light_min_mean_gray": 110.0
+  },
+  "records": [
+    {
+      "id": "openimages_843b65da2d2f213e",
+      "image_id": "843b65da2d2f213e",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_light",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_843b65da2d2f213e",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/chrigu/",
+      "image": "negatives/images/843b65da2d2f213e.jpg",
+      "image_sha256": "abf1eef8167f34032b68f09a92769aae6f71217b8cdfd18b9880c21938e332f9",
+      "object_mask": "negatives/object_masks/843b65da2d2f213e.png",
+      "object_mask_sha256": "8804dd29960cde21904eab59bd6643e03f2ad360bc2bb9c30cd20cfaa520d444",
+      "width": 1024,
+      "height": 681,
+      "mask_mean_gray": 118.8,
+      "source_masks": [
+        {
+          "path": "843b65da2d2f213e_m01c648_18f43efe.png",
+          "sha256": "222a43e5522672931f7b7a3bc475160b589f83a0cc8f09285a79ee49d4b6224a"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-8.zip",
+      "mask_zip_sha256": "7b305513e6902822ddba0ee74598f2b3bd750f443e8d3f4173cb58f0d7d7caa4",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/chrigu/4258914867",
+        "landing_sha256": "e65a1f651b68d4509a453c1fd19d02aa7d346e8e91063ad32463407fc313a456",
+        "author": "chriscom",
+        "author_profile": "https://www.flickr.com/people/chrigu/",
+        "original_url": "https://c7.staticflickr.com/5/4072/4258914867_89af94f5ba_o.jpg"
+      },
+      "author": "chriscom",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_9062afa58c7af78a",
+      "image_id": "9062afa58c7af78a",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_dark",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_9062afa58c7af78a",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/dcl/",
+      "image": "negatives/images/9062afa58c7af78a.jpg",
+      "image_sha256": "7fb13e3514580ae9fe1f84155a8e3e9cc5458569d6ac3020199a31660c92b639",
+      "object_mask": "negatives/object_masks/9062afa58c7af78a.png",
+      "object_mask_sha256": "ecb86910098a4fbd3ea252b27f2756e68d9b20609c12a1e187fbe9dd1cd3079e",
+      "width": 1024,
+      "height": 682,
+      "mask_mean_gray": 63.0,
+      "source_masks": [
+        {
+          "path": "9062afa58c7af78a_m01c648_4e05658f.png",
+          "sha256": "b02c38e243d8bfd1931e0f81ea96b69e4608fb35a66b42a0224e412ffe887639"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-9.zip",
+      "mask_zip_sha256": "8ef4912a5345d9b8bb169194a2e0b3efe6b9f34bba7c003fc0f4c635c4b91294",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/dcl/185817700",
+        "landing_sha256": "213152ffcfdf97ba8505421b65d51295d3c7ba73040f75c9d046947502da69fe",
+        "author": "Larry Tomlinson",
+        "author_profile": "https://www.flickr.com/people/dcl/",
+        "original_url": "https://c3.staticflickr.com/1/52/185817700_b4cd61e7e0_o.jpg"
+      },
+      "author": "Larry Tomlinson",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_55709f00b158ee38",
+      "image_id": "55709f00b158ee38",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_ambiguous",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_55709f00b158ee38",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/lawtonchiles/",
+      "image": "negatives/images/55709f00b158ee38.jpg",
+      "image_sha256": "5a51e4eb56dff887fdc5c25aa49a0824a391df497d25082e5f48b838b7fa891c",
+      "object_mask": "negatives/object_masks/55709f00b158ee38.png",
+      "object_mask_sha256": "afd361460168b1201a212c71941267fc3455cf95e963e0f02d87108cdbd8f8e0",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 91.0,
+      "source_masks": [
+        {
+          "path": "55709f00b158ee38_m01c648_6f719909.png",
+          "sha256": "1c7dabd900d0be4ab648103526c3e833bb449b079e1dc79563c078f6b41efbce"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-5.zip",
+      "mask_zip_sha256": "975f9947f3c885dac989343abaabc54b3a20a5c62bad0b73cafea4d5613a9a53",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/lawtonchiles/3304856265",
+        "landing_sha256": "79f5c49c387fbaa0e386075154f02ecb596f4f5422f07af645b4a2a38e3eeca8",
+        "author": "Lawton Chiles",
+        "author_profile": "https://www.flickr.com/people/lawtonchiles/",
+        "original_url": "https://c1.staticflickr.com/4/3333/3304856265_3cf04a55f2_o.jpg"
+      },
+      "author": "Lawton Chiles",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_5bcc87c13b42e844",
+      "image_id": "5bcc87c13b42e844",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_light",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_5bcc87c13b42e844",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/koekiehaas/",
+      "image": "negatives/images/5bcc87c13b42e844.jpg",
+      "image_sha256": "85a8b40c6f29eae3626447e9cbf183196f62b1b59d2622da50d443fe3449af4a",
+      "object_mask": "negatives/object_masks/5bcc87c13b42e844.png",
+      "object_mask_sha256": "98c2887492a8c17b09a5a658de2df1f698081aaee98f2ef763fd31b6f0719262",
+      "width": 768,
+      "height": 1024,
+      "mask_mean_gray": 170.4,
+      "source_masks": [
+        {
+          "path": "5bcc87c13b42e844_m01c648_1bccf7e4.png",
+          "sha256": "c8661ba298a16ce29ebed35dee4a25dd6af6d0166d6605eaa0e1352bf29d9127"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-5.zip",
+      "mask_zip_sha256": "975f9947f3c885dac989343abaabc54b3a20a5c62bad0b73cafea4d5613a9a53",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/koekiehaas/3226275878",
+        "landing_sha256": "5d19985366633df78abbbc8dbd40cd1fe85385a2747a5015346de04124ec10d5",
+        "author": "Jolante van Hemert",
+        "author_profile": "https://www.flickr.com/people/koekiehaas/",
+        "original_url": "https://farm5.staticflickr.com/3098/3226275878_39767c82db_o.jpg"
+      },
+      "author": "Jolante van Hemert",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_4bd22ced20a97685",
+      "image_id": "4bd22ced20a97685",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_ambiguous",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_4bd22ced20a97685",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/husseinabdallah/",
+      "image": "negatives/images/4bd22ced20a97685.jpg",
+      "image_sha256": "d9b3c80fc3852b02dd8e158729bc9e3b809c940b4267f0dbe1507e6656d17c55",
+      "object_mask": "negatives/object_masks/4bd22ced20a97685.png",
+      "object_mask_sha256": "54d97fc68dd9d9c38bdec72eb92fc4e8b2de2d5238054567a17494e21bdbb6c3",
+      "width": 1024,
+      "height": 576,
+      "mask_mean_gray": 83.9,
+      "source_masks": [
+        {
+          "path": "4bd22ced20a97685_m01c648_f826f60b.png",
+          "sha256": "91f5c4be566883b3784176c1315496700a566e2115b7abcaf9e365aac21ef3ed"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-4.zip",
+      "mask_zip_sha256": "1fb8b193c272fbdf967a4462853ae1cade3bb22499459ed0151a8a8eeffcc94c",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/husseinabdallah/11504455765",
+        "landing_sha256": "10fcf57228800e64bfdee1514e76e851f1a53ce333803cdf584482db3a218785",
+        "author": "abdallahh",
+        "author_profile": "https://www.flickr.com/people/husseinabdallah/",
+        "original_url": "https://farm6.staticflickr.com/5525/11504455765_defc72c73f_o.jpg"
+      },
+      "author": "abdallahh",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_e4de4f4143491a9d",
+      "image_id": "e4de4f4143491a9d",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_dark",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_e4de4f4143491a9d",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/betsyweber/",
+      "image": "negatives/images/e4de4f4143491a9d.jpg",
+      "image_sha256": "9695e93883be04b7b8d6826fb4ad0cb2affcdfeaea648245671dd65baff9f7e0",
+      "object_mask": "negatives/object_masks/e4de4f4143491a9d.png",
+      "object_mask_sha256": "b38c2d8f6445810b031f9c2863ee67b0b4f85781552e51c513087cd7c4776825",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 24.6,
+      "source_masks": [
+        {
+          "path": "e4de4f4143491a9d_m01c648_e60a19b9.png",
+          "sha256": "e37f4aff616e5674a2d8d4130150143cdb2cad0b6588081497476f221a9201b1"
+        },
+        {
+          "path": "e4de4f4143491a9d_m01c648_c7a703af.png",
+          "sha256": "40c57ea7021e05155a8167d4065a07a6738e6cd4293262a15e0ffddeefdedfdb"
+        },
+        {
+          "path": "e4de4f4143491a9d_m01c648_2371c635.png",
+          "sha256": "5dfce078ea7f3a622be361a16b3a47209f6ef403a221ac4309ad45cb737931af"
+        },
+        {
+          "path": "e4de4f4143491a9d_m01c648_efd77952.png",
+          "sha256": "5122520bba5bb0e4726d7dc60af49c13b59eb3b5e7fa17c3de2130e7b4d67531"
+        },
+        {
+          "path": "e4de4f4143491a9d_m01c648_086a1f8e.png",
+          "sha256": "8d46cda72235979bbe2bf6390c80f5ec813fe7f1d9d9272c7d6956fb2ba90972"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-e.zip",
+      "mask_zip_sha256": "a16b2818fab76950b4f222c342c88bbf95d5fd3d02ea4663c4521462c33ce30d",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/betsyweber/4913332173",
+        "landing_sha256": "843363b815ae4365d70d98fddf4cbd4b8b7d12c2878253008a1ee53a7e1af030",
+        "author": "Betsy Weber",
+        "author_profile": "https://www.flickr.com/people/betsyweber/",
+        "original_url": "https://c6.staticflickr.com/5/4074/4913332173_2d6c0686f9_o.jpg"
+      },
+      "author": "Betsy Weber",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_f3b046e9144b39e9",
+      "image_id": "f3b046e9144b39e9",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_ambiguous",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_f3b046e9144b39e9",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/lead_org/",
+      "image": "negatives/images/f3b046e9144b39e9.jpg",
+      "image_sha256": "7d0171ad31b8cf346af049cfe3e35ae924400511716a58500a1a9929ccbeb935",
+      "object_mask": "negatives/object_masks/f3b046e9144b39e9.png",
+      "object_mask_sha256": "367a5fc532e1ea6b1c06f677812db14cb3b99f621e864c6081dadb148ad4fe44",
+      "width": 1024,
+      "height": 576,
+      "mask_mean_gray": 74.4,
+      "source_masks": [
+        {
+          "path": "f3b046e9144b39e9_m01c648_00db3aa7.png",
+          "sha256": "bc45b81b2c0019cb8bfdc4cf8f137c5ed88e3e3285ef2e8df6b7663202aabfe9"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-f.zip",
+      "mask_zip_sha256": "dd0e7855bc3d16d00992aa530ee46457dc7f04495700a216b0c791f05ac729ec",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/lead_org/15950824410",
+        "landing_sha256": "885dfad5fcf398020867f8ce81627493a6fbe76b7843f7c1a25f0305776f6d26",
+        "author": "Jin  Li",
+        "author_profile": "https://www.flickr.com/people/lead_org/",
+        "original_url": "https://c2.staticflickr.com/8/7481/15950824410_775cb81877_o.jpg"
+      },
+      "author": "Jin  Li",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_fed5ef790d653fde",
+      "image_id": "fed5ef790d653fde",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_ambiguous",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_fed5ef790d653fde",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/racum/",
+      "image": "negatives/images/fed5ef790d653fde.jpg",
+      "image_sha256": "6114837b5c2700a4323f06023d34abecd6829d6a41ef3e3b4c83e5ba063dccb8",
+      "object_mask": "negatives/object_masks/fed5ef790d653fde.png",
+      "object_mask_sha256": "994d81c0a209d2da5c35add994bbd29320b1150eff5ca79bc76321b6070e203c",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 82.3,
+      "source_masks": [
+        {
+          "path": "fed5ef790d653fde_m01c648_a394e61f.png",
+          "sha256": "8cd1c3411cf1a218884492657dad3b85cbdf43691a85d10d04d430a00caa8a46"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-f.zip",
+      "mask_zip_sha256": "dd0e7855bc3d16d00992aa530ee46457dc7f04495700a216b0c791f05ac729ec",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/racum/3425057502",
+        "landing_sha256": "4ee39541edcd1882794f71edd1166dc6c01fd836a63e013f8fa37ebfa11f9c5a",
+        "author": "Ronaldo Ferreira",
+        "author_profile": "https://www.flickr.com/people/racum/",
+        "original_url": "https://c7.staticflickr.com/4/3320/3425057502_e75bafd74a_o.jpg"
+      },
+      "author": "Ronaldo Ferreira",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_96dac0044fbddc36",
+      "image_id": "96dac0044fbddc36",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_dark",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_96dac0044fbddc36",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/insidious_plots/",
+      "image": "negatives/images/96dac0044fbddc36.jpg",
+      "image_sha256": "afdf93b43df3777e63b6c1f452847bda7e2ddf0e77899890161ed652e4aec8a5",
+      "object_mask": "negatives/object_masks/96dac0044fbddc36.png",
+      "object_mask_sha256": "a18218821ca7eb7a709952a42c99294d97184517fb4dd7e898de4398e70810a6",
+      "width": 1024,
+      "height": 819,
+      "mask_mean_gray": 65.1,
+      "source_masks": [
+        {
+          "path": "96dac0044fbddc36_m01c648_33baf85a.png",
+          "sha256": "1be8acf78ea7856497d8b5f0a3054b541c12919388fc3755dbd6404abaf14f9f"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-9.zip",
+      "mask_zip_sha256": "8ef4912a5345d9b8bb169194a2e0b3efe6b9f34bba7c003fc0f4c635c4b91294",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/insidious_plots/4101477686",
+        "landing_sha256": "8e02cd5f204dd6b37a6b6a8129110c6b7fe188c392217ab5fdecc442bf03ea46",
+        "author": "christopher cornelius",
+        "author_profile": "https://www.flickr.com/people/insidious_plots/",
+        "original_url": "https://farm7.staticflickr.com/2498/4101477686_4f0034776f_o.jpg"
+      },
+      "author": "christopher cornelius",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_e8764046138cd63b",
+      "image_id": "e8764046138cd63b",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_dark",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_e8764046138cd63b",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/psd/",
+      "image": "negatives/images/e8764046138cd63b.jpg",
+      "image_sha256": "0eea6fe3a7826924bf41d388590c04660a75cab227a7dedacf9056d616c9ed81",
+      "object_mask": "negatives/object_masks/e8764046138cd63b.png",
+      "object_mask_sha256": "216673b676fa79e9a6f8cfc53baa036167546123e2c6c7182a32ea8ff3c9a8af",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 22.9,
+      "source_masks": [
+        {
+          "path": "e8764046138cd63b_m01c648_ab1cb11d.png",
+          "sha256": "70750eb53be85f5083763f05937597c44ced41ca8b7aade36ddc8419e7678c5b"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-e.zip",
+      "mask_zip_sha256": "a16b2818fab76950b4f222c342c88bbf95d5fd3d02ea4663c4521462c33ce30d",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/psd/2002329062",
+        "landing_sha256": "f971f4470f0fafcd106e1513c864010e619d437be921924a88bdccc1212a3122",
+        "author": "Paul Downey",
+        "author_profile": "https://www.flickr.com/people/psd/",
+        "original_url": "https://c4.staticflickr.com/3/2256/2002329062_2b6d0ec05d_o.jpg"
+      },
+      "author": "Paul Downey",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_a7e5d2727af4299d",
+      "image_id": "a7e5d2727af4299d",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_light",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_a7e5d2727af4299d",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/mr_rcollins/",
+      "image": "negatives/images/a7e5d2727af4299d.jpg",
+      "image_sha256": "245ca65368ad9c8816bfc32275e43a24570872a0e701dca26f569f4856a8b1f2",
+      "object_mask": "negatives/object_masks/a7e5d2727af4299d.png",
+      "object_mask_sha256": "a9c2f305f3f88b47b9636014a1ac0f6dbdc86a2d97bf000ceb7f9b9fb43b8535",
+      "width": 1024,
+      "height": 765,
+      "mask_mean_gray": 139.8,
+      "source_masks": [
+        {
+          "path": "a7e5d2727af4299d_m01c648_f130f961.png",
+          "sha256": "62069f0d166f753a139edf900a5efb8f9583f44d5f34ff637d3550cb19078ab8"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-a.zip",
+      "mask_zip_sha256": "36517587858273e4abfac6338ddf86a25a8d84386ef7c44af587cfc8bf786cfd",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/mr_rcollins/6990021012",
+        "landing_sha256": "655ca8d53b527148f3e29c395fa012b26bdea5636dca2f2562b2865306f37846",
+        "author": "mr.rcollins",
+        "author_profile": "https://www.flickr.com/people/mr_rcollins/",
+        "original_url": "https://c6.staticflickr.com/9/8150/6990021012_b3b2b2e68c_o.jpg"
+      },
+      "author": "mr.rcollins",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_8b031007bf62947a",
+      "image_id": "8b031007bf62947a",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_ambiguous",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_8b031007bf62947a",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/dudup/",
+      "image": "negatives/images/8b031007bf62947a.jpg",
+      "image_sha256": "1c2377e184d40ff0839da9316eb68603429518570c26b97e03b09dce662426c5",
+      "object_mask": "negatives/object_masks/8b031007bf62947a.png",
+      "object_mask_sha256": "3dd1477cd0135d29281691833adc8b0a49afd148282e06f3df98d57292ec848d",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 94.1,
+      "source_masks": [
+        {
+          "path": "8b031007bf62947a_m01c648_4147d414.png",
+          "sha256": "dc7509c2ece0e04274995b7536f37289ff803ff8455f58b8169f2580ecebf600"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-8.zip",
+      "mask_zip_sha256": "7b305513e6902822ddba0ee74598f2b3bd750f443e8d3f4173cb58f0d7d7caa4",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/dudup/2606652998",
+        "landing_sha256": "5e18c410ec6ea28cc4fea6b5cb0628331333036433bb1bf2579ab57e0af016b7",
+        "author": "Dudu Pontes",
+        "author_profile": "https://www.flickr.com/people/dudup/",
+        "original_url": "https://c3.staticflickr.com/4/3228/2606652998_d7d8fa5db7_o.jpg"
+      },
+      "author": "Dudu Pontes",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_14be91e9e9170798",
+      "image_id": "14be91e9e9170798",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_ambiguous",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_14be91e9e9170798",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/guwashi999/",
+      "image": "negatives/images/14be91e9e9170798.jpg",
+      "image_sha256": "0175257226b2ec76cef348824c000670103541e60929feee9bdc5a3e029f9fd0",
+      "object_mask": "negatives/object_masks/14be91e9e9170798.png",
+      "object_mask_sha256": "9494f6a96aab16e7b2364a1e0f2f1149563b2252918215a2d8fec0829e6b4702",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 83.3,
+      "source_masks": [
+        {
+          "path": "14be91e9e9170798_m01c648_e87ecb87.png",
+          "sha256": "1975e512c51d8b42a7fe3dd3432b4c1f30cf653aca0e7b4c86e92c9debe0b4d8"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-1.zip",
+      "mask_zip_sha256": "effbb15384e96789b54cf1da4ef58af66f1fa88b4b7517ffea9c395a58687993",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/guwashi999/2403410016",
+        "landing_sha256": "2f132455c9e05d4b53b896a7db71a753dfe54f714d93085f6dcb7287a31e48de",
+        "author": "Guwashi999",
+        "author_profile": "https://www.flickr.com/people/guwashi999/",
+        "original_url": "https://farm3.staticflickr.com/2137/2403410016_922c878c6c_o.jpg"
+      },
+      "author": "Guwashi999",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_0e09767b7dab9237",
+      "image_id": "0e09767b7dab9237",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_screen_ambiguous",
+      "source_category": "negative_screen",
+      "label_mid": "/m/01c648",
+      "source_id": "oi_0e09767b7dab9237",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/butterflysha/",
+      "image": "negatives/images/0e09767b7dab9237.jpg",
+      "image_sha256": "983ad2800f0cd327c30d9b241e6a6b9319a5f42dcffc51ded44e4e6bd12706ad",
+      "object_mask": "negatives/object_masks/0e09767b7dab9237.png",
+      "object_mask_sha256": "7d5cf1d56a4af69d57bbe2c5cbc674c95abd05d96df5ae35298c0c66e0d426dd",
+      "width": 1024,
+      "height": 766,
+      "mask_mean_gray": 88.6,
+      "source_masks": [
+        {
+          "path": "0e09767b7dab9237_m01c648_f27d5a79.png",
+          "sha256": "7e7f992c7651548914e118a40657e44c3218c30f2cf5f94acbbdf644ff428c88"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-0.zip",
+      "mask_zip_sha256": "12681fae2608032d3b9c09d3beb1ee35de21706db125ab4784baa22677817de3",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/butterflysha/59504871",
+        "landing_sha256": "6b7d14ce6930073d6824d21fd62fb20623782f3a38d4f5f38d829460bbafc65e",
+        "author": "fly",
+        "author_profile": "https://www.flickr.com/people/butterflysha/",
+        "original_url": "https://farm8.staticflickr.com/26/59504871_e9573f9cda_o.jpg"
+      },
+      "author": "fly",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_eebecaf5f2eca0c3",
+      "image_id": "eebecaf5f2eca0c3",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_eebecaf5f2eca0c3",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/65417595@N06/",
+      "image": "negatives/images/eebecaf5f2eca0c3.jpg",
+      "image_sha256": "2967dd0301c02126d38af771c4af82a464e215fc8fc5c303bee9831b7ed1e45f",
+      "object_mask": "negatives/object_masks/eebecaf5f2eca0c3.png",
+      "object_mask_sha256": "05efa5ca033c84a0e5ed5c485a83636d4942e1f59c9adc5ca69b15b8f415f4ba",
+      "width": 1024,
+      "height": 681,
+      "mask_mean_gray": 197.9,
+      "source_masks": [
+        {
+          "path": "eebecaf5f2eca0c3_m0bt_c3_4535435a.png",
+          "sha256": "870fb133cd56f8d8aaf6e7c0cc37f8691404241372dc79a8b82b23ffa12c5799"
+        },
+        {
+          "path": "eebecaf5f2eca0c3_m0bt_c3_0ae3825f.png",
+          "sha256": "9e68a828a18d0a3edf7ccf7b816060c43bd425624d585b5a03e356eb13ace949"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-e.zip",
+      "mask_zip_sha256": "a16b2818fab76950b4f222c342c88bbf95d5fd3d02ea4663c4521462c33ce30d",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/65417595@N06/14300972099",
+        "landing_sha256": "626aa1bd0a873063896e9f1a78dcfacd526f259d0397ca3194ccae5e3e079af6",
+        "author": "Javier Mendia García",
+        "author_profile": "https://www.flickr.com/people/65417595@N06/",
+        "original_url": "https://farm4.staticflickr.com/3913/14300972099_3b7facdebc_o.jpg"
+      },
+      "author": "Javier Mendia García",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_caec78807407ad5f",
+      "image_id": "caec78807407ad5f",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_caec78807407ad5f",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/36302473@N03/",
+      "image": "negatives/images/caec78807407ad5f.jpg",
+      "image_sha256": "cab66ccdfc8ce65b8d672f8516795ff2cd94461825cce2386f6af7cdf6bd1b00",
+      "object_mask": "negatives/object_masks/caec78807407ad5f.png",
+      "object_mask_sha256": "c5ba21064f6c12be3942d199e4d142d49d71d96b00f4793598c46ab3f1c13ffc",
+      "width": 1024,
+      "height": 620,
+      "mask_mean_gray": 219.5,
+      "source_masks": [
+        {
+          "path": "caec78807407ad5f_m0bt_c3_6b77a6a0.png",
+          "sha256": "5b546c35eb77af30d73a8b9c04afbc063ef0fe616959f80f1e0d77bf851a27c8"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-c.zip",
+      "mask_zip_sha256": "039d03912245fb08dd5305db62db966b9255946cd3a30394ebae4bc01094a75e",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/36302473@N03/8114996604",
+        "landing_sha256": "d824ae8fe1de403cafebaae7fd4b66357977af499b474e5cd0ddf37601790bb0",
+        "author": "Ching",
+        "author_profile": "https://www.flickr.com/people/36302473@N03/",
+        "original_url": "https://c8.staticflickr.com/9/8053/8114996604_f99d6f6b90_o.jpg"
+      },
+      "author": "Ching",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_0dbd358b804cdc0d",
+      "image_id": "0dbd358b804cdc0d",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_0dbd358b804cdc0d",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/sfupamr/",
+      "image": "negatives/images/0dbd358b804cdc0d.jpg",
+      "image_sha256": "a2cb038e474b2d8ae21dd8a1bfcb0be64ee84637ae95d09943cafea26d79f8fb",
+      "object_mask": "negatives/object_masks/0dbd358b804cdc0d.png",
+      "object_mask_sha256": "0210fa167cffbc36c6e5ff0f078a7066856834fbf4c8b1026fcb25271ac4582f",
+      "width": 1024,
+      "height": 685,
+      "mask_mean_gray": 96.8,
+      "source_masks": [
+        {
+          "path": "0dbd358b804cdc0d_m0bt_c3_d04ef753.png",
+          "sha256": "bdbb4fbca56115d7a9d4f387dfc8e9233d3293df97a9d29f85c5b9540d0f3f9b"
+        },
+        {
+          "path": "0dbd358b804cdc0d_m0bt_c3_300f33b2.png",
+          "sha256": "43922b4333fee54ea7a092eb102d354e2072bd024f4877e06d3c584f1168bebd"
+        },
+        {
+          "path": "0dbd358b804cdc0d_m0bt_c3_df8ebd1e.png",
+          "sha256": "baa455cf4a89c3c967e6dea04357691d347e874654b531bd644f441a90725f92"
+        },
+        {
+          "path": "0dbd358b804cdc0d_m0bt_c3_2ba42f95.png",
+          "sha256": "32786829ec32af0c98be03b51bfc99c6a0ae002c22d948dfb428555e733bff31"
+        },
+        {
+          "path": "0dbd358b804cdc0d_m0bt_c3_6d3c0a2b.png",
+          "sha256": "ffd1a69f829ff926a9f5f8f920b078f51e2a8a4f6a4003e5d6c866c05f7b2385"
+        },
+        {
+          "path": "0dbd358b804cdc0d_m0bt_c3_662f4c51.png",
+          "sha256": "0da759e04fc9156aff22bcb565469803f57e84ce60a9011b6399988b6e593094"
+        },
+        {
+          "path": "0dbd358b804cdc0d_m0bt_c3_56911f88.png",
+          "sha256": "5e372864233fb945765e5a4793f9b6d7355868f57118f9467c05ae56473e92d4"
+        },
+        {
+          "path": "0dbd358b804cdc0d_m0bt_c3_7cd28f23.png",
+          "sha256": "081887909311ea01faca5c33a6008b16a9850e7692f27f1218908731a301b978"
+        },
+        {
+          "path": "0dbd358b804cdc0d_m0bt_c3_adc75325.png",
+          "sha256": "349dbdd2cd7baa98a02ab531cb8fca7b9f5813f0299a3b91c903b7e6703f5536"
+        },
+        {
+          "path": "0dbd358b804cdc0d_m0bt_c3_8ea8d545.png",
+          "sha256": "866a432df66ceb6f2a600bd825802e82001410d15405c84c58c57c511932d48f"
+        },
+        {
+          "path": "0dbd358b804cdc0d_m0bt_c3_9d827312.png",
+          "sha256": "0d152ab38b7bc2d80cdd3be069c90e3421781509cf1edbb1c931b9bd2a3f535d"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-0.zip",
+      "mask_zip_sha256": "12681fae2608032d3b9c09d3beb1ee35de21706db125ab4784baa22677817de3",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/sfupamr/4885058675",
+        "landing_sha256": "a5c6dd0d8435e88c82976036fac4966ddbedf85217466360a38da9d2a8b52ef5",
+        "author": "Simon Fraser University -  University Communications",
+        "author_profile": "https://www.flickr.com/people/sfupamr/",
+        "original_url": "https://c6.staticflickr.com/5/4101/4885058675_8bd0b42a5a_o.jpg"
+      },
+      "author": "Simon Fraser University -  University Communications",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_ba3f8efc509e7787",
+      "image_id": "ba3f8efc509e7787",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_ba3f8efc509e7787",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/rbh/",
+      "image": "negatives/images/ba3f8efc509e7787.jpg",
+      "image_sha256": "085d9f859256bc4d285a0dc9ff0e5a7300205fb04216eb0fe1bf532c0f66cb5a",
+      "object_mask": "negatives/object_masks/ba3f8efc509e7787.png",
+      "object_mask_sha256": "040a64227d79b48a321811590f5ab46c680d774a6b7cc660f05f1314576a6339",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 174.2,
+      "source_masks": [
+        {
+          "path": "ba3f8efc509e7787_m0bt_c3_23d55c23.png",
+          "sha256": "fa86524935335d2d7815c470d7c6b5354c6a676890b559f050b7d7743c6e3c78"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-b.zip",
+      "mask_zip_sha256": "1736e6f6c305e0395c374fe694e6a02fd808030c10e6a49f675d4dc41ab2c8d0",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/rbh/9644196017",
+        "landing_sha256": "9e9de4ddfe0d662fc064741e354c1d51a1b817a1879ff2f33375b1837a50c135",
+        "author": "RichardBH",
+        "author_profile": "https://www.flickr.com/people/rbh/",
+        "original_url": "https://farm8.staticflickr.com/5504/9644196017_86cd56ef57_o.jpg"
+      },
+      "author": "RichardBH",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_e8cb0ea3697ea480",
+      "image_id": "e8cb0ea3697ea480",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_e8cb0ea3697ea480",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/martinamor/",
+      "image": "negatives/images/e8cb0ea3697ea480.jpg",
+      "image_sha256": "e78ca1d95075bdfaf4942d25688930721ff2debce38253da222d722596aa2a53",
+      "object_mask": "negatives/object_masks/e8cb0ea3697ea480.png",
+      "object_mask_sha256": "26e8eea4746771e0bfb923ebd1e1a1429cc44d95629405faeabc09da11aba764",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 160.7,
+      "source_masks": [
+        {
+          "path": "e8cb0ea3697ea480_m0bt_c3_0594a02a.png",
+          "sha256": "abf0cb7f9f55a666a9130de77247d25cd0815673f6cef80367665afe9d9dd876"
+        },
+        {
+          "path": "e8cb0ea3697ea480_m0bt_c3_5639bbb9.png",
+          "sha256": "c3670bdc1db8b8811c924a2d71aeee6c652ac1e2f54a003810148b3b068ab771"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-e.zip",
+      "mask_zip_sha256": "a16b2818fab76950b4f222c342c88bbf95d5fd3d02ea4663c4521462c33ce30d",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/martinamor/496217200",
+        "landing_sha256": "fa91a7b4dc1574f8558dd776b248e3c2c026976a4b81ac30f90fea8d10694c24",
+        "author": "Nicolai Bangsgaard",
+        "author_profile": "https://www.flickr.com/people/martinamor/",
+        "original_url": "https://farm1.staticflickr.com/229/496217200_8820a8b7f8_o.jpg"
+      },
+      "author": "Nicolai Bangsgaard",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_6e9dcdbee43b0346",
+      "image_id": "6e9dcdbee43b0346",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_6e9dcdbee43b0346",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/31403074@N00/",
+      "image": "negatives/images/6e9dcdbee43b0346.jpg",
+      "image_sha256": "4b4611b4db740d37877b62c2dd9e641b5c04375b962f05fdf03f2ed6c5865367",
+      "object_mask": "negatives/object_masks/6e9dcdbee43b0346.png",
+      "object_mask_sha256": "c8dd8387252926281c862c829dcfc55825cd762822821dea1f3939d3f170ccbb",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 125.9,
+      "source_masks": [
+        {
+          "path": "6e9dcdbee43b0346_m0bt_c3_df3ab519.png",
+          "sha256": "cbfca32e1b2d1ad3eae45d63d56e411f525709e95d74fd36fbdd372a6c4dcb68"
+        },
+        {
+          "path": "6e9dcdbee43b0346_m0bt_c3_bc02fe1c.png",
+          "sha256": "9c1793c3d831548a4c41b9ef7e8c97539746878c766000d8281c662c82a5fca4"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-6.zip",
+      "mask_zip_sha256": "6f67ab924b5e3dc66f35d7e4d3819ce3066d0f821880821d64e2b6b72402a825",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/31403074@N00/3515753460",
+        "landing_sha256": "a7aecf2a1b888ddbc32ec27f7c10c03ef923afc33e1c1a4b5eb43f45eb6b1550",
+        "author": "{| h.e.a.t.h.e.r |}",
+        "author_profile": "https://www.flickr.com/people/31403074@N00/",
+        "original_url": "https://farm7.staticflickr.com/3608/3515753460_dc017742db_o.jpg"
+      },
+      "author": "{| h.e.a.t.h.e.r |}",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_1b5a2df8bba6d498",
+      "image_id": "1b5a2df8bba6d498",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_1b5a2df8bba6d498",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/egaroa/",
+      "image": "negatives/images/1b5a2df8bba6d498.jpg",
+      "image_sha256": "64334f02eb25211787fa465874c4dfbacb8227cb70b3abe0eff7fb29e29edb71",
+      "object_mask": "negatives/object_masks/1b5a2df8bba6d498.png",
+      "object_mask_sha256": "ccc3f4855429cfd7406ad88956b1a52c268902e7c354534a1bd129c30b51aa9b",
+      "width": 1024,
+      "height": 683,
+      "mask_mean_gray": 80.6,
+      "source_masks": [
+        {
+          "path": "1b5a2df8bba6d498_m0bt_c3_df08b7f8.png",
+          "sha256": "81386fb46e96dd3099ee91a7c720ee1211d9c44ea05ced42d0e2cae850dd2fdb"
+        },
+        {
+          "path": "1b5a2df8bba6d498_m0bt_c3_1dc6dbb4.png",
+          "sha256": "cccc237bb3ef931037c12819e253a0d529b654b9be4e3e2c7c16f7807c1a6bea"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-1.zip",
+      "mask_zip_sha256": "effbb15384e96789b54cf1da4ef58af66f1fa88b4b7517ffea9c395a58687993",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/egaroa/8294714907/",
+        "landing_sha256": "4086d7bc34bf0de0e42279f364169e641e583b7ee6539b5630a7df13c991e3aa",
+        "author": "Garoa",
+        "author_profile": "https://www.flickr.com/people/egaroa/",
+        "original_url": "https://c1.staticflickr.com/9/8071/8294714907_d39f621741_o.jpg"
+      },
+      "author": "Garoa",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_82e02465a9c48fd0",
+      "image_id": "82e02465a9c48fd0",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_82e02465a9c48fd0",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/arndog/",
+      "image": "negatives/images/82e02465a9c48fd0.jpg",
+      "image_sha256": "5fab8cd93c0ea8516fe3ce58eaee8202071bc8428420c18e3a0baa1ccfad6130",
+      "object_mask": "negatives/object_masks/82e02465a9c48fd0.png",
+      "object_mask_sha256": "43ac1c269b4e3e38f1e1a9dd7af6b8b2c27f971ce0fd6d8a71d0a981ee5c4187",
+      "width": 1024,
+      "height": 683,
+      "mask_mean_gray": 193.5,
+      "source_masks": [
+        {
+          "path": "82e02465a9c48fd0_m0bt_c3_299ef6a4.png",
+          "sha256": "2e195b91acb53218928a15d856efde53022fa005772c3702aa6861406e021aa8"
+        },
+        {
+          "path": "82e02465a9c48fd0_m0bt_c3_a6b8a997.png",
+          "sha256": "2bd99d6d184d4eeb3d7b1a715d9fbccea1be9bdaf09a1896a385212bce8fb45f"
+        },
+        {
+          "path": "82e02465a9c48fd0_m0bt_c3_2313a2ee.png",
+          "sha256": "57b3e7d3aba0ca23321919d1641db2c6b15d4d957ec014ebb67670d1c07b7368"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-8.zip",
+      "mask_zip_sha256": "7b305513e6902822ddba0ee74598f2b3bd750f443e8d3f4173cb58f0d7d7caa4",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/arndog/4091665697",
+        "landing_sha256": "7e5a247856bf0374c6daf1e61076f7477264f5e191c3f58537b9ca5f1d01f252",
+        "author": "Arnold Gatilao",
+        "author_profile": "https://www.flickr.com/people/arndog/",
+        "original_url": "https://farm1.staticflickr.com/2619/4091665697_9a1b3ef0c3_o.jpg"
+      },
+      "author": "Arnold Gatilao",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_55d391da105421e9",
+      "image_id": "55d391da105421e9",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_55d391da105421e9",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/mkwilliams/",
+      "image": "negatives/images/55d391da105421e9.jpg",
+      "image_sha256": "6be65fef9f083d5040e2c6a84f330feef2d33c124d0ab76444c29cb5c902f9b8",
+      "object_mask": "negatives/object_masks/55d391da105421e9.png",
+      "object_mask_sha256": "0772ad4d05a54794bdda05c8e74e1c47e114200024a7bb896a28fcabeabe08ae",
+      "width": 1024,
+      "height": 683,
+      "mask_mean_gray": 161.5,
+      "source_masks": [
+        {
+          "path": "55d391da105421e9_m0bt_c3_edad1290.png",
+          "sha256": "ff563504414dcb1844cf0a88b5cc0ce23ddb9cfc147bbb0386e9cd89862c1861"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-5.zip",
+      "mask_zip_sha256": "975f9947f3c885dac989343abaabc54b3a20a5c62bad0b73cafea4d5613a9a53",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/mkwilliams/7172659369",
+        "landing_sha256": "9090b2067c6b8d71c3289ffe2f65411f988353b20ed5024ba0bb1b212e5d9f31",
+        "author": "A Continuous Lean",
+        "author_profile": "https://www.flickr.com/people/mkwilliams/",
+        "original_url": "https://c2.staticflickr.com/9/8014/7172659369_5df1ef69d9_o.jpg"
+      },
+      "author": "A Continuous Lean",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_eac4dfdf82776151",
+      "image_id": "eac4dfdf82776151",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_eac4dfdf82776151",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/tomyto/",
+      "image": "negatives/images/eac4dfdf82776151.jpg",
+      "image_sha256": "1f333dd6379c021e29fbac2a96d59264239b064ad3067c2346414f76627d531e",
+      "object_mask": "negatives/object_masks/eac4dfdf82776151.png",
+      "object_mask_sha256": "53ffe24260cf43f4720f986095bc1e6b1e5aa9ed95f5849220f6fe10ef6d8846",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 145.7,
+      "source_masks": [
+        {
+          "path": "eac4dfdf82776151_m0bt_c3_70f3b17f.png",
+          "sha256": "698243517b62d9a9355cdb42eebe14e67d6e4592568aa9445ec8d9fcc9810881"
+        },
+        {
+          "path": "eac4dfdf82776151_m0bt_c3_7e3bc227.png",
+          "sha256": "78166d67cb5fa90750da20d98217ad41e44fc3441ba6541d7657e460a9de29a9"
+        },
+        {
+          "path": "eac4dfdf82776151_m0bt_c3_5e419899.png",
+          "sha256": "7d2ffff2531f9a9921e93837915dec13fecbd865ad1e663c5e4233862105b400"
+        },
+        {
+          "path": "eac4dfdf82776151_m0bt_c3_908c4e88.png",
+          "sha256": "cabc859cfb61288060c80256ea39ef621ccc182aff17b097820afafaadf3320b"
+        },
+        {
+          "path": "eac4dfdf82776151_m0bt_c3_53ae2b8e.png",
+          "sha256": "a70202cbe163755782488f44cb0ef3c4f21f3764c5652b8b768e7f61d8228206"
+        },
+        {
+          "path": "eac4dfdf82776151_m0bt_c3_f0fdcec7.png",
+          "sha256": "99f2526010808b2ffbed78e32a841c907d1cc81d298aa9593c6ee4301df54789"
+        },
+        {
+          "path": "eac4dfdf82776151_m0bt_c3_70deef86.png",
+          "sha256": "bf455470392f1981a33d6e0a0f1e9b8dbbdeb0f55ada39b11dfb30c7f18032d0"
+        },
+        {
+          "path": "eac4dfdf82776151_m0bt_c3_5429f1fe.png",
+          "sha256": "b18a8401bf4076abedc859c57e4ae2710ea5458d62f01ad1ede292d3f5b3e5a1"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-e.zip",
+      "mask_zip_sha256": "a16b2818fab76950b4f222c342c88bbf95d5fd3d02ea4663c4521462c33ce30d",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/tomyto/2933025116",
+        "landing_sha256": "5a516881316ba6f04e3f091e49a9d6a36328bd340898276250ea1ddbd05efd4b",
+        "author": "Guillermo Tomoyose",
+        "author_profile": "https://www.flickr.com/people/tomyto/",
+        "original_url": "https://farm2.staticflickr.com/3251/2933025116_410909debc_o.jpg"
+      },
+      "author": "Guillermo Tomoyose",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_ba965d3fd74e1e61",
+      "image_id": "ba965d3fd74e1e61",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_ba965d3fd74e1e61",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/7855449@N02/",
+      "image": "negatives/images/ba965d3fd74e1e61.jpg",
+      "image_sha256": "5afdd766162f3e32ff96cc14dc74423f6633fbe5d8103af3f8099aac161767b7",
+      "object_mask": "negatives/object_masks/ba965d3fd74e1e61.png",
+      "object_mask_sha256": "a1f2a707b35cea07ddeb23a91aa423a936787aa15a05fc1b5cc0cce42fb40499",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 180.2,
+      "source_masks": [
+        {
+          "path": "ba965d3fd74e1e61_m0bt_c3_0d071e03.png",
+          "sha256": "4ea14105bc7cd2ab2ba68b7a7c7123680f54a380afec7a4d811024179a40974f"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-b.zip",
+      "mask_zip_sha256": "1736e6f6c305e0395c374fe694e6a02fd808030c10e6a49f675d4dc41ab2c8d0",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/7855449@N02/4739695490",
+        "landing_sha256": "20238667878feffe5ed1a2dd052a065eb96f0ab1c24b6bb7e5e49107b21aa6d7",
+        "author": "David Armano",
+        "author_profile": "https://www.flickr.com/people/7855449@N02/",
+        "original_url": "https://farm2.staticflickr.com/4076/4739695490_0f18dcc8f5_o.jpg"
+      },
+      "author": "David Armano",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_28f45b12ee25ae19",
+      "image_id": "28f45b12ee25ae19",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_28f45b12ee25ae19",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/bryanalexander/",
+      "image": "negatives/images/28f45b12ee25ae19.jpg",
+      "image_sha256": "4ba9dd396c2e22dd2a45e4d70c1f2a73a919089faf713517c716084c854c55b1",
+      "object_mask": "negatives/object_masks/28f45b12ee25ae19.png",
+      "object_mask_sha256": "f173eaaa6531f574bdaf2be357ffba6d84fe94eb7a147748f187c548182834af",
+      "width": 1024,
+      "height": 896,
+      "mask_mean_gray": 106.7,
+      "source_masks": [
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_257a2483.png",
+          "sha256": "45242cb822aa3d95f204b6cbb37f1ea5954a66617fb1cf2cbb1a3dc78ed545a9"
+        },
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_780fa2f7.png",
+          "sha256": "59bba08f0223cd98e230537b344961d59b01ec73269aa03c1f7b1d3fe600abe7"
+        },
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_c2a225b6.png",
+          "sha256": "379b33048cf32ee9319a4f27158f8fd71d2879844f437ba8dfa4e4af5958cac4"
+        },
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_df9f127f.png",
+          "sha256": "23becd76d01b1ba51ec938a900aafb816cb1135ac49c4eb62db7a43eddd23bc3"
+        },
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_371173b3.png",
+          "sha256": "39cbb9199dabf5ad661029ccc810b678c04926bacc33e2191a0f6903b630c535"
+        },
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_de2d7b0f.png",
+          "sha256": "8271328d5743e8b2fc751f320d59d2637d3df3527f52e321d326b6e6c286ebd6"
+        },
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_8ca56e5f.png",
+          "sha256": "ddad3fbface4b49267df827fafa29ea1f1dc0f78afb9ee87075771200e979ff7"
+        },
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_e27beb6c.png",
+          "sha256": "fcc4b74a3eb169c1f519d88da9e8715a360b878830bb1cf68c0ea08adf9947c1"
+        },
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_91ec534c.png",
+          "sha256": "f0a998465a76836a6af2ff1bce1b39586d8346c5543223d630bf0b8e83754571"
+        },
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_aa34185a.png",
+          "sha256": "ee624c30f7746e987611bef9575dcf5b6f1c1b43d72cfde19376bcfc38fa6566"
+        },
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_abca2ea3.png",
+          "sha256": "8a67b545ba806604651b4fdb1f417508e6fa73c30d7ffa48f93877acbe87b7e6"
+        },
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_6db8a581.png",
+          "sha256": "1c4b14742c8def89f3beb97c2cf8598365e6e608413151fe6bc6e160986ee3ac"
+        },
+        {
+          "path": "28f45b12ee25ae19_m0bt_c3_ef8db496.png",
+          "sha256": "37ac2fbf650ae0e028ce0d540fce133413f2c4d8a04c6ecd85074a92e14cb584"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-2.zip",
+      "mask_zip_sha256": "730da4cb4dc489520c3b01183c2357cca27cc71f72d7912de55b160c76fcce28",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/bryanalexander/2158223442",
+        "landing_sha256": "2e8e3343f4d248482d6c5a567fee8036192e5829f3fed40fa3ec2def1fe38560",
+        "author": "Bryan Alexander",
+        "author_profile": "https://www.flickr.com/people/bryanalexander/",
+        "original_url": "https://c2.staticflickr.com/3/2387/2158223442_4f504dde16_o.jpg"
+      },
+      "author": "Bryan Alexander",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_ad8a7dccd533e84e",
+      "image_id": "ad8a7dccd533e84e",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_ad8a7dccd533e84e",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/usaghumphreys/",
+      "image": "negatives/images/ad8a7dccd533e84e.jpg",
+      "image_sha256": "1c34056cc21030500e9b83f704345c5c244eb80f87e03ba8bc47cb0a81af755c",
+      "object_mask": "negatives/object_masks/ad8a7dccd533e84e.png",
+      "object_mask_sha256": "749d92dcb599e20fdc59e6c49d6a4358e458350c8325df8d60c89f414c676374",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 121.9,
+      "source_masks": [
+        {
+          "path": "ad8a7dccd533e84e_m0bt_c3_87081d1a.png",
+          "sha256": "5b2df6db1c27ff7286dd419c1f3c5f7365ead9d109c88811edd570b4b2a8c2f0"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-a.zip",
+      "mask_zip_sha256": "36517587858273e4abfac6338ddf86a25a8d84386ef7c44af587cfc8bf786cfd",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/usaghumphreys/16996807614",
+        "landing_sha256": "0e90a3f43d55a9cccc599a526e46bff098f1965ee9740fb5d61a46e82f9fdb1b",
+        "author": "USAG- Humphreys",
+        "author_profile": "https://www.flickr.com/people/usaghumphreys/",
+        "original_url": "https://c7.staticflickr.com/8/7731/16996807614_a63e529f4d_o.jpg"
+      },
+      "author": "USAG- Humphreys",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_3a29f0b33894d4a6",
+      "image_id": "3a29f0b33894d4a6",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "source_category": "negative_book",
+      "label_mid": "/m/0bt_c3",
+      "source_id": "oi_3a29f0b33894d4a6",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/cofrin_library/",
+      "image": "negatives/images/3a29f0b33894d4a6.jpg",
+      "image_sha256": "65b3ef6dc41d7e291b405952438192a278bca4d2d181734a93c17b740256d79b",
+      "object_mask": "negatives/object_masks/3a29f0b33894d4a6.png",
+      "object_mask_sha256": "dd9531cfe110fd501ad6d276e5d1a9bf4dce70213e0feaf933098143c2c8b464",
+      "width": 1024,
+      "height": 681,
+      "mask_mean_gray": 53.0,
+      "source_masks": [
+        {
+          "path": "3a29f0b33894d4a6_m0bt_c3_d2422806.png",
+          "sha256": "059aa38c9f883255bc0fab4957852f220867336372b5a975ad30fe474535bba4"
+        },
+        {
+          "path": "3a29f0b33894d4a6_m0bt_c3_3581e3ae.png",
+          "sha256": "3b58270387c70380361e058f130437f1456565b882c6940738e9d2e6e54cc813"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-3.zip",
+      "mask_zip_sha256": "e3238f5f5dbddf5a56e8ed80a4b6a318f8a6b81e154f0ba4a37b0d5deff0ec4a",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/cofrin_library/4093454459",
+        "landing_sha256": "d9a8f3e6ebabfc0fcfbf9056b1b3a345b80579a3add87b824050d81940752728",
+        "author": "Cofrin Library",
+        "author_profile": "https://www.flickr.com/people/cofrin_library/",
+        "original_url": "https://farm7.staticflickr.com/2519/4093454459_cf0557acac_o.jpg"
+      },
+      "author": "Cofrin Library",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_2e402ae4b2addb7e",
+      "image_id": "2e402ae4b2addb7e",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_2e402ae4b2addb7e",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/tusnelda/",
+      "image": "negatives/images/2e402ae4b2addb7e.jpg",
+      "image_sha256": "8a72450686995b17575b9a45db0ca66b44ec8bcde14b6a8b0efc9f520bdc80ca",
+      "object_mask": "negatives/object_masks/2e402ae4b2addb7e.png",
+      "object_mask_sha256": "f3b767c24dabb65e9556ddf2de889c9341ce2575e8d45aaf5e4f5924fc932dd0",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 53.5,
+      "source_masks": [
+        {
+          "path": "2e402ae4b2addb7e_m025dyy_ca88104a.png",
+          "sha256": "269c3c482ea79640349653d2ff5b577301472397a7eaf9dbb37b266998e6b749"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-2.zip",
+      "mask_zip_sha256": "730da4cb4dc489520c3b01183c2357cca27cc71f72d7912de55b160c76fcce28",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/tusnelda/3475688384",
+        "landing_sha256": "e2fc597939a5270ac4d861f6870ac8f55e0ad2784cd4f3dffa1041657ad6bafc",
+        "author": "storebukkebruse",
+        "author_profile": "https://www.flickr.com/people/tusnelda/",
+        "original_url": "https://c7.staticflickr.com/4/3372/3475688384_5c5cf01401_o.jpg"
+      },
+      "author": "storebukkebruse",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_beafcc5909c27004",
+      "image_id": "beafcc5909c27004",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_beafcc5909c27004",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/foodbankcenc/",
+      "image": "negatives/images/beafcc5909c27004.jpg",
+      "image_sha256": "fa21155ca2fee5191fe8d753b4977a977fc03bdffde9793c376d4e9fe026dfae",
+      "object_mask": "negatives/object_masks/beafcc5909c27004.png",
+      "object_mask_sha256": "37c745710012781c90f2cb4560a9024601184fb2528db9214c38ff6624752641",
+      "width": 768,
+      "height": 1024,
+      "mask_mean_gray": 121.2,
+      "source_masks": [
+        {
+          "path": "beafcc5909c27004_m025dyy_0a3c84f6.png",
+          "sha256": "d0a9280cbb4af44ab7d78a719e53a033b24290d42ed6429fa7b1450b60346e35"
+        },
+        {
+          "path": "beafcc5909c27004_m025dyy_dff37a66.png",
+          "sha256": "d37b88dab564727237dfc09fddf114027eabfdd94019ea2c5f29a8afb653269a"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-b.zip",
+      "mask_zip_sha256": "1736e6f6c305e0395c374fe694e6a02fd808030c10e6a49f675d4dc41ab2c8d0",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/foodbankcenc/16056982752",
+        "landing_sha256": "3057f94582ca5b5165a5554fbddc732cfdea54485a9e484cb0716be93aa2b3f4",
+        "author": "FoodBankCENC.org",
+        "author_profile": "https://www.flickr.com/people/foodbankcenc/",
+        "original_url": "https://farm5.staticflickr.com/7572/16056982752_45b5268e77_o.jpg"
+      },
+      "author": "FoodBankCENC.org",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_da923c37ba25ba5e",
+      "image_id": "da923c37ba25ba5e",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_da923c37ba25ba5e",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/sooperkuh/",
+      "image": "negatives/images/da923c37ba25ba5e.jpg",
+      "image_sha256": "772d2ac193acc7a3b4eff2f55416e31f2086b5a567959aca082b3569381d5038",
+      "object_mask": "negatives/object_masks/da923c37ba25ba5e.png",
+      "object_mask_sha256": "14872f606c61ca0b5c0eb842f7efee0138fbff20b9cb0787cadf48a25d2da207",
+      "width": 768,
+      "height": 1024,
+      "mask_mean_gray": 161.6,
+      "source_masks": [
+        {
+          "path": "da923c37ba25ba5e_m025dyy_7b840df3.png",
+          "sha256": "fa0f002e915722c922586f0edf111295fc1999be4220dd18063d07ffd87d3e3e"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-d.zip",
+      "mask_zip_sha256": "63c6cc4f9bfd9ff9769875176de04a7767138b0ed7751e899805d75ebc3fb645",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/sooperkuh/4323869294",
+        "landing_sha256": "dd1e63196c26654f042dce1316562387d14fce45a7c1d08d39a2b83a3ac18525",
+        "author": "Ralph Aichinger",
+        "author_profile": "https://www.flickr.com/people/sooperkuh/",
+        "original_url": "https://c7.staticflickr.com/5/4005/4323869294_3c5c2e363d_o.jpg"
+      },
+      "author": "Ralph Aichinger",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_23a4a86fcab629c5",
+      "image_id": "23a4a86fcab629c5",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_23a4a86fcab629c5",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/katya_alagich/",
+      "image": "negatives/images/23a4a86fcab629c5.jpg",
+      "image_sha256": "85a86a36704aa2fa7f266821eb9a3d7b2424a9ba91db05b944ab249f8ec07324",
+      "object_mask": "negatives/object_masks/23a4a86fcab629c5.png",
+      "object_mask_sha256": "379da3a1e73ae704b94570f6df13198c4704dd9352c06b134f04b9354c5cc244",
+      "width": 680,
+      "height": 1024,
+      "mask_mean_gray": 168.8,
+      "source_masks": [
+        {
+          "path": "23a4a86fcab629c5_m025dyy_790cb94e.png",
+          "sha256": "7d8302e21f3e614e0b8e171ada98858961b126674ffb5a40530b51bdeecc7aa8"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-2.zip",
+      "mask_zip_sha256": "730da4cb4dc489520c3b01183c2357cca27cc71f72d7912de55b160c76fcce28",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/katya_alagich/8554054535/",
+        "landing_sha256": "1234594a459a6bf115085ad6ed295a926f12a5120cfaa0812cd4a0880a4499e7",
+        "author": "Alagich Katya",
+        "author_profile": "https://www.flickr.com/people/katya_alagich/",
+        "original_url": "https://farm6.staticflickr.com/8520/8554054535_b0f89de594_o.jpg"
+      },
+      "author": "Alagich Katya",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_0c9c9ebe5c9aff0b",
+      "image_id": "0c9c9ebe5c9aff0b",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_0c9c9ebe5c9aff0b",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/maurina/",
+      "image": "negatives/images/0c9c9ebe5c9aff0b.jpg",
+      "image_sha256": "0d0a7f6d69c0474b423f760355c8d339d4d71cc149e3ff8dd47f0b2de1b3749f",
+      "object_mask": "negatives/object_masks/0c9c9ebe5c9aff0b.png",
+      "object_mask_sha256": "44add731070544e80921597811f4fdac73dab1b8022510388ed84d96505adc07",
+      "width": 1024,
+      "height": 576,
+      "mask_mean_gray": 129.8,
+      "source_masks": [
+        {
+          "path": "0c9c9ebe5c9aff0b_m025dyy_e54744a8.png",
+          "sha256": "ff5e2fe252e5b88dbac19618f54e89950992e96375190a032e09726a16833a84"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-0.zip",
+      "mask_zip_sha256": "12681fae2608032d3b9c09d3beb1ee35de21706db125ab4784baa22677817de3",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/maurina/3567256638",
+        "landing_sha256": "1fccafef83d16ad568d8351af16ea26e068de91ab5effe33a9a8bdcc8a17f34c",
+        "author": "Maurina Rara",
+        "author_profile": "https://www.flickr.com/people/maurina/",
+        "original_url": "https://c4.staticflickr.com/4/3630/3567256638_1a735809f5_o.jpg"
+      },
+      "author": "Maurina Rara",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_2bca762eac2f0975",
+      "image_id": "2bca762eac2f0975",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_2bca762eac2f0975",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/pratpr/",
+      "image": "negatives/images/2bca762eac2f0975.jpg",
+      "image_sha256": "b7b0902dc11c57da4eefb92b92e6286c26a1bafae4fd641dde240aa5d5c1ed88",
+      "object_mask": "negatives/object_masks/2bca762eac2f0975.png",
+      "object_mask_sha256": "f7f579d3ece8a5f50824b1ee83aad5e7b5180fc4ed94821e891fb43181a6f040",
+      "width": 719,
+      "height": 1024,
+      "mask_mean_gray": 83.2,
+      "source_masks": [
+        {
+          "path": "2bca762eac2f0975_m025dyy_41906b9e.png",
+          "sha256": "198fe8b37b55f5d51aaf44c2d06ae4509ae6850880886833cb6f08e14acfc562"
+        },
+        {
+          "path": "2bca762eac2f0975_m025dyy_dd606a11.png",
+          "sha256": "3cb108cdb46b6fae79e153e38e34f61c85e65e6029b7bfe24af9aa9790a76b08"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-2.zip",
+      "mask_zip_sha256": "730da4cb4dc489520c3b01183c2357cca27cc71f72d7912de55b160c76fcce28",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/pratpr/10184467014",
+        "landing_sha256": "db8bda097fb277cc24e496d0051991b6c44cfd9ae479ef087d2f5deea481ee66",
+        "author": "Prat PR",
+        "author_profile": "https://www.flickr.com/people/pratpr/",
+        "original_url": "https://farm6.staticflickr.com/8394/10184467014_fc0625c9c2_o.jpg"
+      },
+      "author": "Prat PR",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_2a3ab4239291c1f8",
+      "image_id": "2a3ab4239291c1f8",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_2a3ab4239291c1f8",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/ilove9and23/",
+      "image": "negatives/images/2a3ab4239291c1f8.jpg",
+      "image_sha256": "29646664dc923ee26e2dda8d67e0dabc22d21e403ba0ca299a839070ce800e12",
+      "object_mask": "negatives/object_masks/2a3ab4239291c1f8.png",
+      "object_mask_sha256": "5d4d15d0e05b924e8e187f6205eee176b4cf6e30b504f5823224a44187fa06fb",
+      "width": 1024,
+      "height": 1024,
+      "mask_mean_gray": 91.5,
+      "source_masks": [
+        {
+          "path": "2a3ab4239291c1f8_m025dyy_9468fd50.png",
+          "sha256": "96c8553c5ee6d6b431fd40b7490d834052ec6e0a09ec95cb63943954d44c48d0"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-2.zip",
+      "mask_zip_sha256": "730da4cb4dc489520c3b01183c2357cca27cc71f72d7912de55b160c76fcce28",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/ilove9and23/17219106038",
+        "landing_sha256": "bcf41f2b89a32ec968cbbe49f7c7f860b70e40a1b1822455477872199630fcc2",
+        "author": "Debbie Tingzon",
+        "author_profile": "https://www.flickr.com/people/ilove9and23/",
+        "original_url": "https://c1.staticflickr.com/8/7712/17219106038_0f7954bf4d_o.jpg"
+      },
+      "author": "Debbie Tingzon",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_ea37bb8ce97f36d2",
+      "image_id": "ea37bb8ce97f36d2",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_ea37bb8ce97f36d2",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/waltsworkshop/",
+      "image": "negatives/images/ea37bb8ce97f36d2.jpg",
+      "image_sha256": "180937db194bc36c9ea5a4eb4f6052b773ae6d23ddafd36d4af5ac0e1b55c1a3",
+      "object_mask": "negatives/object_masks/ea37bb8ce97f36d2.png",
+      "object_mask_sha256": "8d214ac6c918c974a18d50485e491bb89fcc40a1670daef5775a68a34d1f4ea9",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 127.5,
+      "source_masks": [
+        {
+          "path": "ea37bb8ce97f36d2_m025dyy_9ee8b2a7.png",
+          "sha256": "daf996aa17c9d86a8846ac662f36050cd5ca2b346e9b50b7b16b21fd05b55ab4"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-e.zip",
+      "mask_zip_sha256": "a16b2818fab76950b4f222c342c88bbf95d5fd3d02ea4663c4521462c33ce30d",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/waltsworkshop/3330828699",
+        "landing_sha256": "33101d0c4dcbf283a9d1e0e6b988a3adc10ec2bbe2aded35160cf59033fb214c",
+        "author": "Walter Riccobene",
+        "author_profile": "https://www.flickr.com/people/waltsworkshop/",
+        "original_url": "https://farm3.staticflickr.com/3601/3330828699_80d6df4c33_o.jpg"
+      },
+      "author": "Walter Riccobene",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_df6dd70f7cc1aee6",
+      "image_id": "df6dd70f7cc1aee6",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_df6dd70f7cc1aee6",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/joebeone/",
+      "image": "negatives/images/df6dd70f7cc1aee6.jpg",
+      "image_sha256": "f61fe6b12722d4b1f058cef634fa2fdba8413fa6c482f861703e22b3dfddf5d0",
+      "object_mask": "negatives/object_masks/df6dd70f7cc1aee6.png",
+      "object_mask_sha256": "e2a6b6607cc8c931279d9db443c239b1d22d278e667ff780dffa31a5e9d611fa",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 93.4,
+      "source_masks": [
+        {
+          "path": "df6dd70f7cc1aee6_m025dyy_d1006bea.png",
+          "sha256": "3ed886c456cf66b59691964947f364f9c2c85397dfdbf91e4ac408ac20b3a100"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-d.zip",
+      "mask_zip_sha256": "63c6cc4f9bfd9ff9769875176de04a7767138b0ed7751e899805d75ebc3fb645",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/joebeone/397100231",
+        "landing_sha256": "797a60d16a696aea1b6fa072a54c82a5d2dd5b3ee562617a53f1075039ba1672",
+        "author": "Joe Hall",
+        "author_profile": "https://www.flickr.com/people/joebeone/",
+        "original_url": "https://farm7.staticflickr.com/147/397100231_3137eb49f4_o.jpg"
+      },
+      "author": "Joe Hall",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_e8788a121e93ff6b",
+      "image_id": "e8788a121e93ff6b",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_e8788a121e93ff6b",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/nikleitz2009/",
+      "image": "negatives/images/e8788a121e93ff6b.jpg",
+      "image_sha256": "c7f4d82e13b3ccb9c4d15ec59446edd98bae5887b44db1c43a90bcb18427841e",
+      "object_mask": "negatives/object_masks/e8788a121e93ff6b.png",
+      "object_mask_sha256": "12dca6ff7f9f8ed46e7fddd41fd1cc5c95dcdeba1648bd4df403c6fe61369ceb",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 81.1,
+      "source_masks": [
+        {
+          "path": "e8788a121e93ff6b_m025dyy_d9526cb0.png",
+          "sha256": "45743dbb84d7fd07a421302025d34ab81b6aacb3705b188ce8b33f8841d1e988"
+        },
+        {
+          "path": "e8788a121e93ff6b_m025dyy_ddfc1cbc.png",
+          "sha256": "8a12b0d267f9ea8aee8b06326abbd994eb9b5c2a0c97ad815ddfd0d5751758f4"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-e.zip",
+      "mask_zip_sha256": "a16b2818fab76950b4f222c342c88bbf95d5fd3d02ea4663c4521462c33ce30d",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/nikleitz2009/21094375971",
+        "landing_sha256": "f7ecb464fd87767b3e9d35312dd0436d7a7647cb7a53b2ec46ee1ac67b2aef2c",
+        "author": "sébastien amiet;l",
+        "author_profile": "https://www.flickr.com/people/nikleitz2009/",
+        "original_url": "https://c4.staticflickr.com/1/625/21094375971_5751f1b1dd_o.jpg"
+      },
+      "author": "sébastien amiet;l",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_4dbb7abda583bbaa",
+      "image_id": "4dbb7abda583bbaa",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_4dbb7abda583bbaa",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/jacbt/",
+      "image": "negatives/images/4dbb7abda583bbaa.jpg",
+      "image_sha256": "336d19d93409c8508d5008ae272cb475c962a5d0515af8aab48a9522ba35ffaa",
+      "object_mask": "negatives/object_masks/4dbb7abda583bbaa.png",
+      "object_mask_sha256": "4c4ec16ccbcf4b8e3198145643b13fdae64bad79d197bad33cf3b0ad820e9b57",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 129.2,
+      "source_masks": [
+        {
+          "path": "4dbb7abda583bbaa_m025dyy_ddfe8ee6.png",
+          "sha256": "e24e411b4eba0074e9b6600a3d86eeb68dcf9f11d73eca9f4dcd5d6930091039"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-4.zip",
+      "mask_zip_sha256": "1fb8b193c272fbdf967a4462853ae1cade3bb22499459ed0151a8a8eeffcc94c",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/jacbt/514439761",
+        "landing_sha256": "f0e322bca1ef6ee705183d7f07fd646b8b3ac8a9eabb95875745cd3d47512005",
+        "author": "gemteck1",
+        "author_profile": "https://www.flickr.com/people/jacbt/",
+        "original_url": "https://c3.staticflickr.com/1/228/514439761_6e99692b2b_o.jpg"
+      },
+      "author": "gemteck1",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_3244bcda9de87cdf",
+      "image_id": "3244bcda9de87cdf",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_3244bcda9de87cdf",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/29033839@N02/",
+      "image": "negatives/images/3244bcda9de87cdf.jpg",
+      "image_sha256": "56d81d72c9af7b58e8c9c1e7bd8f969b5ac52e56196f2d7141b62d3fdd912c20",
+      "object_mask": "negatives/object_masks/3244bcda9de87cdf.png",
+      "object_mask_sha256": "1f8e4e1ee6b70cace47b692f1bff05f1e4d5b5395c00bd7e53cc43b8deeb356f",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 105.1,
+      "source_masks": [
+        {
+          "path": "3244bcda9de87cdf_m025dyy_a66a24fa.png",
+          "sha256": "32236a66e53c038b4df4c41497e321ed6abc8595610628f6ba6213e89c2452d3"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-3.zip",
+      "mask_zip_sha256": "e3238f5f5dbddf5a56e8ed80a4b6a318f8a6b81e154f0ba4a37b0d5deff0ec4a",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/29033839@N02/14696310690",
+        "landing_sha256": "de51ce1233252d8553ed5a67f8abedafcc204ad5c71312a9e1f0cbe693e2f7c5",
+        "author": "Tim Holt",
+        "author_profile": "https://www.flickr.com/people/29033839@N02/",
+        "original_url": "https://c8.staticflickr.com/4/3850/14696310690_876b9d319a_o.jpg"
+      },
+      "author": "Tim Holt",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_c3335fdccbcfb26e",
+      "image_id": "c3335fdccbcfb26e",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_c3335fdccbcfb26e",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/stevensnodgrass/",
+      "image": "negatives/images/c3335fdccbcfb26e.jpg",
+      "image_sha256": "4d3b0ea902acd99b5a8c986e9f9c7ee7d36080dbeb05199a39f124b5d8a4774c",
+      "object_mask": "negatives/object_masks/c3335fdccbcfb26e.png",
+      "object_mask_sha256": "53bca5d9abec1687f06fbd0ab61483fe6302564636a8c9b3e7ec8a8b632ac6c3",
+      "width": 1024,
+      "height": 679,
+      "mask_mean_gray": 106.0,
+      "source_masks": [
+        {
+          "path": "c3335fdccbcfb26e_m025dyy_9d4bb2f5.png",
+          "sha256": "4443c048644bca80e9521e25d3f73a1c86fd08516e0242e3d097fc37f5469605"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-c.zip",
+      "mask_zip_sha256": "039d03912245fb08dd5305db62db966b9255946cd3a30394ebae4bc01094a75e",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/stevensnodgrass/15074846260",
+        "landing_sha256": "50b9bf0012ee15d365fb3bbcf885c23ef262677d26a6f99adcc84af799c672a9",
+        "author": "Steve Snodgrass",
+        "author_profile": "https://www.flickr.com/people/stevensnodgrass/",
+        "original_url": "https://c7.staticflickr.com/6/5555/15074846260_f697d69cb3_o.jpg"
+      },
+      "author": "Steve Snodgrass",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_b1d714080c40f4d6",
+      "image_id": "b1d714080c40f4d6",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "source_category": "negative_box",
+      "label_mid": "/m/025dyy",
+      "source_id": "oi_b1d714080c40f4d6",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/leomei/",
+      "image": "negatives/images/b1d714080c40f4d6.jpg",
+      "image_sha256": "93e3b491d3d1f7d081162fcf090bf9640b35a171adb3fa289929143624aa201d",
+      "object_mask": "negatives/object_masks/b1d714080c40f4d6.png",
+      "object_mask_sha256": "eac990371a3b9086fd40acf9edf07562d8168a66034088995e20758fbef9552c",
+      "width": 1024,
+      "height": 683,
+      "mask_mean_gray": 158.7,
+      "source_masks": [
+        {
+          "path": "b1d714080c40f4d6_m025dyy_5e5ba039.png",
+          "sha256": "ad8cb528e2df214db22c62ce9eeb655c4361b3d586682f46a381173988b11dc5"
+        },
+        {
+          "path": "b1d714080c40f4d6_m025dyy_d72d6d37.png",
+          "sha256": "e98c12730039d4a91057646b72fe6118ac8b0140ab0da726c57a0c8997bdc645"
+        },
+        {
+          "path": "b1d714080c40f4d6_m025dyy_0a4826da.png",
+          "sha256": "b44708fe01d6868aa07068065b3acec0ab90e5adc76b03527224e3f11ce61abc"
+        },
+        {
+          "path": "b1d714080c40f4d6_m025dyy_e1832f66.png",
+          "sha256": "64629e9901c183ecc0793c5b2119500917ae9155959a69fc21b112c05b55a903"
+        },
+        {
+          "path": "b1d714080c40f4d6_m025dyy_07eb6d51.png",
+          "sha256": "ed5bf946d29bdc25c1a2386917ed7685111583c34836793d574f189feb353dc0"
+        },
+        {
+          "path": "b1d714080c40f4d6_m025dyy_359a6ba6.png",
+          "sha256": "9b5ccd8c1a2dec1842102598ae05f5cfaa7b3ae043e8500a4cef36ff4f6fb14d"
+        },
+        {
+          "path": "b1d714080c40f4d6_m025dyy_3a58dbad.png",
+          "sha256": "79d53bae8fb6da999765120b8f27a0d7e9abd38bd5af0e5d9c3541ef639ef46d"
+        },
+        {
+          "path": "b1d714080c40f4d6_m025dyy_a9923d3b.png",
+          "sha256": "c1f811db3d00890bf38c0258630e90697d6f68d69d261ba5a5b997b05203dc25"
+        },
+        {
+          "path": "b1d714080c40f4d6_m025dyy_d5c243bf.png",
+          "sha256": "a77e10a9694d96d40bceeec5191b9eb68b86ea9f81ae4b44521456281b1350fa"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-b.zip",
+      "mask_zip_sha256": "1736e6f6c305e0395c374fe694e6a02fd808030c10e6a49f675d4dc41ab2c8d0",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/leomei/8490101467",
+        "landing_sha256": "93f4a33efc35240a15edc32f2a605d4ced400ddfe36eac315235f4eb404ce8f1",
+        "author": "Lin Mei",
+        "author_profile": "https://www.flickr.com/people/leomei/",
+        "original_url": "https://farm7.staticflickr.com/8095/8490101467_262b0dbfed_o.jpg"
+      },
+      "author": "Lin Mei",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_6bf467287bbb6e8b",
+      "image_id": "6bf467287bbb6e8b",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_tablet",
+      "source_category": "negative_tablet",
+      "label_mid": "/m/0bh9flk",
+      "source_id": "oi_6bf467287bbb6e8b",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/46326024@N06/",
+      "image": "negatives/images/6bf467287bbb6e8b.jpg",
+      "image_sha256": "837d8820854777f2c11095c83e86f630bb72e4c5e6b7e835e42b7628b7802b76",
+      "object_mask": "negatives/object_masks/6bf467287bbb6e8b.png",
+      "object_mask_sha256": "fecaeb32fbc44f60bb7724bfa10db1405b612ee19766f31aa22395365804d8fd",
+      "width": 1024,
+      "height": 681,
+      "mask_mean_gray": 80.8,
+      "source_masks": [
+        {
+          "path": "6bf467287bbb6e8b_m0bh9flk_ec625b01.png",
+          "sha256": "1495b0fb31d9c8a139d5114da721ae6595cb1e7412b2f9a59319444d13c1dc3c"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-6.zip",
+      "mask_zip_sha256": "6f67ab924b5e3dc66f35d7e4d3819ce3066d0f821880821d64e2b6b72402a825",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/46326024@N06/4254007709",
+        "landing_sha256": "6aa9b4e90bbbc5049e7f9bb09236395e62316ebc18806c8df071b1ce5b19b105",
+        "author": "Charm2010",
+        "author_profile": "https://www.flickr.com/people/46326024@N06/",
+        "original_url": "https://c4.staticflickr.com/3/2649/4254007709_55dedf2739_o.jpg"
+      },
+      "author": "Charm2010",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_99a5f2675d442461",
+      "image_id": "99a5f2675d442461",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_tablet",
+      "source_category": "negative_tablet",
+      "label_mid": "/m/0bh9flk",
+      "source_id": "oi_99a5f2675d442461",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/mac_ivan/",
+      "image": "negatives/images/99a5f2675d442461.jpg",
+      "image_sha256": "204305a3d29d1e97ac380c9c87144cfe34a04edfcb4103e3b0587514297fd7f5",
+      "object_mask": "negatives/object_masks/99a5f2675d442461.png",
+      "object_mask_sha256": "5b798927db1314063db939cb29e29b856876c5882f9568ca2bcd4d5ce7c6c70b",
+      "width": 1024,
+      "height": 665,
+      "mask_mean_gray": 48.3,
+      "source_masks": [
+        {
+          "path": "99a5f2675d442461_m0bh9flk_e514148a.png",
+          "sha256": "669cd6c482c6962ec8f9c5ec1543d7fc05ca991f96abe047f1b379afc73ecab0"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-9.zip",
+      "mask_zip_sha256": "8ef4912a5345d9b8bb169194a2e0b3efe6b9f34bba7c003fc0f4c635c4b91294",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/mac_ivan/4679802421",
+        "landing_sha256": "8d2e8ec013d71ce6ab57f043f4c243748be2eb0544f5039ebaa945a510ae7294",
+        "author": "Ivan Bandura",
+        "author_profile": "https://www.flickr.com/people/mac_ivan/",
+        "original_url": "https://farm2.staticflickr.com/4039/4679802421_6c09f3a535_o.jpg"
+      },
+      "author": "Ivan Bandura",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_efa85d442d82b1d5",
+      "image_id": "efa85d442d82b1d5",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_tablet",
+      "source_category": "negative_tablet",
+      "label_mid": "/m/0bh9flk",
+      "source_id": "oi_efa85d442d82b1d5",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/morville/",
+      "image": "negatives/images/efa85d442d82b1d5.jpg",
+      "image_sha256": "cd05a515e25539962be7030af6283148fd2c7e7e979b8f7405d135a7a128f3e1",
+      "object_mask": "negatives/object_masks/efa85d442d82b1d5.png",
+      "object_mask_sha256": "34c88d49f2cbe1998b510d71baf5b9f937e28e18f493dfe307de011004f36395",
+      "width": 1024,
+      "height": 768,
+      "mask_mean_gray": 146.3,
+      "source_masks": [
+        {
+          "path": "efa85d442d82b1d5_m0bh9flk_423991af.png",
+          "sha256": "351285a0c48b975b6a00aecf48d328fe298b3b8e8ad77780d609cd4c6de227a4"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-e.zip",
+      "mask_zip_sha256": "a16b2818fab76950b4f222c342c88bbf95d5fd3d02ea4663c4521462c33ce30d",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/morville/4486718637",
+        "landing_sha256": "ca5eaa65dd9baeb68e7d10f8b9670a5103c2e7b979145c9099ed6235743abc0f",
+        "author": "Peter Morville",
+        "author_profile": "https://www.flickr.com/people/morville/",
+        "original_url": "https://farm6.staticflickr.com/4052/4486718637_05278e739e_o.jpg"
+      },
+      "author": "Peter Morville",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_eb5dda7f35ed5fef",
+      "image_id": "eb5dda7f35ed5fef",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_tablet",
+      "source_category": "negative_tablet",
+      "label_mid": "/m/0bh9flk",
+      "source_id": "oi_eb5dda7f35ed5fef",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/danbri/",
+      "image": "negatives/images/eb5dda7f35ed5fef.jpg",
+      "image_sha256": "4f195f7465e1e99dfe068c3adbb27efa88f17d1dcce00fbf98a1c9f73a2fe64c",
+      "object_mask": "negatives/object_masks/eb5dda7f35ed5fef.png",
+      "object_mask_sha256": "d0613a64f372bf6b9d7779488da8320732d3fd71b383f92583ee54cc6d51ea25",
+      "width": 1024,
+      "height": 735,
+      "mask_mean_gray": 62.1,
+      "source_masks": [
+        {
+          "path": "eb5dda7f35ed5fef_m0bh9flk_a68a8049.png",
+          "sha256": "8edee6acca029b48bdeccc405634bacbace513b3e0889e5dcff18ca196df8c90"
+        },
+        {
+          "path": "eb5dda7f35ed5fef_m0bh9flk_33000f06.png",
+          "sha256": "faca9f73a26a19368911cff2a9cbeb63084d687df83ac6fe3afd008c5d65dc60"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-e.zip",
+      "mask_zip_sha256": "a16b2818fab76950b4f222c342c88bbf95d5fd3d02ea4663c4521462c33ce30d",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/danbri/6099034961",
+        "landing_sha256": "8a73d75d7e53976267aa85914e2a3727d0ab0a7b6685f685bc013af2314ce08a",
+        "author": "Dan Brickley",
+        "author_profile": "https://www.flickr.com/people/danbri/",
+        "original_url": "https://c8.staticflickr.com/7/6208/6099034961_5441a5ed62_o.jpg"
+      },
+      "author": "Dan Brickley",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_945782e585e04e0e",
+      "image_id": "945782e585e04e0e",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_tablet",
+      "source_category": "negative_tablet",
+      "label_mid": "/m/0bh9flk",
+      "source_id": "oi_945782e585e04e0e",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/lllnorikolll-300er/",
+      "image": "negatives/images/945782e585e04e0e.jpg",
+      "image_sha256": "ede67681cc7a220abab40442d794706df8431b6a7d04cdd5c19ec3cb7ef10261",
+      "object_mask": "negatives/object_masks/945782e585e04e0e.png",
+      "object_mask_sha256": "c6832c0d5b23aec14d65629329993e3f2cd400f0fb2de6e7b4fd2f224508905b",
+      "width": 1024,
+      "height": 681,
+      "mask_mean_gray": 73.5,
+      "source_masks": [
+        {
+          "path": "945782e585e04e0e_m0bh9flk_21c15519.png",
+          "sha256": "fac1a21bcbcab1fd73b966807d56cb5eba78be41e88a7f69db9705f4f05861e6"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-9.zip",
+      "mask_zip_sha256": "8ef4912a5345d9b8bb169194a2e0b3efe6b9f34bba7c003fc0f4c635c4b91294",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/lllnorikolll-300er/15502140378",
+        "landing_sha256": "f6fa09a23e013d7b5ef52bcc7edf1b3e0f467b3ccab96c9af83a55b591c0b31f",
+        "author": "Noriko YAMAMOTO",
+        "author_profile": "https://www.flickr.com/people/lllnorikolll-300er/",
+        "original_url": "https://c7.staticflickr.com/8/7579/15502140378_d49e099d72_o.jpg"
+      },
+      "author": "Noriko YAMAMOTO",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_2ddf0daf6b0c5b54",
+      "image_id": "2ddf0daf6b0c5b54",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_tablet",
+      "source_category": "negative_tablet",
+      "label_mid": "/m/0bh9flk",
+      "source_id": "oi_2ddf0daf6b0c5b54",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/rhosoi/",
+      "image": "negatives/images/2ddf0daf6b0c5b54.jpg",
+      "image_sha256": "2edf4ce77795ca3b130761f70d27d118477294ed216739eaf1097e90e207d37b",
+      "object_mask": "negatives/object_masks/2ddf0daf6b0c5b54.png",
+      "object_mask_sha256": "544a093b1697c993975ebf457f72266c834804356ec1793db6eabd9e3962ecfe",
+      "width": 768,
+      "height": 1024,
+      "mask_mean_gray": 74.4,
+      "source_masks": [
+        {
+          "path": "2ddf0daf6b0c5b54_m0bh9flk_b147aeaf.png",
+          "sha256": "1f786a7ef4f89570db67a47b0a0b571e70a7080ebb3ef4032b495f9d34b7739e"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-2.zip",
+      "mask_zip_sha256": "730da4cb4dc489520c3b01183c2357cca27cc71f72d7912de55b160c76fcce28",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/rhosoi/4646949821",
+        "landing_sha256": "12863406c1eed91f573f0ff3e302b9d232345f9902d68196b84d9940c33c364a",
+        "author": "Ryosuke Hosoi",
+        "author_profile": "https://www.flickr.com/people/rhosoi/",
+        "original_url": "https://farm5.staticflickr.com/4010/4646949821_6d5dcc7bfb_o.jpg"
+      },
+      "author": "Ryosuke Hosoi",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    },
+    {
+      "id": "openimages_50cf0e2640533c1b",
+      "image_id": "50cf0e2640533c1b",
+      "dataset": "OpenImagesV7_validation",
+      "positive": false,
+      "scenario_candidate": "negative_tablet",
+      "source_category": "negative_tablet",
+      "label_mid": "/m/0bh9flk",
+      "source_id": "oi_50cf0e2640533c1b",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/slitter/",
+      "image": "negatives/images/50cf0e2640533c1b.jpg",
+      "image_sha256": "4365314a42803fdc1d4448527c5b3700e3d28b3201b751e9d1517440a444bde5",
+      "object_mask": "negatives/object_masks/50cf0e2640533c1b.png",
+      "object_mask_sha256": "1327dcbd4fe21ca114675966601acf5571a274d58e0748a23d41f52bccc9f588",
+      "width": 1024,
+      "height": 1024,
+      "mask_mean_gray": 140.8,
+      "source_masks": [
+        {
+          "path": "50cf0e2640533c1b_m0bh9flk_b060899f.png",
+          "sha256": "e9e70255d5e0d80ce0a7c7099233d97bd83594c54752144e8fb71d4af3b8c3a0"
+        }
+      ],
+      "mask_zip": "negatives/mask_zips/validation-masks-5.zip",
+      "mask_zip_sha256": "975f9947f3c885dac989343abaabc54b3a20a5c62bad0b73cafea4d5613a9a53",
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/slitter/4854119659",
+        "landing_sha256": "f91ffa7a8a10dc1ccd3e00248a2e472ab72a7b6ea034861b87432f93e6d801c4",
+        "author": "SLITTER",
+        "author_profile": "https://www.flickr.com/people/slitter/",
+        "original_url": "https://c4.staticflickr.com/5/4122/4854119659_5d8df2dc2c_o.jpg"
+      },
+      "author": "SLITTER",
+      "human_review": {
+        "document_absent": "pending",
+        "category": "pending",
+        "visual_prescreen": "pending"
+      }
+    }
+  ],
+  "rejected_license": {
+    "b0a6eb74f9722e8b": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 403: Forbidden"
+    },
+    "eb86d7c511ddeb02": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "a28daae055d8d934": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "695b4fc14d56e32c": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "b6ab01e24cac855b": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 403: Forbidden"
+    },
+    "9b7b64ac71066255": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "71037fe3d8da73aa": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "04311ae05c027377": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "78dc9ea17e259573": {
+      "verified": false,
+      "error": "Flickr page does not show CC BY 2.0"
+    },
+    "41bece651eeeb9bc": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "976ca910c239e2fc": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "ca7eab093b5ae2cc": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "9e6dcbec738debb7": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "333452abf04d1b2b": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "c80e081e169fd977": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "db124081108638ea": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "c2ef39931ee62c89": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "90f57dad1ca73137": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "93761b495f38db5a": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "6ad3d3e6690da1c8": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "3d203d69d6211265": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "cbd965c5f654426e": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "35e80ba5130fe6fe": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "f34a1a82411335b6": {
+      "verified": false,
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    }
+  }
+}

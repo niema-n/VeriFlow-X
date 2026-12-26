@@ -1,0 +1,15 @@
+{
+ "document_id": 1,
+ "invoice_id": 1,
+ "invoice_number": "F2026P0001",
+ "invoice_date": "2026-11-15",
+ "supplier": "Synthetix Fournitures P2",
+ "customer": "VeriFlow Essais P2",
+ "subtotal_ht": "38.00",
+ "vat_amount": "7.60",
+ "total_ttc": "45.60",
+ "currency": "EUR",
+ "requires_review": false,
+ "validation_status": "pending",
+ "source": "postgresql"
+}

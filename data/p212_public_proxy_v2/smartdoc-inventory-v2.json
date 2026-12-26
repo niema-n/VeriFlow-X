@@ -1,0 +1,1561 @@
+{
+ "videos": 150,
+ "physical_documents": 30,
+ "documents_per_kind": {
+  "datasheet": 5,
+  "letter": 5,
+  "magazine": 5,
+  "paper": 5,
+  "patent": 5,
+  "tax": 5
+ },
+ "backgrounds": [
+  "background01",
+  "background02",
+  "background03",
+  "background04",
+  "background05"
+ ],
+ "gt_frames_total": 24889,
+ "rejected_frames_total": 0,
+ "videos_per_background": {
+  "background01": 30,
+  "background02": 30,
+  "background03": 30,
+  "background04": 30,
+  "background05": 30
+ },
+ "annotation_format": "per-frame <frame index rejected> with 4 <point name=tl|tr|br|bl x y>; no occlusion or condition attribute",
+ "per_video": [
+  {
+   "background": "background01",
+   "document": "datasheet001",
+   "kind": "datasheet",
+   "gt_frames": 235,
+   "rejected_frames": 0,
+   "median_quad_area_px": 332188.1692575001,
+   "video_frames": 235,
+   "width": 1920,
+   "height": 1080,
+   "fps": 25.0,
+   "bytes": 10747318
+  },
+  {
+   "background": "background01",
+   "document": "datasheet002",
+   "kind": "datasheet",
+   "gt_frames": 199,
+   "rejected_frames": 0,
+   "median_quad_area_px": 285984.32649600005,
+   "video_frames": 199,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.0,
+   "bytes": 10390318
+  },
+  {
+   "background": "background01",
+   "document": "datasheet003",
+   "kind": "datasheet",
+   "gt_frames": 210,
+   "rejected_frames": 0,
+   "median_quad_area_px": 293180.37222800014,
+   "video_frames": 210,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.55,
+   "bytes": 13099358
+  },
+  {
+   "background": "background01",
+   "document": "datasheet004",
+   "kind": "datasheet",
+   "gt_frames": 201,
+   "rejected_frames": 0,
+   "median_quad_area_px": 293404.6455450001
+  },
+  {
+   "background": "background01",
+   "document": "datasheet005",
+   "kind": "datasheet",
+   "gt_frames": 235,
+   "rejected_frames": 0,
+   "median_quad_area_px": 312238.56657449994
+  },
+  {
+   "background": "background01",
+   "document": "letter001",
+   "kind": "letter",
+   "gt_frames": 194,
+   "rejected_frames": 0,
+   "median_quad_area_px": 290633.00049100013
+  },
+  {
+   "background": "background01",
+   "document": "letter002",
+   "kind": "letter",
+   "gt_frames": 200,
+   "rejected_frames": 0,
+   "median_quad_area_px": 277525.783985
+  },
+  {
+   "background": "background01",
+   "document": "letter003",
+   "kind": "letter",
+   "gt_frames": 206,
+   "rejected_frames": 0,
+   "median_quad_area_px": 247579.73013999994,
+   "video_frames": 206,
+   "width": 1920,
+   "height": 1080,
+   "fps": 22.78,
+   "bytes": 8042462
+  },
+  {
+   "background": "background01",
+   "document": "letter004",
+   "kind": "letter",
+   "gt_frames": 211,
+   "rejected_frames": 0,
+   "median_quad_area_px": 258114.55902499997,
+   "video_frames": 211,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.75,
+   "bytes": 8555470
+  },
+  {
+   "background": "background01",
+   "document": "letter005",
+   "kind": "letter",
+   "gt_frames": 201,
+   "rejected_frames": 0,
+   "median_quad_area_px": 215368.36639349995,
+   "video_frames": 201,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.77,
+   "bytes": 8088922
+  },
+  {
+   "background": "background01",
+   "document": "magazine001",
+   "kind": "magazine",
+   "gt_frames": 212,
+   "rejected_frames": 0,
+   "median_quad_area_px": 254166.31367550002,
+   "video_frames": 212,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.98,
+   "bytes": 11303596
+  },
+  {
+   "background": "background01",
+   "document": "magazine002",
+   "kind": "magazine",
+   "gt_frames": 227,
+   "rejected_frames": 0,
+   "median_quad_area_px": 231706.67369800003,
+   "video_frames": 227,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.9,
+   "bytes": 11573592
+  },
+  {
+   "background": "background01",
+   "document": "magazine003",
+   "kind": "magazine",
+   "gt_frames": 205,
+   "rejected_frames": 0,
+   "median_quad_area_px": 225109.50129000004,
+   "video_frames": 205,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.55,
+   "bytes": 9739682
+  },
+  {
+   "background": "background01",
+   "document": "magazine004",
+   "kind": "magazine",
+   "gt_frames": 223,
+   "rejected_frames": 0,
+   "median_quad_area_px": 318279.1460209999
+  },
+  {
+   "background": "background01",
+   "document": "magazine005",
+   "kind": "magazine",
+   "gt_frames": 192,
+   "rejected_frames": 0,
+   "median_quad_area_px": 264208.7473875
+  },
+  {
+   "background": "background01",
+   "document": "paper001",
+   "kind": "paper",
+   "gt_frames": 197,
+   "rejected_frames": 0,
+   "median_quad_area_px": 323555.0538905,
+   "video_frames": 197,
+   "width": 1920,
+   "height": 1080,
+   "fps": 22.79,
+   "bytes": 11897144
+  },
+  {
+   "background": "background01",
+   "document": "paper002",
+   "kind": "paper",
+   "gt_frames": 211,
+   "rejected_frames": 0,
+   "median_quad_area_px": 238049.98428350006
+  },
+  {
+   "background": "background01",
+   "document": "paper003",
+   "kind": "paper",
+   "gt_frames": 205,
+   "rejected_frames": 0,
+   "median_quad_area_px": 185864.18674000012,
+   "video_frames": 205,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.6,
+   "bytes": 7770490
+  },
+  {
+   "background": "background01",
+   "document": "paper004",
+   "kind": "paper",
+   "gt_frames": 204,
+   "rejected_frames": 0,
+   "median_quad_area_px": 226098.003906
+  },
+  {
+   "background": "background01",
+   "document": "paper005",
+   "kind": "paper",
+   "gt_frames": 187,
+   "rejected_frames": 0,
+   "median_quad_area_px": 241869.485379,
+   "video_frames": 187,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.0,
+   "bytes": 9759724
+  },
+  {
+   "background": "background01",
+   "document": "patent001",
+   "kind": "patent",
+   "gt_frames": 188,
+   "rejected_frames": 0,
+   "median_quad_area_px": 234279.07735949993
+  },
+  {
+   "background": "background01",
+   "document": "patent002",
+   "kind": "patent",
+   "gt_frames": 193,
+   "rejected_frames": 0,
+   "median_quad_area_px": 260150.71461749997,
+   "video_frames": 193,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.8,
+   "bytes": 9362894
+  },
+  {
+   "background": "background01",
+   "document": "patent003",
+   "kind": "patent",
+   "gt_frames": 201,
+   "rejected_frames": 0,
+   "median_quad_area_px": 276756.3614489999
+  },
+  {
+   "background": "background01",
+   "document": "patent004",
+   "kind": "patent",
+   "gt_frames": 223,
+   "rejected_frames": 0,
+   "median_quad_area_px": 256404.80680049997,
+   "video_frames": 223,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.79,
+   "bytes": 9297460
+  },
+  {
+   "background": "background01",
+   "document": "patent005",
+   "kind": "patent",
+   "gt_frames": 200,
+   "rejected_frames": 0,
+   "median_quad_area_px": 268470.8720024999,
+   "video_frames": 200,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.0,
+   "bytes": 8854640
+  },
+  {
+   "background": "background01",
+   "document": "tax001",
+   "kind": "tax",
+   "gt_frames": 206,
+   "rejected_frames": 0,
+   "median_quad_area_px": 276584.595804
+  },
+  {
+   "background": "background01",
+   "document": "tax002",
+   "kind": "tax",
+   "gt_frames": 209,
+   "rejected_frames": 0,
+   "median_quad_area_px": 291125.5352679999,
+   "video_frames": 209,
+   "width": 1920,
+   "height": 1080,
+   "fps": 22.59,
+   "bytes": 13711640
+  },
+  {
+   "background": "background01",
+   "document": "tax003",
+   "kind": "tax",
+   "gt_frames": 200,
+   "rejected_frames": 0,
+   "median_quad_area_px": 236423.52073349993,
+   "video_frames": 200,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.5,
+   "bytes": 10425714
+  },
+  {
+   "background": "background01",
+   "document": "tax004",
+   "kind": "tax",
+   "gt_frames": 163,
+   "rejected_frames": 0,
+   "median_quad_area_px": 265245.5660300001
+  },
+  {
+   "background": "background01",
+   "document": "tax005",
+   "kind": "tax",
+   "gt_frames": 242,
+   "rejected_frames": 0,
+   "median_quad_area_px": 261434.90048400007,
+   "video_frames": 242,
+   "width": 1920,
+   "height": 1080,
+   "fps": 23.9,
+   "bytes": 14761550
+  },
+  {
+   "background": "background02",
+   "document": "datasheet001",
+   "kind": "datasheet",
+   "gt_frames": 222,
+   "rejected_frames": 0,
+   "median_quad_area_px": 252779.97031199996,
+   "video_frames": 222,
+   "width": 1920,
+   "height": 1080,
+   "fps": 22.0,
+   "bytes": 14592964
+  },
+  {
+   "background": "background02",
+   "document": "datasheet002",
+   "kind": "datasheet",
+   "gt_frames": 195,
+   "rejected_frames": 0,
+   "median_quad_area_px": 216827.83493900002,
+   "video_frames": 195,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.96,
+   "bytes": 13501584
+  },
+  {
+   "background": "background02",
+   "document": "datasheet003",
+   "kind": "datasheet",
+   "gt_frames": 201,
+   "rejected_frames": 0,
+   "median_quad_area_px": 198256.95899399993,
+   "video_frames": 201,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.7,
+   "bytes": 16232008
+  },
+  {
+   "background": "background02",
+   "document": "datasheet004",
+   "kind": "datasheet",
+   "gt_frames": 206,
+   "rejected_frames": 0,
+   "median_quad_area_px": 196879.8655680001
+  },
+  {
+   "background": "background02",
+   "document": "datasheet005",
+   "kind": "datasheet",
+   "gt_frames": 210,
+   "rejected_frames": 0,
+   "median_quad_area_px": 184766.64301200002
+  },
+  {
+   "background": "background02",
+   "document": "letter001",
+   "kind": "letter",
+   "gt_frames": 214,
+   "rejected_frames": 0,
+   "median_quad_area_px": 232481.51094949988
+  },
+  {
+   "background": "background02",
+   "document": "letter002",
+   "kind": "letter",
+   "gt_frames": 192,
+   "rejected_frames": 0,
+   "median_quad_area_px": 193683.00216350003
+  },
+  {
+   "background": "background02",
+   "document": "letter003",
+   "kind": "letter",
+   "gt_frames": 248,
+   "rejected_frames": 0,
+   "median_quad_area_px": 175875.129267,
+   "video_frames": 248,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.8,
+   "bytes": 14147616
+  },
+  {
+   "background": "background02",
+   "document": "letter004",
+   "kind": "letter",
+   "gt_frames": 187,
+   "rejected_frames": 0,
+   "median_quad_area_px": 223660.713584,
+   "video_frames": 187,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.98,
+   "bytes": 12289074
+  },
+  {
+   "background": "background02",
+   "document": "letter005",
+   "kind": "letter",
+   "gt_frames": 217,
+   "rejected_frames": 0,
+   "median_quad_area_px": 181041.26141300006,
+   "video_frames": 217,
+   "width": 1920,
+   "height": 1080,
+   "fps": 22.9,
+   "bytes": 12606104
+  },
+  {
+   "background": "background02",
+   "document": "magazine001",
+   "kind": "magazine",
+   "gt_frames": 206,
+   "rejected_frames": 0,
+   "median_quad_area_px": 238379.50670249996,
+   "video_frames": 206,
+   "width": 1920,
+   "height": 1080,
+   "fps": 22.88,
+   "bytes": 16375844
+  },
+  {
+   "background": "background02",
+   "document": "magazine002",
+   "kind": "magazine",
+   "gt_frames": 200,
+   "rejected_frames": 0,
+   "median_quad_area_px": 196185.43532249998,
+   "video_frames": 200,
+   "width": 1920,
+   "height": 1080,
+   "fps": 22.0,
+   "bytes": 14981794
+  },
+  {
+   "background": "background02",
+   "document": "magazine003",
+   "kind": "magazine",
+   "gt_frames": 187,
+   "rejected_frames": 0,
+   "median_quad_area_px": 186436.0440005,
+   "video_frames": 187,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.0,
+   "bytes": 12105722
+  },
+  {
+   "background": "background02",
+   "document": "magazine004",
+   "kind": "magazine",
+   "gt_frames": 226,
+   "rejected_frames": 0,
+   "median_quad_area_px": 177852.69107650005
+  },
+  {
+   "background": "background02",
+   "document": "magazine005",
+   "kind": "magazine",
+   "gt_frames": 168,
+   "rejected_frames": 0,
+   "median_quad_area_px": 172854.726194
+  },
+  {
+   "background": "background02",
+   "document": "paper001",
+   "kind": "paper",
+   "gt_frames": 261,
+   "rejected_frames": 0,
+   "median_quad_area_px": 179034.94134500006,
+   "video_frames": 261,
+   "width": 1920,
+   "height": 1080,
+   "fps": 28.65,
+   "bytes": 17360362
+  },
+  {
+   "background": "background02",
+   "document": "paper002",
+   "kind": "paper",
+   "gt_frames": 212,
+   "rejected_frames": 0,
+   "median_quad_area_px": 200939.895926
+  },
+  {
+   "background": "background02",
+   "document": "paper003",
+   "kind": "paper",
+   "gt_frames": 214,
+   "rejected_frames": 0,
+   "median_quad_area_px": 186084.54564149992,
+   "video_frames": 214,
+   "width": 1920,
+   "height": 1080,
+   "fps": 22.56,
+   "bytes": 13442548
+  },
+  {
+   "background": "background02",
+   "document": "paper004",
+   "kind": "paper",
+   "gt_frames": 180,
+   "rejected_frames": 0,
+   "median_quad_area_px": 173805.086395
+  },
+  {
+   "background": "background02",
+   "document": "paper005",
+   "kind": "paper",
+   "gt_frames": 197,
+   "rejected_frames": 0,
+   "median_quad_area_px": 182133.92095900007,
+   "video_frames": 197,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.7,
+   "bytes": 12198320
+  },
+  {
+   "background": "background02",
+   "document": "patent001",
+   "kind": "patent",
+   "gt_frames": 164,
+   "rejected_frames": 0,
+   "median_quad_area_px": 170261.5343145
+  },
+  {
+   "background": "background02",
+   "document": "patent002",
+   "kind": "patent",
+   "gt_frames": 167,
+   "rejected_frames": 0,
+   "median_quad_area_px": 166601.6042030001,
+   "video_frames": 167,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.88,
+   "bytes": 10542946
+  },
+  {
+   "background": "background02",
+   "document": "patent003",
+   "kind": "patent",
+   "gt_frames": 182,
+   "rejected_frames": 0,
+   "median_quad_area_px": 178625.45687
+  },
+  {
+   "background": "background02",
+   "document": "patent004",
+   "kind": "patent",
+   "gt_frames": 210,
+   "rejected_frames": 0,
+   "median_quad_area_px": 174566.05313100002,
+   "video_frames": 210,
+   "width": 1920,
+   "height": 1080,
+   "fps": 22.9,
+   "bytes": 11632782
+  },
+  {
+   "background": "background02",
+   "document": "patent005",
+   "kind": "patent",
+   "gt_frames": 207,
+   "rejected_frames": 0,
+   "median_quad_area_px": 171038.47722250014,
+   "video_frames": 207,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.68,
+   "bytes": 12847902
+  },
+  {
+   "background": "background02",
+   "document": "tax001",
+   "kind": "tax",
+   "gt_frames": 119,
+   "rejected_frames": 0,
+   "median_quad_area_px": 151877.98409299998
+  },
+  {
+   "background": "background02",
+   "document": "tax002",
+   "kind": "tax",
+   "gt_frames": 217,
+   "rejected_frames": 0,
+   "median_quad_area_px": 148690.245303,
+   "video_frames": 217,
+   "width": 1920,
+   "height": 1080,
+   "fps": 23.6,
+   "bytes": 13965938
+  },
+  {
+   "background": "background02",
+   "document": "tax003",
+   "kind": "tax",
+   "gt_frames": 175,
+   "rejected_frames": 0,
+   "median_quad_area_px": 161086.521568,
+   "video_frames": 175,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.0,
+   "bytes": 12107398
+  },
+  {
+   "background": "background02",
+   "document": "tax004",
+   "kind": "tax",
+   "gt_frames": 207,
+   "rejected_frames": 0,
+   "median_quad_area_px": 179815.68888650002
+  },
+  {
+   "background": "background02",
+   "document": "tax005",
+   "kind": "tax",
+   "gt_frames": 220,
+   "rejected_frames": 0,
+   "median_quad_area_px": 146031.33979000003,
+   "video_frames": 220,
+   "width": 1920,
+   "height": 1080,
+   "fps": 22.96,
+   "bytes": 13886490
+  },
+  {
+   "background": "background03",
+   "document": "datasheet001",
+   "kind": "datasheet",
+   "gt_frames": 215,
+   "rejected_frames": 0,
+   "median_quad_area_px": 224716.46942549996,
+   "video_frames": 215,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.99,
+   "bytes": 13716842
+  },
+  {
+   "background": "background03",
+   "document": "datasheet002",
+   "kind": "datasheet",
+   "gt_frames": 230,
+   "rejected_frames": 0,
+   "median_quad_area_px": 271812.1361885,
+   "video_frames": 230,
+   "width": 1920,
+   "height": 1080,
+   "fps": 21.0,
+   "bytes": 16023494
+  },
+  {
+   "background": "background03",
+   "document": "datasheet003",
+   "kind": "datasheet",
+   "gt_frames": 184,
+   "rejected_frames": 0,
+   "median_quad_area_px": 247840.783944,
+   "video_frames": 184,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.55,
+   "bytes": 12779100
+  },
+  {
+   "background": "background03",
+   "document": "datasheet004",
+   "kind": "datasheet",
+   "gt_frames": 185,
+   "rejected_frames": 0,
+   "median_quad_area_px": 238574.06094499992
+  },
+  {
+   "background": "background03",
+   "document": "datasheet005",
+   "kind": "datasheet",
+   "gt_frames": 209,
+   "rejected_frames": 0,
+   "median_quad_area_px": 248160.20698849997
+  },
+  {
+   "background": "background03",
+   "document": "letter001",
+   "kind": "letter",
+   "gt_frames": 192,
+   "rejected_frames": 0,
+   "median_quad_area_px": 213996.9566104999
+  },
+  {
+   "background": "background03",
+   "document": "letter002",
+   "kind": "letter",
+   "gt_frames": 189,
+   "rejected_frames": 0,
+   "median_quad_area_px": 196522.97326550007
+  },
+  {
+   "background": "background03",
+   "document": "letter003",
+   "kind": "letter",
+   "gt_frames": 201,
+   "rejected_frames": 0,
+   "median_quad_area_px": 202243.98270200007,
+   "video_frames": 201,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.0,
+   "bytes": 11728050
+  },
+  {
+   "background": "background03",
+   "document": "letter004",
+   "kind": "letter",
+   "gt_frames": 176,
+   "rejected_frames": 0,
+   "median_quad_area_px": 191254.05387299997,
+   "video_frames": 176,
+   "width": 1920,
+   "height": 1080,
+   "fps": 19.0,
+   "bytes": 9984080
+  },
+  {
+   "background": "background03",
+   "document": "letter005",
+   "kind": "letter",
+   "gt_frames": 201,
+   "rejected_frames": 0,
+   "median_quad_area_px": 191645.32183500007,
+   "video_frames": 201,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.5,
+   "bytes": 11956874
+  },
+  {
+   "background": "background03",
+   "document": "magazine001",
+   "kind": "magazine",
+   "gt_frames": 197,
+   "rejected_frames": 0,
+   "median_quad_area_px": 191146.46412599998,
+   "video_frames": 197,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.0,
+   "bytes": 12853346
+  },
+  {
+   "background": "background03",
+   "document": "magazine002",
+   "kind": "magazine",
+   "gt_frames": 221,
+   "rejected_frames": 0,
+   "median_quad_area_px": 204851.41534099993,
+   "video_frames": 221,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.0,
+   "bytes": 14484462
+  },
+  {
+   "background": "background03",
+   "document": "magazine003",
+   "kind": "magazine",
+   "gt_frames": 195,
+   "rejected_frames": 0,
+   "median_quad_area_px": 199946.29615000007,
+   "video_frames": 195,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.0,
+   "bytes": 14712898
+  },
+  {
+   "background": "background03",
+   "document": "magazine004",
+   "kind": "magazine",
+   "gt_frames": 183,
+   "rejected_frames": 0,
+   "median_quad_area_px": 178824.19797549993
+  },
+  {
+   "background": "background03",
+   "document": "magazine005",
+   "kind": "magazine",
+   "gt_frames": 179,
+   "rejected_frames": 0,
+   "median_quad_area_px": 326262.87151699996
+  },
+  {
+   "background": "background03",
+   "document": "paper001",
+   "kind": "paper",
+   "gt_frames": 185,
+   "rejected_frames": 0,
+   "median_quad_area_px": 212507.1605255,
+   "video_frames": 185,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.0,
+   "bytes": 12460704
+  },
+  {
+   "background": "background03",
+   "document": "paper002",
+   "kind": "paper",
+   "gt_frames": 192,
+   "rejected_frames": 0,
+   "median_quad_area_px": 294249.259474
+  },
+  {
+   "background": "background03",
+   "document": "paper003",
+   "kind": "paper",
+   "gt_frames": 195,
+   "rejected_frames": 0,
+   "median_quad_area_px": 267566.88023550005,
+   "video_frames": 195,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.0,
+   "bytes": 13427506
+  },
+  {
+   "background": "background03",
+   "document": "paper004",
+   "kind": "paper",
+   "gt_frames": 203,
+   "rejected_frames": 0,
+   "median_quad_area_px": 312330.0765829999
+  },
+  {
+   "background": "background03",
+   "document": "paper005",
+   "kind": "paper",
+   "gt_frames": 199,
+   "rejected_frames": 0,
+   "median_quad_area_px": 240095.61156400002,
+   "video_frames": 199,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.0,
+   "bytes": 14150810
+  },
+  {
+   "background": "background03",
+   "document": "patent001",
+   "kind": "patent",
+   "gt_frames": 211,
+   "rejected_frames": 0,
+   "median_quad_area_px": 256299.6867225
+  },
+  {
+   "background": "background03",
+   "document": "patent002",
+   "kind": "patent",
+   "gt_frames": 199,
+   "rejected_frames": 0,
+   "median_quad_area_px": 194080.89054850006,
+   "video_frames": 199,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.0,
+   "bytes": 12388898
+  },
+  {
+   "background": "background03",
+   "document": "patent003",
+   "kind": "patent",
+   "gt_frames": 196,
+   "rejected_frames": 0,
+   "median_quad_area_px": 234035.9250535
+  },
+  {
+   "background": "background03",
+   "document": "patent004",
+   "kind": "patent",
+   "gt_frames": 189,
+   "rejected_frames": 0,
+   "median_quad_area_px": 243152.24855100008,
+   "video_frames": 189,
+   "width": 1920,
+   "height": 1080,
+   "fps": 19.97,
+   "bytes": 11002384
+  },
+  {
+   "background": "background03",
+   "document": "patent005",
+   "kind": "patent",
+   "gt_frames": 224,
+   "rejected_frames": 0,
+   "median_quad_area_px": 230495.3716455,
+   "video_frames": 224,
+   "width": 1920,
+   "height": 1080,
+   "fps": 19.66,
+   "bytes": 14703234
+  },
+  {
+   "background": "background03",
+   "document": "tax001",
+   "kind": "tax",
+   "gt_frames": 238,
+   "rejected_frames": 0,
+   "median_quad_area_px": 227133.42416199992
+  },
+  {
+   "background": "background03",
+   "document": "tax002",
+   "kind": "tax",
+   "gt_frames": 164,
+   "rejected_frames": 0,
+   "median_quad_area_px": 273181.8942880002,
+   "video_frames": 164,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.0,
+   "bytes": 13630494
+  },
+  {
+   "background": "background03",
+   "document": "tax003",
+   "kind": "tax",
+   "gt_frames": 188,
+   "rejected_frames": 0,
+   "median_quad_area_px": 207030.1762715,
+   "video_frames": 188,
+   "width": 1920,
+   "height": 1080,
+   "fps": 19.7,
+   "bytes": 14777132
+  },
+  {
+   "background": "background03",
+   "document": "tax004",
+   "kind": "tax",
+   "gt_frames": 208,
+   "rejected_frames": 0,
+   "median_quad_area_px": 213474.44892499998
+  },
+  {
+   "background": "background03",
+   "document": "tax005",
+   "kind": "tax",
+   "gt_frames": 204,
+   "rejected_frames": 0,
+   "median_quad_area_px": 158746.02316200008,
+   "video_frames": 204,
+   "width": 1920,
+   "height": 1080,
+   "fps": 20.0,
+   "bytes": 12905094
+  },
+  {
+   "background": "background04",
+   "document": "datasheet001",
+   "kind": "datasheet",
+   "gt_frames": 164,
+   "rejected_frames": 0,
+   "median_quad_area_px": 334016.3894
+  },
+  {
+   "background": "background04",
+   "document": "datasheet002",
+   "kind": "datasheet",
+   "gt_frames": 168,
+   "rejected_frames": 0,
+   "median_quad_area_px": 334327.77492000005
+  },
+  {
+   "background": "background04",
+   "document": "datasheet003",
+   "kind": "datasheet",
+   "gt_frames": 160,
+   "rejected_frames": 0,
+   "median_quad_area_px": 312414.5934025001
+  },
+  {
+   "background": "background04",
+   "document": "datasheet004",
+   "kind": "datasheet",
+   "gt_frames": 169,
+   "rejected_frames": 0,
+   "median_quad_area_px": 306041.66324299993
+  },
+  {
+   "background": "background04",
+   "document": "datasheet005",
+   "kind": "datasheet",
+   "gt_frames": 143,
+   "rejected_frames": 0,
+   "median_quad_area_px": 297894.763518,
+   "video_frames": 143,
+   "width": 1920,
+   "height": 1080,
+   "fps": 14.56,
+   "bytes": 5763124
+  },
+  {
+   "background": "background04",
+   "document": "letter001",
+   "kind": "letter",
+   "gt_frames": 149,
+   "rejected_frames": 0,
+   "median_quad_area_px": 275755.6540715
+  },
+  {
+   "background": "background04",
+   "document": "letter002",
+   "kind": "letter",
+   "gt_frames": 145,
+   "rejected_frames": 0,
+   "median_quad_area_px": 307158.4302129999,
+   "video_frames": 145,
+   "width": 1920,
+   "height": 1080,
+   "fps": 14.6,
+   "bytes": 7227628
+  },
+  {
+   "background": "background04",
+   "document": "letter003",
+   "kind": "letter",
+   "gt_frames": 149,
+   "rejected_frames": 0,
+   "median_quad_area_px": 337918.81863849994
+  },
+  {
+   "background": "background04",
+   "document": "letter004",
+   "kind": "letter",
+   "gt_frames": 141,
+   "rejected_frames": 0,
+   "median_quad_area_px": 376761.31854649994
+  },
+  {
+   "background": "background04",
+   "document": "letter005",
+   "kind": "letter",
+   "gt_frames": 149,
+   "rejected_frames": 0,
+   "median_quad_area_px": 311441.55623300007
+  },
+  {
+   "background": "background04",
+   "document": "magazine001",
+   "kind": "magazine",
+   "gt_frames": 154,
+   "rejected_frames": 0,
+   "median_quad_area_px": 272347.55131700006
+  },
+  {
+   "background": "background04",
+   "document": "magazine002",
+   "kind": "magazine",
+   "gt_frames": 142,
+   "rejected_frames": 0,
+   "median_quad_area_px": 264595.9281029999
+  },
+  {
+   "background": "background04",
+   "document": "magazine003",
+   "kind": "magazine",
+   "gt_frames": 168,
+   "rejected_frames": 0,
+   "median_quad_area_px": 275446.2422294999
+  },
+  {
+   "background": "background04",
+   "document": "magazine004",
+   "kind": "magazine",
+   "gt_frames": 137,
+   "rejected_frames": 0,
+   "median_quad_area_px": 251371.62732099992,
+   "video_frames": 137,
+   "width": 1920,
+   "height": 1080,
+   "fps": 13.7,
+   "bytes": 8421104
+  },
+  {
+   "background": "background04",
+   "document": "magazine005",
+   "kind": "magazine",
+   "gt_frames": 153,
+   "rejected_frames": 0,
+   "median_quad_area_px": 293230.2027765
+  },
+  {
+   "background": "background04",
+   "document": "paper001",
+   "kind": "paper",
+   "gt_frames": 123,
+   "rejected_frames": 0,
+   "median_quad_area_px": 259603.83467599997
+  },
+  {
+   "background": "background04",
+   "document": "paper002",
+   "kind": "paper",
+   "gt_frames": 135,
+   "rejected_frames": 0,
+   "median_quad_area_px": 252504.03714000003,
+   "video_frames": 135,
+   "width": 1920,
+   "height": 1080,
+   "fps": 13.86,
+   "bytes": 6088188
+  },
+  {
+   "background": "background04",
+   "document": "paper003",
+   "kind": "paper",
+   "gt_frames": 140,
+   "rejected_frames": 0,
+   "median_quad_area_px": 271030.68816600007
+  },
+  {
+   "background": "background04",
+   "document": "paper004",
+   "kind": "paper",
+   "gt_frames": 119,
+   "rejected_frames": 0,
+   "median_quad_area_px": 303981.70661
+  },
+  {
+   "background": "background04",
+   "document": "paper005",
+   "kind": "paper",
+   "gt_frames": 131,
+   "rejected_frames": 0,
+   "median_quad_area_px": 295398.6752350001
+  },
+  {
+   "background": "background04",
+   "document": "patent001",
+   "kind": "patent",
+   "gt_frames": 128,
+   "rejected_frames": 0,
+   "median_quad_area_px": 340385.4267005
+  },
+  {
+   "background": "background04",
+   "document": "patent002",
+   "kind": "patent",
+   "gt_frames": 126,
+   "rejected_frames": 0,
+   "median_quad_area_px": 275959.1667974999
+  },
+  {
+   "background": "background04",
+   "document": "patent003",
+   "kind": "patent",
+   "gt_frames": 129,
+   "rejected_frames": 0,
+   "median_quad_area_px": 303564.7621885,
+   "video_frames": 129,
+   "width": 1920,
+   "height": 1080,
+   "fps": 13.0,
+   "bytes": 4860244
+  },
+  {
+   "background": "background04",
+   "document": "patent004",
+   "kind": "patent",
+   "gt_frames": 135,
+   "rejected_frames": 0,
+   "median_quad_area_px": 271909.7802795001
+  },
+  {
+   "background": "background04",
+   "document": "patent005",
+   "kind": "patent",
+   "gt_frames": 135,
+   "rejected_frames": 0,
+   "median_quad_area_px": 271498.38274349994
+  },
+  {
+   "background": "background04",
+   "document": "tax001",
+   "kind": "tax",
+   "gt_frames": 112,
+   "rejected_frames": 0,
+   "median_quad_area_px": 328908.5462180001,
+   "video_frames": 112,
+   "width": 1920,
+   "height": 1080,
+   "fps": 12.0,
+   "bytes": 8014466
+  },
+  {
+   "background": "background04",
+   "document": "tax002",
+   "kind": "tax",
+   "gt_frames": 111,
+   "rejected_frames": 0,
+   "median_quad_area_px": 270158.88263649994
+  },
+  {
+   "background": "background04",
+   "document": "tax003",
+   "kind": "tax",
+   "gt_frames": 102,
+   "rejected_frames": 0,
+   "median_quad_area_px": 284659.172306
+  },
+  {
+   "background": "background04",
+   "document": "tax004",
+   "kind": "tax",
+   "gt_frames": 125,
+   "rejected_frames": 0,
+   "median_quad_area_px": 314520.6175295
+  },
+  {
+   "background": "background04",
+   "document": "tax005",
+   "kind": "tax",
+   "gt_frames": 127,
+   "rejected_frames": 0,
+   "median_quad_area_px": 302751.3240445
+  },
+  {
+   "background": "background05",
+   "document": "datasheet001",
+   "kind": "datasheet",
+   "gt_frames": 97,
+   "rejected_frames": 0,
+   "median_quad_area_px": 281629.08784449997
+  },
+  {
+   "background": "background05",
+   "document": "datasheet002",
+   "kind": "datasheet",
+   "gt_frames": 84,
+   "rejected_frames": 0,
+   "median_quad_area_px": 269565.3872150001
+  },
+  {
+   "background": "background05",
+   "document": "datasheet003",
+   "kind": "datasheet",
+   "gt_frames": 94,
+   "rejected_frames": 0,
+   "median_quad_area_px": 252301.40847299996
+  },
+  {
+   "background": "background05",
+   "document": "datasheet004",
+   "kind": "datasheet",
+   "gt_frames": 92,
+   "rejected_frames": 0,
+   "median_quad_area_px": 267933.6014045001,
+   "video_frames": 92,
+   "width": 1920,
+   "height": 1080,
+   "fps": 8.69,
+   "bytes": 6334980
+  },
+  {
+   "background": "background05",
+   "document": "datasheet005",
+   "kind": "datasheet",
+   "gt_frames": 83,
+   "rejected_frames": 0,
+   "median_quad_area_px": 245576.03076799994
+  },
+  {
+   "background": "background05",
+   "document": "letter001",
+   "kind": "letter",
+   "gt_frames": 99,
+   "rejected_frames": 0,
+   "median_quad_area_px": 266934.25352,
+   "video_frames": 99,
+   "width": 1920,
+   "height": 1080,
+   "fps": 9.0,
+   "bytes": 7493704
+  },
+  {
+   "background": "background05",
+   "document": "letter002",
+   "kind": "letter",
+   "gt_frames": 97,
+   "rejected_frames": 0,
+   "median_quad_area_px": 269872.7976305001
+  },
+  {
+   "background": "background05",
+   "document": "letter003",
+   "kind": "letter",
+   "gt_frames": 88,
+   "rejected_frames": 0,
+   "median_quad_area_px": 271284.98903099995
+  },
+  {
+   "background": "background05",
+   "document": "letter004",
+   "kind": "letter",
+   "gt_frames": 84,
+   "rejected_frames": 0,
+   "median_quad_area_px": 291338.56192800007
+  },
+  {
+   "background": "background05",
+   "document": "letter005",
+   "kind": "letter",
+   "gt_frames": 100,
+   "rejected_frames": 0,
+   "median_quad_area_px": 267505.8981399999
+  },
+  {
+   "background": "background05",
+   "document": "magazine001",
+   "kind": "magazine",
+   "gt_frames": 90,
+   "rejected_frames": 0,
+   "median_quad_area_px": 281649.503925
+  },
+  {
+   "background": "background05",
+   "document": "magazine002",
+   "kind": "magazine",
+   "gt_frames": 82,
+   "rejected_frames": 0,
+   "median_quad_area_px": 278668.5419445
+  },
+  {
+   "background": "background05",
+   "document": "magazine003",
+   "kind": "magazine",
+   "gt_frames": 80,
+   "rejected_frames": 0,
+   "median_quad_area_px": 274826.0719659999
+  },
+  {
+   "background": "background05",
+   "document": "magazine004",
+   "kind": "magazine",
+   "gt_frames": 81,
+   "rejected_frames": 0,
+   "median_quad_area_px": 274373.0100645
+  },
+  {
+   "background": "background05",
+   "document": "magazine005",
+   "kind": "magazine",
+   "gt_frames": 87,
+   "rejected_frames": 0,
+   "median_quad_area_px": 294394.35508249997,
+   "video_frames": 87,
+   "width": 1920,
+   "height": 1080,
+   "fps": 8.67,
+   "bytes": 7975568
+  },
+  {
+   "background": "background05",
+   "document": "paper001",
+   "kind": "paper",
+   "gt_frames": 78,
+   "rejected_frames": 0,
+   "median_quad_area_px": 286893.34744099993
+  },
+  {
+   "background": "background05",
+   "document": "paper002",
+   "kind": "paper",
+   "gt_frames": 85,
+   "rejected_frames": 0,
+   "median_quad_area_px": 285215.39760200004
+  },
+  {
+   "background": "background05",
+   "document": "paper003",
+   "kind": "paper",
+   "gt_frames": 79,
+   "rejected_frames": 0,
+   "median_quad_area_px": 322688.3191625001
+  },
+  {
+   "background": "background05",
+   "document": "paper004",
+   "kind": "paper",
+   "gt_frames": 73,
+   "rejected_frames": 0,
+   "median_quad_area_px": 278906.25567750004,
+   "video_frames": 73,
+   "width": 1920,
+   "height": 1080,
+   "fps": 7.99,
+   "bytes": 5238674
+  },
+  {
+   "background": "background05",
+   "document": "paper005",
+   "kind": "paper",
+   "gt_frames": 92,
+   "rejected_frames": 0,
+   "median_quad_area_px": 285533.63222000015
+  },
+  {
+   "background": "background05",
+   "document": "patent001",
+   "kind": "patent",
+   "gt_frames": 91,
+   "rejected_frames": 0,
+   "median_quad_area_px": 273756.4700549999,
+   "video_frames": 91,
+   "width": 1920,
+   "height": 1080,
+   "fps": 8.0,
+   "bytes": 6821552
+  },
+  {
+   "background": "background05",
+   "document": "patent002",
+   "kind": "patent",
+   "gt_frames": 85,
+   "rejected_frames": 0,
+   "median_quad_area_px": 315079.0465959999
+  },
+  {
+   "background": "background05",
+   "document": "patent003",
+   "kind": "patent",
+   "gt_frames": 88,
+   "rejected_frames": 0,
+   "median_quad_area_px": 277219.4917135
+  },
+  {
+   "background": "background05",
+   "document": "patent004",
+   "kind": "patent",
+   "gt_frames": 80,
+   "rejected_frames": 0,
+   "median_quad_area_px": 270803.48645599996
+  },
+  {
+   "background": "background05",
+   "document": "patent005",
+   "kind": "patent",
+   "gt_frames": 85,
+   "rejected_frames": 0,
+   "median_quad_area_px": 255416.64401700004
+  },
+  {
+   "background": "background05",
+   "document": "tax001",
+   "kind": "tax",
+   "gt_frames": 78,
+   "rejected_frames": 0,
+   "median_quad_area_px": 289125.29654000007
+  },
+  {
+   "background": "background05",
+   "document": "tax002",
+   "kind": "tax",
+   "gt_frames": 77,
+   "rejected_frames": 0,
+   "median_quad_area_px": 289338.3900645
+  },
+  {
+   "background": "background05",
+   "document": "tax003",
+   "kind": "tax",
+   "gt_frames": 83,
+   "rejected_frames": 0,
+   "median_quad_area_px": 293633.4218874999
+  },
+  {
+   "background": "background05",
+   "document": "tax004",
+   "kind": "tax",
+   "gt_frames": 87,
+   "rejected_frames": 0,
+   "median_quad_area_px": 276842.6744845,
+   "video_frames": 87,
+   "width": 1920,
+   "height": 1080,
+   "fps": 8.0,
+   "bytes": 7648926
+  },
+  {
+   "background": "background05",
+   "document": "tax005",
+   "kind": "tax",
+   "gt_frames": 78,
+   "rejected_frames": 0,
+   "median_quad_area_px": 276856.903272
+  }
+ ]
+}

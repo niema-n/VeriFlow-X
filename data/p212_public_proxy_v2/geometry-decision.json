@@ -1,0 +1,50 @@
+{
+  "schema": "P212-input-geometry-decision",
+  "frozen": true,
+  "status": "open: to be fixed on reviewed VAL (never DEV) before any P2.14 training",
+  "facts": {
+    "p210_training": "256x256 stretched square (cv2.resize to size x size), see scripts/v3_cv/training.py",
+    "p210_eval_pytorch": "long side 512, native aspect ratio, no padding (scripts/v3_cv/compare.py::infer)",
+    "onnx_graphs": "fixed 512x512 spatial input (only the batch axis is dynamic)",
+    "consequence": "three different geometries were used for training, PyTorch evaluation and ONNX deployment"
+  },
+  "candidates": [
+    "stretch_square",
+    "pad_top_left",
+    "pad_center",
+    "rectangular_dynamic_export"
+  ],
+  "decision_rule": "fix ONE geometry for training, evaluation and ONNX export; choose it by the best VAL positive recall and mean IoU averaged over the two reference models, ties broken by the smaller pixel-count difference to deployment; record the choice here with the VAL report hash",
+  "requires": [
+    "human-reviewed VAL masks",
+    "D1 parity pass"
+  ],
+  "chosen": "pad_top_left",
+  "scores_on_reviewed_val": {
+    "stretch_square": {
+      "mean_iou": 0.23943363775998655,
+      "mean_recall": 0.7785930077857786
+    },
+    "pad_top_left": {
+      "mean_iou": 0.2410302835796075,
+      "mean_recall": 0.788455548722274
+    },
+    "pad_center": {
+      "mean_iou": 0.22508638608154363,
+      "mean_recall": 0.8051747797895875
+    },
+    "rectangular": {
+      "mean_iou": 0.24039597523435952,
+      "mean_recall": 0.7780304989301452
+    }
+  },
+  "tied_within_0.005": [
+    "stretch_square",
+    "pad_top_left",
+    "rectangular"
+  ],
+  "val_report": "C:\\Users\\nassi\\OneDrive\\Desktop\\VeriFlow X\\data\\p212_public_proxy_v2\\baseline-val-v2-ai.json",
+  "val_report_sha256": "ced59b052b46ec240c62eb40c80fb172207d955a5b4334f9b4a4f0a27ecda5a3",
+  "note": "if 'rectangular' wins, a validated dynamic-shape ONNX export is required before deployment",
+  "basis": "VAL masks = official quadrilaterals, NOT human-reviewed (AI-assisted protocol); same pre-written rule"
+}

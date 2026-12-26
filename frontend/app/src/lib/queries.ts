@@ -1,0 +1,202 @@
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
+import { ApiError, optional, request, requestBlob, requestText } from "./api";
+import {
+  BatchItemsSchema, BatchSchema, CaptureAnalysisSchema, CaptureVideoSchema, ConnectorSchema, ConnectorsSchema, ConnectStartSchema, CorrectionResponseSchema, DisconnectSchema,
+  DocumentSchema, DocumentsSchema, ExportSchema, FieldsSchema, HealthSchema, LineItemsSchema, MatchingSchema, RectifyInfoSchema, RunsSchema, SavedFieldsSchema, StatsSchema,
+  ProcurementSchema, StreamSchema, SyncStartSchema, type RectifyInfo,
+  TextProvenanceSchema, ReextractSchema,
+  AuditPageSchema, AuditVerificationSchema, DecisionSchema, PasswordChangedSchema, SessionSchema, SystemMetricsSchema, SystemStatusSchema, UserSchema, UsersSchema,
+} from "./schemas";
+import { trackBatch } from "./batches";
+
+export const keys = {
+  health: ["health"] as const, documents: ["documents"] as const, document: (id: number) => ["document", id] as const, export: ["export"] as const,
+  fields: (id: number) => ["fields", id] as const, saved: (id: number) => ["saved", id] as const, lines: (id: number) => ["lines", id] as const,
+  stream: ["stream"] as const, batch: (id: string) => ["batch", id] as const, batchItems: (id: string) => ["batch-items", id] as const,
+  connectors: ["connectors"] as const, runs: (id: string) => ["runs", id] as const, stats: (id: string) => ["stats", id] as const,
+};
+
+export const useHealth = () => useQuery({ queryKey: keys.health, queryFn: () => request("GET", "/health", HealthSchema), refetchInterval: 15_000, retry: false });
+export const useDocuments = (poll: number | false = 20_000) => useQuery({ queryKey: keys.documents, queryFn: () => request("GET", "/documents/", DocumentsSchema), refetchInterval: poll });
+export const useDocument = (id: number) => useQuery({ queryKey: keys.document(id), queryFn: () => request("GET", `/documents/${id}`, DocumentSchema) });
+export const useExport = (poll: number | false = 20_000) => useQuery({ queryKey: keys.export, queryFn: () => request("GET", "/invoices?limit=5000", ExportSchema), refetchInterval: poll });
+export const useFields = (id: number, enabled = true) => useQuery({ queryKey: keys.fields(id), queryFn: () => request("GET", `/documents/${id}/fields`, FieldsSchema), enabled });
+export const useProvenance = (id: number, runId: number | null = null, enabled = true) => useQuery({
+  queryKey: ["provenance", id, runId], enabled,
+  queryFn: () => request("GET", `/documents/${id}/text-provenance${runId ? `?run_id=${runId}` : ""}`, TextProvenanceSchema),
+  refetchInterval: (q) => (q.state.data?.state === "processing" || q.state.data?.history.some((h) => h.status === "running") ? 3000 : false),
+});
+export function useReextract(id: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (engine: "tesseract" | "easyocr") => request("POST", `/documents/${id}/reextract?engine=${engine}`, ReextractSchema),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["provenance", id] }),
+  });
+}
+export const useSavedFields = (id: number) => useQuery({ queryKey: keys.saved(id), queryFn: () => optional(request("GET", `/documents/${id}/saved-fields`, SavedFieldsSchema)) });
+export const useLineItems = (id: number, enabled = true) => useQuery({ queryKey: keys.lines(id), queryFn: () => request("GET", `/documents/${id}/line-items`, LineItemsSchema), enabled, retry: false });
+export const useProcurement = (id: number, enabled: boolean) => useQuery({ queryKey: ["procurement", id], queryFn: () => request("GET", `/documents/${id}/procurement-lines`, ProcurementSchema), enabled, retry: false });
+export const useStream = () => useQuery({ queryKey: keys.stream, queryFn: () => request("GET", "/stream/recent?limit=20", StreamSchema), refetchInterval: 15_000 });
+
+export const useBatch = (id: string) => useQuery({
+  queryKey: keys.batch(id), queryFn: () => request("GET", `/batches/${id}`, BatchSchema),
+  refetchInterval: (q) => (q.state.data && (q.state.data.status === "queued" || q.state.data.status === "running" || q.state.data.status === "retry_scheduled") ? 2000 : false),
+});
+export const useBatchList = (ids: string[]) => useQueries({
+  queries: ids.map((id) => ({
+    queryKey: keys.batch(id), queryFn: () => request("GET", `/batches/${id}`, BatchSchema),
+    refetchInterval: (q: { state: { data?: { status: string } } }) => (["queued", "running", "retry_scheduled"].includes(q.state.data?.status ?? "") ? 2000 : false),
+  })),
+});
+export const useBatchItems = (id: string, enabled = true) => useQuery({
+  queryKey: keys.batchItems(id), enabled, queryFn: () => request("GET", `/batches/${id}/items?offset=0&limit=100`, BatchItemsSchema),
+  refetchInterval: (q) => (q.state.data?.items.some((i) => i.status !== "succeeded" && i.status !== "failed") ? 2000 : false),
+});
+
+export const useConnectors = () => useQuery({ queryKey: keys.connectors, queryFn: () => request("GET", "/connectors", ConnectorsSchema), refetchInterval: 10_000 });
+export const useConnectorRuns = (id: string) => useQuery({
+  queryKey: keys.runs(id), queryFn: () => request("GET", `/connectors/${id}/runs?limit=20`, RunsSchema),
+  refetchInterval: (q) => (q.state.data?.[0]?.status === "running" ? 1500 : 15_000),
+});
+export const useConnectorStats = (id: string) => useQuery({ queryKey: keys.stats(id), queryFn: () => request("GET", `/connectors/${id}/stats`, StatsSchema), refetchInterval: 15_000 });
+
+export function useSubmitBatch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ files, documentType, supplier }: { files: File[]; documentType: string; supplier: string }) => {
+      const form = new FormData();
+      form.append("document_type", documentType);
+      form.append("supplier", supplier);
+      for (const file of files) form.append("files", file, file.name);
+      try {
+        return await request("POST", "/batches", BatchSchema, { form, headers: { "Idempotency-Key": crypto.randomUUID() } });
+      } catch (error) {
+        // Un envoi entièrement refusé a malgré tout un rapport persisté et un vrai identifiant de lot.
+        if (error instanceof ApiError && error.status === 422) {
+          const parsed = BatchSchema.safeParse(error.body);
+          if (parsed.success && parsed.data.job_count === 0) return parsed.data;
+        }
+        throw error;
+      }
+    },
+    onSuccess: (batch, vars) => {
+      trackBatch({ id: batch.id, total: batch.total, label: vars.files.length === 1 ? vars.files[0].name.slice(0, 120) : `${vars.files.length} fichiers` });
+      void qc.invalidateQueries({ queryKey: keys.documents });
+    },
+  });
+}
+
+export function useCorrectInvoice() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ invoiceId, ...body }: { invoiceId: number; field_name: string; new_value: string | null; reason: string; expected_value?: string | null }) =>
+      request("PATCH", `/invoices/${invoiceId}/correct`, CorrectionResponseSchema, { json: body }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.export });
+      void qc.invalidateQueries({ queryKey: ["fields"] });
+      void qc.invalidateQueries({ queryKey: ["saved"] });
+    },
+  });
+}
+
+export const useMatchingPreview = () => useMutation({
+  mutationFn: (selection: { invoice_document_id: number; purchase_order_document_id: number; delivery_note_document_ids: number[] }) => request("POST", "/matching/preview", MatchingSchema, { json: selection }),
+});
+
+export function useConnectorActions() {
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: keys.connectors });
+  return {
+    create: useMutation({ mutationFn: (body: { provider: string; name: string; scope: Record<string, unknown>; supplier: string; document_type: string }) => request("POST", "/connectors", ConnectorSchema, { json: body }), onSuccess: refresh }),
+    connect: useMutation({ mutationFn: (id: string) => request("POST", `/connectors/${id}/connect`, ConnectStartSchema), onSuccess: refresh }),
+    disconnect: useMutation({ mutationFn: (id: string) => request("POST", `/connectors/${id}/disconnect`, DisconnectSchema), onSuccess: refresh }),
+    sync: useMutation({
+      mutationFn: (id: string) => request("POST", `/connectors/${id}/sync`, SyncStartSchema, { json: {} }),
+      onSuccess: (_d, id) => { void refresh(); void qc.invalidateQueries({ queryKey: keys.runs(id) }); void qc.invalidateQueries({ queryKey: keys.stats(id) }); },
+    }),
+    schedule: useMutation({ mutationFn: ({ id, minutes }: { id: string; minutes: number | null }) => request("PUT", `/connectors/${id}/schedule`, ConnectorSchema, { json: { interval_minutes: minutes } }), onSuccess: refresh }),
+  };
+}
+
+export const analyzeImage = (blob: Blob, name = "capture.jpg") => {
+  const form = new FormData();
+  form.append("image", blob, name);
+  return request("POST", "/captures/analyze", CaptureAnalysisSchema, { form });
+};
+export const analyzeVideo = (file: File) => {
+  const form = new FormData();
+  form.append("file", file, file.name);
+  return request("POST", "/captures/video", CaptureVideoSchema, { form });
+};
+export async function rectifyImage(blob: Blob, corners: [number, number][], upscale: boolean): Promise<{ png: Blob; info: RectifyInfo }> {
+  const form = new FormData();
+  form.append("image", blob, "capture.jpg");
+  form.append("corners", JSON.stringify(corners));
+  form.append("upscale", String(upscale));
+  const { blob: png, headers } = await requestBlob("POST", "/captures/rectify", { form });
+  const info = RectifyInfoSchema.safeParse(JSON.parse(headers.get("X-Capture-Info") ?? "null"));
+  if (!info.success) throw new ApiError(200, "Réponse de redressement inattendue.");
+  return { png, info: info.data };
+}
+export const downloadDocument = (id: number) => requestBlob("GET", `/documents/${id}/download`);
+export const exportText = (format: "json" | "csv", status?: string) => requestText(`/exports/invoices.${format}?limit=5000${status ? `&status=${status}` : ""}`);
+export type { z };
+
+/* ---- P5 : session, comptes, audit, état du système ----------------------------------------------------------------------------------- */
+export const useSession = () => useQuery({
+  queryKey: ["session"], queryFn: async () => {
+    try { return await request("GET", "/auth/me", SessionSchema); } catch (error) { if (error instanceof ApiError && error.status === 401) return null; throw error; }
+  }, retry: false, staleTime: 30_000, refetchInterval: 60_000,
+});
+export const useUsers = () => useQuery({ queryKey: ["users"], queryFn: () => request("GET", "/users", UsersSchema) });
+export const useAuditEvents = (filters: { action?: string; actor?: string; outcome?: string; before?: number }) => useQuery({
+  queryKey: ["audit", filters], queryFn: () => {
+    const q = new URLSearchParams({ limit: "50" });
+    if (filters.action) q.set("action", filters.action);
+    if (filters.actor) q.set("actor", filters.actor);
+    if (filters.outcome) q.set("outcome", filters.outcome);
+    if (filters.before) q.set("before_id", String(filters.before));
+    return request("GET", `/audit/events?${q}`, AuditPageSchema);
+  }, refetchInterval: 20_000,
+});
+export const useAuditVerify = () => useMutation({ mutationFn: () => request("GET", "/audit/verify", AuditVerificationSchema) });
+export const useSystemStatus = () => useQuery({ queryKey: ["system-status"], queryFn: () => request("GET", "/system/status", SystemStatusSchema), refetchInterval: 10_000 });
+export const useSystemMetrics = () => useQuery({ queryKey: ["system-metrics"], queryFn: () => request("GET", "/system/metrics", SystemMetricsSchema), refetchInterval: 15_000 });
+export function useUserActions() {
+  const qc = useQueryClient();
+  const done = () => void qc.invalidateQueries({ queryKey: ["users"] });
+  return {
+    create: useMutation({ mutationFn: (b: { username: string; role: string; initial_password: string }) => request("POST", "/users", UserSchema, { json: b }), onSuccess: done }),
+    update: useMutation({ mutationFn: ({ id, ...b }: { id: number; role?: string; is_active?: boolean }) => request("PATCH", `/users/${id}`, UserSchema, { json: b }), onSuccess: done }),
+    reset: useMutation({ mutationFn: ({ id, new_password }: { id: number; new_password: string }) => request("POST", `/users/${id}/reset-password`, UserSchema, { json: { new_password } }), onSuccess: done }),
+    revoke: useMutation({ mutationFn: (id: number) => request("POST", `/users/${id}/revoke-sessions`, z.looseObject({ sessions_revoked: z.number() })), onSuccess: done }),
+  };
+}
+/** Oublie toutes les données métier (changement d'identité) SANS détruire la requête « session » : un observateur monté la perdrait de vue. */
+export function forgetBusinessData(qc: ReturnType<typeof useQueryClient>) {
+  qc.removeQueries({ predicate: (query) => query.queryKey[0] !== "session" });
+}
+export function useAuthActions() {
+  const qc = useQueryClient();
+  return {
+    login: useMutation({
+      mutationFn: (b: { username: string; password: string }) => request("POST", "/auth/login", SessionSchema, { json: b }),
+      onSuccess: (session) => { forgetBusinessData(qc); qc.setQueryData(["session"], session); },
+    }),
+    logout: useMutation({ mutationFn: () => request("POST", "/auth/logout", z.looseObject({ authenticated: z.literal(false) })), onSettled: () => { forgetBusinessData(qc); qc.setQueryData(["session"], null); } }),
+    changePassword: useMutation({
+      mutationFn: (b: { current_password: string; new_password: string }) => request("POST", "/auth/password", PasswordChangedSchema, { json: b }),
+      onSuccess: () => void qc.invalidateQueries({ queryKey: ["session"] }),
+    }),
+  };
+}
+export function useDecideInvoice() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ invoiceId, decision, reason }: { invoiceId: number; decision: "approve" | "reject"; reason: string }) =>
+      request("POST", `/invoices/${invoiceId}/${decision}`, DecisionSchema, { json: { decision_reason: reason } }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: keys.export }); void qc.invalidateQueries({ queryKey: ["audit"] }); },
+  });
+}
+

@@ -1,0 +1,9 @@
+{
+ "runs": 0,
+ "failed_runs": 0,
+ "documents_created": 0,
+ "documents_replayed": 0,
+ "documents_rejected": 0,
+ "bytes_received": 0,
+ "error_codes": {}
+}

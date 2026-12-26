@@ -1,0 +1,72 @@
+{
+  "schema": "P212-public-proxy-v2-staging",
+  "scope": "negative distractor candidates only; no claim of complete negative labels",
+  "records": [
+    {
+      "id": "136486a8ec13f164",
+      "scenario_candidate": "negative_box",
+      "split_proposed": "TRAIN",
+      "source_id": "oi_136486a8ec13f164",
+      "image_sha256": "a7bf908f02f8ec3cbd37f41299e5cac68f58d6c71d7053ba81790334e1b1a2de",
+      "object_mask_sha256": "4643e55e4bb7dba6e79ae06aa83e440203d78724e0775c12ff8781ea37b9d063",
+      "source_mask_zip_sha256": "effbb15384e96789b54cf1da4ef58af66f1fa88b4b7517ffea9c395a58687993",
+      "source_masks": [
+        {
+          "path": "136486a8ec13f164_m025dyy_90841433.png",
+          "sha256": "fedbe266d2a9120e07545a6500ec0ba85ae60bcd8f5232f508f4f42fbbfbcb63"
+        }
+      ],
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/61818890@N08/7609246994",
+        "landing_sha256": "263885dbd1f543c887a9c0344211e4d37617b96fdac5fd6ff1cda0cc2cee72ce",
+        "author": "Newsum Antiques",
+        "author_profile": "https://www.flickr.com/people/61818890@N08/",
+        "original_url": "https://farm5.staticflickr.com/7134/7609246994_26aa3866ee_o.jpg",
+        "official_metadata_sha256": null,
+        "scenario": "negative_box",
+        "image_sha256": "a7bf908f02f8ec3cbd37f41299e5cac68f58d6c71d7053ba81790334e1b1a2de"
+      },
+      "human_review": "pending"
+    },
+    {
+      "id": "4caa7f161916628e",
+      "scenario_candidate": "negative_book",
+      "split_proposed": "VAL",
+      "source_id": "oi_4caa7f161916628e",
+      "image_sha256": "1c752f7f1790582448982138b265d9959df60f015996fd5f8a93f5645278d2d6",
+      "object_mask_sha256": "0f88564b58b35c0813dddd166eb424a09e2edfc6278dae8b2674a6de5fd8bfb9",
+      "source_mask_zip_sha256": "1fb8b193c272fbdf967a4462853ae1cade3bb22499459ed0151a8a8eeffcc94c",
+      "source_masks": [
+        {
+          "path": "4caa7f161916628e_m0bt_c3_8b1ce847.png",
+          "sha256": "f1b302764511c4441cc96ff734db79091a012465f7daf8ec75c73130d24af7c0"
+        },
+        {
+          "path": "4caa7f161916628e_m0bt_c3_85ebc463.png",
+          "sha256": "9e5274b7f4945644a441e4976e1dba7ab9360042618d80b0c63fa92b0b4959f5"
+        },
+        {
+          "path": "4caa7f161916628e_m0bt_c3_cc1766e7.png",
+          "sha256": "b7ca744ca5584de32a002cc77fe1f51cee807733aac346aed3a526b4bfc65b63"
+        }
+      ],
+      "license": "CC-BY-2.0",
+      "license_evidence": {
+        "verified": true,
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "landing_url": "https://www.flickr.com/photos/experiencela/37341136",
+        "landing_sha256": "3348d90e959a067dab9694c246fe8baabf3d0e06d254fc211ba2f41da86117ff",
+        "author": "Curt Gibbs",
+        "author_profile": "https://www.flickr.com/people/experiencela/",
+        "original_url": "https://c7.staticflickr.com/1/22/37341136_e8fa19f85b_o.jpg",
+        "official_metadata_sha256": null,
+        "scenario": "negative_book",
+        "image_sha256": "1c752f7f1790582448982138b265d9959df60f015996fd5f8a93f5645278d2d6"
+      },
+      "human_review": "pending"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="870" height="256" font-family="Segoe UI, Arial, sans-serif" font-size="12" role="img" aria-label="OCR sur factures (28 pages) : taux d&#x27;erreur (plus bas = mieux)">
+<rect width="100%" height="100%" fill="#ffffff"/><text x="12" y="22" font-size="14" font-weight="600" fill="#0f172a">OCR sur factures (28 pages) : taux d&#x27;erreur (plus bas = mieux)</text>
+<rect x="12" y="34" width="10" height="10" fill="#4f46e5"/><text x="28" y="43" fill="#334155">CER</text>
+<rect x="162" y="34" width="10" height="10" fill="#0d9488"/><text x="178" y="43" fill="#334155">WER</text>
+<text x="252" y="76.0" text-anchor="end" fill="#0f172a">Tesseract (psm 3)</text>
+<rect x="260" y="56" width="150.8" height="13" rx="2" fill="#4f46e5"/><text x="415.8" y="67" fill="#334155">0.174</text>
+<rect x="260" y="72" width="161.2" height="13" rx="2" fill="#0d9488"/><text x="426.2" y="83" fill="#334155">0.186</text>
+<text x="252" y="120.0" text-anchor="end" fill="#0f172a">Tesseract (psm 6)</text>
+<rect x="260" y="100" width="138.7" height="13" rx="2" fill="#4f46e5"/><text x="403.7" y="111" fill="#334155">0.160</text>
+<rect x="260" y="116" width="160.3" height="13" rx="2" fill="#0d9488"/><text x="425.3" y="127" fill="#334155">0.185</text>
+<text x="252" y="164.0" text-anchor="end" fill="#0f172a">EasyOCR</text>
+<rect x="260" y="144" width="279.9" height="13" rx="2" fill="#4f46e5"/><text x="544.9" y="155" fill="#334155">0.323</text>
+<rect x="260" y="160" width="403.9" height="13" rx="2" fill="#0d9488"/><text x="668.9" y="171" fill="#334155">0.466</text>
+<line x1="260" y1="52" x2="260" y2="188" stroke="#94a3b8"/>
+<text x="12" y="248" fill="#64748b" font-size="11">Source : data/p1_ocr/final/p115-table.md</text>
+</svg>

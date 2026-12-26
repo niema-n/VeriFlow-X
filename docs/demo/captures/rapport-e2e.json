@@ -1,0 +1,33 @@
+{
+ "etapes_reussies": [
+  "tableau de bord chargé, API disponible",
+  "import par le formulaire : 2 factures, 1 bon de commande, 1 bon de livraison",
+  "tableau de bord : documents listés, factures « Non analysée »",
+  "facture nominale (n°6) : extraction, analyse enregistrée, 2 lignes enregistrées, décision en attente",
+  "facture surfacturee (n°7) : extraction, analyse enregistrée, 2 lignes enregistrées, décision en attente",
+  "correction humaine : fournisseur corrigé, décision toujours en attente, approbation non relayée",
+  "image PNG : OCR, abstentions explicites, lignes non devinées, revue humaine demandée",
+  "bons de commande et de livraison : extraction structurée avec sources",
+  "rapprochement nominal : cohérent, lignes A2, approbation non accordée",
+  "rapprochement surfacturé : écart démontré et expliqué, jamais approuvé",
+  "aucun libellé « approuvé » sur un rapprochement",
+  "erreurs : document inexistant et page inconnue gérés",
+  "tableau de bord final"
+ ],
+ "echec": null,
+ "erreurs_navigateur": [],
+ "captures": [
+  "01-tableau-initial.png",
+  "02-import-factures.png",
+  "03-tableau-apres-import.png",
+  "04-facture-nominale.png",
+  "04-facture-surfacturee.png",
+  "04b-correction-humaine.png",
+  "04c-image-ocr-abstentions.png",
+  "05-bon-commande.png",
+  "06-bon-livraison.png",
+  "07-rapprochement-coherent.png",
+  "08-rapprochement-ecart.png",
+  "09-tableau-final.png"
+ ]
+}

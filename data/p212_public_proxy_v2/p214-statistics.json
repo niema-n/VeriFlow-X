@@ -1,0 +1,134 @@
+{
+ "public_dev_candidate_fp": {
+  "k": 1,
+  "n": 7,
+  "clopper_pearson_95": [
+   0.004,
+   0.579
+  ],
+  "one_sided_upper_95": 0.521,
+  "by_family": {
+   "negative_screen_light": false,
+   "negative_other_distractor": false,
+   "negative_book": false,
+   "negative_box": false,
+   "negative_tablet": false
+  }
+ },
+ "public_dev_per_document": {
+  "smartdoc_tax004": {
+   "iou": 0.409,
+   "detected": 1,
+   "n": 5
+  },
+  "smartdoc_paper004": {
+   "iou": 0.055,
+   "detected": 0,
+   "n": 5
+  },
+  "smartdoc_patent001": {
+   "iou": 0.152,
+   "detected": 0,
+   "n": 5
+  },
+  "smartdoc_magazine005": {
+   "iou": 0.141,
+   "detected": 0,
+   "n": 5
+  },
+  "smartdoc_datasheet004": {
+   "iou": 0.309,
+   "detected": 1,
+   "n": 5
+  },
+  "smartdoc_letter001": {
+   "iou": 0.188,
+   "detected": 0,
+   "n": 5
+  }
+ },
+ "synthetic_historical_fp": {
+  "k": 21,
+  "n": 48,
+  "clopper_pearson_95": [
+   0.295,
+   0.588
+  ],
+  "sources": 6,
+  "sources_with_any_fp": 3,
+  "one_sided_upper_95_by_source": 0.847
+ },
+ "synthetic_historical_frames_processed": 216,
+ "synthetic_historical_scenario_iou": {
+  "reference": 0.989,
+  "perspective": 0.992,
+  "low_light": 0.981,
+  "bright_glare": 0.984,
+  "motion_blur": 0.974,
+  "occlusion": 0.957,
+  "clutter": 0.959
+ },
+ "synthetic_historical_negative_scenario_fp": {
+  "negative_plain": [
+   0,
+   24
+  ],
+  "negative_distractor": [
+   21,
+   24
+  ]
+ },
+ "synthetic_new_fp": {
+  "k": 0,
+  "n": 120,
+  "clopper_pearson_95": [
+   0,
+   0.03
+  ],
+  "sources": 15,
+  "sources_with_any_fp": 0,
+  "one_sided_upper_95_by_source": 0.181
+ },
+ "synthetic_new_frames_processed": 312,
+ "synthetic_new_scenario_iou": {
+  "reference_texture": 0.989,
+  "low_light_warm": 0.968,
+  "low_light_cold": 0.984,
+  "low_light_noise": 0.984,
+  "perspective_extreme": 0.984,
+  "occlusion_heavy": 0.94,
+  "motion_blur": 0.971,
+  "clutter_texture": 0.951
+ },
+ "synthetic_new_negative_scenario_fp": {
+  "negative_screen": [
+   0,
+   24
+  ],
+  "negative_book": [
+   0,
+   24
+  ],
+  "negative_tablet": [
+   0,
+   24
+  ],
+  "negative_box": [
+   0,
+   24
+  ],
+  "negative_rectangles": [
+   0,
+   24
+  ]
+ },
+ "robustness_frames_without_error": {
+  "processed": 565,
+  "errors": 0
+ },
+ "val_candidate_fp": {
+  "k": 0,
+  "n": 6,
+  "one_sided_upper_95": 0.393
+ }
+}

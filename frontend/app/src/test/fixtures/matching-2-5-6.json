@@ -1,0 +1,556 @@
+{
+ "version": "B2.1",
+ "status": "discrepancies",
+ "requires_review": true,
+ "financial_approval": false,
+ "automatic_decision": null,
+ "persisted": false,
+ "notice": "Prévisualisation de rapprochement : aucune écriture, aucune approbation comptable. Une extraction de confiance élevée n'est pas une validation financière.",
+ "invoice_source": {
+  "provenance": "a1_extraction_temporary",
+  "invoice_id": 2,
+  "validation_status": "pending",
+  "invoice_requires_review": false,
+  "saved_line_count": 0,
+  "corrections": [],
+  "current_extraction": {
+   "status": "complete",
+   "consistency": "not_compared",
+   "differences": []
+  },
+  "snapshot": {
+   "stable": true,
+   "fingerprint": "7a337272c65b3074ce01f54f14fbb1c04fabf5cbb588af07704f0f2317e34d9e"
+  },
+  "files_unchanged": true,
+  "blocking": [],
+  "review": [],
+  "notes": [
+   "Rapprochement d'une seule facture : les quantités déjà facturées par d'autres factures sur la même commande ne sont pas prises en compte (rapprochement multi-factures non pris en charge).",
+   "Lignes issues d'une extraction A1 temporaire, non enregistrées (A2) : provenance provisoire."
+  ]
+ },
+ "documents": [
+  {
+   "role": "invoice",
+   "document_id": 2,
+   "extraction_status": "complete",
+   "order_reference": "BC-2026-0142",
+   "order_reference_candidates": [
+    "BC-2026-0142"
+   ],
+   "link": "verified",
+   "link_reason": "Référence BC-2026-0142 identique au numéro du bon de commande."
+  },
+  {
+   "role": "purchase_order",
+   "document_id": 5,
+   "extraction_status": "complete",
+   "document_number": "BC-2026-0142"
+  },
+  {
+   "role": "delivery_note",
+   "document_id": 6,
+   "document_number": "BL-2026-0077",
+   "extraction_status": "complete",
+   "order_reference": "BC-2026-0142",
+   "link": "verified",
+   "link_reason": "Référence BC-2026-0142 identique au numéro du bon de commande."
+  }
+ ],
+ "summary": {
+  "arithmetic": {
+   "invoice": "ok",
+   "purchase_order": "ok",
+   "invoice_lines": {
+    "ok": 2
+   }
+  },
+  "product_matching": {
+   "by_method": {
+    "reference": 2
+   },
+   "by_status": {
+    "matched": 1,
+    "discrepancy": 1
+   },
+   "order_lines_not_invoiced": [],
+   "delivery_lines_not_matched": []
+  },
+  "quantity_consistency": "discrepancy",
+  "price_consistency": "ok",
+  "document_link": {
+   "quality": "verified",
+   "excluded_delivery_notes": []
+  }
+ },
+ "lines": [
+  {
+   "invoice_line": {
+    "id": null,
+    "provenance": "a1_extraction_temporary",
+    "line_number": 1,
+    "reference": "A-100",
+    "description": "Vis inox M6 x 20",
+    "quantity": "250",
+    "unit": null,
+    "unit_price": "0.12",
+    "discount_percent": null,
+    "line_total": "30.00",
+    "confidence": "high",
+    "source": {
+     "page": 1,
+     "rows": [
+      {
+       "page": 1,
+       "y": 150.1,
+       "text": "A-100 Vis inox M6 x 20 250 0,12 30,00"
+      }
+     ],
+     "cells": {
+      "reference": [
+       {
+        "text": "A-100",
+        "bbox": [
+         40.0,
+         150.06,
+         64.0,
+         160.1
+        ]
+       }
+      ],
+      "description": [
+       {
+        "text": "Vis",
+        "bbox": [
+         96.0,
+         150.06,
+         108.49,
+         160.1
+        ]
+       },
+       {
+        "text": "inox",
+        "bbox": [
+         110.99,
+         150.06,
+         127.49,
+         160.1
+        ]
+       },
+       {
+        "text": "M6",
+        "bbox": [
+         129.98,
+         150.06,
+         142.48,
+         160.1
+        ]
+       },
+       {
+        "text": "x",
+        "bbox": [
+         144.98,
+         150.06,
+         149.48,
+         160.1
+        ]
+       },
+       {
+        "text": "20",
+        "bbox": [
+         151.97,
+         150.06,
+         161.98,
+         160.1
+        ]
+       }
+      ],
+      "quantity": [
+       {
+        "text": "250",
+        "bbox": [
+         294.98,
+         150.06,
+         310.0,
+         160.1
+        ]
+       }
+      ],
+      "unit_price": [
+       {
+        "text": "0,12",
+        "bbox": [
+         362.48,
+         150.06,
+         379.99,
+         160.1
+        ]
+       }
+      ],
+      "amount": [
+       {
+        "text": "30,00",
+        "bbox": [
+         447.48,
+         150.06,
+         469.99,
+         160.1
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "match_method": "reference",
+   "order_lines": [
+    {
+     "line_number": 1,
+     "reference": "A-100",
+     "description": "Vis inox M6 x 20",
+     "ordered_quantity": "250",
+     "unit": null,
+     "unit_price": "0.12",
+     "discount_percent": null,
+     "line_total": "30.00",
+     "confidence": "high",
+     "source": {
+      "page": 1,
+      "rows": [
+       {
+        "page": 1,
+        "y": 92.5,
+        "text": "A-100 Vis inox M6 x 20 250 0,12 30,00"
+       }
+      ]
+     }
+    }
+   ],
+   "suggested_order_lines": [],
+   "delivery_lines": [
+    {
+     "document_id": 6,
+     "document_number": "BL-2026-0077",
+     "method": "reference",
+     "line_number": 1,
+     "reference": "A-100",
+     "description": "Vis inox M6 x 20",
+     "delivered_quantity": "250",
+     "backorder_quantity": "0",
+     "unit": null,
+     "confidence": "high",
+     "source": {
+      "page": 1,
+      "rows": [
+       {
+        "page": 1,
+        "y": 106.9,
+        "text": "A-100 Vis inox M6 x 20 250 250 0"
+       }
+      ]
+     }
+    }
+   ],
+   "quantities": {
+    "invoiced": "250",
+    "invoiced_cumulative": "250",
+    "ordered": "250",
+    "delivered": "250"
+   },
+   "differences": {
+    "invoiced_minus_delivered": "0",
+    "delivered_minus_ordered": "0",
+    "invoiced_minus_ordered": "0",
+    "unit_price": "0.0000",
+    "amount": "0.00"
+   },
+   "checks": {
+    "unit": {
+     "status": "ok",
+     "reason": "Aucune unité indiquée sur les documents.",
+     "units": []
+    },
+    "currency": {
+     "status": "ok",
+     "invoice": "EUR",
+     "order": "EUR"
+    },
+    "invoiced_vs_delivered": {
+     "status": "ok",
+     "invoiced": "250",
+     "delivered": "250",
+     "difference": "0"
+    },
+    "delivered_vs_ordered": {
+     "status": "ok",
+     "delivered": "250",
+     "ordered": "250",
+     "difference": "0"
+    },
+    "invoiced_vs_ordered": {
+     "status": "ok",
+     "invoiced": "250",
+     "ordered": "250",
+     "difference": "0"
+    },
+    "unit_price": {
+     "status": "ok",
+     "invoice_net_unit_price": "0.1200",
+     "order_net_unit_price": "0.1200",
+     "difference": "0.0000"
+    },
+    "amount": {
+     "status": "ok",
+     "invoice_line_total": "30.00",
+     "expected_at_order_price": "30.00",
+     "difference": "0.00"
+    },
+    "backorder": {
+     "status": "ok",
+     "declared": [
+      "0"
+     ],
+     "remaining_from_selection": "0"
+    },
+    "extraction": {
+     "status": "ok"
+    },
+    "document_link": {
+     "status": "ok"
+    }
+   },
+   "status": "matched",
+   "justification": [
+    "Rattachement par référence exacte « A-100 ».",
+    "Référence prouvée, quantités, prix, devise, unité et rattachement vérifiés."
+   ],
+   "requires_review": false
+  },
+  {
+   "invoice_line": {
+    "id": null,
+    "provenance": "a1_extraction_temporary",
+    "line_number": 2,
+    "reference": "B-220",
+    "description": "Rondelle plate",
+    "quantity": "250",
+    "unit": null,
+    "unit_price": "0.04",
+    "discount_percent": null,
+    "line_total": "10.00",
+    "confidence": "high",
+    "source": {
+     "page": 1,
+     "rows": [
+      {
+       "page": 1,
+       "y": 164.5,
+       "text": "B-220 Rondelle plate 250 0,04 10,00"
+      }
+     ],
+     "cells": {
+      "reference": [
+       {
+        "text": "B-220",
+        "bbox": [
+         40.0,
+         164.45,
+         64.0,
+         174.5
+        ]
+       }
+      ],
+      "description": [
+       {
+        "text": "Rondelle",
+        "bbox": [
+         96.0,
+         164.45,
+         131.51,
+         174.5
+        ]
+       },
+       {
+        "text": "plate",
+        "bbox": [
+         134.01,
+         164.45,
+         153.51,
+         174.5
+        ]
+       }
+      ],
+      "quantity": [
+       {
+        "text": "250",
+        "bbox": [
+         294.98,
+         164.45,
+         310.0,
+         174.5
+        ]
+       }
+      ],
+      "unit_price": [
+       {
+        "text": "0,04",
+        "bbox": [
+         362.48,
+         164.45,
+         379.99,
+         174.5
+        ]
+       }
+      ],
+      "amount": [
+       {
+        "text": "10,00",
+        "bbox": [
+         447.48,
+         164.45,
+         469.99,
+         174.5
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "match_method": "reference",
+   "order_lines": [
+    {
+     "line_number": 2,
+     "reference": "B-220",
+     "description": "Rondelle plate",
+     "ordered_quantity": "250",
+     "unit": null,
+     "unit_price": "0.04",
+     "discount_percent": null,
+     "line_total": "10.00",
+     "confidence": "high",
+     "source": {
+      "page": 1,
+      "rows": [
+       {
+        "page": 1,
+        "y": 106.9,
+        "text": "B-220 Rondelle plate 250 0,04 10,00"
+       }
+      ]
+     }
+    }
+   ],
+   "suggested_order_lines": [],
+   "delivery_lines": [
+    {
+     "document_id": 6,
+     "document_number": "BL-2026-0077",
+     "method": "reference",
+     "line_number": 2,
+     "reference": "B-220",
+     "description": "Rondelle plate",
+     "delivered_quantity": "200",
+     "backorder_quantity": "50",
+     "unit": null,
+     "confidence": "high",
+     "source": {
+      "page": 1,
+      "rows": [
+       {
+        "page": 1,
+        "y": 121.3,
+        "text": "B-220 Rondelle plate 250 200 50"
+       }
+      ]
+     }
+    }
+   ],
+   "quantities": {
+    "invoiced": "250",
+    "invoiced_cumulative": "250",
+    "ordered": "250",
+    "delivered": "200"
+   },
+   "differences": {
+    "invoiced_minus_delivered": "50",
+    "delivered_minus_ordered": "-50",
+    "invoiced_minus_ordered": "0",
+    "unit_price": "0.0000",
+    "amount": "0.00"
+   },
+   "checks": {
+    "unit": {
+     "status": "ok",
+     "reason": "Aucune unité indiquée sur les documents.",
+     "units": []
+    },
+    "currency": {
+     "status": "ok",
+     "invoice": "EUR",
+     "order": "EUR"
+    },
+    "invoiced_vs_delivered": {
+     "status": "discrepancy",
+     "reason": "Quantité facturée supérieure à la quantité livrée.",
+     "invoiced": "250",
+     "delivered": "200",
+     "difference": "50"
+    },
+    "delivered_vs_ordered": {
+     "status": "partial",
+     "reason": "Livraison partielle : situation possible, pas une anomalie en soi.",
+     "delivered": "200",
+     "ordered": "250",
+     "difference": "-50"
+    },
+    "invoiced_vs_ordered": {
+     "status": "ok",
+     "invoiced": "250",
+     "ordered": "250",
+     "difference": "0"
+    },
+    "unit_price": {
+     "status": "ok",
+     "invoice_net_unit_price": "0.0400",
+     "order_net_unit_price": "0.0400",
+     "difference": "0.0000"
+    },
+    "amount": {
+     "status": "ok",
+     "invoice_line_total": "10.00",
+     "expected_at_order_price": "10.00",
+     "difference": "0.00"
+    },
+    "backorder": {
+     "status": "ok",
+     "declared": [
+      "50"
+     ],
+     "remaining_from_selection": "50"
+    },
+    "extraction": {
+     "status": "ok"
+    },
+    "document_link": {
+     "status": "ok"
+    }
+   },
+   "status": "discrepancy",
+   "justification": [
+    "Rattachement par référence exacte « B-220 ».",
+    "invoiced_vs_delivered : Quantité facturée supérieure à la quantité livrée.",
+    "delivered_vs_ordered : Livraison partielle : situation possible, pas une anomalie en soi."
+   ],
+   "requires_review": true
+  }
+ ],
+ "anomalies": [
+  {
+   "code": "invoiced_vs_delivered_discrepancy",
+   "kind": "discrepancy",
+   "invoice_line": 2,
+   "message": "Quantité facturée supérieure à la quantité livrée."
+  }
+ ],
+ "impossible_checks": []
+}

@@ -1,0 +1,21 @@
+[
+ {
+  "id": "d124b07790934748988617655eca8c16",
+  "provider": "google_drive",
+  "name": "Drive factures (fixture)",
+  "scope": {
+   "folder_id": "folder-1"
+  },
+  "supplier": "Synthetix",
+  "document_type": "invoice",
+  "connection": "oauth_client_not_configured",
+  "sync_interval_minutes": null,
+  "periodic_sync_active": false,
+  "created_at": "2026-12-23T11:48:15.401551+00:00",
+  "connected_at": null,
+  "disconnected_at": null,
+  "last_sync_at": null,
+  "last_error": null,
+  "last_run": null
+ }
+]

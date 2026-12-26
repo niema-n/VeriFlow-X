@@ -1,0 +1,42 @@
+{
+  "historical_train_manifest_sha256": "c3a9dc9892721f271225a2b143f101d94b8037aa6e06e22adb620e19e9917275",
+  "historical_dev_manifest_sha256": "01d6efade8e805999cc6722524ffe3ffc61e763ca1d80cb5f6876a97de7942b2",
+  "new_train_manifest_sha256": "7852591bfb110f154660d23b48f63380941bb78494ea34e80c0f98b7c6cc0f6c",
+  "new_dev_manifest_sha256": "d8ab11af8e0cb2a56013a3e040e86d254a76d8cc26ce2a3953fef40db64460a7",
+  "historical_train_frames": 528,
+  "historical_dev_frames": 216,
+  "new_train_frames": 832,
+  "new_train_sources": 104,
+  "new_dev_videos": 39,
+  "new_dev_frames": 312,
+  "new_train_scenarios": {
+    "reference_texture": 64,
+    "low_light_warm": 64,
+    "low_light_cold": 64,
+    "low_light_noise": 64,
+    "perspective_extreme": 64,
+    "occlusion_heavy": 64,
+    "motion_blur": 64,
+    "clutter_texture": 64,
+    "negative_screen": 64,
+    "negative_book": 64,
+    "negative_tablet": 64,
+    "negative_box": 64,
+    "negative_rectangles": 64
+  },
+  "new_dev_scenarios": {
+    "reference_texture": 3,
+    "low_light_warm": 3,
+    "low_light_cold": 3,
+    "low_light_noise": 3,
+    "perspective_extreme": 3,
+    "occlusion_heavy": 3,
+    "motion_blur": 3,
+    "clutter_texture": 3,
+    "negative_screen": 3,
+    "negative_book": 3,
+    "negative_tablet": 3,
+    "negative_box": 3,
+    "negative_rectangles": 3
+  }
+}

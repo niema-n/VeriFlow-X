@@ -1,0 +1,40 @@
+{
+  "schema": "P212-public-alt-protocol-ai",
+  "version": "2.0.0",
+  "frozen_on": "2026-12-22",
+  "status": "AI-assisted automated qualification; DISTINCT from, and never a substitute for, the human validation protocol alt-protocol-v1.json",
+  "authorised_by": "explicit user instruction of 2026-12-22 (close P2.12 experimentally without image-by-image human intervention)",
+  "purpose": "Decide whether P2.13 (cause ablations, strategy and budget preparation; NOT training) may start on public non-financial data when no human has validated the labels.",
+  "does_not": [
+    "claim human validation: every decision is signed 'AI-assisted protocol', human_signature is always 'none'",
+    "correct, move or replace any official SmartDoc quadrilateral",
+    "change any P2.5 threshold, read TEST, score DEV, modify the backend, train, commit or push",
+    "satisfy or alter the human protocol: gate-p213-v1.json keeps its own verdict (PENDING until a real human CSV exists)"
+  ],
+  "ground_truth_policy": "official SmartDoc quadrilaterals as published; the only AI action allowed on a label is exclusion of an ambiguous NEGATIVE image, documented in exclusions-v2.json",
+  "checks": {
+    "A_integrity": "same as alt-protocol-v1 A1-A4 (archive MD5, manifest validation, rights, frozen rules)",
+    "B_independence": "same minima as alt-protocol-v1, evaluated on the EFFECTIVE set (manifest minus documented exclusions); no leakage",
+    "R1_register_complete": "every one of the 172 pre-reviewed images has exactly one AI decision, an auditable rationale, evidence hashes, decided_by AI and human_signature none",
+    "R2_official_quads_untouched": "zero label corrections; the two AI correction rounds are recorded as refuted; register polygon source is the official quadrilateral",
+    "R3_exclusions_documented": "each excluded image has a reason, a split and an effect on the partition counts",
+    "R4_dev_uncertainty_documented": "dev-edge-uncertainty-v2.json lists every DEV frame, the pile-edge tolerance and its worst-case IoU ceiling",
+    "R5_human_protocol_untouched": "no review-decisions-v2.csv / review-qc-v2.json exists and gate-p213-v1.json still reports the human checks C1-C4 as pending",
+    "D1_parity": "PyTorch/ONNX parity pass (<= 1e-3)",
+    "D2_geometry": "geometry frozen by the pre-written rule from VAL official-quadrilateral masks",
+    "E1_headroom": "best of OpenCV / P2.8 / P2.10 on VAL fails a frozen P2.5 quality threshold with the document-bootstrap 95% interval entirely below it",
+    "E2_not_preprocessing": "the best U-Net configuration still fails under the best geometry",
+    "E3_dev_untouched": "dev-scoring-ledger.json lists no scoring event"
+  },
+  "decision_rule": {
+    "NO-GO": "any required check fails",
+    "GO_AVEC_RESERVES": "all required checks pass and residual uncertainties remain (unvalidated labels by a human, DEV pile edges, eyeball frames)",
+    "GO_EXPERIMENTAL": "all required checks pass and no residual uncertainty is registered (not reachable without a human review)",
+    "scope": "a GO of any kind authorises only preparation and CPU-only, no-training work of P2.13; P2.14 training still needs its own explicit authorisation, and P2.15 qualification still needs real invoices"
+  },
+  "permanent_reservations": [
+    "labels are official SmartDoc annotations, not validated by a human reviewer",
+    "DEV edges shared with the sheet pile are indeterminate up to about 40 px",
+    "SmartDoc pages are not invoices; negatives are fixed photographs; 6-7 negatives per partition cannot test the 2% false-positive criterion"
+  ]
+}

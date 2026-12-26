@@ -1,0 +1,24 @@
+{
+  "schema": "P212-exclusions",
+  "manifest_is_immutable": true,
+  "manifest_sha256": "b9135e532b2e7e0b701dae2217a3676f46e2e78ecad48deea2e80e41191860a8",
+  "excluded": [
+    {
+      "id": "openimages_55d391da105421e9",
+      "split": "VAL",
+      "scenario": "negative_book",
+      "reason": "open magazine spread, two full pages of printed text and photographs: same visual kind as the SmartDoc magazine positives, so a zero mask would contradict positive supervision",
+      "decided_by": "AI-assisted protocol",
+      "effect": "VAL negatives 7 -> 6 (family book)"
+    },
+    {
+      "id": "openimages_ba965d3fd74e1e61",
+      "split": "TRAIN",
+      "scenario": "negative_book",
+      "reason": "open book page of printed text filling the frame: a printed page, not separable from a target document by appearance",
+      "decided_by": "AI-assisted protocol",
+      "effect": "TRAIN negatives 32 -> 31 (family book)"
+    }
+  ],
+  "note": "the manifest and its hashes are untouched; consumers must subtract this list (effective set)"
+}

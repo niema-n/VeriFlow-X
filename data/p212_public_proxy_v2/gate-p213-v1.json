@@ -1,0 +1,102 @@
+{
+  "protocol": "P212-public-alt-protocol@1.0.0",
+  "decision": "PENDING",
+  "checks": [
+    {
+      "check": "A1_archive",
+      "status": "pass",
+      "detail": {
+        "verified_bytes": 1516923675,
+        "md5_measured": "4b4c2e94fb1b8d9180d7ad07c4acffa5",
+        "sha256": "31345cef623673fa6324f939e70b6f001a0d3d0539b08dbe8b222f0bccdca640"
+      }
+    },
+    {
+      "check": "A2_manifest",
+      "status": "pass",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "images": 343,
+        "manifest_sha256": "b9135e532b2e7e0b701dae2217a3676f46e2e78ecad48deea2e80e41191860a8"
+      }
+    },
+    {
+      "check": "A3_rights",
+      "status": "pass",
+      "detail": "46 negatives checked individually"
+    },
+    {
+      "check": "A4_frozen_rules",
+      "status": "pass",
+      "detail": "protocol hash matches"
+    },
+    {
+      "check": "B_independence",
+      "status": "pass",
+      "detail": {
+        "TRAIN": 50,
+        "VAL": 13,
+        "DEV": 13
+      }
+    },
+    {
+      "check": "C1_dev_val_review",
+      "status": "pending",
+      "detail": "human CVAT review not performed yet"
+    },
+    {
+      "check": "C2_train_sample_review",
+      "status": "pending",
+      "detail": "human CVAT review not performed yet"
+    },
+    {
+      "check": "C3_negatives_review",
+      "status": "pending",
+      "detail": "human CVAT review not performed yet"
+    },
+    {
+      "check": "C4_condition_tags",
+      "status": "pending",
+      "detail": "human CVAT review not performed yet"
+    },
+    {
+      "check": "D1_parity",
+      "status": "pass",
+      "detail": {
+        "unet-p28": 5.446374416351318e-06,
+        "unet-p210": 0.0003490447998046875
+      }
+    },
+    {
+      "check": "D2_geometry",
+      "status": "pending",
+      "detail": "frozen under the AI-assisted protocol only (VAL not human-reviewed): the human protocol still needs it"
+    },
+    {
+      "check": "E1_headroom",
+      "status": "pending",
+      "detail": "VAL baseline requires the reviewed VAL masks"
+    },
+    {
+      "check": "E2_not_preprocessing",
+      "status": "pending",
+      "detail": "VAL baseline requires the reviewed VAL masks"
+    },
+    {
+      "check": "E3_dev_untouched",
+      "status": "pass",
+      "detail": "ledger lists no DEV scoring event"
+    }
+  ],
+  "pending": [
+    "C1_dev_val_review",
+    "C2_train_sample_review",
+    "C3_negatives_review",
+    "C4_condition_tags",
+    "D2_geometry",
+    "E1_headroom",
+    "E2_not_preprocessing"
+  ],
+  "failed": []
+}

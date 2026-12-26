@@ -1,0 +1,1660 @@
+{
+ "seed": 20261222,
+ "root": "C:\\Users\\nassi\\AppData\\Local/VeriFlowX-Dev/v2-phase0",
+ "documents": [
+  {
+   "doc_id": "synthetique-veriflow/facture-surfacturee-300dpi",
+   "source": "synthetique-veriflow",
+   "licence": "interne (rendu du PDF synthétique)",
+   "chemin": "corpus-synthetique/raster/facture-surfacturee-300dpi.png",
+   "format": "png",
+   "octets": 113267,
+   "sha256": "ca257d25803449d1263a943f76ba557a229aba016851e1018c5961b0d9ae7f7a",
+   "type_document": "invoice",
+   "rendu": "raster_300dpi",
+   "categorie": "synthetique",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Synthetix Fournitures P2",
+    "customer_name": "VeriFlow Essais P2",
+    "invoice_date": "2026-11-15",
+    "currency": "EUR",
+    "document_type": "invoice",
+    "invoice_number": "F2026P0002",
+    "lines": [
+     {
+      "description": "Vis inox M6 x 20",
+      "amount": 30.0
+     },
+     {
+      "description": "Rondelle plate",
+      "amount": 10.0
+     }
+    ],
+    "subtotal": 40.0,
+    "tax": 8.0,
+    "total": 48.0,
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total"
+    ]
+   },
+   "group": "synthetic"
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-instantane",
+   "source": "synthetique-veriflow",
+   "licence": "interne (généré, aucune donnée réelle)",
+   "chemin": "corpus-synthetique/pdf/facture-instantane.pdf",
+   "format": "pdf",
+   "octets": 114744,
+   "sha256": "d6a56149c78fe6c93d3f53915a8d361c21186eb107bcfc674f4d4b603028907f",
+   "type_document": "invoice",
+   "rendu": "pdf_native",
+   "categorie": "synthetique",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Synthetix Fournitures P2",
+    "customer_name": "VeriFlow Essais P2",
+    "invoice_date": "2026-11-15",
+    "currency": "EUR",
+    "document_type": "invoice",
+    "invoice_number": "F2026P0004",
+    "lines": [
+     {
+      "description": "Vis inox M6 x 20",
+      "amount": 30.0
+     },
+     {
+      "description": "Rondelle plate",
+      "amount": 8.0
+     }
+    ],
+    "subtotal": 38.0,
+    "tax": 7.6,
+    "total": 45.6,
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total"
+    ]
+   },
+   "group": "synthetic"
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-concurrence",
+   "source": "synthetique-veriflow",
+   "licence": "interne (généré, aucune donnée réelle)",
+   "chemin": "corpus-synthetique/pdf/facture-concurrence.pdf",
+   "format": "pdf",
+   "octets": 114744,
+   "sha256": "9e7ab25a541d2ccbb275005a21e24298e1bd2c39a213c459c7e8e1ddc12cf73f",
+   "type_document": "invoice",
+   "rendu": "pdf_native",
+   "categorie": "synthetique",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Synthetix Fournitures P2",
+    "customer_name": "VeriFlow Essais P2",
+    "invoice_date": "2026-11-15",
+    "currency": "EUR",
+    "document_type": "invoice",
+    "invoice_number": "F2026P0003",
+    "lines": [
+     {
+      "description": "Vis inox M6 x 20",
+      "amount": 30.0
+     },
+     {
+      "description": "Rondelle plate",
+      "amount": 8.0
+     }
+    ],
+    "subtotal": 38.0,
+    "tax": 7.6,
+    "total": 45.6,
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total"
+    ]
+   },
+   "group": "synthetic"
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-nominale-300dpi",
+   "source": "synthetique-veriflow",
+   "licence": "interne (rendu du PDF synthétique)",
+   "chemin": "corpus-synthetique/raster/facture-nominale-300dpi.png",
+   "format": "png",
+   "octets": 114322,
+   "sha256": "134d1f12ca89a92f427a8bbe5e5e73c4034247b3d2660b085446074c205d11c9",
+   "type_document": "invoice",
+   "rendu": "raster_300dpi",
+   "categorie": "synthetique",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Synthetix Fournitures P2",
+    "customer_name": "VeriFlow Essais P2",
+    "invoice_date": "2026-11-15",
+    "currency": "EUR",
+    "document_type": "invoice",
+    "invoice_number": "F2026P0001",
+    "lines": [
+     {
+      "description": "Vis inox M6 x 20",
+      "amount": 30.0
+     },
+     {
+      "description": "Rondelle plate",
+      "amount": 8.0
+     }
+    ],
+    "subtotal": 38.0,
+    "tax": 7.6,
+    "total": 45.6,
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total"
+    ]
+   },
+   "group": "synthetic"
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-surfacturee-150dpi",
+   "source": "synthetique-veriflow",
+   "licence": "interne (rendu du PDF synthétique)",
+   "chemin": "corpus-synthetique/raster/facture-surfacturee-150dpi.png",
+   "format": "png",
+   "octets": 50027,
+   "sha256": "38f5b3778a132fb0146a7a1ddb585bf9ed5eba439c671d8a6e853d8d7351f997",
+   "type_document": "invoice",
+   "rendu": "raster_150dpi",
+   "categorie": "synthetique",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Synthetix Fournitures P2",
+    "customer_name": "VeriFlow Essais P2",
+    "invoice_date": "2026-11-15",
+    "currency": "EUR",
+    "document_type": "invoice",
+    "invoice_number": "F2026P0002",
+    "lines": [
+     {
+      "description": "Vis inox M6 x 20",
+      "amount": 30.0
+     },
+     {
+      "description": "Rondelle plate",
+      "amount": 10.0
+     }
+    ],
+    "subtotal": 40.0,
+    "tax": 8.0,
+    "total": 48.0,
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total"
+    ]
+   },
+   "group": "synthetic"
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-nominale-150dpi",
+   "source": "synthetique-veriflow",
+   "licence": "interne (rendu du PDF synthétique)",
+   "chemin": "corpus-synthetique/raster/facture-nominale-150dpi.png",
+   "format": "png",
+   "octets": 49881,
+   "sha256": "27fdabe67aad7e1f309df065e90ac5f39eaaa5205b3a6f2b96f875cf0a1496ff",
+   "type_document": "invoice",
+   "rendu": "raster_150dpi",
+   "categorie": "synthetique",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Synthetix Fournitures P2",
+    "customer_name": "VeriFlow Essais P2",
+    "invoice_date": "2026-11-15",
+    "currency": "EUR",
+    "document_type": "invoice",
+    "invoice_number": "F2026P0001",
+    "lines": [
+     {
+      "description": "Vis inox M6 x 20",
+      "amount": 30.0
+     },
+     {
+      "description": "Rondelle plate",
+      "amount": 8.0
+     }
+    ],
+    "subtotal": 38.0,
+    "tax": 7.6,
+    "total": 45.6,
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total"
+    ]
+   },
+   "group": "synthetic"
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-surfacturee",
+   "source": "synthetique-veriflow",
+   "licence": "interne (généré, aucune donnée réelle)",
+   "chemin": "corpus-synthetique/pdf/facture-surfacturee.pdf",
+   "format": "pdf",
+   "octets": 114547,
+   "sha256": "6496c196cce36caf8cf94e7968118abc764fa2f37801eaa4dea67653071095c1",
+   "type_document": "invoice",
+   "rendu": "pdf_native",
+   "categorie": "synthetique",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Synthetix Fournitures P2",
+    "customer_name": "VeriFlow Essais P2",
+    "invoice_date": "2026-11-15",
+    "currency": "EUR",
+    "document_type": "invoice",
+    "invoice_number": "F2026P0002",
+    "lines": [
+     {
+      "description": "Vis inox M6 x 20",
+      "amount": 30.0
+     },
+     {
+      "description": "Rondelle plate",
+      "amount": 10.0
+     }
+    ],
+    "subtotal": 40.0,
+    "tax": 8.0,
+    "total": 48.0,
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total"
+    ]
+   },
+   "group": "synthetic"
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-nominale",
+   "source": "synthetique-veriflow",
+   "licence": "interne (généré, aucune donnée réelle)",
+   "chemin": "corpus-synthetique/pdf/facture-nominale.pdf",
+   "format": "pdf",
+   "octets": 114744,
+   "sha256": "77f66a8f8376552807a32fd4b362fc08660251ad078c285957bb7cf57624d8ef",
+   "type_document": "invoice",
+   "rendu": "pdf_native",
+   "categorie": "synthetique",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Synthetix Fournitures P2",
+    "customer_name": "VeriFlow Essais P2",
+    "invoice_date": "2026-11-15",
+    "currency": "EUR",
+    "document_type": "invoice",
+    "invoice_number": "F2026P0001",
+    "lines": [
+     {
+      "description": "Vis inox M6 x 20",
+      "amount": 30.0
+     },
+     {
+      "description": "Rondelle plate",
+      "amount": 8.0
+     }
+    ],
+    "subtotal": 38.0,
+    "tax": 7.6,
+    "total": 45.6,
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total"
+    ]
+   },
+   "group": "synthetic"
+  },
+  {
+   "doc_id": "ieb-v1/clean-us-handling-alias",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/clean-us-handling-alias.pdf",
+   "format": "pdf",
+   "octets": 2474,
+   "sha256": "4b1c8b60b9d132a02188d83d1da3a91a576ef45d67593f518d80e93e0ef72843",
+   "type_document": "invoice",
+   "rendu": "pdf",
+   "categorie": "clean",
+   "difficulte": "easy",
+   "pages": 1,
+   "devise": "USD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Foundry Metalworks",
+    "invoice_number": "FND-2024-03-0134",
+    "invoice_date": "2024-03-28",
+    "due_date": null,
+    "currency": "USD",
+    "subtotal": 1280.0,
+    "tax": 76.8,
+    "total": 1398.8,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Custom signage, powder-coated aluminum",
+      "amount": 1280.0,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_pdf"
+  },
+  {
+   "doc_id": "ieb-v1/tax-sage-subtotal-after-vat-3",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/tax-sage-subtotal-after-vat-3.pdf",
+   "format": "pdf",
+   "octets": 3096,
+   "sha256": "f66eca14f2b4b98cdcb3d51473bb20765038eaa2d21396b06db1c66b9b6f77ac",
+   "type_document": "invoice",
+   "rendu": "pdf",
+   "categorie": "tax",
+   "difficulte": "hard",
+   "pages": 1,
+   "devise": "NAD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Kunene Hardware CC",
+    "invoice_number": "MA-72956",
+    "invoice_date": "2026-07-30",
+    "due_date": "2026-09-28",
+    "currency": "NAD",
+    "subtotal": 30523.06,
+    "tax": 4564.73,
+    "total": 34996.27,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Pallet strapping kit",
+      "amount": 1493.48,
+      "alt_amounts": []
+     },
+     {
+      "description": "Truck tyre 315/80R22.5 drive",
+      "amount": 20571.27,
+      "alt_amounts": []
+     },
+     {
+      "description": "Safety boots, steel toe, size 9",
+      "amount": 5735.34,
+      "alt_amounts": []
+     },
+     {
+      "description": "Stretch wrap film 500mm x 300m",
+      "amount": 2722.97,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_pdf"
+  },
+  {
+   "doc_id": "ieb-v1/hard-statement-na",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/hard-statement-na.pdf",
+   "format": "pdf",
+   "octets": 2874,
+   "sha256": "7d121f3a04188abb85e4f919eacdf836ec1266c6ad18be1be8afcd1d8c6f3406",
+   "type_document": "statement",
+   "rendu": "pdf",
+   "categorie": "hard",
+   "difficulte": "hard",
+   "pages": 1,
+   "devise": "NAD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Brandkop Packaging (Pty) Ltd",
+    "invoice_number": null,
+    "invoice_date": "2026-06-19",
+    "due_date": null,
+    "currency": "NAD",
+    "subtotal": null,
+    "tax": null,
+    "total": null,
+    "document_type": "other",
+    "lines": [],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "document_type"
+    ],
+    "secondary": null,
+    "notes": "A statement is not a bill; the right outcome is document_type 'other'."
+   },
+   "group": "ieb_pdf"
+  },
+  {
+   "doc_id": "ieb-v1/clean-us-single-service",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/clean-us-single-service.pdf",
+   "format": "pdf",
+   "octets": 2487,
+   "sha256": "8a11c0d5762cd9ef839eedf4f2a80d3e2012ec35a462dc3665e7f67dd3ecac9d",
+   "type_document": "invoice",
+   "rendu": "pdf",
+   "categorie": "clean",
+   "difficulte": "easy",
+   "pages": 1,
+   "devise": "USD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Brightware Software Inc",
+    "invoice_number": "BW-2024-1287",
+    "invoice_date": "2024-04-25",
+    "due_date": null,
+    "currency": "USD",
+    "subtotal": 4500.0,
+    "tax": 388.13,
+    "total": 4888.13,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Monthly security monitoring and incident response (April 2024)",
+      "amount": 4500.0,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_pdf"
+  },
+  {
+   "doc_id": "ieb-v1/currency-dual-usd-zar-1",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/currency-dual-usd-zar-1.pdf",
+   "format": "pdf",
+   "octets": 3300,
+   "sha256": "41ef18da7ad74c2ce87bbe4f6a4d03d63b793ac61c1d2026202ca4bfda23f7e3",
+   "type_document": "invoice",
+   "rendu": "pdf",
+   "categorie": "currency",
+   "difficulte": "hard",
+   "pages": 1,
+   "devise": "USD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Vaalrand Clearing & Forwarding (Pty) Ltd",
+    "invoice_number": "2026/8313",
+    "invoice_date": "2025-11-18",
+    "due_date": "2025-12-18",
+    "currency": "ZAR",
+    "subtotal": 3314.2,
+    "tax": 0.0,
+    "total": 3314.2,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Cargo inspection attendance",
+      "amount": 52.94,
+      "alt_amounts": [
+       976.81
+      ]
+     },
+     {
+      "description": "Customs clearance fee",
+      "amount": 105.04,
+      "alt_amounts": [
+       1938.11
+      ]
+     },
+     {
+      "description": "Bill of entry preparation",
+      "amount": 21.64,
+      "alt_amounts": [
+       399.28
+      ]
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date"
+    ],
+    "secondary": [
+     "USD",
+     179.62
+    ],
+    "notes": "Dual currency: the amount-payable box is the total, in its currency."
+   },
+   "group": "ieb_pdf"
+  },
+  {
+   "doc_id": "ieb-v1/tax-percentage-line-2",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/tax-percentage-line-2.pdf",
+   "format": "pdf",
+   "octets": 2800,
+   "sha256": "63b9319997239241d925fa2379a599ae1505e480b4944b73e344d0827a725472",
+   "type_document": "invoice",
+   "rendu": "pdf",
+   "categorie": "tax",
+   "difficulte": "hard",
+   "pages": 1,
+   "devise": "ZAR",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Suidkus Clearing & Forwarding CC",
+    "invoice_number": "IN0035632",
+    "invoice_date": "2025-02-18",
+    "due_date": "2025-03-20",
+    "currency": "ZAR",
+    "subtotal": 3582.26,
+    "tax": 537.34,
+    "total": 4119.6,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Customs clearance fee",
+      "amount": 1829.67,
+      "alt_amounts": []
+     },
+     {
+      "description": "Agency fee on customs value",
+      "amount": 1401.62,
+      "alt_amounts": []
+     },
+     {
+      "description": "Documentation fee",
+      "amount": 350.97,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_pdf"
+  },
+  {
+   "doc_id": "ieb-v1/hard-missing-invoice-number-1",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/hard-missing-invoice-number-1.pdf",
+   "format": "pdf",
+   "octets": 2843,
+   "sha256": "2d19eb5e3dc9a359224788fa9592df7f4186fd2479b54e1766c242867459d9dd",
+   "type_document": "invoice",
+   "rendu": "pdf",
+   "categorie": "hard",
+   "difficulte": "hard",
+   "pages": 1,
+   "devise": "NAD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Okavango Engineering Supplies (Pty) Ltd",
+    "invoice_number": null,
+    "invoice_date": "2026-04-06",
+    "due_date": null,
+    "currency": "NAD",
+    "subtotal": 11726.98,
+    "tax": 1759.05,
+    "total": 13486.03,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Pallet strapping kit",
+      "amount": 2347.32,
+      "alt_amounts": []
+     },
+     {
+      "description": "Hydraulic hose 1/2in, per metre",
+      "amount": 4837.2,
+      "alt_amounts": []
+     },
+     {
+      "description": "LED work lamp 24V",
+      "amount": 261.19,
+      "alt_amounts": []
+     },
+     {
+      "description": "Toner cartridge, black, high yield",
+      "amount": 4281.27,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_pdf"
+  },
+  {
+   "doc_id": "ieb-v1/tax-exclusive-vat-column-gb",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/tax-exclusive-vat-column-gb.pdf",
+   "format": "pdf",
+   "octets": 3079,
+   "sha256": "d0d02d0f7b76633ae1b12c0f5676ff1f78da3404ff098d23b0729f6dd3d1bb7d",
+   "type_document": "invoice",
+   "rendu": "pdf",
+   "categorie": "tax",
+   "difficulte": "easy",
+   "pages": 1,
+   "devise": "GBP",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Severn Industrial Supply Ltd",
+    "invoice_number": "F-26-6724",
+    "invoice_date": "2025-09-09",
+    "due_date": "2025-10-09",
+    "currency": "GBP",
+    "subtotal": 16681.31,
+    "tax": 3336.26,
+    "total": 20017.57,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Air filter element, heavy duty",
+      "amount": 5306.22,
+      "alt_amounts": []
+     },
+     {
+      "description": "Toner cartridge, black, high yield",
+      "amount": 4378.68,
+      "alt_amounts": []
+     },
+     {
+      "description": "Engine oil 15W-40, 20 L drum",
+      "amount": 5125.59,
+      "alt_amounts": []
+     },
+     {
+      "description": "Pallet strapping kit",
+      "amount": 754.02,
+      "alt_amounts": []
+     },
+     {
+      "description": "Nitrile work gloves, size L (pack 12)",
+      "amount": 1116.8,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_pdf"
+  },
+  {
+   "doc_id": "ieb-v1/clean-us-shipping-and-discount",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/clean-us-shipping-and-discount.pdf",
+   "format": "pdf",
+   "octets": 2586,
+   "sha256": "24807aeb1f5d395e27d94e3b613e1b0fe1060d475927c41953a32235296d7e9c",
+   "type_document": "invoice",
+   "rendu": "pdf",
+   "categorie": "clean",
+   "difficulte": "easy",
+   "pages": 1,
+   "devise": "USD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Foundry Metalworks",
+    "invoice_number": "FND-2024-03-0091",
+    "invoice_date": "2024-03-05",
+    "due_date": null,
+    "currency": "USD",
+    "subtotal": 3275.0,
+    "tax": 196.5,
+    "total": 3492.5,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Fabricated steel brackets, custom (lot of 50)",
+      "amount": 2850.0,
+      "alt_amounts": []
+     },
+     {
+      "description": "Powder coat finish, gray",
+      "amount": 425.0,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_pdf"
+  },
+  {
+   "doc_id": "ieb-v1/freight-carrier-na-6",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/freight-carrier-na-6.pdf",
+   "format": "pdf",
+   "octets": 3232,
+   "sha256": "fad2b8cd58be29b8d26fecb12a60b55168896f8058a35be4875e1e854d497a68",
+   "type_document": "invoice",
+   "rendu": "pdf",
+   "categorie": "freight",
+   "difficulte": "medium",
+   "pages": 1,
+   "devise": "NAD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Brandkop Trucking (Pty) Ltd",
+    "invoice_number": "BC-65643",
+    "invoice_date": "2026-04-05",
+    "due_date": "2026-05-05",
+    "currency": "NAD",
+    "subtotal": 18841.11,
+    "tax": 2826.17,
+    "total": 21667.28,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Linehaul Rotterdam - Duisburg",
+      "amount": 12936.86,
+      "alt_amounts": []
+     },
+     {
+      "description": "Fuel surcharge 15%",
+      "amount": 1940.53,
+      "alt_amounts": []
+     },
+     {
+      "description": "Toll fees recovered",
+      "amount": 1428.18,
+      "alt_amounts": []
+     },
+     {
+      "description": "Border crossing fee",
+      "amount": 1809.74,
+      "alt_amounts": []
+     },
+     {
+      "description": "Tarping fee",
+      "amount": 725.8,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [
+     "TR84048",
+     "LD-860180"
+    ],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date",
+     "references"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_pdf"
+  },
+  {
+   "doc_id": "ieb-v1/photo-low-light-mild",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/photo-low-light-mild.jpg",
+   "format": "jpg",
+   "octets": 1296764,
+   "sha256": "37f4d2b248a843166a41d241a10bf79b9e06384b75647c7652527520b50c7fc9",
+   "type_document": "invoice",
+   "rendu": "image",
+   "categorie": "photo",
+   "difficulte": "easy",
+   "pages": 1,
+   "devise": "ZMW",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Copperline Workshop Supplies Ltd",
+    "invoice_number": "F-26-8395",
+    "invoice_date": "2025-04-11",
+    "due_date": "2025-05-11",
+    "currency": "ZMW",
+    "subtotal": 48021.62,
+    "tax": 7683.46,
+    "total": 55705.08,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Pallet strapping kit",
+      "amount": 402.72,
+      "alt_amounts": []
+     },
+     {
+      "description": "Truck tyre 315/80R22.5 drive",
+      "amount": 42186.24,
+      "alt_amounts": []
+     },
+     {
+      "description": "Stretch wrap film 500mm x 300m",
+      "amount": 1835.9,
+      "alt_amounts": []
+     },
+     {
+      "description": "Engine oil 15W-40, 20 L drum",
+      "amount": 3596.76,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_image"
+  },
+  {
+   "doc_id": "ieb-v1/photo-coffee-stain-mild",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/photo-coffee-stain-mild.jpg",
+   "format": "jpg",
+   "octets": 216019,
+   "sha256": "4a9df952da458822ca7223479f040449a639668fb940cb79b897c30b93ad3dc5",
+   "type_document": "invoice",
+   "rendu": "image",
+   "categorie": "photo",
+   "difficulte": "easy",
+   "pages": 1,
+   "devise": "NAD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Skeleton Bay Logistics (Pty) Ltd",
+    "invoice_number": "INV-2026-44556",
+    "invoice_date": "2025-09-29",
+    "due_date": "2025-10-29",
+    "currency": "NAD",
+    "subtotal": 33324.16,
+    "tax": 4998.62,
+    "total": 38322.78,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Linehaul Walvis Bay - Lubumbashi",
+      "amount": 26912.73,
+      "alt_amounts": []
+     },
+     {
+      "description": "Fuel surcharge 15%",
+      "amount": 4036.91,
+      "alt_amounts": []
+     },
+     {
+      "description": "Border crossing fee",
+      "amount": 1459.04,
+      "alt_amounts": []
+     },
+     {
+      "description": "Waiting time at consignee",
+      "amount": 915.48,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [
+     "TR52368",
+     "LD-826687"
+    ],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date",
+     "references"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_image"
+  },
+  {
+   "doc_id": "ieb-v1/handwritten-invoice-book-poor-6",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/handwritten-invoice-book-poor-6.jpg",
+   "format": "jpg",
+   "octets": 220741,
+   "sha256": "7f44ad5a03bf6fe2f14b157ea0f91404dfc3fcd1a496b10ae9605ade22a577a4",
+   "type_document": "invoice",
+   "rendu": "image",
+   "categorie": "handwritten",
+   "difficulte": "hard",
+   "pages": 1,
+   "devise": "NAD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Erongo Workshop Supplies (Pty) Ltd",
+    "invoice_number": "9518",
+    "invoice_date": "2025-04-17",
+    "due_date": null,
+    "currency": "NAD",
+    "subtotal": 6284.61,
+    "tax": 942.69,
+    "total": 7227.3,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Toner cartridge, black, high yield",
+      "amount": 1392.65,
+      "alt_amounts": []
+     },
+     {
+      "description": "Hex bolts M12 x 50 galvanised (box 50)",
+      "amount": 3243.04,
+      "alt_amounts": []
+     },
+     {
+      "description": "LED work lamp 24V",
+      "amount": 1648.92,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_image"
+  },
+  {
+   "doc_id": "ieb-v1/scan-fax-moderate",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/scan-fax-moderate.png",
+   "format": "png",
+   "octets": 45575,
+   "sha256": "ef00fb94c47e7dc16014732213da7e852bf804bdb6173724b41b0541b4d4b2bb",
+   "type_document": "invoice",
+   "rendu": "image",
+   "categorie": "scan",
+   "difficulte": "medium",
+   "pages": 1,
+   "devise": "ZMW",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Copperline Workshop Supplies Ltd",
+    "invoice_number": "F-26-8395",
+    "invoice_date": "2025-04-11",
+    "due_date": "2025-05-11",
+    "currency": "ZMW",
+    "subtotal": 48021.62,
+    "tax": 7683.46,
+    "total": 55705.08,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Pallet strapping kit",
+      "amount": 402.72,
+      "alt_amounts": []
+     },
+     {
+      "description": "Truck tyre 315/80R22.5 drive",
+      "amount": 42186.24,
+      "alt_amounts": []
+     },
+     {
+      "description": "Stretch wrap film 500mm x 300m",
+      "amount": 1835.9,
+      "alt_amounts": []
+     },
+     {
+      "description": "Engine oil 15W-40, 20 L drum",
+      "amount": 3596.76,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_image"
+  },
+  {
+   "doc_id": "ieb-v1/photo-coffee-stain-moderate",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/photo-coffee-stain-moderate.jpg",
+   "format": "jpg",
+   "octets": 219917,
+   "sha256": "d43fef5cfa070e3f8d4a0433c151081ea099cd9471316337af1d09194153034c",
+   "type_document": "invoice",
+   "rendu": "image",
+   "categorie": "photo",
+   "difficulte": "medium",
+   "pages": 1,
+   "devise": "NAD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Skeleton Bay Logistics (Pty) Ltd",
+    "invoice_number": "INV-2026-44556",
+    "invoice_date": "2025-09-29",
+    "due_date": "2025-10-29",
+    "currency": "NAD",
+    "subtotal": 33324.16,
+    "tax": 4998.62,
+    "total": 38322.78,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Linehaul Walvis Bay - Lubumbashi",
+      "amount": 26912.73,
+      "alt_amounts": []
+     },
+     {
+      "description": "Fuel surcharge 15%",
+      "amount": 4036.91,
+      "alt_amounts": []
+     },
+     {
+      "description": "Border crossing fee",
+      "amount": 1459.04,
+      "alt_amounts": []
+     },
+     {
+      "description": "Waiting time at consignee",
+      "amount": 915.48,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [
+     "TR52368",
+     "LD-826687"
+    ],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date",
+     "references"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_image"
+  },
+  {
+   "doc_id": "ieb-v1/photo-combo-mild",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/photo-combo-mild.jpg",
+   "format": "jpg",
+   "octets": 123424,
+   "sha256": "5a670236af94cd873d03765cbb0c9a76cb943e14336576b309feed5c1571777a",
+   "type_document": "invoice",
+   "rendu": "image",
+   "categorie": "photo",
+   "difficulte": "easy",
+   "pages": 1,
+   "devise": "USD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Prairie Workshop Supplies LLC",
+    "invoice_number": "IN0099973",
+    "invoice_date": "2025-12-06",
+    "due_date": "2025-12-20",
+    "currency": "USD",
+    "subtotal": 13873.38,
+    "tax": 1231.26,
+    "total": 15104.64,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Stretch wrap film 500mm x 300m",
+      "amount": 3899.5,
+      "alt_amounts": []
+     },
+     {
+      "description": "Nitrile work gloves, size L (pack 12)",
+      "amount": 629.75,
+      "alt_amounts": []
+     },
+     {
+      "description": "Engine oil 15W-40, 20 L drum",
+      "amount": 7525.35,
+      "alt_amounts": []
+     },
+     {
+      "description": "Copy paper A4 80gsm, box of 5 reams",
+      "amount": 1818.78,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_image"
+  },
+  {
+   "doc_id": "ieb-v1/photo-orientation-moderate",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/photo-orientation-moderate.jpg",
+   "format": "jpg",
+   "octets": 213607,
+   "sha256": "1cf44c476fa669355421581b0f2abba3113c6a45cea93d4eff268225ffb44e5f",
+   "type_document": "invoice",
+   "rendu": "image",
+   "categorie": "photo",
+   "difficulte": "medium",
+   "pages": 1,
+   "devise": "USD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Prairie Workshop Supplies LLC",
+    "invoice_number": "IN0099973",
+    "invoice_date": "2025-12-06",
+    "due_date": "2025-12-20",
+    "currency": "USD",
+    "subtotal": 13873.38,
+    "tax": 1231.26,
+    "total": 15104.64,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Stretch wrap film 500mm x 300m",
+      "amount": 3899.5,
+      "alt_amounts": []
+     },
+     {
+      "description": "Nitrile work gloves, size L (pack 12)",
+      "amount": 629.75,
+      "alt_amounts": []
+     },
+     {
+      "description": "Engine oil 15W-40, 20 L drum",
+      "amount": 7525.35,
+      "alt_amounts": []
+     },
+     {
+      "description": "Copy paper A4 80gsm, box of 5 reams",
+      "amount": 1818.78,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_image"
+  },
+  {
+   "doc_id": "ieb-v1/scan-stamp-moderate",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/scan-stamp-moderate.png",
+   "format": "png",
+   "octets": 191071,
+   "sha256": "f3aac7528a44237357684d6fb57bc494642a47e700029f0876053bbea7a28afb",
+   "type_document": "invoice",
+   "rendu": "image",
+   "categorie": "scan",
+   "difficulte": "medium",
+   "pages": 1,
+   "devise": "NAD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Okavango Hardware (Pty) Ltd",
+    "invoice_number": "INV-2026-70022",
+    "invoice_date": "2025-09-23",
+    "due_date": "2025-11-22",
+    "currency": "NAD",
+    "subtotal": 38696.11,
+    "tax": 5804.42,
+    "total": 44500.53,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Toner cartridge, black, high yield",
+      "amount": 7604.94,
+      "alt_amounts": []
+     },
+     {
+      "description": "Safety boots, steel toe, size 9",
+      "amount": 4451.44,
+      "alt_amounts": []
+     },
+     {
+      "description": "LED work lamp 24V",
+      "amount": 547.58,
+      "alt_amounts": []
+     },
+     {
+      "description": "Truck tyre 315/80R22.5 drive",
+      "amount": 26092.15,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_image"
+  },
+  {
+   "doc_id": "ieb-v1/scan-noise-mild",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/scan-noise-mild.png",
+   "format": "png",
+   "octets": 2566972,
+   "sha256": "a00fdc27717d91ed892d9d0bc9995e3bc777b3c6916747abbcc36967ffa33aa6",
+   "type_document": "invoice",
+   "rendu": "image",
+   "categorie": "scan",
+   "difficulte": "easy",
+   "pages": 1,
+   "devise": "NAD",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Skeleton Bay Logistics (Pty) Ltd",
+    "invoice_number": "INV-2026-44556",
+    "invoice_date": "2025-09-29",
+    "due_date": "2025-10-29",
+    "currency": "NAD",
+    "subtotal": 33324.16,
+    "tax": 4998.62,
+    "total": 38322.78,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Linehaul Walvis Bay - Lubumbashi",
+      "amount": 26912.73,
+      "alt_amounts": []
+     },
+     {
+      "description": "Fuel surcharge 15%",
+      "amount": 4036.91,
+      "alt_amounts": []
+     },
+     {
+      "description": "Border crossing fee",
+      "amount": 1459.04,
+      "alt_amounts": []
+     },
+     {
+      "description": "Waiting time at consignee",
+      "amount": 915.48,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [
+     "TR52368",
+     "LD-826687"
+    ],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag",
+     "due_date",
+     "references"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_image"
+  },
+  {
+   "doc_id": "ieb-v1/handwritten-invoice-book-poor-8",
+   "source": "ieb-v1",
+   "licence": "CC-BY-4.0 (c) 2026 InvoiceParser Pro",
+   "chemin": "datasets/ieb-v1/446bab086627/corpus/v1/documents/handwritten-invoice-book-poor-8.jpg",
+   "format": "jpg",
+   "octets": 195733,
+   "sha256": "d174db2886ce7913ef63bab2a360abb08c58afd06fe01cc92a490dfe3fbf2176",
+   "type_document": "invoice",
+   "rendu": "image",
+   "categorie": "handwritten",
+   "difficulte": "hard",
+   "pages": 1,
+   "devise": "ZAR",
+   "annotation": true,
+   "split": "eval",
+   "expected": {
+    "vendor_name": "Karoo Packaging CC",
+    "invoice_number": "9268",
+    "invoice_date": "2026-08-21",
+    "due_date": null,
+    "currency": "ZAR",
+    "subtotal": 13361.61,
+    "tax": 2004.24,
+    "total": 15365.85,
+    "document_type": "invoice",
+    "lines": [
+     {
+      "description": "Brake pads, trailer axle set",
+      "amount": 6726.25,
+      "alt_amounts": []
+     },
+     {
+      "description": "Safety boots, steel toe, size 9",
+      "amount": 6635.36,
+      "alt_amounts": []
+     }
+    ],
+    "should_flag": false,
+    "references": [],
+    "scored": [
+     "vendor_name",
+     "invoice_number",
+     "invoice_date",
+     "currency",
+     "subtotal",
+     "tax",
+     "total",
+     "document_type",
+     "line_items",
+     "flag"
+    ],
+    "secondary": null,
+    "notes": ""
+   },
+   "group": "ieb_image"
+  }
+ ]
+}

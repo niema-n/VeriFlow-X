@@ -1,0 +1,931 @@
+{
+  "archive_sha256": "06edef832e149c62b221c79219a6c4e405ff2298885f03bcb29364fa962ffb0b",
+  "archive_bytes": 69548805,
+  "backup_sha256": "574903c61c8210a601fbc9cb9914c5212e4c74b3dfa38c8faa718d8c156b9a47",
+  "training_files_unchanged": 15,
+  "p210_checkpoint_sha256": "64b3f2216832018529b6a14548dd5cdb578e45a1616ad8452899bbaefec097b2",
+  "train_selection": {
+    "summaries": [
+      {
+        "seed": 2610,
+        "epochs": 10,
+        "best_iou": 0.988360522048814,
+        "eligible_iou": 0.983211966142768
+      },
+      {
+        "seed": 2611,
+        "epochs": 16,
+        "best_iou": 0.9908263282406897,
+        "eligible_iou": 0.9908263282406897
+      }
+    ],
+    "selected_seed": 2611,
+    "train_gate_passed": true,
+    "selected_checkpoint": "seed-2611/best_eligible.pt",
+    "train_manifest_sha256": "bcbbd6a9ef9a0b88993829b74009ea7cfcd2ca4a173fb5396980992697027c1e",
+    "elapsed_s": 709.494813243
+  },
+  "comparisons": {
+    "historical": {
+      "opencv": {
+        "metrics": {
+          "frames": 216,
+          "positive_frames": 168,
+          "negative_frames": 48,
+          "positive_coverage": 0.5714285714285714,
+          "iou": 0.565950470537122,
+          "dice": 0.5686233263231449,
+          "recall": 0.5689013464068503,
+          "contour_precision_3px": 0.5618902755827211,
+          "negative_false_positive_rate": 0.5,
+          "corner_error_px": 1.3236441565677524,
+          "latency_median_s": 0.001783119500032626,
+          "latency_p95_s": 0.0062806959977024235,
+          "selected_captures": 17,
+          "selected_sharpness": 890.7948252256388,
+          "selected_stability": 0.7674964520705491,
+          "false_captures": 3,
+          "scenarios": {
+            "bright_glare": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9937604701946293
+            },
+            "clutter": {
+              "frames": 24,
+              "detected": 4,
+              "iou": 0.15314194278963825
+            },
+            "low_light": {
+              "frames": 24,
+              "detected": 21,
+              "iou": 0.8698023459614933
+            },
+            "motion_blur": {
+              "frames": 24,
+              "detected": 0,
+              "iou": 0.0
+            },
+            "negative_distractor": {
+              "frames": 24,
+              "detected": 24,
+              "iou": null
+            },
+            "negative_plain": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "occlusion": {
+              "frames": 24,
+              "detected": 0,
+              "iou": 0.0
+            },
+            "perspective": {
+              "frames": 24,
+              "detected": 23,
+              "iou": 0.9511718655958281
+            },
+            "reference": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.993776669218265
+            }
+          },
+          "peak_process_rss_bytes": 517238784
+        },
+        "gates": {
+          "iou": false,
+          "dice": false,
+          "recall": false,
+          "contour_precision_3px": false,
+          "negative_false_positive_rate": false,
+          "latency_median_s": true,
+          "latency_p95_s": true,
+          "peak_process_rss_bytes": true
+        },
+        "all_gates_passed": false,
+        "iou_by_source": {
+          "source_groups": 21,
+          "estimate": 0.565950470537122,
+          "ci95": [
+            0.35676001354740294,
+            0.7505135156713388
+          ]
+        },
+        "fpr_by_source": {
+          "source_groups": 6,
+          "estimate": 0.5,
+          "ci95": [
+            0.16666666666666666,
+            0.8333333333333334
+          ]
+        }
+      },
+      "unet_p28": {
+        "metrics": {
+          "frames": 216,
+          "positive_frames": 168,
+          "negative_frames": 48,
+          "positive_coverage": 0.8571428571428571,
+          "iou": 0.8433544019551682,
+          "dice": 0.8501285423948977,
+          "recall": 0.8520361343676772,
+          "contour_precision_3px": 0.8163821431772551,
+          "negative_false_positive_rate": 0.5,
+          "corner_error_px": 19.216272572676342,
+          "latency_median_s": 0.35484780199840316,
+          "latency_p95_s": 0.8730172380019212,
+          "selected_captures": 21,
+          "selected_sharpness": 992.7197242711844,
+          "selected_stability": 0.8659422076614248,
+          "false_captures": 3,
+          "scenarios": {
+            "bright_glare": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9681302756503262
+            },
+            "clutter": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9893080830203141
+            },
+            "low_light": {
+              "frames": 24,
+              "detected": 0,
+              "iou": 0.0
+            },
+            "motion_blur": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9879536606286866
+            },
+            "negative_distractor": {
+              "frames": 24,
+              "detected": 24,
+              "iou": null
+            },
+            "negative_plain": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "occlusion": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.977641081275027
+            },
+            "perspective": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9909917928789662
+            },
+            "reference": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9894559202328572
+            }
+          },
+          "peak_process_rss_bytes": 517238784
+        },
+        "gates": {
+          "iou": false,
+          "dice": false,
+          "recall": false,
+          "contour_precision_3px": false,
+          "negative_false_positive_rate": false,
+          "latency_median_s": false,
+          "latency_p95_s": false,
+          "peak_process_rss_bytes": true
+        },
+        "all_gates_passed": false,
+        "iou_by_source": {
+          "source_groups": 21,
+          "estimate": 0.8433544019551682,
+          "ci95": [
+            0.6578647429530001,
+            0.9836073979011408
+          ]
+        },
+        "fpr_by_source": {
+          "source_groups": 6,
+          "estimate": 0.5,
+          "ci95": [
+            0.16666666666666666,
+            0.8333333333333334
+          ]
+        }
+      },
+      "unet_p210": {
+        "metrics": {
+          "frames": 216,
+          "positive_frames": 168,
+          "negative_frames": 48,
+          "positive_coverage": 1.0,
+          "iou": 0.8983567090700384,
+          "dice": 0.9374515635124646,
+          "recall": 0.9044894832377176,
+          "contour_precision_3px": 0.7394328881712379,
+          "negative_false_positive_rate": 0.5,
+          "corner_error_px": 18.15860213836034,
+          "latency_median_s": 0.3541644999968412,
+          "latency_p95_s": 0.8492434719955781,
+          "selected_captures": 43,
+          "selected_sharpness": 657.5909482642314,
+          "selected_stability": 0.6028493443106957,
+          "false_captures": 3,
+          "scenarios": {
+            "bright_glare": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9905558837126508
+            },
+            "clutter": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9187337460371777
+            },
+            "low_light": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.5533083349091906
+            },
+            "motion_blur": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9795611408542784
+            },
+            "negative_distractor": {
+              "frames": 24,
+              "detected": 24,
+              "iou": null
+            },
+            "negative_plain": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "occlusion": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9214548150487649
+            },
+            "perspective": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9909811966282105
+            },
+            "reference": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9339018462999956
+            }
+          },
+          "peak_process_rss_bytes": 517238784
+        },
+        "gates": {
+          "iou": true,
+          "dice": true,
+          "recall": false,
+          "contour_precision_3px": false,
+          "negative_false_positive_rate": false,
+          "latency_median_s": false,
+          "latency_p95_s": false,
+          "peak_process_rss_bytes": true
+        },
+        "all_gates_passed": false,
+        "iou_by_source": {
+          "source_groups": 21,
+          "estimate": 0.8983567090700384,
+          "ci95": [
+            0.8277038476662864,
+            0.9545320487804849
+          ]
+        },
+        "fpr_by_source": {
+          "source_groups": 6,
+          "estimate": 0.5,
+          "ci95": [
+            0.16666666666666666,
+            0.8333333333333334
+          ]
+        }
+      },
+      "hybrid_p210": {
+        "metrics": {
+          "frames": 216,
+          "positive_frames": 168,
+          "negative_frames": 48,
+          "positive_coverage": 1.0,
+          "iou": 0.8983567090700384,
+          "dice": 0.9374515635124646,
+          "recall": 0.9044894832377176,
+          "contour_precision_3px": 0.7394328881712379,
+          "negative_false_positive_rate": 0.5,
+          "corner_error_px": 2.4372445728097643,
+          "latency_median_s": 0.35832462049802416,
+          "latency_p95_s": 0.8521043360015028,
+          "selected_captures": 43,
+          "selected_sharpness": 657.5909482642314,
+          "selected_stability": 0.6028493443106957,
+          "false_captures": 3,
+          "scenarios": {
+            "bright_glare": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9905558837126508
+            },
+            "clutter": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9187337460371777
+            },
+            "low_light": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.5533083349091906
+            },
+            "motion_blur": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9795611408542784
+            },
+            "negative_distractor": {
+              "frames": 24,
+              "detected": 24,
+              "iou": null
+            },
+            "negative_plain": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "occlusion": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9214548150487649
+            },
+            "perspective": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9909811966282105
+            },
+            "reference": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9339018462999956
+            }
+          },
+          "peak_process_rss_bytes": 517238784
+        },
+        "gates": {
+          "iou": true,
+          "dice": true,
+          "recall": false,
+          "contour_precision_3px": false,
+          "negative_false_positive_rate": false,
+          "latency_median_s": false,
+          "latency_p95_s": false,
+          "peak_process_rss_bytes": true
+        },
+        "all_gates_passed": false,
+        "iou_by_source": {
+          "source_groups": 21,
+          "estimate": 0.8983567090700384,
+          "ci95": [
+            0.8277038476662864,
+            0.9545320487804849
+          ]
+        },
+        "fpr_by_source": {
+          "source_groups": 6,
+          "estimate": 0.5,
+          "ci95": [
+            0.16666666666666666,
+            0.8333333333333334
+          ]
+        }
+      }
+    },
+    "new": {
+      "opencv": {
+        "metrics": {
+          "frames": 312,
+          "positive_frames": 192,
+          "negative_frames": 120,
+          "positive_coverage": 0.515625,
+          "iou": 0.5046104990632992,
+          "dice": 0.5091220697761468,
+          "recall": 0.5076322319347715,
+          "contour_precision_3px": 0.49427213091575645,
+          "negative_false_positive_rate": 0.6083333333333333,
+          "corner_error_px": 3.437524025789415,
+          "latency_median_s": 0.0018031174986390397,
+          "latency_p95_s": 0.0072138000032282434,
+          "selected_captures": 27,
+          "selected_sharpness": 755.8830038038026,
+          "selected_stability": 0.729354640636113,
+          "false_captures": 10,
+          "scenarios": {
+            "clutter_texture": {
+              "frames": 24,
+              "detected": 6,
+              "iou": 0.2078163448035997
+            },
+            "low_light_cold": {
+              "frames": 24,
+              "detected": 23,
+              "iou": 0.9471039618527842
+            },
+            "low_light_noise": {
+              "frames": 24,
+              "detected": 0,
+              "iou": 0.0
+            },
+            "low_light_warm": {
+              "frames": 24,
+              "detected": 22,
+              "iou": 0.909964139924528
+            },
+            "motion_blur": {
+              "frames": 24,
+              "detected": 0,
+              "iou": 0.0
+            },
+            "negative_book": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "negative_box": {
+              "frames": 24,
+              "detected": 24,
+              "iou": null
+            },
+            "negative_rectangles": {
+              "frames": 24,
+              "detected": 1,
+              "iou": null
+            },
+            "negative_screen": {
+              "frames": 24,
+              "detected": 24,
+              "iou": null
+            },
+            "negative_tablet": {
+              "frames": 24,
+              "detected": 24,
+              "iou": null
+            },
+            "occlusion_heavy": {
+              "frames": 24,
+              "detected": 0,
+              "iou": 0.0
+            },
+            "perspective_extreme": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9893036656591087
+            },
+            "reference_texture": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9826958802663731
+            }
+          },
+          "peak_process_rss_bytes": 516685824
+        },
+        "gates": {
+          "iou": false,
+          "dice": false,
+          "recall": false,
+          "contour_precision_3px": false,
+          "negative_false_positive_rate": false,
+          "latency_median_s": true,
+          "latency_p95_s": true,
+          "peak_process_rss_bytes": true
+        },
+        "all_gates_passed": false,
+        "iou_by_source": {
+          "source_groups": 24,
+          "estimate": 0.5046104990632992,
+          "ci95": [
+            0.3197792846396803,
+            0.6837616404094747
+          ]
+        },
+        "fpr_by_source": {
+          "source_groups": 15,
+          "estimate": 0.6083333333333333,
+          "ci95": [
+            0.35,
+            0.8166666666666667
+          ]
+        }
+      },
+      "unet_p28": {
+        "metrics": {
+          "frames": 312,
+          "positive_frames": 192,
+          "negative_frames": 120,
+          "positive_coverage": 0.625,
+          "iou": 0.6166916760864386,
+          "dice": 0.6208087192486493,
+          "recall": 0.6205689181487458,
+          "contour_precision_3px": 0.5984283541479736,
+          "negative_false_positive_rate": 0.4,
+          "corner_error_px": 20.99377266963323,
+          "latency_median_s": 0.31864397499884944,
+          "latency_p95_s": 1.0653508989998954,
+          "selected_captures": 21,
+          "selected_sharpness": 973.3977077189016,
+          "selected_stability": 0.8639366711146922,
+          "false_captures": 6,
+          "scenarios": {
+            "clutter_texture": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.989471081059693
+            },
+            "low_light_cold": {
+              "frames": 24,
+              "detected": 0,
+              "iou": 0.0
+            },
+            "low_light_noise": {
+              "frames": 24,
+              "detected": 0,
+              "iou": 0.0
+            },
+            "low_light_warm": {
+              "frames": 24,
+              "detected": 0,
+              "iou": 0.0
+            },
+            "motion_blur": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.98914226527364
+            },
+            "negative_book": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "negative_box": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "negative_rectangles": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "negative_screen": {
+              "frames": 24,
+              "detected": 24,
+              "iou": null
+            },
+            "negative_tablet": {
+              "frames": 24,
+              "detected": 24,
+              "iou": null
+            },
+            "occlusion_heavy": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.972179347847682
+            },
+            "perspective_extreme": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.991843451657445
+            },
+            "reference_texture": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9908972628530487
+            }
+          },
+          "peak_process_rss_bytes": 516685824
+        },
+        "gates": {
+          "iou": false,
+          "dice": false,
+          "recall": false,
+          "contour_precision_3px": false,
+          "negative_false_positive_rate": false,
+          "latency_median_s": false,
+          "latency_p95_s": false,
+          "peak_process_rss_bytes": true
+        },
+        "all_gates_passed": false,
+        "iou_by_source": {
+          "source_groups": 24,
+          "estimate": 0.6166916760864386,
+          "ci95": [
+            0.4117309554359619,
+            0.7835303121250128
+          ]
+        },
+        "fpr_by_source": {
+          "source_groups": 15,
+          "estimate": 0.4,
+          "ci95": [
+            0.13333333333333333,
+            0.6666666666666666
+          ]
+        }
+      },
+      "unet_p210": {
+        "metrics": {
+          "frames": 312,
+          "positive_frames": 192,
+          "negative_frames": 120,
+          "positive_coverage": 0.9895833333333334,
+          "iou": 0.7963613554871859,
+          "dice": 0.8688514982003165,
+          "recall": 0.7991513243877751,
+          "contour_precision_3px": 0.57657696626531,
+          "negative_false_positive_rate": 0.0,
+          "corner_error_px": 21.1917345297964,
+          "latency_median_s": 0.31077134799488704,
+          "latency_p95_s": 1.0860778279966325,
+          "selected_captures": 81,
+          "selected_sharpness": 462.80231442413566,
+          "selected_stability": 0.53033016716179,
+          "false_captures": 0,
+          "scenarios": {
+            "clutter_texture": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9009724832235716
+            },
+            "low_light_cold": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.5981678693462483
+            },
+            "low_light_noise": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.5234175899229392
+            },
+            "low_light_warm": {
+              "frames": 24,
+              "detected": 22,
+              "iou": 0.5249796625124117
+            },
+            "motion_blur": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9787094682572277
+            },
+            "negative_book": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "negative_box": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "negative_rectangles": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "negative_screen": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "negative_tablet": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "occlusion_heavy": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.8958039311725501
+            },
+            "perspective_extreme": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9910995104433901
+            },
+            "reference_texture": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9577403290191489
+            }
+          },
+          "peak_process_rss_bytes": 516685824
+        },
+        "gates": {
+          "iou": false,
+          "dice": false,
+          "recall": false,
+          "contour_precision_3px": false,
+          "negative_false_positive_rate": true,
+          "latency_median_s": false,
+          "latency_p95_s": false,
+          "peak_process_rss_bytes": true
+        },
+        "all_gates_passed": false,
+        "iou_by_source": {
+          "source_groups": 24,
+          "estimate": 0.7963613554871859,
+          "ci95": [
+            0.713950965372002,
+            0.8741414387962541
+          ]
+        },
+        "fpr_by_source": {
+          "source_groups": 15,
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hybrid_p210": {
+        "metrics": {
+          "frames": 312,
+          "positive_frames": 192,
+          "negative_frames": 120,
+          "positive_coverage": 0.9739583333333334,
+          "iou": 0.7963613554871859,
+          "dice": 0.8688514982003165,
+          "recall": 0.7991513243877751,
+          "contour_precision_3px": 0.57657696626531,
+          "negative_false_positive_rate": 0.0,
+          "corner_error_px": 7.2551747649748695,
+          "latency_median_s": 0.311677363999479,
+          "latency_p95_s": 1.0865577229924384,
+          "selected_captures": 78,
+          "selected_sharpness": 476.0430452679461,
+          "selected_stability": 0.534542118721775,
+          "false_captures": 0,
+          "scenarios": {
+            "clutter_texture": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9009724832235716
+            },
+            "low_light_cold": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.5981678693462483
+            },
+            "low_light_noise": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.5234175899229392
+            },
+            "low_light_warm": {
+              "frames": 24,
+              "detected": 19,
+              "iou": 0.5249796625124117
+            },
+            "motion_blur": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9787094682572277
+            },
+            "negative_book": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "negative_box": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "negative_rectangles": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "negative_screen": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "negative_tablet": {
+              "frames": 24,
+              "detected": 0,
+              "iou": null
+            },
+            "occlusion_heavy": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.8958039311725501
+            },
+            "perspective_extreme": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9910995104433901
+            },
+            "reference_texture": {
+              "frames": 24,
+              "detected": 24,
+              "iou": 0.9577403290191489
+            }
+          },
+          "peak_process_rss_bytes": 516685824
+        },
+        "gates": {
+          "iou": false,
+          "dice": false,
+          "recall": false,
+          "contour_precision_3px": false,
+          "negative_false_positive_rate": true,
+          "latency_median_s": false,
+          "latency_p95_s": false,
+          "peak_process_rss_bytes": true
+        },
+        "all_gates_passed": false,
+        "iou_by_source": {
+          "source_groups": 24,
+          "estimate": 0.7963613554871859,
+          "ci95": [
+            0.713950965372002,
+            0.8741414387962541
+          ]
+        },
+        "fpr_by_source": {
+          "source_groups": 15,
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "onnx": {
+    "p28": {
+      "frames": 528,
+      "max_abs_difference": 3.6656856536865234e-06,
+      "mean_abs_difference": 2.0945171237811297e-07,
+      "mask_disagreement_rate": 1.4449610854640152e-08,
+      "input_shape": [
+        1,
+        3,
+        512,
+        512
+      ],
+      "cpu_onnx_512": {
+        "repetitions": 50,
+        "median_s": 0.2906196399999317,
+        "p95_s": 0.31097042900364613,
+        "peak_rss_bytes": 822829056
+      }
+    },
+    "p210": {
+      "frames": 528,
+      "max_abs_difference": 0.0003085136413574219,
+      "mean_abs_difference": 1.1684286260412702e-06,
+      "mask_disagreement_rate": 3.612402713660038e-08,
+      "input_shape": [
+        1,
+        3,
+        512,
+        512
+      ],
+      "cpu_onnx_512": {
+        "repetitions": 50,
+        "median_s": 0.28695073949711514,
+        "p95_s": 0.39050200799829327,
+        "peak_rss_bytes": 840585216
+      }
+    }
+  },
+  "cpu_preflight": {
+    "device": "cpu",
+    "cuda_available": false,
+    "python": "3.11.18",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "numpy": "2.4.6",
+    "opencv": "5.1.0",
+    "onnx": "1.24.0",
+    "onnxscript": "0.7.2",
+    "onnxruntime": "1.31.1",
+    "checkpoints_sha256": {
+      "p28": "f88986f4792afde5124ddc108b3d42dfcefc5b209f5f017363e6d93fe95038a4",
+      "p210": "64b3f2216832018529b6a14548dd5cdb578e45a1616ad8452899bbaefec097b2"
+    },
+    "selected_seed": 2611,
+    "training_restarted": false,
+    "rss_bytes": 475176960
+  }
+}

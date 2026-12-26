@@ -1,0 +1,13 @@
+session,scenario,document,positive,manual_only,duration_s,instruction
+S01,plat_lumiere_normale,facture-nominale,True,False,25,"Facture imprimée à plat sur le bureau, éclairage normal, caméra au-dessus ou en face. Ne bougez pas la page."
+S02,inclinee_30deg,facture-nominale,True,False,25,"Même facture, page inclinée d'environ 30° (calez un côté sur un livre). La page entière reste visible."
+S03,plat_lumiere_normale,facture-surfacturee,True,False,25,"Deuxième facture, à plat, éclairage normal."
+S04,faible_lumiere,facture-concurrence,True,False,25,"Troisième facture, lumière du plafond éteinte, seule une lampe de bureau éclaire."
+S05,fond_encombre,facture-instantane,True,False,25,"Quatrième facture posée sur une pile de feuilles, avec stylo, tasse et câble autour."
+S06,page_lointaine,facture-nominale,True,False,25,Facture à plat mais caméra éloignée : la page occupe environ le quart de l'image.
+S07,main_tient_la_page,facture-surfacturee,True,False,25,"Vous tenez la page à deux mains devant la caméra, sans cacher le texte."
+S08,capture_manuelle,facture-concurrence,True,True,40,"Mode manuel : positionnez la page, appuyez sur la touche s dans la fenêtre d'aperçu (2 ou 3 fois), puis q."
+S09,negatif_bureau_vide,,False,False,20,"Bureau vide, aucune feuille."
+S10,negatif_distracteurs,,False,False,25,"Sans facture : posez un livre fermé, un téléphone, un carnet et une feuille blanche vierge dans le champ."
+S11,negatif_page_imprimee,,False,False,20,"Une page imprimée qui n'est pas une facture (page de livre, recette ou article)."
+S12,negatif_obstruee,,False,False,20,"Caméra couverte par la main ou image très sombre, aucune page."

@@ -1,0 +1,127 @@
+{
+  "schema": "P217-comparative-qualification-protocol",
+  "version": "1.0.0",
+  "frozen_on": "2026-12-22",
+  "frozen_before": "any P2.15/P2.16 training run, any QUAL scoring",
+  "scope": "decides whether the P2.15/P2.16 candidate may be integrated (P2.18). Thresholds are the existing P2.1/P2.5 ones and are NOT modified here.",
+  "thresholds_unchanged": {
+    "iou": 0.85,
+    "dice": 0.92,
+    "recall": 0.95,
+    "contour_3px": 0.9,
+    "false_positive_rate": 0.02,
+    "latency_median_s": 0.15,
+    "latency_p95_s": 0.3,
+    "peak_ram_gb": 4,
+    "robustness": 0.99
+  },
+  "partitions": {
+    "TRAIN": "TRAIN documents x 5 backgrounds (manifest-p215), synthetic replay",
+    "VAL": "VAL documents x 5 backgrounds + 6 VAL negatives: model/arm selection and LOBO reports only",
+    "QUAL": {
+      "file": "manifest-qual.json",
+      "content": "the 6 DEV documents on backgrounds 01-04 (105 frames from 24 videos)",
+      "status": "sealed: extracted and hashed, never trained on, never viewed, never scored until the freeze",
+      "independence": "documents never trained on; backgrounds seen in training (clutter is covered by LOBO and by the real VAL background05 documents)"
+    },
+    "DEV_public_background05": "consumed in P2.14 (scored once for another model). Reported as a historical regression check only; EXCLUDED from the P2.17 decision",
+    "synthetic_DEV_historical_and_new": "regression checks (same generator as the replay data, scored in P2.14): reported, not independent, excluded from the decision except as a no-regression gate",
+    "TEST": "sealed, untouched, never opened by any P2.15-P2.18 script"
+  },
+  "separation_guarantees": [
+    "documents: TRAIN, VAL and QUAL document sets are disjoint (18 / 6 / 6 physical documents)",
+    "LOBO folds: documents AND background disjoint between training and report",
+    "negatives: one author per image, authors never shared across partitions",
+    "excluded negatives stay excluded"
+  ],
+  "p215_arm_selection": {
+    "lobo_go_forward_gate": {
+      "folds": 5,
+      "arms": [
+        "A1",
+        "A2"
+      ],
+      "mean_iou_min": 0.8,
+      "worst_fold_iou_min": 0.6,
+      "mean_recall_min": 0.85,
+      "note": "diagnostic gates for continuing, NOT the P2.5 thresholds"
+    },
+    "family_choice": "A2 replaces A1 as the reference recipe if its mean per-fold IoU difference is >= 0 and its VAL false positives are not higher; else A1",
+    "final_arm_rule": "same as P2.14 (p214-selection-rule): G0 validity, paired document bootstrap on VAL documents vs A1, same sign in both seeds, seed gap <= 0.05, no more VAL false positives than A1; highest worst-seed IoU; seed inside the arm by internal validation score",
+    "size_rule": "among arms trained at 512/384/256 and quantised variants that meet the CPU latency thresholds under the P2.17 latency protocol, take the highest worst-seed VAL IoU; if none meets the thresholds, take the highest IoU and record a latency failure",
+    "quantisation_rule": "INT8 is admissible only if VAL IoU and recall each lose <= 0.02 versus the FP32 export of the same checkpoint and mask disagreement with it is <= 1% of page pixels"
+  },
+  "freeze": "candidate (checkpoint hash, ONNX hash incl. variant, size, precision), this protocol hash and the QUAL manifest hash are written to p217-freeze.json BEFORE the QUAL ledger event; QUAL is scored once, only for the frozen candidate and the reference methods",
+  "methods_compared": [
+    "frozen candidate",
+    "OpenCV baseline (scripts/v3_cv/baseline.detect)",
+    "U-Net P2.8",
+    "U-Net P2.10",
+    "P2.14 candidate T2-seed2613 (frozen reference)"
+  ],
+  "metrics": {
+    "quality": "per-frame IoU, Dice, recall, precision, contour precision at 3 px, document-level bootstrap 95% intervals (10000, seed 20261222)",
+    "corner_error": "descriptive, official quadrilateral ordering via order_corners on both sides",
+    "false_positives": "negative frames with a detection (min area 8%) / negative frames; Clopper-Pearson 95% interval; the 2% criterion is DEMONSTRATED only if the one-sided 95% upper bound <= 2% (about 150 independent negative frames with zero false positive)",
+    "breakdowns": "per background, per document, per document kind, per distractor family"
+  },
+  "latency_protocol": {
+    "pipeline": "full per-frame pipeline: resize, pad, ONNX Runtime CPU, restore to 1920x1080",
+    "threads": 2,
+    "frames": ">= 100",
+    "repetitions": 3,
+    "report": "median of the three medians and the maximum p95",
+    "conditions": "idle machine, no other heavy process, warm-up 3 frames; CPU model and core count recorded",
+    "why": "the same frozen P2.14 model measured 0.294 s and 0.166 s median on the same machine in two sessions; a single run is not admissible"
+  },
+  "ram": "peak RSS of the process, including the ONNX session and the image buffers, <= 4 GB",
+  "robustness": {
+    "frames_without_error": ">= 99% over every scored partition",
+    "stress_cases": [
+      "all-black frame",
+      "all-white frame",
+      "1x1 pixel image",
+      "grayscale 3-channel copy",
+      "4K frame",
+      "truncated/unreadable file handled by the caller",
+      "rotated 90 degrees frame"
+    ],
+    "pass": "no exception, a mask of the right shape and no crash for every stress case"
+  },
+  "decision_rule": {
+    "GO_operational": "all thresholds met on QUAL (IoU, Dice, recall, contour), false positives DEMONSTRATED <= 2%, latency and RAM met, robustness met, no regression on the synthetic DEVs, AND a pilot on real invoices passed (P2.12 original protocol)",
+    "GO_AVEC_RESERVES_experimental": "IoU, Dice, recall met on QUAL with the worst background >= 0.70, latency, RAM and robustness met, false positives observed <= 2% on the negative pool but not demonstrated, contour criterion possibly unmet and documented; authorises SHADOW integration only (no user-visible decision from the model)",
+    "NO-GO": "anything else; OpenCV with user confirmation and manual capture stays the production path",
+    "never": [
+      "relaxing a threshold",
+      "choosing a checkpoint after seeing QUAL",
+      "scoring QUAL twice",
+      "using DEV bg05 or the synthetic DEVs as independent evidence"
+    ]
+  },
+  "known_limits": [
+    "no real negative footage: the 2% criterion cannot be demonstrated without >= 150 new independent negative frames",
+    "SmartDoc is not invoices: operational GO needs the real-invoice pilot",
+    "labels are official annotations, not human-validated (P2.12 human protocol still PENDING)",
+    "contour precision at 3 px on 1080p masks produced at 512 px may be structurally unreachable without a corner-refinement stage; this is measured and reported, not waived"
+  ],
+  "amendments": [
+    {
+      "id": "A1",
+      "date": "2026-12-22",
+      "frozen_before": "any P2.15 training run",
+      "reason": "the full plan costs about 5.6 h on a T4; the user asked for a progressive campaign of 2-3 h with early stopping",
+      "changes": [
+        "LOBO: both arms (A1, A2) on the decisive background05 fold first; the other four folds for the winning arm only; 5 epochs per fold instead of 8; all five folds are kept, one seed (2615)",
+        "family rule evaluated on the background05 fold (A2 if IoU >= A1 and no more VAL false positives)",
+        "final: winning family x seeds 2615 and 2616 (10 epochs) and A3 x seed 2615 (6 epochs) instead of three arms x two seeds x 12 epochs",
+        "early abort when the internal validation score is below 0.60 after epoch 3; campaign stops if the best bg05 fold IoU < 0.45 or the worst fold IoU < 0.40",
+        "384 px arm optional (only if >= 1200 s of budget remain); 256 px arm dropped; INT8 quantisation done afterwards on CPU under the admissibility rule"
+      ],
+      "unchanged": [
+        "five LOBO folds, document separation, all scientific thresholds, QUAL sealing, the freeze-before-QUAL rule, the quantisation admissibility rule, the P2.14 selection logic applied to VAL for the final candidate (worst-seed VAL IoU among the winning family's two seeds, seed gap <= 0.05, A3 competes as a single-seed run)"
+      ],
+      "consequence": "fewer epochs and one seed per LOBO fold give noisier diagnostics; the LOBO gates remain diagnostic. If the plan cannot meet its gates in the budget it stops and says so instead of relaxing them."
+    }
+  ]
+}

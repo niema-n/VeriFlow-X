@@ -1,0 +1,3362 @@
+[
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "480p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.3588087120006094,
+  "px": [
+   354,
+   417
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "480p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.45763452800019877,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "480p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.7686149480068707,
+  "px": [
+   708,
+   834
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "480p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.7655611349982792,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "480p",
+  "scale": "auto",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.812278071003675,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "720p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.4806265560036991,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "720p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.49768261300050654,
+  "px": [
+   796,
+   939
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "720p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.8855902040013461,
+  "px": [
+   1062,
+   1252
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "720p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.3558498299971689,
+  "px": [
+   1593,
+   1878
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "720p",
+  "scale": "auto",
+  "factor": 2.34,
+  "engine": "tesseract",
+  "seconds": 1.1146370790011133,
+  "px": [
+   1241,
+   1463
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "1080p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.7791959099995438,
+  "px": [
+   799,
+   938
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "1080p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.5611474530014675,
+  "px": [
+   1198,
+   1407
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "1080p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.500447130005341,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "1080p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.7660125289985444,
+  "px": [
+   2397,
+   2814
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "1080p",
+  "scale": "auto",
+  "factor": 1.55,
+  "engine": "tesseract",
+  "seconds": 0.44409415400150465,
+  "px": [
+   1241,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "1440p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.44064017799973954,
+  "px": [
+   1065,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "1440p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.944991532000131,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "1440p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.959770737994404,
+  "px": [
+   2130,
+   2502
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "1440p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.306851249995816,
+  "px": [
+   3195,
+   3753
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "1440p",
+  "scale": "auto",
+  "factor": 1.16,
+  "engine": "tesseract",
+  "seconds": 0.5403153650040622,
+  "px": [
+   1240,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "480p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.30780739200417884,
+  "px": [
+   354,
+   417
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "480p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.4957411930008675,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "480p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.6764317210036097,
+  "px": [
+   708,
+   834
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "480p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.053069557994604,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "480p",
+  "scale": "auto",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.3276106549965334,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "720p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.36874327000259655,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "720p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.5956140330017661,
+  "px": [
+   796,
+   939
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "720p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.7626193830001284,
+  "px": [
+   1062,
+   1252
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "720p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.6310959250040469,
+  "px": [
+   1593,
+   1878
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "720p",
+  "scale": "auto",
+  "factor": 2.34,
+  "engine": "tesseract",
+  "seconds": 0.5621581470040837,
+  "px": [
+   1241,
+   1463
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "1080p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.41215549900516635,
+  "px": [
+   799,
+   938
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "1080p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.855907932993432,
+  "px": [
+   1198,
+   1407
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "correct",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "1080p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.9210986260004574,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "1080p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.909081147001416,
+  "px": [
+   2397,
+   2814
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "correct",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "1080p",
+  "scale": "auto",
+  "factor": 1.55,
+  "engine": "tesseract",
+  "seconds": 0.47889672499877634,
+  "px": [
+   1241,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "1440p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.5530401979995077,
+  "px": [
+   1065,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "1440p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.6657698010021704,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "1440p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.7295106470046449,
+  "px": [
+   2130,
+   2502
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "1440p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.6427653310020105,
+  "px": [
+   3195,
+   3753
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "1440p",
+  "scale": "auto",
+  "factor": 1.16,
+  "engine": "tesseract",
+  "seconds": 0.5926798020009301,
+  "px": [
+   1240,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "480p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.3848649249994196,
+  "px": [
+   354,
+   417
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "480p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.3628025660000276,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "480p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.5442700740022701,
+  "px": [
+   708,
+   834
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "480p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.671531234998838,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "480p",
+  "scale": "auto",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.6099401849933201,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "720p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.2655320100020617,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "720p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.4814383090051706,
+  "px": [
+   796,
+   939
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "720p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.646865031994821,
+  "px": [
+   1062,
+   1252
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "720p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.0411919090038282,
+  "px": [
+   1593,
+   1878
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "720p",
+  "scale": "auto",
+  "factor": 2.34,
+  "engine": "tesseract",
+  "seconds": 0.730761545994028,
+  "px": [
+   1241,
+   1463
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "1080p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.42318424100085394,
+  "px": [
+   799,
+   938
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "1080p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.6365283779960009,
+  "px": [
+   1198,
+   1407
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "correct",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "1080p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.6417760249969433,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "1080p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.9287084030002006,
+  "px": [
+   2397,
+   2814
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "1080p",
+  "scale": "auto",
+  "factor": 1.55,
+  "engine": "tesseract",
+  "seconds": 0.4807754049979849,
+  "px": [
+   1241,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "1440p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.46637024200026644,
+  "px": [
+   1065,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "1440p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.817257956994581,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "1440p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 1.05747073800012,
+  "px": [
+   2130,
+   2502
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "1440p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.9984152839970193,
+  "px": [
+   3195,
+   3753
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "1440p",
+  "scale": "auto",
+  "factor": 1.16,
+  "engine": "tesseract",
+  "seconds": 0.37858838900137926,
+  "px": [
+   1240,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "480p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.15347454300354002,
+  "px": [
+   354,
+   417
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "480p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.3347226780024357,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "480p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.6113765999980387,
+  "px": [
+   708,
+   834
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "480p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.6950402299989946,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "480p",
+  "scale": "auto",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.763843099004589,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "720p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.39012573000218254,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "720p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.8138762919988949,
+  "px": [
+   796,
+   939
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "720p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.5865454550003051,
+  "px": [
+   1062,
+   1252
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "720p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.9250913659998332,
+  "px": [
+   1593,
+   1878
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "720p",
+  "scale": "auto",
+  "factor": 2.34,
+  "engine": "tesseract",
+  "seconds": 0.8403457419990445,
+  "px": [
+   1241,
+   1463
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "1080p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.7440115259960294,
+  "px": [
+   799,
+   938
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "1080p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.5825339540024288,
+  "px": [
+   1198,
+   1407
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "1080p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.5116413540017675,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "1080p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.1424417679954786,
+  "px": [
+   2397,
+   2814
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "1080p",
+  "scale": "auto",
+  "factor": 1.55,
+  "engine": "tesseract",
+  "seconds": 0.6241385559987975,
+  "px": [
+   1241,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "1440p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.4642605179979,
+  "px": [
+   1065,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "1440p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.8070402619996457,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "1440p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.8167411850008648,
+  "px": [
+   2130,
+   2502
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "1440p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.0940975760022411,
+  "px": [
+   3195,
+   3753
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "1440p",
+  "scale": "auto",
+  "factor": 1.16,
+  "engine": "tesseract",
+  "seconds": 0.6609758100021281,
+  "px": [
+   1240,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "480p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.22975705600401852,
+  "px": [
+   354,
+   417
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "480p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.31217810600355733,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "480p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.8733768969977973,
+  "px": [
+   708,
+   834
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "480p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.8539017839939333,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "480p",
+  "scale": "auto",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.8414225450032973,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "720p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.3949941109967767,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "720p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.6815448049965198,
+  "px": [
+   796,
+   939
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "720p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.5475186670009862,
+  "px": [
+   1062,
+   1252
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "720p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.8390592639989336,
+  "px": [
+   1593,
+   1878
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "720p",
+  "scale": "auto",
+  "factor": 2.34,
+  "engine": "tesseract",
+  "seconds": 1.2619562809995841,
+  "px": [
+   1241,
+   1463
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "1080p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.3982878780007013,
+  "px": [
+   799,
+   938
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "1080p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.8141927640026552,
+  "px": [
+   1198,
+   1407
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "correct",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "1080p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.6038979860022664,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "1080p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.9360694480055827,
+  "px": [
+   2397,
+   2814
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "correct",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "1080p",
+  "scale": "auto",
+  "factor": 1.55,
+  "engine": "tesseract",
+  "seconds": 0.5918580959987594,
+  "px": [
+   1241,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "1440p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.3901256880053552,
+  "px": [
+   1065,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "1440p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.5543581950041698,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "1440p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.8996469429985154,
+  "px": [
+   2130,
+   2502
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "1440p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.0790739340009168,
+  "px": [
+   3195,
+   3753
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "1440p",
+  "scale": "auto",
+  "factor": 1.16,
+  "engine": "tesseract",
+  "seconds": 0.3934185800026171,
+  "px": [
+   1240,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "480p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.20717603099910775,
+  "px": [
+   354,
+   417
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "480p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.40721731200028444,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "480p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.6249251920016832,
+  "px": [
+   708,
+   834
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "480p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.8411614919968997,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "480p",
+  "scale": "auto",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.870188599001267,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "720p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.34035872200183803,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "720p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.6469196679972811,
+  "px": [
+   796,
+   939
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "720p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.845175106995157,
+  "px": [
+   1062,
+   1252
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "720p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.7932427409978118,
+  "px": [
+   1593,
+   1878
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "720p",
+  "scale": "auto",
+  "factor": 2.34,
+  "engine": "tesseract",
+  "seconds": 0.6951378300000215,
+  "px": [
+   1241,
+   1463
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "1080p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.5312868600012735,
+  "px": [
+   799,
+   938
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "1080p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.6309088710040669,
+  "px": [
+   1198,
+   1407
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "correct",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "1080p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.5255306260005455,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "1080p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.8103722279993235,
+  "px": [
+   2397,
+   2814
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "correct",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "1080p",
+  "scale": "auto",
+  "factor": 1.55,
+  "engine": "tesseract",
+  "seconds": 0.6282607790053589,
+  "px": [
+   1241,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "1440p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.5440167609995115,
+  "px": [
+   1065,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "1440p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.5632752130040899,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "1440p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.6220997300042654,
+  "px": [
+   2130,
+   2502
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "1440p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.0540986179985339,
+  "px": [
+   3195,
+   3753
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "1440p",
+  "scale": "auto",
+  "factor": 1.16,
+  "engine": "tesseract",
+  "seconds": 0.4570512369973585,
+  "px": [
+   1240,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "480p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.16223682800045935,
+  "px": [
+   354,
+   417
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "480p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.2564335179995396,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "480p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.5339201430033427,
+  "px": [
+   708,
+   834
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "480p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.8321965689974604,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "480p",
+  "scale": "auto",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.8896988330016029,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "720p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.339080378995277,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "720p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.506081045998144,
+  "px": [
+   796,
+   939
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "720p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.5346564869978465,
+  "px": [
+   1062,
+   1252
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "720p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.8211233149995678,
+  "px": [
+   1593,
+   1878
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "720p",
+  "scale": "auto",
+  "factor": 2.34,
+  "engine": "tesseract",
+  "seconds": 0.5834720650018426,
+  "px": [
+   1241,
+   1463
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "1080p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.37883918800071115,
+  "px": [
+   799,
+   938
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "1080p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.8851901099988027,
+  "px": [
+   1198,
+   1407
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "correct",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "1080p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.6009366889993544,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "1080p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.0192836279966286,
+  "px": [
+   2397,
+   2814
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "correct",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "1080p",
+  "scale": "auto",
+  "factor": 1.55,
+  "engine": "tesseract",
+  "seconds": 0.4865098600057536,
+  "px": [
+   1241,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "1440p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.3990016729949275,
+  "px": [
+   1065,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "1440p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.4627958690034575,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "1440p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.6629862989939284,
+  "px": [
+   2130,
+   2502
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "1440p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.8254290110053262,
+  "px": [
+   3195,
+   3753
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "1440p",
+  "scale": "auto",
+  "factor": 1.16,
+  "engine": "tesseract",
+  "seconds": 0.4069051059996127,
+  "px": [
+   1240,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "480p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.18759865399624687,
+  "px": [
+   354,
+   417
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "480p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.2532280810046359,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "480p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.5354152209984022,
+  "px": [
+   708,
+   834
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "480p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.2233914999960689,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "480p",
+  "scale": "auto",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.7981203909948817,
+  "px": [
+   1062,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "720p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.3206744269991759,
+  "px": [
+   531,
+   626
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "abstention",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "720p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.48292940499959514,
+  "px": [
+   796,
+   939
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "abstention",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "720p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.4674301459963317,
+  "px": [
+   1062,
+   1252
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "720p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.5601976639954955,
+  "px": [
+   1593,
+   1878
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "720p",
+  "scale": "auto",
+  "factor": 2.34,
+  "engine": "tesseract",
+  "seconds": 0.6854152000014437,
+  "px": [
+   1241,
+   1463
+  ],
+  "fields": {
+   "vendor_name": "wrong",
+   "invoice_number": "wrong",
+   "invoice_date": "abstention",
+   "currency": "correct",
+   "subtotal": "abstention",
+   "tax": "abstention",
+   "total": "abstention"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "1080p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.4886032440044801,
+  "px": [
+   799,
+   938
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "1080p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.9106697739989613,
+  "px": [
+   1198,
+   1407
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "correct",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "1080p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.6403216800026712,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "1080p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 0.9295136859946069,
+  "px": [
+   2397,
+   2814
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "correct",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "1080p",
+  "scale": "auto",
+  "factor": 1.55,
+  "engine": "tesseract",
+  "seconds": 0.49838697299855994,
+  "px": [
+   1241,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "abstention",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "1440p",
+  "scale": "x1",
+  "factor": 1.0,
+  "engine": "tesseract",
+  "seconds": 0.42099086699454347,
+  "px": [
+   1065,
+   1251
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "1440p",
+  "scale": "x1.5",
+  "factor": 1.5,
+  "engine": "tesseract",
+  "seconds": 0.5322223679977469,
+  "px": [
+   1598,
+   1876
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "1440p",
+  "scale": "x2",
+  "factor": 2.0,
+  "engine": "tesseract",
+  "seconds": 0.6006094499971368,
+  "px": [
+   2130,
+   2502
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "1440p",
+  "scale": "x3",
+  "factor": 3.0,
+  "engine": "tesseract",
+  "seconds": 1.0522264030005317,
+  "px": [
+   3195,
+   3753
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "1440p",
+  "scale": "auto",
+  "factor": 1.16,
+  "engine": "tesseract",
+  "seconds": 0.47239753200119594,
+  "px": [
+   1240,
+   1457
+  ],
+  "fields": {
+   "vendor_name": "correct",
+   "invoice_number": "abstention",
+   "invoice_date": "correct",
+   "currency": "correct",
+   "subtotal": "correct",
+   "tax": "correct",
+   "total": "correct"
+  }
+ }
+]

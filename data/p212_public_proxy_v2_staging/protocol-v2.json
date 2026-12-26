@@ -1,0 +1,22 @@
+{
+  "schema": "P212-public-proxy-v2-proposal",
+  "status": "proposed_not_activated",
+  "parent_manifest": "../p212_public_proxy_v1/manifest-v1.json",
+  "immutable_original_p212": "../p212_real/manifest-v1.json",
+  "smartdoc_source": "https://zenodo.org/records/1230218",
+  "smartdoc_file": "testDataset.tar.gz",
+  "smartdoc_file_bytes": 1516923675,
+  "smartdoc_official_md5": "4b4c2e94fb1b8d9180d7ad07c4acffa5",
+  "smartdoc_license": "CC-BY-4.0",
+  "sampling_seed": "P212-public-proxy-v2-2026-12-21",
+  "partition_rule": "For each of six document types, sort the five physical document IDs by SHA256(seed + ':' + document_id); first 3 TRAIN, next 1 VAL, last 1 DEV. Group every frame and video of the same physical document together. Sort distinct physical background IDs lexically; first 2 TRAIN, next 1 VAL, last 1 DEV. Retain a video only if document partition equals background partition; discard off-diagonal combinations. Never reassign based on metrics.",
+  "frame_rule": "Within each retained video, select five evenly spaced valid ground-truth frames, excluding first and last frame; preserve original quadrilaterals, video identifiers and frame indices. Record all exclusions and hashes.",
+  "negative_rule": "Only individual Open Images photos with current source-page CC-BY-2.0 confirmation, source mask evidence, independent author group and human confirmation of absent document may enter as negatives. Group all photos from the same author in one partition.",
+  "qualification_rule": "Proxy v1 is exploratory only. Freeze v2 source IDs and DEV before any P2.13 adjustment. Existing P2.5 thresholds remain unchanged. Original P2.12 real-invoice pilot remains open and separate.",
+  "limitations": [
+    "SmartDoc is real camera acquisition of non-financial printed documents, not real invoices.",
+    "Background-disjoint partition sacrifices off-diagonal videos and introduces background shift; report separately.",
+    "Open Images negatives are still photographs, not matched negative videos.",
+    "Human review is required before labels and negative absence can be accepted."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+ "1.0": {
+  "invoice_number": null,
+  "invoice_date": null,
+  "vendor_name": null,
+  "subtotal": null,
+  "tax": null,
+  "total": null,
+  "currency": "EUR"
+ },
+ "2.0": {
+  "invoice_number": null,
+  "invoice_date": "2026-11-15",
+  "vendor_name": null,
+  "subtotal": null,
+  "tax": null,
+  "total": null,
+  "currency": "EUR"
+ },
+ "3.0": {
+  "invoice_number": "F2026P0001",
+  "invoice_date": "2026-11-15",
+  "vendor_name": null,
+  "subtotal": null,
+  "tax": null,
+  "total": null,
+  "currency": "EUR"
+ }
+}

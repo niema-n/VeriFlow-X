@@ -1,0 +1,87 @@
+import { useEffect, useState } from "react";
+import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { Link } from "react-router";
+import { Button } from "@/components/ui/button";
+import { ErrorState, Progress, Skeleton } from "@/components/ui/feedback";
+import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { JobBadge } from "@/components/status";
+import { forgetBatch, listTrackedBatches, type TrackedBatch } from "@/lib/batches";
+import { useBatch, useBatchItems, useBatchList } from "@/lib/queries";
+import { formatDateTime } from "@/lib/utils";
+
+export function useTrackedBatches(): TrackedBatch[] {
+  const [batches, setBatches] = useState(listTrackedBatches);
+  useEffect(() => {
+    const refresh = () => setBatches(listTrackedBatches());
+    window.addEventListener("veriflow:batches", refresh);
+    window.addEventListener("storage", refresh);
+    return () => { window.removeEventListener("veriflow:batches", refresh); window.removeEventListener("storage", refresh); };
+  }, []);
+  return batches;
+}
+
+/** Compteur d'ensemble d'un import réparti en plusieurs lots. */
+export function BatchesProgress({ ids }: { ids: string[] }) {
+  const batches = useBatchList(ids);
+  if (ids.length === 0) return null;
+  const sum = (pick: (b: NonNullable<(typeof batches)[number]["data"]>) => number) => batches.reduce((n, q) => n + (q.data ? pick(q.data) : 0), 0);
+  const done = sum((b) => b.counts.succeeded + b.counts.failed);
+  const accepted = sum((b) => b.job_count);
+  const rejected = sum((b) => b.total - b.job_count);
+  const failed = sum((b) => b.counts.failed);
+  return (
+    <div className="flex flex-col gap-1" data-testid="import-progress" aria-live="polite">
+      <Progress value={done} max={Math.max(accepted, 1)} label="Progression de l'import" />
+      <span className="tabular text-xs text-muted-foreground">{done}/{accepted} fichier(s) traité(s) sur {ids.length} lot(s){failed ? ` · ${failed} en échec` : ""}{rejected ? ` · ${rejected} refusé(s)` : ""}</span>
+    </div>
+  );
+}
+
+export function BatchRow({ tracked, detailed = false }: { tracked: TrackedBatch; detailed?: boolean }) {
+  const batch = useBatch(tracked.id);
+  const [open, setOpen] = useState(false);
+  const items = useBatchItems(tracked.id, detailed && open);
+  if (batch.isLoading) return <Skeleton className="h-16" />;
+  if (batch.isError || !batch.data) return <ErrorState error={batch.error} onRetry={() => void batch.refetch()} title={`Lot ${tracked.label}`} />;
+  const data = batch.data;
+  const done = data.counts.succeeded + data.counts.failed;
+  return (
+    <li className="rounded-lg border border-border p-3" data-testid="batch-row">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium">{tracked.label}</p>
+          <p className="text-xs text-muted-foreground">Soumis {formatDateTime(tracked.submittedAt)} · {data.total} fichier(s)</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <JobBadge status={data.status} />
+          {detailed && <Button size="icon" variant="ghost" aria-expanded={open} aria-label={open ? "Masquer le détail du lot" : "Afficher le détail du lot"} onClick={() => setOpen((v) => !v)}>{open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</Button>}
+          {detailed && <Button size="icon" variant="ghost" aria-label="Ne plus suivre ce lot" title="Ne plus suivre (n'efface aucun document)" onClick={() => forgetBatch(tracked.id)}><Trash2 className="h-4 w-4" /></Button>}
+        </div>
+      </div>
+      <div className="mt-2 flex items-center gap-3">
+        <div className="flex-1"><Progress value={done} max={Math.max(data.job_count, 1)} label={`Progression du lot ${tracked.label}`} /></div>
+        <span className="tabular text-xs text-muted-foreground">{done}/{data.job_count} traités{data.counts.failed ? ` · ${data.counts.failed} en échec` : ""}</span>
+      </div>
+      {detailed && open && (
+        <div className="mt-3">
+          {items.isLoading && <Skeleton className="h-10" />}
+          {items.isError && <ErrorState error={items.error} />}
+          {items.data && (
+            <Table>
+              <THead><TR><TH>#</TH><TH>Fichier</TH><TH>État</TH><TH>Tentatives</TH><TH>Document</TH></TR></THead>
+              <TBody>
+                {items.data.items.map((it) => (
+                  <TR key={it.position}>
+                    <TD className="tabular">{it.position}</TD><TD>{it.name}{it.error && <span className="block text-xs text-danger">{it.error}</span>}</TD>
+                    <TD><JobBadge status={it.status} /></TD><TD className="tabular">{it.attempts}</TD>
+                    <TD>{it.document_id ? <Link className="text-primary underline" to={`/documents/${it.document_id}`}>#{it.document_id}{it.duplicate_of ? " (doublon)" : ""}</Link> : "—"}</TD>
+                  </TR>
+                ))}
+              </TBody>
+            </Table>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}

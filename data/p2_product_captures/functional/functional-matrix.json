@@ -1,0 +1,405 @@
+[
+ {
+  "scenario": "reference",
+  "positive": true,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 1,
+  "rejections": {
+   "duplicate": 3
+  },
+  "perspective_corrected": [
+   true
+  ],
+  "estimated_dpi": [
+   96.6
+  ],
+  "low_resolution": [
+   true
+  ],
+  "upscale_factor": [
+   1.5
+  ],
+  "review_required": true,
+  "financial_approval": false,
+  "corner_error_px_mean": 1.7,
+  "corner_error_pct_diagonal": 0.08,
+  "quad_iou_with_true_page": 0.995,
+  "expected": "capture",
+  "as_expected": true,
+  "expected_text": "capture attendue"
+ },
+ {
+  "scenario": "perspective_forte",
+  "positive": true,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 1,
+  "rejections": {
+   "duplicate": 3
+  },
+  "perspective_corrected": [
+   true
+  ],
+  "estimated_dpi": [
+   111.1
+  ],
+  "low_resolution": [
+   true
+  ],
+  "upscale_factor": [
+   1.5
+  ],
+  "review_required": true,
+  "financial_approval": false,
+  "corner_error_px_mean": 1.7,
+  "corner_error_pct_diagonal": 0.08,
+  "quad_iou_with_true_page": 0.995,
+  "expected": "capture",
+  "as_expected": true,
+  "expected_text": "capture attendue"
+ },
+ {
+  "scenario": "faible_luminosite_moderee",
+  "positive": true,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 1,
+  "rejections": {
+   "duplicate": 3
+  },
+  "perspective_corrected": [
+   true
+  ],
+  "estimated_dpi": [
+   96.6
+  ],
+  "low_resolution": [
+   true
+  ],
+  "upscale_factor": [
+   1.5
+  ],
+  "review_required": true,
+  "financial_approval": false,
+  "corner_error_px_mean": 1.7,
+  "corner_error_pct_diagonal": 0.08,
+  "quad_iou_with_true_page": 0.995,
+  "expected": "capture",
+  "as_expected": true,
+  "expected_text": "capture attendue"
+ },
+ {
+  "scenario": "luminosite_trop_faible",
+  "positive": true,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 0,
+  "rejections": {
+   "quality": 4
+  },
+  "perspective_corrected": [],
+  "estimated_dpi": [],
+  "low_resolution": [],
+  "upscale_factor": [],
+  "review_required": true,
+  "financial_approval": false,
+  "expected": "rejet_qualite",
+  "as_expected": true,
+  "expected_text": "rejet \u00ab quality \u00bb"
+ },
+ {
+  "scenario": "flou_tres_leger",
+  "positive": true,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 1,
+  "rejections": {
+   "duplicate": 3
+  },
+  "perspective_corrected": [
+   true
+  ],
+  "estimated_dpi": [
+   96.6
+  ],
+  "low_resolution": [
+   true
+  ],
+  "upscale_factor": [
+   1.5
+  ],
+  "review_required": true,
+  "financial_approval": false,
+  "corner_error_px_mean": 1.7,
+  "corner_error_pct_diagonal": 0.08,
+  "quad_iou_with_true_page": 0.995,
+  "expected": "capture",
+  "as_expected": true,
+  "expected_text": "capture attendue"
+ },
+ {
+  "scenario": "flou_leger_sigma_1_5",
+  "positive": true,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 0,
+  "rejections": {
+   "quality": 4
+  },
+  "perspective_corrected": [],
+  "estimated_dpi": [],
+  "low_resolution": [],
+  "upscale_factor": [],
+  "review_required": true,
+  "financial_approval": false,
+  "expected": "rejet_qualite",
+  "as_expected": true,
+  "expected_text": "rejet \u00ab quality \u00bb"
+ },
+ {
+  "scenario": "flou_fort",
+  "positive": true,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 0,
+  "rejections": {
+   "quality": 4
+  },
+  "perspective_corrected": [],
+  "estimated_dpi": [],
+  "low_resolution": [],
+  "upscale_factor": [],
+  "review_required": true,
+  "financial_approval": false,
+  "expected": "rejet_qualite",
+  "as_expected": true,
+  "expected_text": "rejet \u00ab quality \u00bb"
+ },
+ {
+  "scenario": "fond_encombre",
+  "positive": true,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 1,
+  "rejections": {
+   "duplicate": 3
+  },
+  "perspective_corrected": [
+   true
+  ],
+  "estimated_dpi": [
+   102.8
+  ],
+  "low_resolution": [
+   true
+  ],
+  "upscale_factor": [
+   1.5
+  ],
+  "review_required": true,
+  "financial_approval": false,
+  "corner_error_px_mean": 28.9,
+  "corner_error_pct_diagonal": 1.31,
+  "quad_iou_with_true_page": 0.909,
+  "expected": "capture",
+  "as_expected": true,
+  "expected_text": "capture attendue"
+ },
+ {
+  "scenario": "distracteurs_et_document",
+  "positive": true,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 1,
+  "rejections": {
+   "duplicate": 3
+  },
+  "perspective_corrected": [
+   true
+  ],
+  "estimated_dpi": [
+   96.6
+  ],
+  "low_resolution": [
+   true
+  ],
+  "upscale_factor": [
+   1.5
+  ],
+  "review_required": true,
+  "financial_approval": false,
+  "corner_error_px_mean": 1.7,
+  "corner_error_pct_diagonal": 0.08,
+  "quad_iou_with_true_page": 0.995,
+  "expected": "capture",
+  "as_expected": true,
+  "expected_text": "capture attendue"
+ },
+ {
+  "scenario": "distracteurs_seuls",
+  "positive": false,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 0,
+  "rejections": {
+   "no_document": 4
+  },
+  "perspective_corrected": [],
+  "estimated_dpi": [],
+  "low_resolution": [],
+  "upscale_factor": [],
+  "review_required": true,
+  "financial_approval": false,
+  "expected": "aucune_capture",
+  "as_expected": true,
+  "expected_text": "aucune capture"
+ },
+ {
+  "scenario": "bureau_vide",
+  "positive": false,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 0,
+  "rejections": {
+   "no_document": 4
+  },
+  "perspective_corrected": [],
+  "estimated_dpi": [],
+  "low_resolution": [],
+  "upscale_factor": [],
+  "review_required": true,
+  "financial_approval": false,
+  "expected": "aucune_capture",
+  "as_expected": true,
+  "expected_text": "aucune capture"
+ },
+ {
+  "scenario": "resolution_insuffisante_720p",
+  "positive": true,
+  "frame_size": [
+   1280,
+   720
+  ],
+  "captures": 0,
+  "rejections": {
+   "resolution": 4
+  },
+  "perspective_corrected": [],
+  "estimated_dpi": [],
+  "low_resolution": [],
+  "upscale_factor": [],
+  "review_required": true,
+  "financial_approval": false,
+  "expected": "rejet_resolution",
+  "as_expected": true,
+  "expected_text": "rejet \u00ab resolution \u00bb"
+ },
+ {
+  "scenario": "resolution_moyenne_1080p",
+  "positive": true,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 1,
+  "rejections": {
+   "duplicate": 3
+  },
+  "perspective_corrected": [
+   true
+  ],
+  "estimated_dpi": [
+   96.6
+  ],
+  "low_resolution": [
+   true
+  ],
+  "upscale_factor": [
+   1.5
+  ],
+  "review_required": true,
+  "financial_approval": false,
+  "corner_error_px_mean": 1.7,
+  "corner_error_pct_diagonal": 0.08,
+  "quad_iou_with_true_page": 0.995,
+  "expected": "capture_agrandie",
+  "as_expected": true,
+  "expected_text": "capture agrandie x1,5 attendue"
+ },
+ {
+  "scenario": "doublons_sequence_figee",
+  "positive": true,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 1,
+  "rejections": {
+   "duplicate": 3
+  },
+  "perspective_corrected": [
+   true
+  ],
+  "estimated_dpi": [
+   106.3
+  ],
+  "low_resolution": [
+   true
+  ],
+  "upscale_factor": [
+   1.5
+  ],
+  "review_required": true,
+  "financial_approval": false,
+  "corner_error_px_mean": 1.7,
+  "corner_error_pct_diagonal": 0.08,
+  "quad_iou_with_true_page": 0.996,
+  "expected": "une_seule_capture",
+  "as_expected": true,
+  "expected_text": "une capture et des doublons rejet\u00e9s"
+ },
+ {
+  "scenario": "capture_manuelle_sur_scene_floue",
+  "positive": true,
+  "frame_size": [
+   1920,
+   1080
+  ],
+  "captures": 1,
+  "rejections": {},
+  "expected": "capture_manuelle_pixels_originaux",
+  "as_expected": true,
+  "expected_text": "capture manuelle, pixels d'origine, revue requise",
+  "review_required": true,
+  "financial_approval": false,
+  "estimated_dpi": [
+   130.6
+  ],
+  "perspective_corrected": [
+   false
+  ]
+ }
+]

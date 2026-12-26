@@ -1,0 +1,98 @@
+"""Export CSV et JSON des factures structurées (P1.14) : champs, statut de validation, provenance et anomalies.
+
+Lecture seule. Le CSV neutralise les formules (OWASP « CSV injection ») : toute cellule TEXTE commençant par = + - @,
+une tabulation ou un retour chariot est préfixée d'une apostrophe. Les montants et dates sont formatés par ce module
+(jamais du texte libre) et ne sont pas modifiés.
+"""
+
+import csv
+import io
+from datetime import datetime, timezone
+from decimal import Decimal
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from backend.app.models import Document, ExtractionResult, Invoice, InvoiceCorrection
+
+SCHEMA_VERSION = "veriflow-export-1"
+STATUSES = ("pending", "approved", "rejected")
+FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r", "\n")
+CSV_COLUMNS = (
+    "invoice_id", "document_id", "filename", "invoice_number", "invoice_date", "supplier", "customer", "subtotal_ht", "vat_amount",
+    "total_ttc", "currency", "validation_status", "requires_review", "amounts_consistent", "extraction_method", "text_source",
+    "ocr_engines", "withheld_fields", "warnings", "corrections_count", "corrected_fields", "extracted_at",
+)
+
+
+def safe_cell(value) -> str:
+    """Texte sûr pour un tableur : préfixe d'apostrophe devant tout caractère déclencheur de formule."""
+    text = "" if value is None else str(value)
+    return "'" + text if text.startswith(FORMULA_PREFIXES) else text
+
+
+def _money(value) -> str | None:
+    return None if value is None else format(Decimal(value), ".2f")
+
+
+def _provenance(fields: dict | None) -> dict:
+    fields = fields or {}
+    verification = fields.get("verification") or {}
+    recorded = (fields.get("provenance") or {}).get("pages")
+    engines = sorted({p.get("ocr_engine") or p.get("method") for p in recorded if p.get("method") != "pymupdf"}) if recorded else None
+    return {"text_source": verification.get("text_source", "unknown"), "withheld_fields": verification.get("withheld", []),
+            "ocr_engines": engines, "amounts_consistent": fields.get("amounts_consistent")}
+
+
+def build_records(db: Session, *, status: str | None = None, limit: int = 1000) -> list[dict]:
+    if status is not None and status not in STATUSES:
+        raise ValueError(f"statut inconnu : {status}")
+    if not 1 <= limit <= 5000:
+        raise ValueError("limit hors bornes")
+    query = select(Invoice).order_by(Invoice.id).limit(limit)
+    if status:
+        query = query.where(Invoice.validation_status == status)
+    records = []
+    for invoice in db.scalars(query):
+        document = db.get(Document, invoice.document_id)
+        extraction = db.scalar(select(ExtractionResult).where(ExtractionResult.document_id == invoice.document_id,
+                                       ExtractionResult.run_kind == "analysis")
+                               .order_by(ExtractionResult.id.desc()).limit(1))
+        corrections = db.scalars(select(InvoiceCorrection).where(InvoiceCorrection.invoice_id == invoice.id)
+                                 .order_by(InvoiceCorrection.id)).all()
+        provenance = _provenance(extraction.extracted_fields if extraction else None)
+        records.append({
+            "invoice_id": invoice.id, "document_id": invoice.document_id, "filename": document.filename if document else None,
+            "fields": {"invoice_number": invoice.invoice_number, "invoice_date": invoice.invoice_date.isoformat() if invoice.invoice_date else None,
+                       "supplier": invoice.supplier_name, "customer": invoice.customer_name, "subtotal_ht": _money(invoice.subtotal_ht),
+                       "vat_amount": _money(invoice.vat_amount), "total_ttc": _money(invoice.total_ttc), "currency": invoice.currency},
+            "validation": {"status": invoice.validation_status, "requires_review": invoice.requires_review,
+                           "human_corrections": [{"field": c.field_name, "old": c.old_value, "new": c.new_value, "reason": c.reason,
+                                                  "by": c.corrected_by, "at": c.corrected_at.isoformat()} for c in corrections]},
+            "provenance": {"extraction_method": extraction.extraction_method if extraction else None,
+                           "extracted_at": extraction.created_at.isoformat() if extraction else None, **provenance},
+            "anomalies": list((extraction.warnings if extraction else None) or []),
+        })
+    return records
+
+
+def to_json_document(records: list[dict]) -> dict:
+    return {"schema_version": SCHEMA_VERSION, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "count": len(records), "invoices": records}
+
+
+def to_csv(records: list[dict]) -> str:
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\r\n")
+    writer.writerow(CSV_COLUMNS)
+    for r in records:
+        f, v, p = r["fields"], r["validation"], r["provenance"]
+        writer.writerow([
+            r["invoice_id"], r["document_id"], safe_cell(r["filename"]), safe_cell(f["invoice_number"]), f["invoice_date"] or "",
+            safe_cell(f["supplier"]), safe_cell(f["customer"]), f["subtotal_ht"] or "", f["vat_amount"] or "", f["total_ttc"] or "",
+            safe_cell(f["currency"]), v["status"], v["requires_review"], "" if p["amounts_consistent"] is None else p["amounts_consistent"],
+            safe_cell(p["extraction_method"]), safe_cell(p["text_source"]), safe_cell(";".join(p["ocr_engines"]) if p["ocr_engines"] else ""),
+            safe_cell(";".join(p["withheld_fields"])), safe_cell(" | ".join(r["anomalies"])), len(v["human_corrections"]),
+            safe_cell(";".join(sorted({c["field"] for c in v["human_corrections"]}))), p["extracted_at"] or "",
+        ])
+    return "\ufeff" + buffer.getvalue()

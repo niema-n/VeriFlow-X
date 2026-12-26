@@ -1,0 +1,18 @@
+# Surcouche P1.11 : ajoute Tesseract (≈ 31 Mo) et le code backend courant à l'image locale déjà construite, sans retélécharger
+# torch/EasyOCR (le cache BuildKit d'origine n'existe plus). Équivalent fonctionnel du Dockerfile principal ; la reconstruction
+# complète reste possible avec `docker build -t veriflowx-demo:local .` (≈ 1,8 Go de paquets, à autoriser).
+#   docker build -f Dockerfile.overlay-tesseract -t veriflowx-demo:p1-tesseract .
+ARG BASE=veriflowx-demo:local
+FROM ${BASE}
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+# P5 : chiffrement des jetons OAuth (Fernet) et correctif dnspython. Roues légères (quelques Mo) ; ni torch ni EasyOCR.
+RUN pip install --no-cache-dir --only-binary :all: cryptography==51.0.1 dnspython==2.9.2
+ENV OCR_ENGINE_POLICY=hybrid
+COPY alembic.ini ./
+COPY backend ./backend
+COPY frontend ./frontend
+COPY scripts/v3_cv/baseline.py scripts/v3_cv/live_capture.py scripts/v3_cv/p212_capture.py scripts/v3_cv/p212_corpus.py ./scripts/v3_cv/
+USER app

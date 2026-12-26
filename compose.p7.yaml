@@ -1,0 +1,14 @@
+# Démonstration P7 (profil EXPÉRIMENTAL) : s'ajoute à compose.v3.yaml. Projet, volumes, réseau, port et image propres ;
+# la démonstration stable (18084) n'est ni arrêtée, ni migrée, ni modifiée.
+#   moteur expérimental P7 (défaut ici) ; moteur historique : VERIFLOW_ENGINE=legacy
+x-p7: &p7
+  image: ${VERIFLOW_P7_IMAGE:-veriflowx-demo:p7-20261226}
+  environment:
+    DOCUMENT_ENGINE: ${VERIFLOW_ENGINE:-p7}
+  volumes:
+    - ${EASYOCR_MODELS:?chemin du dossier de modèles EasyOCR}:/models/EasyOCR/model:ro
+services:
+  migrate: *p7
+  api: *p7
+  ui: *p7
+  worker: *p7

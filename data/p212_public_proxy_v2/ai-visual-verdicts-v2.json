@@ -1,0 +1,97 @@
+{
+  "schema": "P212-ai-visual-verdicts",
+  "author": "AI agent visual pass over contact sheets (400x300 crops, quadrilateral overlaid); NOT a human validation",
+  "date": "2026-12-22",
+  "method": "every one of the 172 images was viewed once; id suffixes below identify the exceptions, everything else keeps the default of its split",
+  "positive_defaults": {
+    "VAL": {
+      "verdict": "conform",
+      "note": "quadrilateral follows the four physical page edges on all 30 frames, including low-contrast white-on-white edges (the automatic edge check is inconclusive there)"
+    },
+    "TRAIN": {
+      "verdict": "conform",
+      "note": "quadrilateral follows the page edges"
+    },
+    "DEV": {
+      "verdict": "human_decision",
+      "note": "background05 clutter: a pile of several sheets under the target page plus marker, mandarin, highlighter and cable crossing it. Confirm the polygon follows the TOP sheet; the occluded part must stay inside the polygon. Several frames show the polygon a few pixels off the visible top sheet on one side, which the thumbnail cannot settle."
+    }
+  },
+  "geometry_proposals_rejected": {
+    "note": "the geometric proposal snapped onto the printed area instead of the page edge on magazine pages and on atent002 (barcode strip); it is never applied unless listed in corrections_proposed",
+    "examples": [
+      "azine004_background04_*",
+      "atent002_background01_0061",
+      "azine001_background02_0163"
+    ]
+  },
+  "condition_hints": {
+    "blur": [
+      "atent004_background03_0076",
+      "azine001_background01_0005",
+      "sheet001_background01_0002",
+      "paper003_background01_0005",
+      "azine001_background03_0035",
+      "paper001_background03_0175",
+      "atent002_background03_0080",
+      "atent002_background03_0180",
+      "sheet001_background03_0087"
+    ],
+    "occluded_and_cluttered": "all DEV positives (background05)"
+  },
+  "negatives": {
+    "default": {
+      "verdict": "conform",
+      "note": "no invoice or target printed page visible"
+    },
+    "human_decision": {
+      "eebeca": "sheet music on an organ, printed page visible",
+      "caec78": "sheet music on a harpsichord, printed page visible",
+      "6e9dcd": "two book covers lying flat with small printed text",
+      "55d391": "open book, two pages of printed text: document-like",
+      "ba965d": "open book, page of printed text: document-like"
+    }
+  },
+  "rejected_corrections": {
+    "c_tax003_background03_0002": {
+      "confidence": "high",
+      "note": "right edge about 15-30 px outside the page (dark column of the form); proposal moves it onto the page edge",
+      "outcome": "REFUTED at native resolution (x2.5 edge tiles): the official quadrilateral lies on the page edge; the proposal cuts into printed content or the dark column"
+    },
+    "c_tax003_background02_0039": {
+      "confidence": "high",
+      "note": "right edge slightly wide (about 10 px); proposal is tighter on that side",
+      "outcome": "REFUTED at native resolution (x2.5 edge tiles): the official quadrilateral lies on the page edge; the proposal cuts into printed content or the dark column"
+    },
+    "sheet002_background02_0156": {
+      "confidence": "low",
+      "note": "bottom edge possibly a few px beyond the page; thumbnail not conclusive",
+      "outcome": "REFUTED at native resolution (x2.5 edge tiles): the official quadrilateral lies on the page edge; the proposal cuts into printed content or the dark column"
+    },
+    "c_tax005_background01_0218": {
+      "confidence": "low",
+      "note": "bottom edge possibly a few px beyond the page; thumbnail not conclusive",
+      "outcome": "REFUTED at native resolution (x2.5 edge tiles): the official quadrilateral lies on the page edge; the proposal cuts into printed content or the dark column"
+    }
+  },
+  "full_resolution_pass": {
+    "date": "2026-12-22",
+    "scope": "39 residual cases: 30 DEV positives, 4 proposed corrections, 5 flagged negatives",
+    "dev": "all 30 viewed as native-resolution crops; 4 frames also as x2.5 edge tiles. Exterior edges (page against desk) lie on the page edge. Edges shared with the pile of sheets underneath are INDETERMINATE: the top sheet and the lower sheets have the same colour, so neither an AI nor a thumbnail can prove or refute them; deviations of up to ~40 px (about 10% of the page width) cannot be excluded on those edges. No frame shows an error proven by exterior edges.",
+    "dev_residual_eyeball": [
+      "tax004_background05_0025",
+      "tax004_background05_0068",
+      "letter001_background05_0040",
+      "letter001_background05_0069"
+    ],
+    "dev_policy_decision": "accept the official SmartDoc quadrilaterals as ground truth for DEV with a documented pile tolerance, or exclude the pile edges from contour-precision metrics. Never replace them by model or edge-detector output.",
+    "automatic_edge_verification": "p212_edge_verify: inconclusive on low-contrast edges (VAL and DEV controls verify 0 of 4 edges although visually correct) so it is not used as evidence",
+    "negatives": {
+      "eebeca": "accept as hard negative (sheet music)",
+      "caec78": "accept as hard negative (sheet music)",
+      "6e9dcd": "accept (two book covers, no document)",
+      "55d391": "exclusion recommended: open magazine spread with full printed text pages, same visual kind as the SmartDoc magazine positives",
+      "ba965d": "exclusion recommended: open book page of printed text filling the frame"
+    }
+  }
+}

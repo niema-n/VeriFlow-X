@@ -1,0 +1,60 @@
+{
+  "archives_sha256": {
+    "input": "5362792311f2832d11cdd0d4a7565689d39965c966cd52bf3c79c873f2f00ee2",
+    "backup": "574903c61c8210a601fbc9cb9914c5212e4c74b3dfa38c8faa718d8c156b9a47",
+    "patch": "6ad26b8d7984831f812b5b4e164b0d26ddfefb2e98b2a6ab2ad7577a6bb62c6a"
+  },
+  "original_files_verified": 2811,
+  "patch_files_verified": 534,
+  "selected_checkpoint_sha256": "64b3f2216832018529b6a14548dd5cdb578e45a1616ad8452899bbaefec097b2",
+  "selection": {
+    "summaries": [
+      {
+        "seed": 2610,
+        "epochs": 10,
+        "best_iou": 0.988360522048814,
+        "eligible_iou": 0.983211966142768
+      },
+      {
+        "seed": 2611,
+        "epochs": 16,
+        "best_iou": 0.9908263282406897,
+        "eligible_iou": 0.9908263282406897
+      }
+    ],
+    "selected_seed": 2611,
+    "train_gate_passed": true,
+    "selected_checkpoint": "seed-2611/best_eligible.pt",
+    "train_manifest_sha256": "bcbbd6a9ef9a0b88993829b74009ea7cfcd2ca4a173fb5396980992697027c1e",
+    "elapsed_s": 709.494813243
+  },
+  "config": {
+    "seeds": [
+      2610,
+      2611
+    ],
+    "max_epochs_per_seed": 16,
+    "min_epochs_per_seed": 5,
+    "patience": 4,
+    "batch_size": 8,
+    "train_size": 256,
+    "eval_long_side": 512,
+    "learning_rate": 0.0003,
+    "gpu_budget_seconds": 5400,
+    "sampler_weights": {
+      "low_light": 2.0,
+      "negative": 1.5,
+      "other": 1.0
+    },
+    "checkpoint_min_recall": 0.95,
+    "checkpoint_max_false_positive_rate": 0.02,
+    "onnx_opset": 18,
+    "onnx_parity_tolerance": 0.001,
+    "torch_version": "2.15.0",
+    "torchvision_version": "0.29.2",
+    "onnx_version": "1.24.0",
+    "onnxscript_version": "0.7.2",
+    "onnxruntime_version": "1.31.1"
+  },
+  "output": "C:\\Users\\nassi\\AppData\\Local\\VeriFlowX-P210-local"
+}

@@ -1,0 +1,248 @@
+{
+ "scope": "VAL only (never DEV/TEST). Frozen candidate T2-seed2613 only: FP32/INT8 ONNX files of the P2.16 study (static INT8 QDQ calibrated on 40 TRAIN frames). The other 7 campaign checkpoints are NOT quantised: `onnx` is not installed and nothing is downloaded.",
+ "checkpoint_sha256": "b61dfd903b3e5514faec89165e5f6e9f0a168208e18918b9cc57942465c477ee",
+ "val_frames": 36,
+ "thresholds": {
+  "iou": 0.85,
+  "dice": 0.92,
+  "recall": 0.95,
+  "contour": 0.9,
+  "fp_rate": 0.02,
+  "latency_median_s": 0.15,
+  "latency_p95_s": 0.3,
+  "ram_bytes": 4294967296,
+  "robustness": 0.99
+ },
+ "cpu": "10-core i7-1365U, ONNX Runtime CPU",
+ "sizes": [
+  {
+   "size": 512,
+   "fp32_sha256": "e0535a5ddd3980b6e8237791ac180942677639e08eca85542a551b2e923e0e7f",
+   "int8_sha256": "a183d2b25f4559dfa48a422ae495061789b6dd809cb6cf975bd4964f1359b5ce",
+   "fp32_bytes": 5972181,
+   "int8_bytes": 1925180,
+   "latency_threads2": {
+    "fp32": {
+     "median_s": 0.3572482999879867,
+     "p95_s": 0.5559401001082733
+    },
+    "int8": {
+     "median_s": 0.21909694996429607,
+     "p95_s": 0.2629588999552652
+    }
+   },
+   "latency_threads4": {
+    "fp32": {
+     "median_s": 0.2185523499501869,
+     "p95_s": 0.3603833999950439
+    },
+    "int8": {
+     "median_s": 0.08081074996152893,
+     "p95_s": 0.1064835999859497
+    }
+   },
+   "fp32": {
+    "iou": 0.8870260702425415,
+    "dice": 0.9387473264018157,
+    "recall": 0.9673060515764768,
+    "contour": 0.650581242635906,
+    "positives": 30,
+    "negatives": 6,
+    "false_positives": 0,
+    "detected": 30
+   },
+   "int8": {
+    "iou": 0.8737781127253582,
+    "dice": 0.9307982078822457,
+    "recall": 0.9602132314086799,
+    "contour": 0.6245807695894113,
+    "positives": 30,
+    "negatives": 6,
+    "false_positives": 0,
+    "detected": 30
+   },
+   "loss_int8_minus_fp32": {
+    "iou": -0.013247957517183329,
+    "dice": -0.007949118519570031,
+    "recall": -0.007092820167796887,
+    "contour": -0.026000473046494665
+   },
+   "mask_divergence": {
+    "frames": 36,
+    "disagree_px_ratio_mean": 0.007820211313877513,
+    "disagree_px_ratio_max": 0.06872361417033773,
+    "mask_iou_fp32_vs_int8_mean_positives": 0.9582237233547924,
+    "mask_iou_min_positives": 0.8596914748166664,
+    "worst_frame": "openimages_945782e585e04e0e"
+   },
+   "fp32_meets_latency_thresholds_threads2": false,
+   "fp32_passes_accuracy_thresholds_val": {
+    "iou": true,
+    "dice": true,
+    "recall": true,
+    "contour": false
+   },
+   "int8_meets_latency_thresholds_threads2": false,
+   "int8_passes_accuracy_thresholds_val": {
+    "iou": true,
+    "dice": true,
+    "recall": true,
+    "contour": false
+   }
+  },
+  {
+   "size": 384,
+   "fp32_sha256": "b9fc778a31c5672434c5082875f7a229b05ccc7b1eb851d81b3b3913570a2fce",
+   "int8_sha256": "1cb7654947bcf8b6dcd2046747915bcb4b7a94781fa99c28b7456e6475398e6e",
+   "fp32_bytes": 5972169,
+   "int8_bytes": 1925170,
+   "latency_threads2": {
+    "fp32": {
+     "median_s": 0.20302289997925982,
+     "p95_s": 0.2879140001023188
+    },
+    "int8": {
+     "median_s": 0.1559445000020787,
+     "p95_s": 0.18992519995663315
+    }
+   },
+   "latency_threads4": {
+    "fp32": {
+     "median_s": 0.09054864995414391,
+     "p95_s": 0.12915629998315126
+    },
+    "int8": {
+     "median_s": 0.049582050007302314,
+     "p95_s": 0.06624099996406585
+    }
+   },
+   "fp32": {
+    "iou": 0.8321136441441942,
+    "dice": 0.9028105302013127,
+    "recall": 0.9177832614824695,
+    "contour": 0.5551043591153622,
+    "positives": 30,
+    "negatives": 6,
+    "false_positives": 0,
+    "detected": 29
+   },
+   "int8": {
+    "iou": 0.7935273301622394,
+    "dice": 0.8776081220655351,
+    "recall": 0.8861362504155426,
+    "contour": 0.48964125981627293,
+    "positives": 30,
+    "negatives": 6,
+    "false_positives": 0,
+    "detected": 28
+   },
+   "loss_int8_minus_fp32": {
+    "iou": -0.03858631398195478,
+    "dice": -0.025202408135777676,
+    "recall": -0.03164701106692691,
+    "contour": -0.06546309929908922
+   },
+   "mask_divergence": {
+    "frames": 36,
+    "disagree_px_ratio_mean": 0.013823222785859101,
+    "disagree_px_ratio_max": 0.08325446264684287,
+    "mask_iou_fp32_vs_int8_mean_positives": 0.9093399783496198,
+    "mask_iou_min_positives": 0.7000227686703097,
+    "worst_frame": "openimages_945782e585e04e0e"
+   },
+   "fp32_meets_latency_thresholds_threads2": false,
+   "fp32_passes_accuracy_thresholds_val": {
+    "iou": false,
+    "dice": false,
+    "recall": false,
+    "contour": false
+   },
+   "int8_meets_latency_thresholds_threads2": false,
+   "int8_passes_accuracy_thresholds_val": {
+    "iou": false,
+    "dice": false,
+    "recall": false,
+    "contour": false
+   }
+  },
+  {
+   "size": 256,
+   "fp32_sha256": "359fe62877eff36c511bc1b4755170197a617a12fcdb2ef5a36d57e07f19ce72",
+   "int8_sha256": "f36b2ce1fc3e0cbc0b07f680082c7a302cb12131c1b2659a3b5b7020baadb6f1",
+   "fp32_bytes": 5972169,
+   "int8_bytes": 1925168,
+   "latency_threads2": {
+    "fp32": {
+     "median_s": 0.10407135001150891,
+     "p95_s": 0.15657679992727935
+    },
+    "int8": {
+     "median_s": 0.06639064999762923,
+     "p95_s": 0.1001808000728488
+    }
+   },
+   "latency_threads4": {
+    "fp32": {
+     "median_s": 0.08656869997503236,
+     "p95_s": 0.12655239994637668
+    },
+    "int8": {
+     "median_s": 0.05575785000110045,
+     "p95_s": 0.13868570001795888
+    }
+   },
+   "fp32": {
+    "iou": 0.6659011929573088,
+    "dice": 0.7524530677940756,
+    "recall": 0.7696693218583163,
+    "contour": 0.3619789854692017,
+    "positives": 30,
+    "negatives": 6,
+    "false_positives": 1,
+    "detected": 25
+   },
+   "int8": {
+    "iou": 0.6345067516442691,
+    "dice": 0.7310489519777282,
+    "recall": 0.7649300979312312,
+    "contour": 0.33253849485285664,
+    "positives": 30,
+    "negatives": 6,
+    "false_positives": 0,
+    "detected": 24
+   },
+   "loss_int8_minus_fp32": {
+    "iou": -0.0313944413130397,
+    "dice": -0.02140411581634738,
+    "recall": -0.0047392239270850345,
+    "contour": -0.029440490616345072
+   },
+   "mask_divergence": {
+    "frames": 36,
+    "disagree_px_ratio_mean": 0.020241369917701296,
+    "disagree_px_ratio_max": 0.24234191983894582,
+    "mask_iou_fp32_vs_int8_mean_positives": 0.8282819936257199,
+    "mask_iou_min_positives": 0.0,
+    "worst_frame": "openimages_82e02465a9c48fd0"
+   },
+   "fp32_meets_latency_thresholds_threads2": true,
+   "fp32_passes_accuracy_thresholds_val": {
+    "iou": false,
+    "dice": false,
+    "recall": false,
+    "contour": false
+   },
+   "int8_meets_latency_thresholds_threads2": true,
+   "int8_passes_accuracy_thresholds_val": {
+    "iou": false,
+    "dice": false,
+    "recall": false,
+    "contour": false
+   }
+  }
+ ],
+ "rss_isolated_bytes_512": {
+  "fp32": 349483008,
+  "int8": 332935168
+ }
+}

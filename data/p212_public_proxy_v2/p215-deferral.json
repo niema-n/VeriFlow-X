@@ -1,0 +1,29 @@
+{
+ "schema": "p215-deferral-v1",
+ "decided_on": "2026-12-23",
+ "status": "DEFERRED_NOT_EXECUTED",
+ "decision": "La campagne corrective P2.15 (fonds encombrés, validation croisée par fond) n'est pas exécutée dans le périmètre P2. Aucun résultat P2.15 n'existe. Reportée avec les validations physiques (P6) ou à toute autorisation GPU ultérieure.",
+ "reasons": [
+  "Entraînement local NO-GO (CPU HP ≈ 12 à 25 fois plus lent qu'un T4, mini-pilote mesuré 441 s pour 100 échantillons)",
+  "Aucune campagne Colab/Kaggle autorisée à ce jour",
+  "Aucun candidat P2.15 : P2.17 ne peut donc pas être exécutée (QUAL non noté)"
+ ],
+ "preserved_unchanged": {
+  "p215_colab_package_sha256": "4ae78252e682671b9cc6596e01c704b6b6a0faa8aae9db49e60a02b4dd6084f5",
+  "notebook_sha256": "8ff2ff5746b52f25184d54c7fb5cce65f970915718fb337f348b5641c479e507",
+  "p214_candidate_checkpoint_sha256": "b61dfd903b3e5514faec89165e5f6e9f0a168208e18918b9cc57942465c477ee",
+  "p214_campaign_checkpoints": "8 exécutions T1-T4 x 2613/2614 dans %LOCALAPPDATA%\\VeriFlowX-P214\\extract\\campaign\\"
+ },
+ "not_modified": [
+  "seuils de qualification",
+  "protocole P2.17 gelé",
+  "TEST scellé",
+  "QUAL non noté",
+  "DEV déjà consommé (P2.14)"
+ ],
+ "reopening_conditions": [
+  "autorisation explicite d'une campagne GPU (Colab/Kaggle)",
+  "résultats progressive-decisions.json + checkpoints retournés",
+  "puis gel du candidat avant tout QUAL (protocole p217-protocol.json)"
+ ]
+}

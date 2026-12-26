@@ -1,0 +1,206 @@
+{
+ "tesseract_version": "tesseract 5.5.0",
+ "documents": 6,
+ "runs": {
+  "easyocr": {
+   "total_seconds": 96.5,
+   "rows": [
+    {
+     "doc": "facture-instantane",
+     "seconds": 29.48,
+     "method": "easyocr",
+     "trace": {},
+     "chars": 307,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "facture-concurrence",
+     "seconds": 13.3,
+     "method": "easyocr",
+     "trace": {},
+     "chars": 307,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "facture-surfacturee",
+     "seconds": 11.61,
+     "method": "easyocr",
+     "trace": {},
+     "chars": 308,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "facture-nominale",
+     "seconds": 11.5,
+     "method": "easyocr",
+     "trace": {},
+     "chars": 307,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "clean-us-handling-alias",
+     "seconds": 14.07,
+     "method": "easyocr",
+     "trace": {},
+     "chars": 420,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "supplier"
+     ]
+    },
+    {
+     "doc": "tax-sage-subtotal-after-vat-3",
+     "seconds": 16.54,
+     "method": "easyocr",
+     "trace": {},
+     "chars": 628,
+     "ocr_pages": 1,
+     "fields_found": []
+    }
+   ]
+  },
+  "hybrid": {
+   "total_seconds": 3.9,
+   "rows": [
+    {
+     "doc": "facture-instantane",
+     "seconds": 0.51,
+     "method": "tesseract",
+     "trace": {
+      "ocr_engine": "tesseract",
+      "ocr_engine_reason": "category_qualified",
+      "ocr_policy": "hybrid",
+      "ocr_category": "scanned_pdf_page",
+      "ocr_engine_version": "tesseract 5.5.0"
+     },
+     "chars": 323,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "invoice_number",
+      "supplier",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "facture-concurrence",
+     "seconds": 0.52,
+     "method": "tesseract",
+     "trace": {
+      "ocr_engine": "tesseract",
+      "ocr_engine_reason": "category_qualified",
+      "ocr_policy": "hybrid",
+      "ocr_category": "scanned_pdf_page",
+      "ocr_engine_version": "tesseract 5.5.0"
+     },
+     "chars": 323,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "invoice_number",
+      "supplier",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "facture-surfacturee",
+     "seconds": 0.56,
+     "method": "tesseract",
+     "trace": {
+      "ocr_engine": "tesseract",
+      "ocr_engine_reason": "category_qualified",
+      "ocr_policy": "hybrid",
+      "ocr_category": "scanned_pdf_page",
+      "ocr_engine_version": "tesseract 5.5.0"
+     },
+     "chars": 324,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "invoice_number",
+      "supplier",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "facture-nominale",
+     "seconds": 0.49,
+     "method": "tesseract",
+     "trace": {
+      "ocr_engine": "tesseract",
+      "ocr_engine_reason": "category_qualified",
+      "ocr_policy": "hybrid",
+      "ocr_category": "scanned_pdf_page",
+      "ocr_engine_version": "tesseract 5.5.0"
+     },
+     "chars": 323,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "invoice_number",
+      "supplier",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "clean-us-handling-alias",
+     "seconds": 0.45,
+     "method": "tesseract",
+     "trace": {
+      "ocr_engine": "tesseract",
+      "ocr_engine_reason": "category_qualified",
+      "ocr_policy": "hybrid",
+      "ocr_category": "scanned_pdf_page",
+      "ocr_engine_version": "tesseract 5.5.0"
+     },
+     "chars": 428,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date"
+     ]
+    },
+    {
+     "doc": "tax-sage-subtotal-after-vat-3",
+     "seconds": 1.39,
+     "method": "tesseract",
+     "trace": {
+      "ocr_engine": "tesseract",
+      "ocr_engine_reason": "category_qualified",
+      "ocr_policy": "hybrid",
+      "ocr_category": "scanned_pdf_page",
+      "ocr_engine_version": "tesseract 5.5.0"
+     },
+     "chars": 606,
+     "ocr_pages": 1,
+     "fields_found": []
+    }
+   ]
+  }
+ }
+}

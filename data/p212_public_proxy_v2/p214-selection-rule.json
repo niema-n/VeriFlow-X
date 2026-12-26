@@ -1,0 +1,23 @@
+{
+  "schema": "P214-selection-rule",
+  "frozen_on": "2026-12-22",
+  "written_before": "any contour/FP/corner statistic of the eight runs and any DEV score",
+  "disclosure": "the aggregate VAL IoU/recall of each run were visible in campaign-summary.json before this file was written; the rule below is the P2.13 comparison_rule made operational, plus a tie-break and run-validity gates that P2.13 left unspecified.",
+  "source_rule": "scripts/v3_cv/p213_config.json comparison_rule: paired by seed against T1; per-document bootstrap on VAL; an arm is kept only if VAL IoU and recall improve without a higher VAL false-positive count; DEV is never scored before the freeze",
+  "run_validity_G0": ["finite loss over the whole history", "ONNX 512 exported, self-contained (no external data), parity <= 1e-3", "internal synthetic validation IoU >= 0.90 at the selected epoch (no catastrophic forgetting)", "VAL IoU of the run not below 0.5 (a collapsed run invalidates its arm)"],
+  "arm_qualifies_against_T1_if": [
+    "G0 holds for both seeds",
+    "mean paired difference of VAL IoU (document means, averaged over seeds) > 0 and its 95% document-bootstrap interval excludes 0",
+    "mean paired difference of VAL recall >= 0",
+    "VAL negative false positives summed over both seeds <= those of T1",
+    "the IoU difference has the same sign in each seed",
+    "VAL IoU gap between the two seeds <= 0.05"
+  ],
+  "bootstrap": {"unit": "physical document (6 on VAL)", "resamples": 10000, "seed": 20261222},
+  "choice_among_qualifying_arms": "highest worst-seed VAL IoU; T4 is an initialisation control and qualifies only under the same conditions",
+  "choice_of_seed_within_the_arm": "highest internal best_val_score (the P2.13 selection score, not VAL, not DEV)",
+  "if_no_arm_qualifies": "the candidate is T1 (campaign baseline), seed chosen by the same internal rule, and the decision says so",
+  "checkpoint": "best_candidate.pt of the chosen run (no best_eligible.pt exists: no epoch met the P2.10 eligibility rule)",
+  "freeze": "candidate, checkpoint hash and ONNX hash are written to p214-candidate-freeze.json BEFORE the DEV ledger event and any DEV score; no other checkpoint may be scored on DEV afterwards",
+  "thresholds": "P2.5/P2.1 thresholds unchanged: IoU 0.85, Dice 0.92, recall 0.95, contour 3 px 0.90, false positives <= 2%, latency median/p95 <= 150/300 ms, RAM <= 4 GB, robustness >= 99% frames without error"
+}

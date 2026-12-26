@@ -1,0 +1,249 @@
+import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+// P7.B32 — parcours « texte, preuves et provenance » sur une pile isolée préparée par scripts/p7/prepare_e2e.py :
+//   VERIFLOW_P7=<sortie.json> npx playwright test --project=p7
+interface Setup { base_url: string; accounts: Record<string, { username: string; password: string }>; documents: { scan: number; pages: number; lines: number; historical?: number } }
+const setup = (): Setup => JSON.parse(readFileSync(process.env.VERIFLOW_P7!, "utf-8")) as Setup;
+const shot = (page: Page, name: string) => page.screenshot({ path: `${process.env.VERIFLOW_P7_SHOTS ?? "test-results"}/${name}.png` });
+
+test.describe.configure({ mode: "serial" });
+
+async function login(page: Page, role: "operator" | "validator" | "auditor") {
+  const s = setup();
+  await page.goto(`${s.base_url}/`);
+  await page.getByLabel("Identifiant").fill(s.accounts[role]!.username);
+  await page.getByLabel("Mot de passe").fill(s.accounts[role]!.password);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page.getByTestId("whoami")).toBeVisible();
+}
+const open = (page: Page, id: number) => page.goto(`${setup().base_url}/documents/${id}`);
+const textTab = (page: Page) => page.getByRole("tab", { name: "Texte et provenance" }).click();
+const csrf = async (page: Page) => ({ "X-CSRF-Token": (await page.context().cookies()).find((c) => c.name === "vfx_csrf")?.value ?? "" });
+const provenance = async (page: Page, id: number) => (await page.context().request.get(`${setup().base_url}/api/v1/documents/${id}/text-provenance`)).json();
+
+/** Position du surlignage en proportions de la page affichée. */
+async function highlightRatios(page: Page) {
+  const canvas = (await page.getByRole("img", { name: /Aperçu du document/ }).boundingBox())!;
+  const marks = await page.getByTestId("highlight").all();
+  const box = (await marks[marks.length - 1]!.boundingBox())!;
+  return [(box.x - canvas.x) / canvas.width, (box.y - canvas.y) / canvas.height, (box.x + box.width - canvas.x) / canvas.width, (box.y + box.height - canvas.y) / canvas.height];
+}
+const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(Math.abs(v - b[i]!)).toBeLessThan(0.012));
+
+test("onglet texte et provenance : contenu, métadonnées, durées, persistance, aucun nouvel OCR", async ({ page }) => {
+  const calls: string[] = [];
+  page.on("request", (r) => { if (/\/(fields|extract|ocr|reextract|analyze-and-save)(\?|$)/.test(r.url())) calls.push(r.url()); });
+  await login(page, "operator");
+  const id = setup().documents.scan;
+  await open(page, id);
+  const before = await provenance(page, id);
+  await textTab(page);
+  await expect(page.getByTestId("raw-text")).toContainText("Total TTC");
+  await expect(page.getByRole("region", { name: "Métadonnées d'extraction" })).toContainText("Empreinte du document");
+  await expect(page.getByTestId("run-duration")).not.toHaveText("non mesurée");
+  await expect(page.getByRole("region", { name: "Provenance par page" })).toContainText("tesseract");
+  await expect(page.getByRole("region", { name: "Mots reconnus" })).toContainText("score min.");
+  await shot(page, "p7-01-texte-provenance");
+  await page.reload();
+  await textTab(page);
+  await expect(page.getByTestId("raw-text")).toContainText("Total TTC");
+  expect((await provenance(page, id)).history).toEqual(before.history);
+  expect(calls, "aucune route d'extraction appelée à la consultation").toEqual([]);
+});
+
+test("copie et export TXT UTF-8 du texte brut et normalisé", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: setup().base_url });
+  await login(page, "operator");
+  await open(page, setup().documents.scan);
+  await textTab(page);
+  await page.getByRole("button", { name: "Copier" }).click();
+  await expect(page.getByText("Texte copié")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("Total TTC");
+  for (const variant of ["raw", "normalized"]) {
+    await page.getByLabel("Variante du texte").selectOption(variant);
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Exporter en TXT" }).click()]);
+    expect(download.suggestedFilename()).toContain(`${variant}.txt`);
+    const content = readFileSync(await download.path(), "utf-8");
+    expect(content).toContain("Numéro de facture");
+  }
+});
+
+test("états de chargement, de traitement et d'erreur : un échec n'est pas une extraction vide", async ({ page }) => {
+  await login(page, "operator");
+  const url = /text-provenance(\?|$)/;
+  await page.route(url, async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+  await open(page, setup().documents.scan);
+  await textTab(page);
+  await expect(page.getByTestId("provenance-loading")).toBeVisible();
+  await expect(page.getByTestId("raw-text")).toBeVisible();
+  await page.unroute(url);
+  await page.route(url, (route) => route.fulfill({ status: 500, contentType: "application/json", body: '{"detail":"panne simulée"}' }));
+  await page.reload();
+  await textTab(page);
+  await expect(page.getByText("Texte et provenance indisponibles")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("raw-text")).toHaveCount(0);
+  await shot(page, "p7-02-erreur");
+  await page.unroute(url);
+  // états renvoyés par l'API, simulés pour être observables
+  for (const [state, title] of [["processing", "Traitement en cours"], ["failed", "Échec de l'extraction"], ["empty", "Aucun texte"]] as const) {
+    await page.route(url, (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ document_id: setup().documents.scan, state, message: `état ${state}`, history: [], fields: [], run: null }) }));
+    await page.reload();
+    await textTab(page);
+    await expect(page.getByText(title, { exact: true })).toBeVisible();
+    await page.unroute(url);
+  }
+});
+
+test("surlignage : bonne page, précis après zoom, rotation et redimensionnement ; visualiseur ajusté", async ({ page }) => {
+  await login(page, "operator");
+  const id = setup().documents.scan;
+  await open(page, id);
+  const total = (await provenance(page, id)).fields.find((f: { name: string }) => f.name === "total_ttc");
+  const expected: number[] = total.evidence.value_area;
+  await page.getByRole("button", { name: "Voir Total TTC sur le document" }).click();
+  await expect(page.getByTestId("highlight")).toHaveCount(2);
+  close(await highlightRatios(page), expected);
+  await shot(page, "p7-03-surlignage");
+  await page.getByRole("button", { name: "Zoom avant" }).click();
+  await page.getByRole("button", { name: "Zoom avant" }).click();
+  await expect(page.getByTestId("zoom-indicator")).toHaveText("140 %");
+  close(await highlightRatios(page), expected);
+  await page.getByRole("button", { name: /réinitialiser le zoom/ }).click();
+  await page.getByRole("button", { name: "Pivoter à droite" }).click();
+  const [x0, y0, x1, y1] = expected as [number, number, number, number];
+  await expect.poll(async () => Math.abs((await highlightRatios(page))[0]! - (1 - y1))).toBeLessThan(0.012);
+  close(await highlightRatios(page), [1 - y1, x0, 1 - y0, x1]);
+  await shot(page, "p7-04-rotation");
+  await page.getByRole("button", { name: "Pivoter à gauche" }).click();
+  for (const width of [1600, 1024, 700]) {
+    await page.setViewportSize({ width, height: 900 });
+    const zone = page.getByRole("region", { name: /Zone d'aperçu/ });
+    await expect.poll(async () => {
+      const [canvas, area] = [await page.getByRole("img", { name: /Aperçu du document/ }).boundingBox(), await zone.boundingBox()];
+      return area!.width - canvas!.width;
+    }, { message: `ajusté à la largeur (${width}px)` }).toBeLessThan(60);
+    expect((await page.getByRole("img", { name: /Aperçu du document/ }).boundingBox())!.width).toBeLessThanOrEqual((await zone.boundingBox())!.width);
+    close(await highlightRatios(page), expected);
+  }
+  await shot(page, "p7-05-etroit");
+});
+
+test("surlignage multipage : la visionneuse change de page", async ({ page }) => {
+  await login(page, "operator");
+  const id = setup().documents.pages;
+  await open(page, id);
+  await expect(page.getByTestId("page-indicator")).toHaveText("Page 1/2");
+  await page.getByRole("button", { name: "Voir Total TTC sur le document" }).click();
+  await expect(page.getByTestId("page-indicator")).toHaveText("Page 2/2");
+  const total = (await provenance(page, id)).fields.find((f: { name: string }) => f.name === "total_ttc");
+  await expect(page.getByTestId("highlight")).toHaveCount(2);
+  close(await highlightRatios(page), total.evidence.value_area);
+  await shot(page, "p7-06-page-2");
+  await page.getByRole("button", { name: "Page précédente" }).click();
+  await expect(page.getByTestId("highlight")).toHaveCount(0);
+  await page.getByRole("button", { name: "Voir N° de facture sur le document" }).click();
+  await expect(page.getByTestId("highlight")).toHaveCount(2);
+});
+
+test("réextraction avec moteur alternatif : la correction humaine et la facture sont protégées", async ({ page }) => {
+  test.setTimeout(600_000);
+  await login(page, "operator");
+  const s = setup();
+  const id = s.documents.scan;
+  const api = page.context().request;
+  const invoice = async () => ((await (await api.get(`${s.base_url}/api/v1/invoices?limit=5000`)).json()).invoices as { invoice_id: number; document_id: number; fields: Record<string, string> }[]).find((i) => i.document_id === id)!;
+  const current = await invoice();
+  const patch = await api.patch(`${s.base_url}/api/v1/invoices/${current.invoice_id}/correct`, { headers: await csrf(page), data: { field_name: "customer_name", new_value: "Client relu au parcours", reason: "parcours P7", expected_value: current.fields.customer } });
+  expect(patch.status()).toBe(200);
+  await open(page, id);
+  await expect(page.getByTestId("field-customer")).toContainText("Corrigé manuellement");
+  await shot(page, "p7-07-corrige");
+  await textTab(page);
+  const reference = await provenance(page, id);
+  await page.getByRole("button", { name: "EasyOCR", exact: true }).click();
+  await expect(page.getByText("Réextraction (essai, facture inchangée)")).toBeVisible({ timeout: 540_000 });
+  await expect(page.getByRole("region", { name: "Provenance par page" })).toContainText("easyocr", { timeout: 540_000 });
+  await shot(page, "p7-08-reextraction");
+  const after = await provenance(page, id);
+  expect(after.run.id).toBe(reference.run.id);
+  expect(after.history).toHaveLength(reference.history.length + 1);
+  expect((await invoice()).fields.customer).toBe("Client relu au parcours");
+  const again = await api.post(`${s.base_url}/api/v1/documents/${id}/analyze-and-save`, { headers: await csrf(page) });
+  expect(again.status()).toBe(409);
+});
+
+test("permissions : l'auditeur lit et exporte sans réextraire ; l'anonyme est refusé", async ({ page, playwright }) => {
+  const s = setup();
+  await login(page, "auditor");
+  await open(page, s.documents.scan);
+  await textTab(page);
+  await expect(page.getByTestId("raw-text")).toContainText("Total TTC");
+  await expect(page.getByRole("region", { name: "Réextraction" })).toHaveCount(0);
+  const api = page.context().request;
+  const base = `${s.base_url}/api/v1/documents/${s.documents.scan}`;
+  expect((await api.get(`${base}/text-provenance/export`)).status()).toBe(200);
+  expect((await api.post(`${base}/reextract?engine=tesseract`, { headers: await csrf(page) })).status()).toBe(403);
+  const anonymous = await playwright.request.newContext();
+  for (const path of ["/text-provenance", "/text-provenance/export"]) expect((await anonymous.get(base + path)).status()).toBe(401);
+  await anonymous.dispose();
+});
+
+test("extraction historique : texte conservé, métadonnées et zones déclarées indisponibles", async ({ page }) => {
+  test.skip(!setup().documents.historical, "aucun document antérieur à la migration");
+  await login(page, "operator");
+  await open(page, setup().documents.historical!);
+  await expect(page.getByTestId("field-total_ttc")).toContainText("Zone de preuve indisponible");
+  await textTab(page);
+  await expect(page.getByText("Extraction antérieure à l'enregistrement des métadonnées")).toBeVisible();
+  await expect(page.getByTestId("raw-text")).not.toHaveText("(aucun texte)");
+  await expect(page.getByTestId("run-duration")).toHaveText("non mesurée");
+  await shot(page, "p7-09-historique");
+});
+
+test("revue des lignes : correction motivée, contrôles, validation par un autre rôle, historique", async ({ page, browser }) => {
+  const id = setup().documents.lines;
+  await login(page, "operator");
+  await open(page, id);
+  await page.getByRole("tab", { name: "Lignes" }).click();
+  await page.getByRole("button", { name: "Ouvrir la revue des lignes" }).click();
+  const review = page.getByRole("region", { name: "Revue des lignes" });
+  await expect(review.getByText("Rapprochement : bloqué")).toBeVisible();
+  await page.getByLabel("Motif de la modification").fill("relu sur la pièce");
+  await page.getByLabel("Qté ligne 1").fill("12");
+  await page.getByTestId("review-line-1").getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByTestId("review-line-1")).toContainText("lu : 10");
+  await expect(review).toContainText("quantité × prix");
+  await page.getByLabel("Qté ligne 1").fill("10");
+  await page.getByTestId("review-line-1").getByRole("button", { name: "Enregistrer" }).click();
+  await page.getByLabel("Désignation ligne 2").fill("Ecrou inox M8");
+  await page.getByTestId("review-line-2").getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByTestId("review-line-2")).toContainText("lu : Ecrou M8");
+  await expect(page.getByRole("button", { name: "Valider les lignes" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Voir la ligne 1 sur le document" }).click();
+  await expect(page.getByTestId("highlight").first()).toBeVisible();
+  await shot(page, "p7-10-revue-operateur");
+  const other = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: "fr-FR" });
+  await login(other, "validator");
+  await open(other, id);
+  await other.getByRole("tab", { name: "Lignes" }).click();
+  await other.getByRole("button", { name: "Valider les lignes" }).click();
+  await expect(other.getByRole("region", { name: "Revue des lignes" }).getByText("Rapprochement : admissible")).toBeVisible();
+  await other.getByText(/^Historique/).click();
+  await expect(other.getByTestId("review-history")).toContainText("validation");
+  await shot(other, "p7-11-revue-validee");
+  await other.close();
+});
+
+test("import multifournisseur : un fournisseur par fichier et progression d'ensemble", async ({ page }) => {
+  await login(page, "operator");
+  await page.goto(`${setup().base_url}/documents`);
+  const stamp = Date.now();
+  const file = (name: string) => ({ name, mimeType: "application/pdf", buffer: Buffer.from(`%PDF-1.4\n${name}\n%%EOF`) });
+  await page.getByTestId("file-input").setInputFiles([file(`multi-a-${stamp}.pdf`), file(`multi-b-${stamp}.pdf`)]);
+  await page.getByLabel(`Émetteur propre à multi-a-${stamp}.pdf`).fill("Fournisseur Alpha");
+  await page.getByLabel(`Émetteur propre à multi-b-${stamp}.pdf`).fill("Fournisseur Beta");
+  await page.getByRole("button", { name: /Importer/ }).last().click();
+  await expect(page.getByTestId("import-progress")).toContainText("sur 2 lot(s)", { timeout: 60_000 });
+  await shot(page, "p7-12-multifournisseur");
+});

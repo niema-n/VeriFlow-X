@@ -1,0 +1,142 @@
+"""Correction et journal atomiques ; aucune réécriture des extractions OCR."""
+
+from decimal import Decimal, localcontext
+
+from sqlalchemy import select, update
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.orm import Session
+
+from backend.app.models.invoice import Invoice
+from backend.app.models.invoice_correction import InvoiceCorrection
+from backend.app.services.field_verification_service import is_plausible_date
+from backend.app.schemas.invoice_correction import (
+    AMOUNT_FIELDS,
+    EDITABLE_FIELDS,
+    FinancialChecks,
+    InvoiceCorrectionRecord,
+    InvoiceCorrectionRequest,
+    InvoiceCorrectionResponse,
+    parse_correction_value,
+    serialize_correction_value,
+)
+
+
+class InvoiceNotFound(Exception):
+    pass
+
+
+class InvoiceCorrectionConflict(Exception):
+    pass
+
+
+def is_concurrency_error(error: DBAPIError) -> bool:
+    sqlstate = getattr(error.orig, "sqlstate", None) or getattr(error.orig, "pgcode", None)
+    return sqlstate in {"55P03", "40001", "40P01"} or getattr(error.orig, "sqlite_errorcode", None) in {5, 6, 517}
+
+
+def check_invoice_values(values: dict) -> FinancialChecks:
+    missing = [field for field in EDITABLE_FIELDS if values[field] is None or values[field] == ""]
+    invalid = []
+    normalized = {}
+    for field in EDITABLE_FIELDS:
+        if field in missing:
+            continue
+        try:
+            value = values[field]
+            # Ne jamais arrondir une anomalie existante pour la masquer.
+            if isinstance(value, Decimal):
+                raw = str(value)
+            else:
+                raw = serialize_correction_value(value)
+            normalized[field] = parse_correction_value(field, raw)
+        except (ValueError, TypeError):
+            invalid.append(field)
+    consistent = None
+    delta = None
+    if all(field not in missing + invalid for field in AMOUNT_FIELDS):
+        with localcontext() as context:
+            context.prec = 40
+            delta = normalized["subtotal_ht"] + normalized["vat_amount"] - normalized["total_ttc"]
+        consistent = delta == Decimal("0.00")
+    warnings = []
+    invoice_date = normalized.get("invoice_date")
+    if invoice_date is not None and not is_plausible_date(invoice_date):
+        warnings.append("Date de facture invraisemblable : à vérifier avec le document.")
+    if missing:
+        warnings.append("Champs requis manquants : " + ", ".join(missing) + ".")
+    if invalid:
+        warnings.append("Champs invalides : " + ", ".join(invalid) + ".")
+    if consistent is False:
+        warnings.append("Incohérence : HT + TVA différent du TTC.")
+    return FinancialChecks(
+        missing_fields=missing, invalid_fields=invalid,
+        amounts_consistent=consistent, totals_delta=delta, warnings=warnings,
+    )
+
+
+def correct_invoice(
+    db: Session, invoice_id: int, correction: InvoiceCorrectionRequest, actor: str | None = None,
+) -> InvoiceCorrectionResponse:
+    """Possède la transaction ; appeler avec une session dédiée sans transaction active."""
+    try:
+        with db.begin():
+            invoice = db.scalar(
+                select(Invoice).where(Invoice.id == invoice_id)
+                .with_for_update(nowait=True)
+                .execution_options(populate_existing=True)
+            )
+            if invoice is None:
+                raise InvoiceNotFound("Facture introuvable.")
+            if invoice.validation_status != "pending":
+                raise InvoiceCorrectionConflict("Seules les factures au statut pending peuvent être corrigées.")
+
+            field = correction.field_name
+            old_value = getattr(invoice, field)
+            new_value = parse_correction_value(field, correction.new_value)
+            if "expected_value" in correction.model_fields_set:
+                expected = parse_correction_value(field, correction.expected_value)
+                if old_value != expected:
+                    raise InvoiceCorrectionConflict("La valeur a changé. Rechargez la facture avant de corriger.")
+
+            before = {name: getattr(invoice, name) for name in EDITABLE_FIELDS}
+            after = {**before, field: new_value}
+            checks = check_invoice_values(after)
+            changed = old_value != new_value
+            history_response = None
+            requires_review = invoice.requires_review
+            if changed:
+                requires_review = bool(checks.warnings)
+                # Comparaison atomique supplémentaire : ne jamais écraser une
+                # valeur ou un statut modifié depuis la lecture, même sans FOR UPDATE.
+                statement = (
+                    update(Invoice)
+                    .where(Invoice.id == invoice_id, Invoice.validation_status == "pending")
+                    .where(Invoice.requires_review == invoice.requires_review)
+                    .where(*(getattr(Invoice, name).is_not_distinct_from(value) for name, value in before.items()))
+                    .values({field: new_value, "requires_review": requires_review})
+                    .execution_options(synchronize_session=False)
+                )
+                if db.execute(statement).rowcount != 1:
+                    raise InvoiceCorrectionConflict("Modification concurrente détectée. Rechargez la facture.")
+                history = InvoiceCorrection(
+                    invoice_id=invoice.id, field_name=field,
+                    old_value=serialize_correction_value(old_value),
+                    new_value=serialize_correction_value(new_value),
+                    reason=correction.reason,
+                    corrected_by=actor,  # identité authentifiée (P5), None en mode développement local
+                )
+                db.add(history)
+                db.flush()
+                history_response = InvoiceCorrectionRecord.model_validate(history)
+                # Évite qu'un appelant ne conserve un objet ORM devenu obsolète.
+                db.expire(invoice)
+            response = InvoiceCorrectionResponse(
+                invoice_id=invoice_id, changed=changed, correction=history_response,
+                checks=checks, validation_status="pending", requires_review=requires_review,
+            )
+        # Réponse déjà matérialisée : aucune requête après le commit.
+        return response
+    except DBAPIError as error:
+        if is_concurrency_error(error):
+            raise InvoiceCorrectionConflict("Facture en cours de modification. Réessayez après rechargement.") from None
+        raise

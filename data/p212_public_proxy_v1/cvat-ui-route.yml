@@ -1,0 +1,13 @@
+http:
+  routers:
+    p212-cvat-ui:
+      entryPoints:
+        - web
+      rule: 'Host(`localhost`) && !PathPrefix(`/api/`) && !PathPrefix(`/static/`) && !PathPrefix(`/admin`) && !PathPrefix(`/django-rq`) && !PathPrefix(`/analytics`)'
+      priority: 100
+      service: p212-cvat-ui
+  services:
+    p212-cvat-ui:
+      loadBalancer:
+        servers:
+          - url: http://cvat_ui:8000

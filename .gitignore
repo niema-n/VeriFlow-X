@@ -2,6 +2,9 @@
 # Informations confidentielles
 .env
 .env.*
+!.env.example
+!.env.docker.example
+!.env.v3.example
 
 # Environnements virtuels Python
 .venv/
@@ -22,3 +25,32 @@ uploads/
 # Fichiers système
 .DS_Store
 Thumbs.db
+# P4 : interface React (build et dépendances locales)
+frontend/dist/
+frontend/app/node_modules
+frontend/app/test-results/
+frontend/app/playwright-report/
+
+# P6 : environnements virtuels, jeux de données tiers et poids de modèles (non redistribués ; voir docs/v3/LICENCES.md)
+.venv*/
+data/p212_public_proxy_v1/sampleDataset/
+data/p212_public_proxy_v1/sampleDataset.tar.gz
+data/p212_public_proxy_v1/cvat-review-images.zip
+data/p212_public_proxy_v1/models_experimental/
+data/p212_public_proxy_v1/validation-images-with-rotation.csv
+*.onnx
+*.pt
+*.pth
+*.dump
+data/p212_public_proxy_v1/*.zip
+
+# Images et masques tiers (SmartDoc : usage de recherche ; Open Images : licences individuelles) : non versionnés
+data/p212_public_proxy_v1/frames/
+data/p212_public_proxy_v1/object_masks/
+data/p212_public_proxy_v1/page_masks/
+data/p212_public_proxy_v1/openimages_candidates/
+data/p212_public_proxy_v1/smartdoc-contact.jpg
+data/p212_public_proxy_v1/validation-annotations-object-segmentation.csv
+data/p212_public_proxy_v2/p214-captures/
+data/p212_public_proxy_v2_staging/*.jpg
+data/p212_public_proxy_v2_staging/*.png

@@ -1,0 +1,3674 @@
+{
+ "summaries": [
+  {
+   "engine": "tesseract",
+   "preprocess": false,
+   "documents": 28,
+   "by_class": {
+    "invoice": {
+     "documents": 28,
+     "cer_mean": 0.1735554186056054
+    }
+   },
+   "errors": 0,
+   "cer_mean": 0.1735554186056054,
+   "cer_median": 0.16575119970468807,
+   "wer_mean": 0.1858616453203542,
+   "bag_f1_mean": 0.9629616875294087,
+   "reference_documents": 14,
+   "fields_correct": 0.4105263157894737,
+   "fields_wrong": 0.0,
+   "fields_abstention": 0.5894736842105263,
+   "primary_correct": 0.38271604938271603,
+   "primary_wrong": 0.0,
+   "fields_total": 190,
+   "latency_median_s": 0.8614397554993047,
+   "latency_p95_s": 1.684253791005176,
+   "latency_mean_s": 0.9826889563563392,
+   "init_s": 0.0,
+   "rss_peak_mb": 356.12109375,
+   "rss_before_mb": 27.64453125
+  },
+  {
+   "engine": "tesseract",
+   "preprocess": true,
+   "documents": 28,
+   "by_class": {
+    "invoice": {
+     "documents": 28,
+     "cer_mean": 0.1735554186056054
+    }
+   },
+   "errors": 0,
+   "cer_mean": 0.1735554186056054,
+   "cer_median": 0.16575119970468807,
+   "wer_mean": 0.1858616453203542,
+   "bag_f1_mean": 0.9629616875294087,
+   "reference_documents": 14,
+   "fields_correct": 0.43157894736842106,
+   "fields_wrong": 0.0,
+   "fields_abstention": 0.5684210526315789,
+   "primary_correct": 0.4074074074074074,
+   "primary_wrong": 0.0,
+   "fields_total": 190,
+   "latency_median_s": 0.7801687445025891,
+   "latency_p95_s": 1.7449174700013828,
+   "latency_mean_s": 0.8386916868928113,
+   "init_s": 0.0,
+   "rss_peak_mb": 400.6171875,
+   "rss_before_mb": 27.52734375
+  },
+  {
+   "engine": "tesseract-psm6",
+   "preprocess": false,
+   "documents": 28,
+   "by_class": {
+    "invoice": {
+     "documents": 28,
+     "cer_mean": 0.16004903515405539
+    }
+   },
+   "errors": 0,
+   "cer_mean": 0.16004903515405539,
+   "cer_median": 0.18023255813953487,
+   "wer_mean": 0.18482038019044011,
+   "bag_f1_mean": 0.9415122224177839,
+   "reference_documents": 14,
+   "fields_correct": 0.42105263157894735,
+   "fields_wrong": 0.0,
+   "fields_abstention": 0.5789473684210527,
+   "primary_correct": 0.4074074074074074,
+   "primary_wrong": 0.0,
+   "fields_total": 190,
+   "latency_median_s": 0.7873054555020644,
+   "latency_p95_s": 1.6268326669960516,
+   "latency_mean_s": 0.8289364785364991,
+   "init_s": 0.0,
+   "rss_peak_mb": 350.9921875,
+   "rss_before_mb": 27.5234375
+  },
+  {
+   "engine": "easyocr",
+   "preprocess": false,
+   "documents": 28,
+   "by_class": {
+    "invoice": {
+     "documents": 28,
+     "cer_mean": 0.3232417213218675
+    }
+   },
+   "errors": 0,
+   "cer_mean": 0.3232417213218675,
+   "cer_median": 0.3390919158361019,
+   "wer_mean": 0.4661917647958126,
+   "bag_f1_mean": 0.8606748529275894,
+   "reference_documents": 14,
+   "fields_correct": 0.2578947368421053,
+   "fields_wrong": 0.005263157894736842,
+   "fields_abstention": 0.7368421052631579,
+   "primary_correct": 0.19753086419753085,
+   "primary_wrong": 0.0,
+   "fields_total": 190,
+   "latency_median_s": 15.064717989498604,
+   "latency_p95_s": 29.0313447610024,
+   "latency_mean_s": 18.14889846789213,
+   "init_s": 9.699148175997834,
+   "rss_peak_mb": 4250.828125,
+   "rss_before_mb": 27.55859375
+  }
+ ],
+ "runs": [
+  {
+   "engine": "tesseract",
+   "preprocess": false,
+   "init_s": 0.0,
+   "rss_before_mb": 27.64453125,
+   "rss_peak_mb": 356.12109375,
+   "cpu_count": 12,
+   "documents": 28,
+   "rows": [
+    {
+     "doc_id": "synthetique-veriflow/facture-surfacturee-300dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 1.5106178259957233,
+     "chars": 325,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "wrong"
+     },
+     "text_sha256": "6774604b17553a2d"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-instantane",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 1.3781559009948978,
+     "chars": 320,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "be69dc3ef70092ba",
+     "cer": 0.012698412698412698,
+     "wer": 0.05357142857142857,
+     "bag_f1": 0.9464285714285714,
+     "reference_chars": 315
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-concurrence",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.5243552809988614,
+     "chars": 320,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "1407059369f793a9",
+     "cer": 0.012698412698412698,
+     "wer": 0.05357142857142857,
+     "bag_f1": 0.9464285714285714,
+     "reference_chars": 315
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-nominale-300dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 1.0639948960015317,
+     "chars": 324,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "wrong"
+     },
+     "text_sha256": "7496b35243dc31e3"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-surfacturee-150dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.5932177340000635,
+     "chars": 321,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "b468d14759f4a49d"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-nominale-150dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.6240351239976007,
+     "chars": 320,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "57e08181108a0412"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-surfacturee",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.5427022730000317,
+     "chars": 321,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "b468d14759f4a49d",
+     "cer": 0.012658227848101266,
+     "wer": 0.05357142857142857,
+     "bag_f1": 0.9464285714285714,
+     "reference_chars": 316
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-nominale",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.6352105929981917,
+     "chars": 320,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "57e08181108a0412",
+     "cer": 0.012698412698412698,
+     "wer": 0.05357142857142857,
+     "bag_f1": 0.9464285714285714,
+     "reference_chars": 315
+    },
+    {
+     "doc_id": "ieb-v1/clean-us-handling-alias",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.5863954270025715,
+     "chars": 422,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "804bdf9a8aeac506",
+     "cer": 0.25116279069767444,
+     "wer": 0.19672131147540983,
+     "bag_f1": 0.9833333333333333,
+     "reference_chars": 430
+    },
+    {
+     "doc_id": "ieb-v1/tax-sage-subtotal-after-vat-3",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.8492779629959841,
+     "chars": 664,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "efdf44f7833328a1",
+     "cer": 0.22748091603053436,
+     "wer": 0.21621621621621623,
+     "bag_f1": 0.9864253393665158,
+     "reference_chars": 655
+    },
+    {
+     "doc_id": "ieb-v1/hard-statement-na",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.8459834719978971,
+     "chars": 785,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention"
+     },
+     "text_sha256": "5cc158a81afb6467",
+     "cer": 0.1524547803617571,
+     "wer": 0.1774193548387097,
+     "bag_f1": 0.9838709677419355,
+     "reference_chars": 774
+    },
+    {
+     "doc_id": "ieb-v1/clean-us-single-service",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.6800234699985594,
+     "chars": 465,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "ae062cc9958c948f",
+     "cer": 0.23851203501094093,
+     "wer": 0.2318840579710145,
+     "bag_f1": 1.0,
+     "reference_chars": 457
+    },
+    {
+     "doc_id": "ieb-v1/currency-dual-usd-zar-1",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 1.104847049995442,
+     "chars": 766,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "correct",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "2c687b692359d58b",
+     "cer": 0.21456436931079323,
+     "wer": 0.24793388429752067,
+     "bag_f1": 0.9543568464730291,
+     "reference_chars": 769
+    },
+    {
+     "doc_id": "ieb-v1/tax-percentage-line-2",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.8139301459959825,
+     "chars": 719,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "812b9f5b9bf8ed7c",
+     "cer": 0.12482468443197756,
+     "wer": 0.13445378151260504,
+     "bag_f1": 0.9831932773109243,
+     "reference_chars": 713
+    },
+    {
+     "doc_id": "ieb-v1/hard-missing-invoice-number-1",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.7469894210007624,
+     "chars": 695,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "12b7a54d6fe1d028",
+     "cer": 0.07375886524822695,
+     "wer": 0.07476635514018691,
+     "bag_f1": 0.9811320754716981,
+     "reference_chars": 705
+    },
+    {
+     "doc_id": "ieb-v1/tax-exclusive-vat-column-gb",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.8840555959977792,
+     "chars": 684,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "afc5738d9f5700d7",
+     "cer": 0.2912621359223301,
+     "wer": 0.3225806451612903,
+     "bag_f1": 0.925,
+     "reference_chars": 721
+    },
+    {
+     "doc_id": "ieb-v1/clean-us-shipping-and-discount",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.5889527990002534,
+     "chars": 532,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "6db7e0bdfde27db8",
+     "cer": 0.17904761904761904,
+     "wer": 0.15789473684210525,
+     "bag_f1": 1.0,
+     "reference_chars": 525
+    },
+    {
+     "doc_id": "ieb-v1/freight-carrier-na-6",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.8313175449948176,
+     "chars": 795,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "correct",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "8cdb1a5782baae13",
+     "cer": 0.6259541984732825,
+     "wer": 0.627906976744186,
+     "bag_f1": 0.8984375,
+     "reference_chars": 786
+    },
+    {
+     "doc_id": "ieb-v1/photo-low-light-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.9909245509988978,
+     "chars": 619,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "2c7c7f164e28c0cc"
+    },
+    {
+     "doc_id": "ieb-v1/photo-coffee-stain-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.0937776810023934,
+     "chars": 742,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "14f30f1d0552e6fa"
+    },
+    {
+     "doc_id": "ieb-v1/handwritten-invoice-book-poor-6",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.3683611050000763,
+     "chars": 630,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "84424618c6730b94"
+    },
+    {
+     "doc_id": "ieb-v1/scan-fax-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.0443477849985356,
+     "chars": 616,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "eee5e42c532e38cd"
+    },
+    {
+     "doc_id": "ieb-v1/photo-coffee-stain-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.6042289820034057,
+     "chars": 696,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "c913a1ab45ca7c1a"
+    },
+    {
+     "doc_id": "ieb-v1/photo-combo-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 0.8515680909986258,
+     "chars": 647,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "wrong",
+      "total": "correct"
+     },
+     "text_sha256": "290c610a5933221b"
+    },
+    {
+     "doc_id": "ieb-v1/photo-orientation-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.316585134001798,
+     "chars": 656,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "64875688254a3e6a"
+    },
+    {
+     "doc_id": "ieb-v1/scan-stamp-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 0.8858697210016544,
+     "chars": 751,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "084d7a65f42aac33"
+    },
+    {
+     "doc_id": "ieb-v1/scan-noise-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.684253791005176,
+     "chars": 749,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "6aede6c3fc379209"
+    },
+    {
+     "doc_id": "ieb-v1/handwritten-invoice-book-poor-8",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 0.8713114199999836,
+     "chars": 582,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "correct",
+      "total": "abstention"
+     },
+     "text_sha256": "57911012cca571c7"
+    }
+   ]
+  },
+  {
+   "engine": "tesseract",
+   "preprocess": true,
+   "init_s": 0.0,
+   "rss_before_mb": 27.52734375,
+   "rss_peak_mb": 400.6171875,
+   "cpu_count": 12,
+   "documents": 28,
+   "rows": [
+    {
+     "doc_id": "synthetique-veriflow/facture-surfacturee-300dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.8264545519996318,
+     "chars": 325,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 233.69723958841928,
+      "sharpness": 22400.431537794826,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "wrong"
+     },
+     "text_sha256": "6774604b17553a2d"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-instantane",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.40636697500303853,
+     "chars": 320,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 204.0556070389373,
+      "sharpness": 37620.0915522677,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "be69dc3ef70092ba",
+     "cer": 0.012698412698412698,
+     "wer": 0.05357142857142857,
+     "bag_f1": 0.9464285714285714,
+     "reference_chars": 315
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-concurrence",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.5511676869937219,
+     "chars": 320,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 204.00379745712056,
+      "sharpness": 37606.11181387504,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "1407059369f793a9",
+     "cer": 0.012698412698412698,
+     "wer": 0.05357142857142857,
+     "bag_f1": 0.9464285714285714,
+     "reference_chars": 315
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-nominale-300dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.8295409670026856,
+     "chars": 324,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 233.69039116177623,
+      "sharpness": 22415.435899335884,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "wrong"
+     },
+     "text_sha256": "7496b35243dc31e3"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-surfacturee-150dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.5848104739998234,
+     "chars": 321,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 203.5313636899256,
+      "sharpness": 37501.465965484036,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "b468d14759f4a49d"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-nominale-150dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.5817392549943179,
+     "chars": 320,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 204.07349662388577,
+      "sharpness": 37596.30247174264,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "57e08181108a0412"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-surfacturee",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.4533838689967524,
+     "chars": 321,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 203.5313636899256,
+      "sharpness": 37501.465965484036,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "b468d14759f4a49d",
+     "cer": 0.012658227848101266,
+     "wer": 0.05357142857142857,
+     "bag_f1": 0.9464285714285714,
+     "reference_chars": 316
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-nominale",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.36549122400174383,
+     "chars": 320,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 204.07349662388577,
+      "sharpness": 37596.30247174264,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "57e08181108a0412",
+     "cer": 0.012698412698412698,
+     "wer": 0.05357142857142857,
+     "bag_f1": 0.9464285714285714,
+     "reference_chars": 315
+    },
+    {
+     "doc_id": "ieb-v1/clean-us-handling-alias",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.41565058199921623,
+     "chars": 422,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 223.47987429101084,
+      "sharpness": 10430.879126551754,
+      "skew_degrees": -2.220446049250313e-16,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "804bdf9a8aeac506",
+     "cer": 0.25116279069767444,
+     "wer": 0.19672131147540983,
+     "bag_f1": 0.9833333333333333,
+     "reference_chars": 430
+    },
+    {
+     "doc_id": "ieb-v1/tax-sage-subtotal-after-vat-3",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.6925518179996288,
+     "chars": 664,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 200.4066335821053,
+      "sharpness": 16468.625202180152,
+      "skew_degrees": -2.220446049250313e-16,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "efdf44f7833328a1",
+     "cer": 0.22748091603053436,
+     "wer": 0.21621621621621623,
+     "bag_f1": 0.9864253393665158,
+     "reference_chars": 655
+    },
+    {
+     "doc_id": "ieb-v1/hard-statement-na",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.7470534770036465,
+     "chars": 785,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 195.81535053998047,
+      "sharpness": 13219.234588465288,
+      "skew_degrees": -2.220446049250313e-16,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention"
+     },
+     "text_sha256": "5cc158a81afb6467",
+     "cer": 0.1524547803617571,
+     "wer": 0.1774193548387097,
+     "bag_f1": 0.9838709677419355,
+     "reference_chars": 774
+    },
+    {
+     "doc_id": "ieb-v1/clean-us-single-service",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.5866392659954727,
+     "chars": 465,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 223.48882061257805,
+      "sharpness": 10744.35079735117,
+      "skew_degrees": -2.220446049250313e-16,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "ae062cc9958c948f",
+     "cer": 0.23851203501094093,
+     "wer": 0.2318840579710145,
+     "bag_f1": 1.0,
+     "reference_chars": 457
+    },
+    {
+     "doc_id": "ieb-v1/currency-dual-usd-zar-1",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.8132840120015317,
+     "chars": 766,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 187.94596765434991,
+      "sharpness": 27632.134186879477,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "correct",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "2c687b692359d58b",
+     "cer": 0.21456436931079323,
+     "wer": 0.24793388429752067,
+     "bag_f1": 0.9543568464730291,
+     "reference_chars": 769
+    },
+    {
+     "doc_id": "ieb-v1/tax-percentage-line-2",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.7390267299997504,
+     "chars": 719,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 195.54736581128515,
+      "sharpness": 28554.575212732016,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "812b9f5b9bf8ed7c",
+     "cer": 0.12482468443197756,
+     "wer": 0.13445378151260504,
+     "bag_f1": 0.9831932773109243,
+     "reference_chars": 713
+    },
+    {
+     "doc_id": "ieb-v1/hard-missing-invoice-number-1",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.5565934510013903,
+     "chars": 695,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 190.45080322595845,
+      "sharpness": 27580.74061455808,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "12b7a54d6fe1d028",
+     "cer": 0.07375886524822695,
+     "wer": 0.07476635514018691,
+     "bag_f1": 0.9811320754716981,
+     "reference_chars": 705
+    },
+    {
+     "doc_id": "ieb-v1/tax-exclusive-vat-column-gb",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.6483643069950631,
+     "chars": 684,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 183.8877767416842,
+      "sharpness": 10879.10501693221,
+      "skew_degrees": -2.220446049250313e-16,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "afc5738d9f5700d7",
+     "cer": 0.2912621359223301,
+     "wer": 0.3225806451612903,
+     "bag_f1": 0.925,
+     "reference_chars": 721
+    },
+    {
+     "doc_id": "ieb-v1/clean-us-shipping-and-discount",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.5858973590002279,
+     "chars": 532,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 217.16385447322887,
+      "sharpness": 22248.9105690232,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "6db7e0bdfde27db8",
+     "cer": 0.17904761904761904,
+     "wer": 0.15789473684210525,
+     "bag_f1": 1.0,
+     "reference_chars": 525
+    },
+    {
+     "doc_id": "ieb-v1/freight-carrier-na-6",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.9274580080018495,
+     "chars": 795,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 194.08102586403686,
+      "sharpness": 32840.79701598159,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "correct",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "8cdb1a5782baae13",
+     "cer": 0.6259541984732825,
+     "wer": 0.627906976744186,
+     "bag_f1": 0.8984375,
+     "reference_chars": 786
+    },
+    {
+     "doc_id": "ieb-v1/photo-low-light-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 2.1406201680001686,
+     "chars": 619,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 143.2116902135442,
+      "sharpness": 7947.879834621153,
+      "skew_degrees": -2.220446049250313e-16,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "2c7c7f164e28c0cc"
+    },
+    {
+     "doc_id": "ieb-v1/photo-coffee-stain-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.0061104710039217,
+     "chars": 742,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 195.01538412748067,
+      "sharpness": 29591.369044285653,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "14f30f1d0552e6fa"
+    },
+    {
+     "doc_id": "ieb-v1/handwritten-invoice-book-poor-6",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.1111112350045005,
+     "chars": 630,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 193.0506134829343,
+      "sharpness": 29058.275364564583,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "84424618c6730b94"
+    },
+    {
+     "doc_id": "ieb-v1/scan-fax-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 0.9491373130003922,
+     "chars": 616,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 255.0,
+      "sharpness": 28386.92400905577,
+      "skew_degrees": -2.220446049250313e-16,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "eee5e42c532e38cd"
+    },
+    {
+     "doc_id": "ieb-v1/photo-coffee-stain-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.1181419630011078,
+     "chars": 696,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 189.42733945146395,
+      "sharpness": 28720.344348911443,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "c913a1ab45ca7c1a"
+    },
+    {
+     "doc_id": "ieb-v1/photo-combo-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 0.9379297790001146,
+     "chars": 564,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": true,
+      "contrast": 162.4089757044253,
+      "sharpness": 139.89328301938104,
+      "skew_degrees": -2.220446049250313e-16,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "765dbef9319b1f47"
+    },
+    {
+     "doc_id": "ieb-v1/photo-orientation-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.2956575049975072,
+     "chars": 656,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 202.52511183591483,
+      "sharpness": 24585.430307637173,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "64875688254a3e6a"
+    },
+    {
+     "doc_id": "ieb-v1/scan-stamp-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.0009641819997341,
+     "chars": 751,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 153.8354240204207,
+      "sharpness": 24993.26334300891,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "084d7a65f42aac33"
+    },
+    {
+     "doc_id": "ieb-v1/scan-noise-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.7449174700013828,
+     "chars": 749,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 202.00240589079363,
+      "sharpness": 32023.5959437876,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "6aede6c3fc379209"
+    },
+    {
+     "doc_id": "ieb-v1/handwritten-invoice-book-poor-8",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 0.8673031340003945,
+     "chars": 582,
+     "error": null,
+     "pre": {
+      "deskewed": false,
+      "enhanced": false,
+      "contrast": 193.70308050799466,
+      "sharpness": 27844.211556293914,
+      "skew_degrees": -0.1000000000000002,
+      "skew_confidence": 1.0
+     },
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "correct",
+      "total": "abstention"
+     },
+     "text_sha256": "57911012cca571c7"
+    }
+   ]
+  },
+  {
+   "engine": "tesseract-psm6",
+   "preprocess": false,
+   "init_s": 0.0,
+   "rss_before_mb": 27.5234375,
+   "rss_peak_mb": 350.9921875,
+   "cpu_count": 12,
+   "documents": 28,
+   "rows": [
+    {
+     "doc_id": "synthetique-veriflow/facture-surfacturee-300dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.9802701489970786,
+     "chars": 324,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "9de5abdd364639d3"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-instantane",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.44093799500114983,
+     "chars": 323,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "1ab767b696ee54b3",
+     "cer": 0.012698412698412698,
+     "wer": 0.05357142857142857,
+     "bag_f1": 0.9464285714285714,
+     "reference_chars": 315
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-concurrence",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.38587875600205734,
+     "chars": 323,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "62daf841ec3bf84e",
+     "cer": 0.012698412698412698,
+     "wer": 0.05357142857142857,
+     "bag_f1": 0.9464285714285714,
+     "reference_chars": 315
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-nominale-300dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.8907816150021972,
+     "chars": 323,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "f5f455b222d67c0a"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-surfacturee-150dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.41970353199576493,
+     "chars": 324,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "9de5abdd364639d3"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-nominale-150dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.47049574099946767,
+     "chars": 323,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "f5f455b222d67c0a"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-surfacturee",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.3146936600023764,
+     "chars": 324,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "9de5abdd364639d3",
+     "cer": 0.012658227848101266,
+     "wer": 0.05357142857142857,
+     "bag_f1": 0.9464285714285714,
+     "reference_chars": 316
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-nominale",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 0.42700562999380054,
+     "chars": 323,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "f5f455b222d67c0a",
+     "cer": 0.012698412698412698,
+     "wer": 0.05357142857142857,
+     "bag_f1": 0.9464285714285714,
+     "reference_chars": 315
+    },
+    {
+     "doc_id": "ieb-v1/clean-us-handling-alias",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.5689689530045143,
+     "chars": 431,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "9513acefe534e7c2",
+     "cer": 0.20930232558139536,
+     "wer": 0.16393442622950818,
+     "bag_f1": 1.0,
+     "reference_chars": 430
+    },
+    {
+     "doc_id": "ieb-v1/tax-sage-subtotal-after-vat-3",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.8143916640037787,
+     "chars": 635,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "48b205553fa4a0a7",
+     "cer": 0.2717557251908397,
+     "wer": 0.27927927927927926,
+     "bag_f1": 0.9272727272727272,
+     "reference_chars": 655
+    },
+    {
+     "doc_id": "ieb-v1/hard-statement-na",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.6197977519987035,
+     "chars": 775,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention"
+     },
+     "text_sha256": "ec0523c809f314df",
+     "cer": 0.1511627906976744,
+     "wer": 0.1693548387096774,
+     "bag_f1": 0.9919354838709677,
+     "reference_chars": 774
+    },
+    {
+     "doc_id": "ieb-v1/clean-us-single-service",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.4312726950010983,
+     "chars": 458,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "78b902ae77792cff",
+     "cer": 0.23851203501094093,
+     "wer": 0.2318840579710145,
+     "bag_f1": 1.0,
+     "reference_chars": 457
+    },
+    {
+     "doc_id": "ieb-v1/currency-dual-usd-zar-1",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.7092115060004289,
+     "chars": 612,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "correct",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "correct",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "a7717ae0905ee610",
+     "cer": 0.42912873862158646,
+     "wer": 0.5041322314049587,
+     "bag_f1": 0.7420814479638008,
+     "reference_chars": 769
+    },
+    {
+     "doc_id": "ieb-v1/tax-percentage-line-2",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.7031773660055478,
+     "chars": 714,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "116dbf34c899ddf0",
+     "cer": 0.12482468443197756,
+     "wer": 0.13445378151260504,
+     "bag_f1": 0.9831932773109243,
+     "reference_chars": 713
+    },
+    {
+     "doc_id": "ieb-v1/hard-missing-invoice-number-1",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.6504629749979358,
+     "chars": 693,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "9d2c32305233483f",
+     "cer": 0.07375886524822695,
+     "wer": 0.07476635514018691,
+     "bag_f1": 0.9811320754716981,
+     "reference_chars": 705
+    },
+    {
+     "doc_id": "ieb-v1/tax-exclusive-vat-column-gb",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.8042037490013172,
+     "chars": 720,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "baf5ed25855e21d7",
+     "cer": 0.2288488210818308,
+     "wer": 0.2661290322580645,
+     "bag_f1": 0.963855421686747,
+     "reference_chars": 721
+    },
+    {
+     "doc_id": "ieb-v1/clean-us-shipping-and-discount",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.6841139319949434,
+     "chars": 492,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "2733e56ef1b0a053",
+     "cer": 0.2438095238095238,
+     "wer": 0.2236842105263158,
+     "bag_f1": 0.9659863945578232,
+     "reference_chars": 525
+    },
+    {
+     "doc_id": "ieb-v1/freight-carrier-na-6",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 0.7704071620028117,
+     "chars": 753,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "correct",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "dffc64965ddf0d4e",
+     "cer": 0.21882951653944022,
+     "wer": 0.32558139534883723,
+     "bag_f1": 0.84,
+     "reference_chars": 786
+    },
+    {
+     "doc_id": "ieb-v1/photo-low-light-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.7003696030005813,
+     "chars": 432,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "35381ce2ef61ce1d"
+    },
+    {
+     "doc_id": "ieb-v1/photo-coffee-stain-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 0.9716898890037555,
+     "chars": 756,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "90436ccb71f864ef"
+    },
+    {
+     "doc_id": "ieb-v1/handwritten-invoice-book-poor-6",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.149851674999809,
+     "chars": 563,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "wrong",
+      "total": "wrong"
+     },
+     "text_sha256": "b577086b5d7d948a"
+    },
+    {
+     "doc_id": "ieb-v1/scan-fax-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 0.8181893840010162,
+     "chars": 469,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "8a6caa250a3521f6"
+    },
+    {
+     "doc_id": "ieb-v1/photo-coffee-stain-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.1848637550065177,
+     "chars": 749,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "6ece3dfad1136d58"
+    },
+    {
+     "doc_id": "ieb-v1/photo-combo-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 0.9641501770020113,
+     "chars": 677,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "f25546e6b7c0db97"
+    },
+    {
+     "doc_id": "ieb-v1/photo-orientation-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.365901801000291,
+     "chars": 653,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "5fb51bed70e180e5"
+    },
+    {
+     "doc_id": "ieb-v1/scan-stamp-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.2812581620019046,
+     "chars": 763,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "49cfe51b2b97c0d9"
+    },
+    {
+     "doc_id": "ieb-v1/scan-noise-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.6268326669960516,
+     "chars": 755,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "8fb70eafb1caf6c1"
+    },
+    {
+     "doc_id": "ieb-v1/handwritten-invoice-book-poor-8",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 1.061339454005065,
+     "chars": 548,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "correct",
+      "total": "wrong"
+     },
+     "text_sha256": "e146d00b7fad457e"
+    }
+   ]
+  },
+  {
+   "engine": "easyocr",
+   "preprocess": false,
+   "init_s": 9.699148175997834,
+   "rss_before_mb": 27.55859375,
+   "rss_peak_mb": 4250.828125,
+   "cpu_count": 12,
+   "documents": 28,
+   "rows": [
+    {
+     "doc_id": "synthetique-veriflow/facture-surfacturee-300dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 25.446210030000657,
+     "chars": 309,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "da3c67c3bf399cb0"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-instantane",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 12.134791315002076,
+     "chars": 308,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "ca561f342c7557db",
+     "cer": 0.3396825396825397,
+     "wer": 0.5357142857142857,
+     "bag_f1": 0.8440366972477065,
+     "reference_chars": 315
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-concurrence",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 11.0257405989978,
+     "chars": 308,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "81345e88f0fcb26f",
+     "cer": 0.3333333333333333,
+     "wer": 0.5357142857142857,
+     "bag_f1": 0.8440366972477065,
+     "reference_chars": 315
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-nominale-300dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 22.315136083998368,
+     "chars": 308,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "fb3e5cc6a385e748"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-surfacturee-150dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 10.854039106998243,
+     "chars": 309,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "49f5ce8e16627d91"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-nominale-150dpi",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 10.626176537996798,
+     "chars": 308,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "caab693979d368a5"
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-surfacturee",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 11.020635660999687,
+     "chars": 309,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "49f5ce8e16627d91",
+     "cer": 0.33544303797468356,
+     "wer": 0.5357142857142857,
+     "bag_f1": 0.8440366972477065,
+     "reference_chars": 316
+    },
+    {
+     "doc_id": "synthetique-veriflow/facture-nominale",
+     "group": "synthetic",
+     "document_class": "invoice",
+     "seconds": 10.973503036002512,
+     "chars": 308,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "correct",
+      "subtotal": "correct",
+      "tax": "correct",
+      "total": "correct"
+     },
+     "text_sha256": "caab693979d368a5",
+     "cer": 0.3396825396825397,
+     "wer": 0.5357142857142857,
+     "bag_f1": 0.8440366972477065,
+     "reference_chars": 315
+    },
+    {
+     "doc_id": "ieb-v1/clean-us-handling-alias",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 11.165565256000264,
+     "chars": 418,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "c0069c6738645cc4",
+     "cer": 0.23255813953488372,
+     "wer": 0.32786885245901637,
+     "bag_f1": 0.923076923076923,
+     "reference_chars": 430
+    },
+    {
+     "doc_id": "ieb-v1/tax-sage-subtotal-after-vat-3",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 12.668286031999742,
+     "chars": 635,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "decda09d88dab4a0",
+     "cer": 0.20763358778625954,
+     "wer": 0.5675675675675675,
+     "bag_f1": 0.5814977973568282,
+     "reference_chars": 655
+    },
+    {
+     "doc_id": "ieb-v1/hard-statement-na",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 13.382511960997363,
+     "chars": 755,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct"
+     },
+     "fields_raw": {
+      "vendor_name": "correct"
+     },
+     "text_sha256": "b8d83f1656eebd27",
+     "cer": 0.3385012919896641,
+     "wer": 0.41935483870967744,
+     "bag_f1": 0.925,
+     "reference_chars": 774
+    },
+    {
+     "doc_id": "ieb-v1/clean-us-single-service",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 10.990625033002289,
+     "chars": 448,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "wrong"
+     },
+     "text_sha256": "0f7a3533cd9889fd",
+     "cer": 0.21663019693654267,
+     "wer": 0.2898550724637681,
+     "bag_f1": 0.9104477611940298,
+     "reference_chars": 457
+    },
+    {
+     "doc_id": "ieb-v1/currency-dual-usd-zar-1",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 12.652385019995563,
+     "chars": 749,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "wrong",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "wrong",
+      "invoice_number": "abstention",
+      "invoice_date": "correct",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "4c23639ae260d481",
+     "cer": 0.27828348504551365,
+     "wer": 0.36363636363636365,
+     "bag_f1": 0.9137931034482758,
+     "reference_chars": 769
+    },
+    {
+     "doc_id": "ieb-v1/tax-percentage-line-2",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 12.83351786199637,
+     "chars": 692,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "395b6fbcd1507bf5",
+     "cer": 0.3688639551192146,
+     "wer": 0.5126050420168067,
+     "bag_f1": 0.8859649122807017,
+     "reference_chars": 713
+    },
+    {
+     "doc_id": "ieb-v1/hard-missing-invoice-number-1",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 14.027296745000058,
+     "chars": 690,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "766b8e041a31904c",
+     "cer": 0.48652482269503544,
+     "wer": 0.5700934579439252,
+     "bag_f1": 0.9178743961352657,
+     "reference_chars": 705
+    },
+    {
+     "doc_id": "ieb-v1/tax-exclusive-vat-column-gb",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 15.593072764997487,
+     "chars": 706,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "6b44f8c37d6d7c7b",
+     "cer": 0.34535367545076284,
+     "wer": 0.4032258064516129,
+     "bag_f1": 0.8333333333333334,
+     "reference_chars": 721
+    },
+    {
+     "doc_id": "ieb-v1/clean-us-shipping-and-discount",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 14.53636321399972,
+     "chars": 513,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "correct",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "correct"
+     },
+     "text_sha256": "64c1da92d7735fbf",
+     "cer": 0.3504761904761905,
+     "wer": 0.39473684210526316,
+     "bag_f1": 0.9251700680272109,
+     "reference_chars": 525
+    },
+    {
+     "doc_id": "ieb-v1/freight-carrier-na-6",
+     "group": "ieb_pdf",
+     "document_class": "invoice",
+     "seconds": 16.242356668000866,
+     "chars": 756,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "f48f22f99ed6917f",
+     "cer": 0.3524173027989822,
+     "wer": 0.5348837209302325,
+     "bag_f1": 0.8571428571428572,
+     "reference_chars": 786
+    },
+    {
+     "doc_id": "ieb-v1/photo-low-light-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 28.28784532300051,
+     "chars": 610,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "db0261177aafb86b"
+    },
+    {
+     "doc_id": "ieb-v1/photo-coffee-stain-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 29.0313447610024,
+     "chars": 757,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "wrong",
+      "total": "abstention"
+     },
+     "text_sha256": "88d0b4ae956691f8"
+    },
+    {
+     "doc_id": "ieb-v1/handwritten-invoice-book-poor-6",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 25.22049368399894,
+     "chars": 615,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "wrong",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "2ae571529239ba16"
+    },
+    {
+     "doc_id": "ieb-v1/scan-fax-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 24.800878051995824,
+     "chars": 603,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "correct",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "084863dd3417f1ac"
+    },
+    {
+     "doc_id": "ieb-v1/photo-coffee-stain-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 24.59139077600412,
+     "chars": 757,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "wrong",
+      "total": "abstention"
+     },
+     "text_sha256": "210c5c1e6036734a"
+    },
+    {
+     "doc_id": "ieb-v1/photo-combo-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 31.41483407499618,
+     "chars": 679,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "wrong"
+     },
+     "text_sha256": "ad0ecafdc1693e7a"
+    },
+    {
+     "doc_id": "ieb-v1/photo-orientation-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 25.66253606799728,
+     "chars": 659,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "4ea9a0608be6ba0d"
+    },
+    {
+     "doc_id": "ieb-v1/scan-stamp-moderate",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 24.315818903000036,
+     "chars": 777,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "wrong",
+      "tax": "wrong",
+      "total": "abstention"
+     },
+     "text_sha256": "5862ecb945d553c5"
+    },
+    {
+     "doc_id": "ieb-v1/scan-noise-mild",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 24.440245304998825,
+     "chars": 764,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "wrong",
+      "total": "abstention"
+     },
+     "text_sha256": "edf7b4420a053f46"
+    },
+    {
+     "doc_id": "ieb-v1/handwritten-invoice-book-poor-8",
+     "group": "ieb_image",
+     "document_class": "invoice",
+     "seconds": 21.91555722799967,
+     "chars": 569,
+     "error": null,
+     "pre": {},
+     "fields": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "fields_raw": {
+      "vendor_name": "abstention",
+      "invoice_number": "abstention",
+      "invoice_date": "abstention",
+      "currency": "abstention",
+      "subtotal": "abstention",
+      "tax": "abstention",
+      "total": "abstention"
+     },
+     "text_sha256": "b0f226be5ad43572"
+    }
+   ]
+  }
+ ]
+}

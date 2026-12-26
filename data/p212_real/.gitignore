@@ -1,0 +1,13 @@
+/raw/
+/incoming/
+/captures/
+/frames/*
+!/frames/.gitkeep
+/authorizations/*
+!/authorizations/.gitkeep
+/annotations/*
+!/annotations/.gitkeep
+/exports/*
+!/exports/.gitkeep
+/masks/
+/manifest-v*.json

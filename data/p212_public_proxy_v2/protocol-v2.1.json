@@ -1,0 +1,97 @@
+{
+  "schema": "P212-public-proxy-v2.1-protocol",
+  "status": "frozen_before_corpus_build",
+  "frozen_on": "2026-12-21",
+  "supersedes": "data/p212_public_proxy_v2_staging/protocol-v2.json (kept intact; 2.1 only refines frame choice and negatives)",
+  "immutable_original_p212": "data/p212_real/manifest-v1.json and docs/v3/P212-acquisition-annotation-reelle.md are untouched",
+  "never_used_for_selection": [
+    "model outputs",
+    "IoU/Dice/recall of any model",
+    "any TEST data",
+    "P2.5 thresholds"
+  ],
+  "source": {
+    "record": "https://zenodo.org/records/1230218",
+    "file": "testDataset.tar.gz",
+    "bytes": 1516923675,
+    "md5": "4b4c2e94fb1b8d9180d7ad07c4acffa5",
+    "license": "CC-BY-4.0",
+    "members": {
+      "videos": 150,
+      "ground_truth_xml": 150,
+      "documents": 30,
+      "backgrounds": 5
+    }
+  },
+  "partition": {
+    "seed": "P212-public-proxy-v2-2026-12-21",
+    "documents": "per document type, sort the five physical documents by SHA256(seed:document_id); 3 TRAIN, 1 VAL, 1 DEV",
+    "backgrounds": "sort the physical backgrounds lexically; the last two are VAL then DEV, all earlier ones TRAIN (archive has five: 3 TRAIN, 1 VAL, 1 DEV)",
+    "retention": "keep a video only when document partition == background partition; cross pairs are discarded",
+    "negatives": "all photos of one author form one group; within each category family (screen, book, box, tablet, other) groups are ranked by SHA256(seed:author) and cut 70/15/15 with at least one author in VAL and in DEV when the family has 4 or more authors (stratified rule fixed before the corpus build)",
+    "independence_units": [
+      "physical document",
+      "video session",
+      "background",
+      "negative author"
+    ]
+  },
+  "frame_selection": {
+    "valid_frame": "GT frame not rejected, four corners inside the picture, page area > 2% of the frame, first and last GT frames excluded",
+    "bins": "valid frames split into 5 equal temporal bins; descriptors on every 3rd valid frame only",
+    "descriptor": [
+      "log page area",
+      "log top/bottom side ratio",
+      "log left/right side ratio",
+      "top edge angle",
+      "page centre x",
+      "page centre y",
+      "log Laplacian sharpness inside the page",
+      "mean gray inside the page"
+    ],
+    "descriptor_scale": [
+      0.5,
+      0.15,
+      0.15,
+      10.0,
+      0.15,
+      0.15,
+      0.7,
+      25.0
+    ],
+    "choice": "bins visited in order 2,0,4,1,3; in each bin take the candidate farthest (scaled Euclidean) from frames already chosen in that video",
+    "deduplication": "256-bit difference hash (17x16 gray thumbnail); within one physical document (all its videos), a candidate with Hamming distance < 20 to a frame already kept is skipped for the next-farthest candidate. Different documents are never compared.",
+    "extraction": "only chosen frames are written; videos are decoded sequentially, never exported frame by frame"
+  },
+  "masks": {
+    "positive": "rasterisation of the official page quadrilateral (page extent, occluded part included); occlusion is tagged by humans in CVAT, never inferred",
+    "negative": "source Open Images object mask kept as evidence only, never a document mask"
+  },
+  "negatives": {
+    "source": "Open Images V7 validation subset, classes Laptop (screens), Book, Box, Tablet computer (Monitor/TV have no segmentation masks there)",
+    "rights": "individual Flickr landing-page confirmation of CC BY 2.0; a failed or unreachable page rejects the image",
+    "one_image_per_author": true,
+    "visual_prescreen": "agent contact-sheet screening recorded in negatives-prescreen.json; absence of a target document still requires human acceptance in CVAT",
+    "screen_state": "mean gray inside the source mask: <=70 dark, >=110 light, else ambiguous; prescreen may recategorize"
+  },
+  "auto_tags": "descriptive corpus-quantile tags (lowest 20% sharpness, lowest 20% brightness, |log side ratio|>=0.15, small page). They never qualify a P2.12 stratum.",
+  "limitations": [
+    "SmartDoc is non-financial printed A4 filmed with one tablet model; no invoices",
+    "Negatives are still photographs; no negative videos; negative_empty and, if none found, negative_screen_dark stay uncovered",
+    "Background-disjoint partitions create a background shift between TRAIN, VAL and DEV; report per partition"
+  ],
+  "amendments": [
+    {
+      "date": "2026-12-22",
+      "before": "frozen assumption of four backgrounds (2/1/1) taken from the Zenodo page",
+      "found": "archive inventory: 150 videos = 30 documents x 5 backgrounds (background01..05), ground truth beside each video; no frame decoded and no result seen",
+      "decision": "generalise the background rule to 3/1/1; every other rule unchanged. Note: this archive is the SmartDoc organisers' own 'test set' and has no relation to the sealed VeriFlow X TEST."
+    },
+    {
+      "date": "2026-12-22",
+      "before": "64-bit hash (9x8), scope: whole corpus, distance < 8",
+      "found": "first build kept only 109 of 330 expected frames (55 of 66 videos short): a coarse hash makes different pages on the same background look identical. No model output was involved.",
+      "decision": "scope narrowed to the same physical document and hash enlarged to 256 bits with distance < 20; the first build is kept as evidence in positives-first-build.json"
+    }
+  ]
+}

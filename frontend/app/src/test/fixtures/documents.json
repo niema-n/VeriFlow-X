@@ -1,0 +1,50 @@
+[
+ {
+  "filename": "5573569ad2634eaca23b87630cd85134.pdf",
+  "document_type": "delivery_note",
+  "supplier": "Synthetix Fournitures P2",
+  "id": 6,
+  "status": "registered",
+  "created_at": "2026-12-23T11:03:35.349601Z"
+ },
+ {
+  "filename": "94bd40f578404902a2a38ff8ef8a6e23.pdf",
+  "document_type": "purchase_order",
+  "supplier": "Synthetix Fournitures P2",
+  "id": 5,
+  "status": "registered",
+  "created_at": "2026-12-23T11:03:33.024229Z"
+ },
+ {
+  "filename": "2c6ed3ed6d18421dbfefd9cbb6d7594d.pdf",
+  "document_type": "invoice",
+  "supplier": "Synthetix Fournitures P2",
+  "id": 4,
+  "status": "registered",
+  "created_at": "2026-12-23T11:03:32.350103Z"
+ },
+ {
+  "filename": "3ff93889b2244e8681991005093152d8.pdf",
+  "document_type": "invoice",
+  "supplier": "Synthetix Fournitures P2",
+  "id": 3,
+  "status": "registered",
+  "created_at": "2026-12-23T11:03:32.195686Z"
+ },
+ {
+  "filename": "b5239d81e31d4b78ac7ec5eb93f3014b.pdf",
+  "document_type": "invoice",
+  "supplier": "Synthetix Fournitures P2",
+  "id": 2,
+  "status": "registered",
+  "created_at": "2026-12-23T11:03:32.038585Z"
+ },
+ {
+  "filename": "31aed1c83d4c4356b065d00598cba71c.pdf",
+  "document_type": "invoice",
+  "supplier": "Synthetix Fournitures P2",
+  "id": 1,
+  "status": "registered",
+  "created_at": "2026-12-23T11:03:31.130872Z"
+ }
+]

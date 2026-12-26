@@ -1,0 +1,50 @@
+{
+  "frames": 216,
+  "positive_coverage": 0.8571428571428571,
+  "negative_false_positive_rate": 0.5,
+  "corner_error_px": 1.77621159547319,
+  "method_counts": {
+    "abstain": 48,
+    "opencv_agreement": 94,
+    "mask_quadrilateral": 74,
+    "mask_rectangle": 0
+  },
+  "scenarios": {
+    "bright_glare": {
+      "detected": 24,
+      "corner_error_px": 0.6320501044392586
+    },
+    "clutter": {
+      "detected": 24,
+      "corner_error_px": 2.588968868056933
+    },
+    "low_light": {
+      "detected": 0,
+      "corner_error_px": null
+    },
+    "motion_blur": {
+      "detected": 24,
+      "corner_error_px": 3.8222058912118277
+    },
+    "negative_distractor": {
+      "detected": 24,
+      "corner_error_px": null
+    },
+    "negative_plain": {
+      "detected": 0,
+      "corner_error_px": null
+    },
+    "occlusion": {
+      "detected": 24,
+      "corner_error_px": 2.2633914848168692
+    },
+    "perspective": {
+      "detected": 24,
+      "corner_error_px": 0.8416463273266951
+    },
+    "reference": {
+      "detected": 24,
+      "corner_error_px": 0.5090068969875574
+    }
+  }
+}

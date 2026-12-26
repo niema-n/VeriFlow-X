@@ -1,0 +1,577 @@
+"""P7 — chaîne d'analyse d'une facture : représentation commune, OCR adaptatif, champs, contrôles, lignes.
+
+Étapes : (1) texte natif PyMuPDF quand la page en porte, sinon Tesseract sur l'image préparée ; (2) association
+spatiale des libellés et valeurs, complétée par l'extracteur textuel validé (un désaccord entre les deux donne une
+abstention) ; (3) garde-fous P1.5 inchangés puis contrôles P7 ; (4) si la lecture OCR reste insuffisante, seconde
+lecture par EasyOCR et fusion prudente (deux valeurs différentes : abstention). Rien n'est enregistré ici.
+"""
+
+import hashlib
+import json
+import logging
+import math
+import os
+import re
+import tempfile
+import time
+from datetime import datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+
+import pymupdf
+from PIL import Image
+
+from backend.app.services import document_representation as representation
+from backend.app.services import ocr_engine_service
+from backend.app.services import structured_extraction_service as structured
+from backend.app.services.document_file_service import (
+    MAX_IMAGE_DIMENSION, MAX_IMAGE_PIXELS, InvalidDocument, check_image_size, load_document_image,
+)
+from backend.app.services.field_extraction_service import (
+    DATE_LABEL, FIELD_NAMES, LEGAL_FORM, _date_order, _parse_date, extract_invoice_fields,
+)
+from backend.app.services.field_verification_service import (
+    ALIASES, CURRENCY_CODES, CURRENCY_SYMBOLS, _date_evidence, verify_invoice_fields,
+)
+from backend.app.services.line_item_extraction_service import extract_line_items
+from backend.app.services.ocr_table_service import preview_lines
+
+PIPELINE_VERSION = "P7.2"
+MIN_TEXT_LENGTH = 50
+MAX_PAGES = 50
+RENDER_DPI = 200
+MIN_CONFIDENCE = 0.55          # date, montants, parties : seuil de lecture déjà retenu en P1
+MIN_IDENTIFIER_CONFIDENCE = 0.80
+AMOUNTS = structured.AMOUNTS
+CONFUSABLE = re.compile(r"[OIl](?=\d)|(?<=\d)[OIl]")  # lettre confondable au contact d'un chiffre
+logger = logging.getLogger(__name__)
+
+REASONS = {
+    "absent": "Aucune valeur imprimée reconnue pour ce champ.",
+    "credit_note_number_ambiguous": "Avoir : ce numéro peut désigner la facture d'origine.",
+    "conflicting_values": "Plusieurs valeurs différentes portent ce libellé.",
+    "extractors_disagree": "La lecture par position et la lecture du texte ne donnent pas la même valeur.",
+    "ocr_engines_disagree": "Les deux moteurs OCR lisent des valeurs différentes.",
+    "multiple_vat_rates": "Plusieurs taux de TVA sans total de TVA imprimé.",
+    "reference_shared_with_other_label": "Cette référence est aussi celle d'une commande, d'un client ou d'un identifiant.",
+    "same_supplier_and_customer": "Le même nom est lu comme fournisseur et comme client.",
+    "ocr_low_confidence": "Lecture OCR trop peu fiable.",
+    "ocr_uncorroborated_identifier": "Numéro lu par un seul moteur OCR avec une confiance insuffisante.",
+    "ocr_decimal_missing": "Décimales probablement perdues à la lecture OCR.",
+    "ocr_single_currency_symbol": "Devise déduite d'un seul symbole lu par OCR.",
+    "party_legal_form_only": "Seule la forme juridique a été lue, pas la raison sociale.",
+    "vat_rate_mismatch": "La TVA imprimée ne correspond pas au taux imprimé.",
+    "lines_sum_mismatch": "La somme des lignes diffère du sous-total imprimé.",
+    "ocr_amount_not_corroborated": "Montant OCR non confirmé : HT ou TVA manquant.",
+    "ocr_amount_amounts_inconsistent": "HT + TVA ne donne pas le TTC (remise, frais, acompte ou erreur de lecture).",
+    "not_corroborated": "Montant natif conservé mais non recoupé.",
+    "amounts_inconsistent": "HT + TVA ne donne pas le TTC imprimé.",
+    "ambiguous_day_month": "Jour et mois indiscernables sans indice dans le document.",
+    "ocr_multiple_dates": "Plusieurs dates sur une page OCR sans libellé de date de facture univoque.",
+    "date_order_contradicted": "La convention jour/mois du document contredit cette date.",
+    "implausible_date": "Date hors de la période plausible.",
+    "other_currency_present": "Plusieurs devises figurent dans le document.",
+    "negative_amount": "Montant négatif non pris en charge.",
+    "invoice_value_ambiguous_or_invalid": "Le texte après le libellé n'est pas un numéro univoque.",
+    "invoice_value_not_supported": "Le numéro n'est pas confirmé par son libellé.",
+    "invoice_values_conflict": "Plusieurs numéros de facture différents.",
+    "invoice_reference_shared_with_other_label": "Cette référence est aussi celle d'un autre libellé.",
+    "ocr_confusable_character_in_number": "Caractère confondable (O/0, I/1) dans le numéro lu par OCR.",
+}
+
+
+class EngineNotApplicable(ValueError):
+    """Moteur OCR demandé sur un document qui n'en a pas besoin, ou indisponible."""
+
+
+# ------------------------------------------------------------------------------------------------- champs
+
+def _same(field, first, second):
+    if field in structured.PARTIES:
+        return first.casefold().strip() == second.casefold().strip()
+    return first == second
+
+
+def _merge_sources(seen, legacy):
+    """Valeur par champ, provenance et motif d'abstention. Aucun désaccord n'est tranché."""
+    values, evidence, reasons = {}, {}, {}
+    for field in structured.FIELDS:
+        status, value, candidates = structured.select(seen["observations"], field)
+        old = legacy.get(field)
+        if field == "invoice_number" and seen["credit_note"]:
+            # Sur un avoir, « Invoice No » désigne la facture d'origine : seul un numéro libellé « avoir » est retenu.
+            status, value, candidates = structured.select(seen["observations"], "credit_number")
+            old = None
+            if status == "absent" and any(item["field"] == field for item in seen["observations"]):
+                status = "credit_note_number"
+        if status == "found" and field in structured.PARTIES:
+            raw = candidates[0]["value"]
+            if old and old.startswith(raw + "  "):
+                old = raw  # l'ancien extracteur avait avalé la colonne voisine
+        if status == "found":
+            if old is not None and not _same(field, old, value):
+                values[field], reasons[field] = None, "extractors_disagree"
+            else:
+                values[field] = value
+                evidence[field] = {**candidates[0], "source": "layout"}
+        elif status == "credit_note_number":
+            values[field], reasons[field] = None, "credit_note_number_ambiguous"
+        elif status == "conflict":
+            values[field] = None
+            reasons[field] = ("multiple_vat_rates" if field == "vat_amount" and len(seen["rates"]) > 1
+                              else "conflicting_values")
+        else:
+            values[field] = old
+            if old is not None:
+                evidence[field] = {"source": "text_rules"}
+    number = values.get("invoice_number")
+    if number and any(item["field"] == "other_reference" and item["value"].casefold() == number.casefold()
+                      for item in seen["observations"]):
+        values["invoice_number"], reasons["invoice_number"] = None, "reference_shared_with_other_label"
+    for field in structured.PARTIES:
+        name = values.get(field)
+        if name and sum(c.isalpha() for c in re.sub(LEGAL_FORM.pattern, "", name, flags=re.IGNORECASE)) < 2:
+            values[field], reasons[field] = None, "party_legal_form_only"
+    supplier, customer = values.get("supplier"), values.get("customer")
+    if supplier and customer and supplier.casefold() == customer.casefold():
+        for field in structured.PARTIES:
+            values[field], reasons[field] = None, "same_supplier_and_customer"
+    return values, evidence, reasons
+
+
+def _adjustment(observations):
+    """Frais moins remises imprimés ; zéro si l'un d'eux est illisible ou contradictoire."""
+    total = Decimal("0")
+    for field, sign in (("fees", 1), ("discount", -1)):
+        values = {item["value"] for item in observations if item["field"] == field}
+        if None in values or len(values) > 1:
+            return Decimal("0")
+        if values:
+            total += sign * abs(Decimal(values.pop()))
+    return total
+
+
+def _token_confidence(pages, value):
+    wanted = re.sub(r"\s", "", value).casefold()
+    scores = [token["conf"] for page in pages for line in page["lines"] for token in line
+              if token["conf"] is not None and re.sub(r"\s", "", token["text"]).casefold().strip(":#.;,") == wanted]
+    return max(scores) if scores else None
+
+
+def _single_symbol(currency, text):
+    """Vrai si la devise ne repose que sur un symbole isolé : un glyphe mal lu (« $ » en « £ ») suffirait."""
+    if currency in {ALIASES.get(code, code) for code in CURRENCY_CODES.findall(text)}:
+        return False
+    return sum(text.count(symbol) for symbol, code in CURRENCY_SYMBOLS.items()
+               if code == currency or (currency == "USD" and symbol == "$")) < 2
+
+
+def _raw_date(evidence, value, text):
+    raw = evidence.get("invoice_date", {}).get("raw")
+    if raw:
+        return raw.strip(" \t:=|;,.")
+    order = _date_order(text)
+    return next((match.group(1) for match in DATE_LABEL.finditer(text) if _parse_date(match.group(1), order) == value),
+                value)
+
+
+def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()):
+    """Fonction pure : champs contrôlés, preuves et motifs à partir de la représentation."""
+    seen = structured.observe(pages)
+    legacy = extract_invoice_fields(text)
+    values, evidence, reasons = _merge_sources(seen, legacy)
+
+    result = dict.fromkeys(FIELD_NAMES)
+    result.update(values)
+    result["currency"] = legacy["currency"]
+    warnings = [f"Champ ambigu ou invalide : {field}." for field in reasons]
+    amounts = [Decimal(result[name]) for name in AMOUNTS if result[name] is not None]
+    result["amounts_consistent"] = None
+    if len(amounts) == 3:
+        consistent = amounts[0] + amounts[1] == amounts[2]
+        if result["currency"] is not None:
+            result["amounts_consistent"] = consistent
+        if not consistent:
+            warnings.append("Incohérence : HT + TVA différent du TTC.")
+    result["warnings"] = warnings
+    result["requires_review"] = bool(warnings)
+
+    labels = []
+    if result["invoice_number"]:
+        labels.append(f"Invoice No: {result['invoice_number']}")
+    contextual_date = None
+    if result["invoice_date"]:
+        raw = _raw_date(evidence, result["invoice_date"], text)
+        labels.append(f"Date: {raw}")
+        source = evidence.get("invoice_date", {})
+        if ocr_used and source.get("strength") == 3 and _date_evidence(text)["distinct_dates"] > 1:
+            # Libellé explicite associé par la géométrie : la date est jugée sur sa seule valeur, sans supposer
+            # de convention (garde contextuelle P1, plus stricte sur l'ambiguïté jour/mois).
+            contextual_date = {"raw": raw, "label": source["label"], "page": source["page"]}
+    guarded = verify_invoice_fields(result, text, ocr_used=ocr_used, contextual_labels="\n".join(labels),
+                                    contextual_date=contextual_date, adjustment=_adjustment(seen["observations"]))
+    report = guarded["verification"]["fields"]
+    # Les libellés « Invoice No » / « Date » ci-dessus ne servent qu'au garde-fou : ils ne sont pas imprimés sur
+    # la pièce et ne doivent jamais être présentés comme preuve (la preuve imprimée est dans « evidence »).
+    report.get("invoice_number", {}).pop("evidence", None)
+    if (seen["credit_note"] and result["invoice_number"]
+            and report["invoice_number"]["reasons"] == ["invoice_values_conflict"]):
+        # Le « conflit » oppose le numéro libellé « avoir » à celui de la facture d'origine : ce n'en est pas un.
+        report["invoice_number"].update(status="accepted", reasons=[])
+        guarded["invoice_number"] = result["invoice_number"]
+        guarded["verification"]["withheld"].remove("invoice_number")
+        guarded["warnings"].remove("Champ ambigu ou invalide : invoice_number.")
+
+    def withhold(field, reason):
+        if guarded.get(field) is None:
+            return
+        entry = report.setdefault(field, {"extracted": guarded[field], "reasons": []})
+        entry["status"] = "withheld"
+        entry["reasons"] = [*entry.get("reasons", []), reason]
+        guarded[field] = None
+        guarded["warnings"].append(f"Champ ambigu ou invalide : {field}.")
+        if field not in guarded["verification"]["withheld"]:
+            guarded["verification"]["withheld"].append(field)
+        if field in AMOUNTS:
+            guarded["amounts_consistent"] = None
+
+    if ocr_used:
+        for field in ("invoice_date", *structured.PARTIES, *AMOUNTS):
+            score = evidence.get(field, {}).get("confidence")
+            if score is not None and score < MIN_CONFIDENCE:
+                withhold(field, "ocr_low_confidence")
+        number = guarded.get("invoice_number")
+        if number and number not in identifier_confirmed:
+            score = evidence.get("invoice_number", {}).get("value_confidence")
+            if score is None:
+                score = _token_confidence(pages, number)
+            if score is None or score < MIN_IDENTIFIER_CONFIDENCE:
+                withhold("invoice_number", "ocr_uncorroborated_identifier")
+            elif CONFUSABLE.search(number):
+                withhold("invoice_number", "ocr_confusable_character_in_number")
+        if seen["number_style"] in ("fr", "en"):
+            for field in AMOUNTS:
+                raw = evidence.get(field, {}).get("raw", "")
+                if raw and not re.search(r"[.,]\d{2}(?!\d)", raw):
+                    withhold(field, "ocr_decimal_missing")
+        if guarded.get("currency") and _single_symbol(guarded["currency"], text):
+            withhold("currency", "ocr_single_currency_symbol")
+            guarded["amounts_consistent"] = None
+
+    adjustments = sorted({item["field"] for item in seen["observations"]
+                          if item["field"] in ("discount", "fees", "deposit")})
+    controls = {"adjustments": adjustments, "vat_rates": [str(rate) for rate in seen["rates"]],
+                "vat_exemption_mentioned": seen["exempt"], "credit_note": seen["credit_note"],
+                "lines_sum": None, "vat_rate_check": "not_checkable"}
+    if len(seen["rates"]) == 1 and guarded["subtotal_ht"] and guarded["vat_amount"] and not adjustments:
+        expected = (Decimal(guarded["subtotal_ht"]) * seen["rates"][0] / 100).quantize(Decimal("0.01"), ROUND_HALF_UP)
+        difference = abs(expected - Decimal(guarded["vat_amount"]))
+        controls["vat_rate_check"] = "ok" if difference <= Decimal("0.05") else "mismatch"
+        if controls["vat_rate_check"] == "mismatch":
+            guarded["warnings"].append("Incohérence : TVA différente du taux imprimé.")
+            if ocr_used:
+                for field in AMOUNTS:
+                    withhold(field, "vat_rate_mismatch")
+    lines = (table or {}).get("lines") or []
+    totals = [line.get("line_total") for line in lines]
+    if lines and None not in totals and all(line.get("confidence") == "high" for line in lines):
+        computed = sum(map(Decimal, totals))
+        controls["lines_sum"] = {"calculated": str(computed), "kind": "computed"}
+        if guarded["subtotal_ht"] and not adjustments and computed != Decimal(guarded["subtotal_ht"]):
+            controls["lines_sum"]["differs"] = True
+            if ocr_used:
+                withhold("subtotal_ht", "lines_sum_mismatch")
+    if seen["credit_note"]:  # montants imprimés conservés ; l'approbation comme facture reste bloquée
+        guarded["warnings"].append("Avoir détecté : il ne peut pas être approuvé comme une facture.")
+
+    for field in structured.FIELDS:
+        entry = report.setdefault(field, {"status": "absent" if guarded.get(field) is None else "accepted",
+                                          "extracted": guarded.get(field), "reasons": []})
+        if field in reasons:
+            entry.update(status="withheld", reasons=[reasons[field]])
+    explanations = {}
+    for field, entry in report.items():
+        if entry["status"] not in ("accepted", "verified"):
+            codes = entry.get("reasons") or ["absent"]
+            explanations[field] = [REASONS.get(code, code) for code in codes]
+    missing = [field for field in FIELD_NAMES if guarded.get(field) is None]
+    warnings = [item for item in guarded["warnings"] if not item.startswith("Champs non détectés")]
+    if missing:
+        warnings.append("Champs non détectés ou non fiables : " + ", ".join(missing) + ".")
+    guarded["warnings"] = list(dict.fromkeys(warnings))
+    guarded["requires_review"] = bool(guarded["warnings"])
+    guarded["verification"]["version"] = PIPELINE_VERSION
+    guarded["explanations"] = explanations
+    guarded["controls"] = controls
+    by_number = {page["number"]: page for page in pages}
+    guarded["evidence"] = {
+        field: {key: item.get(key) for key in ("source", "page", "label", "where", "label_box", "value_box",
+                                               "confidence")}
+        | ({"engine": by_number[item["page"]]["method"],
+            "label_area": representation.to_source(by_number[item["page"]], item.get("label_box")),
+            "value_area": representation.to_source(by_number[item["page"]], item.get("value_box"))}
+           if item.get("page") in by_number else {})
+        | {"raw": item["raw"].lstrip(" \t:=|") if item.get("raw") else item.get("raw"), "kind": "printed"}
+        for field, item in evidence.items() if guarded.get(field) is not None}
+    return guarded
+
+
+def merge_passes(first, second):
+    """Fusion de deux lectures OCR déjà contrôlées : une valeur contredite est abandonnée, jamais choisie."""
+    merged = json.loads(json.dumps(first))
+    report = merged["verification"]["fields"]
+    other = second["verification"]["fields"]
+    disputed = []
+    groups = [("invoice_number",), ("invoice_date",), ("supplier",), ("customer",), ("currency",), AMOUNTS]
+    for group in groups:
+        a = [first.get(name) for name in group]
+        b = [second.get(name) for name in group]
+        if any(x is not None and y is not None and x.casefold() != y.casefold() for x, y in zip(a, b)):
+            for name in group:
+                if merged.get(name) is not None or second.get(name) is not None:
+                    merged[name] = None
+                    report[name] = {"status": "withheld", "extracted": None, "reasons": ["ocr_engines_disagree"]}
+                    disputed.append(name)
+        elif sum(y is not None for y in b) > sum(x is not None for x in a):
+            for name in group:
+                merged[name] = second.get(name)
+                if name in other:
+                    report[name] = other[name]
+                if name in second.get("evidence", {}):
+                    merged["evidence"][name] = second["evidence"][name]
+    merged["evidence"] = {name: item for name, item in merged["evidence"].items() if merged.get(name) is not None}
+    merged["verification"]["withheld"] = [name for name, entry in report.items() if entry["status"] == "withheld"]
+    merged["explanations"] = {
+        name: [REASONS.get(code, code) for code in (entry.get("reasons") or ["absent"])]
+        for name, entry in report.items() if entry["status"] not in ("accepted", "verified")}
+    amounts = [merged.get(name) for name in AMOUNTS]
+    merged["amounts_consistent"] = (Decimal(amounts[0]) + Decimal(amounts[1]) == Decimal(amounts[2])
+                                    if None not in amounts and merged.get("currency") else None)
+    warnings = [item for item in dict.fromkeys(first["warnings"] + second["warnings"])
+                if item.startswith(("Incohérence", "Avoir"))]
+    warnings += [f"Champ ambigu ou invalide : {name}." for name in merged["verification"]["withheld"]
+                 if merged.get(name) is None]
+    missing = [name for name in FIELD_NAMES if merged.get(name) is None]
+    if missing:
+        warnings.append("Champs non détectés ou non fiables : " + ", ".join(missing) + ".")
+    merged["warnings"] = list(dict.fromkeys(warnings))
+    merged["requires_review"] = bool(merged["warnings"])
+    return merged
+
+
+def insufficient(fields):
+    """Lecture OCR à compléter : identifiant, date ou montants absents, ou montants non recoupés.
+
+    Sur un avoir, numéro et montants sont retenus par règle métier : un autre moteur n'y changerait rien.
+    """
+    required = ("invoice_number", "invoice_date", *AMOUNTS)
+    if fields.get("controls", {}).get("credit_note"):
+        required = ("invoice_date",)
+    return any(fields.get(name) is None for name in required)
+
+
+# ------------------------------------------------------------------------------------------------- lecture
+
+def _render(page):
+    width, height = page.rect.width, page.rect.height
+    if not all(math.isfinite(v) and v > 0 for v in (width, height)):
+        raise InvalidDocument("Dimensions de page PDF invalides.")
+    scale = min(RENDER_DPI / 72, (MAX_IMAGE_DIMENSION - 2) / max(width, height),
+                math.sqrt((MAX_IMAGE_PIXELS / 2) / (width * height)))
+    pixels = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), colorspace=pymupdf.csRGB, alpha=False)
+    check_image_size(pixels.width, pixels.height)
+    return Image.frombytes("RGB", (pixels.width, pixels.height), pixels.samples)
+
+
+def _sources(file_path: Path):
+    """Pages : soit une page native déjà lue, soit une image à passer à l'OCR."""
+    if file_path.suffix.lower() != ".pdf":
+        yield 1, None, None, load_document_image(file_path)
+        return
+    with pymupdf.open(file_path) as document:
+        if document.page_count > MAX_PAGES:
+            raise InvalidDocument(f"Plus de {MAX_PAGES} pages : non pris en charge.")
+        for index, page in enumerate(document):
+            text = page.get_text("text", sort=True).strip()
+            if not text or (len(text) < MIN_TEXT_LENGTH and page.get_images()):
+                yield index + 1, None, None, _render(page)
+            else:
+                yield index + 1, representation.native_page(page, index + 1), text, None
+
+
+def _tesseract(image, number):
+    page = representation.tesseract_page(image, number)
+    if page["mean_conf"] is None or page["mean_conf"] < 0.6:  # lecture faible : page peut-être tournée
+        rotation = representation.detect_orientation(image)
+        if rotation:
+            turned = representation.tesseract_page(image, number, rotation=rotation)
+            if (turned["mean_conf"] or 0) > (page["mean_conf"] or 0):
+                return turned
+    return page
+
+
+def _pass(native, images, engine, reason):
+    """Une lecture complète du document avec un moteur pour les pages sans texte natif."""
+    pages, texts, traces = [], {}, {}
+    for number, (page, text) in native.items():
+        pages.append(page)
+        texts[number] = text
+    for number, image in images.items():
+        if engine == "tesseract":
+            page = _tesseract(image, number)
+        else:
+            previous = reason.get("rotation", {}).get(number, 0)
+            page = representation.easyocr_page(image, number, rotation=previous)
+        pages.append(page)
+        texts[number] = representation.page_text(page)
+        traces[number] = {"ocr_engine": engine, "ocr_engine_reason": reason["code"],
+                          "ocr_policy": ocr_engine_service.policy(), "ocr_engine_version": page["engine_version"]}
+    pages.sort(key=lambda page: page["number"])
+    return pages, texts, traces
+
+
+def _evaluate(file_path, pages, texts, ocr_used, timings=None, **options):
+    started = time.monotonic()
+    text = "\n\n".join(texts[number] for number in sorted(texts) if texts[number])
+    raster = [page for page in pages if page["method"] != "pymupdf"]
+    if raster:
+        table = preview_lines(pages)
+    elif file_path.suffix.lower() == ".pdf":
+        table = extract_line_items(file_path)  # module natif A1 inchangé
+    else:
+        table = None
+    extracted = time.monotonic()
+    fields = analyze_fields(pages, text, ocr_used=ocr_used, table=table, **options)
+    validated = time.monotonic()
+    if raster:
+        table = preview_lines(pages, fields.get("subtotal_ht"))
+    if timings is not None:  # « extraction » : lignes ; « validation » : champs et contrôles
+        timings["extraction_ms"] = timings.get("extraction_ms", 0) + round(
+            (extracted - started + time.monotonic() - validated) * 1000)
+        timings["validation_ms"] = timings.get("validation_ms", 0) + round((validated - extracted) * 1000)
+    return text, fields, table
+
+
+def check_engine(file_path: Path, engine: str) -> None:
+    """Refus immédiat, sans OCR, d'un moteur inconnu, inutile ou absent."""
+    if engine not in ("tesseract", "easyocr"):
+        raise EngineNotApplicable("Moteur OCR inconnu.")
+    if all(image is None for _, _, _, image in _sources(file_path)):
+        raise EngineNotApplicable("Document à texte natif : aucun moteur OCR n'est applicable.")
+    if engine == "tesseract" and ocr_engine_service.tesseract_version() is None:
+        raise EngineNotApplicable("Tesseract n'est pas installé sur ce serveur.")
+
+
+def analyze(file_path: Path, *, engine: str | None = None) -> dict:
+    """engine : « tesseract » ou « easyocr » impose ce moteur, sans repli (réextraction explicite)."""
+    started = time.monotonic()
+    processed_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    timings, readings = {}, []
+    native, images = {}, {}
+    for number, page, text, image in _sources(file_path):
+        if image is None:
+            native[number] = (page, text)
+        else:
+            images[number] = image
+    if engine is not None:
+        if engine not in ("tesseract", "easyocr"):
+            raise EngineNotApplicable("Moteur OCR inconnu.")
+        if not images:
+            raise EngineNotApplicable("Document à texte natif : aucun moteur OCR n'est applicable.")
+        if engine == "tesseract" and ocr_engine_service.tesseract_version() is None:
+            raise EngineNotApplicable("Tesseract n'est pas installé sur ce serveur.")
+    timings["load_ms"] = round((time.monotonic() - started) * 1000)
+    active = engine or ocr_engine_service.policy()
+    decisions = []
+    if not images:
+        pages, texts, traces = _pass(native, images, None, {"code": "native_text"})
+        readings.append(pages)
+        text, fields, table = _evaluate(file_path, pages, texts, ocr_used=False, timings=timings)
+    else:
+        available = ocr_engine_service.tesseract_version() is not None
+        requested, engine = engine, "easyocr" if active == "easyocr" or not available else "tesseract"
+        code = ("requested_engine" if requested else "policy_easyocr" if active == "easyocr" else
+                "tesseract_unavailable_fallback" if not available else "primary_engine")
+        try:
+            pages, texts, traces = _pass(native, images, engine, {"code": code})
+        except (ocr_engine_service.TesseractUnavailable, OSError, ValueError) as failure:
+            if engine != "tesseract" or requested:
+                raise
+            logger.warning("Tesseract indisponible (%s) : repli EasyOCR.", type(failure).__name__)
+            engine = "easyocr"
+            pages, texts, traces = _pass(native, images, engine,
+                                         {"code": f"tesseract_failed_fallback:{type(failure).__name__}"})
+        readings.append(pages)
+        text, fields, table = _evaluate(file_path, pages, texts, ocr_used=True, timings=timings)
+        decisions.append({"engine": engine, "reason": code, "insufficient": insufficient(fields)})
+        if engine == "tesseract" and active == "hybrid" and insufficient(fields):
+            rotation = {page["number"]: page["transform"].get("rotation_deg", 0)
+                        for page in pages if page["method"] == "tesseract"}
+            try:
+                other_pages, other_texts, other_traces = _pass(
+                    native, images, "easyocr", {"code": "fallback_insufficient_first_reading", "rotation": rotation})
+                readings.append(other_pages)
+                other_text, other_fields, other_table = _evaluate(
+                    file_path, other_pages, other_texts, ocr_used=True, timings=timings)
+            except Exception:  # le repli ne doit pas faire perdre la première lecture
+                logger.exception("Repli EasyOCR en échec : première lecture conservée.")
+                decisions.append({"engine": "easyocr", "reason": "fallback_failed"})
+            else:
+                decisions.append({"engine": "easyocr", "reason": "fallback_insufficient_first_reading",
+                                  "insufficient": insufficient(other_fields)})
+                numbers = [result["verification"]["fields"]["invoice_number"].get("extracted")
+                           for result in (fields, other_fields)]
+                if numbers[0] and numbers[0] == numbers[1]:  # même numéro lu par deux moteurs indépendants
+                    confirmed = {"identifier_confirmed": (numbers[0],)}
+                    fields = _evaluate(file_path, pages, texts, ocr_used=True, **confirmed)[1]
+                    other_fields = _evaluate(file_path, other_pages, other_texts, ocr_used=True, **confirmed)[1]
+                merged = merge_passes(fields, other_fields)
+                found = lambda result: sum(result.get(name) is not None for name in FIELD_NAMES)
+                if found(other_fields) > found(fields):  # la preuve texte suit la lecture la plus complète
+                    pages, texts, traces, text, table = other_pages, other_texts, other_traces, other_text, other_table
+                fields = merged
+    described = []
+    for page in pages:
+        entry = {"page_number": page["number"], "method": page["method"], "text": texts[page["number"]]}
+        entry.update(traces.get(page["number"], {}))
+        described.append(entry)
+    extraction = {"page_count": len(pages), "ocr_pages": len(images), "extraction_mode": "hybrid", "text": text,
+                  "pages": described}
+    for key in ("preprocessing_ms", "ocr_ms"):  # toutes les lectures, repli compris
+        measured = [page["timings"][key] for read in readings for page in read if key in page.get("timings", {})]
+        if measured:
+            timings[key] = sum(measured)
+    meta = {"pipeline_version": PIPELINE_VERSION, "duration_ms": round((time.monotonic() - started) * 1000),
+            "processed_at": processed_at, "timings": timings,
+            "decisions": decisions, "representation": pages}
+    return {"extraction": extraction, "fields": fields, "table": table, "analysis": meta}
+
+
+# ------------------------------------------------------------------------------------------------- cache
+
+def analyze_cached(file_path: Path, cache_dir: Path | None) -> dict:
+    """Résultat mémorisé par empreinte du fichier, version de la chaîne et politique : consulter ne relance rien."""
+    if cache_dir is None:
+        return analyze(file_path)
+    with file_path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    target = cache_dir / f"{digest}-{PIPELINE_VERSION}-{ocr_engine_service.policy()}.json"
+    try:
+        cached = json.loads(target.read_text(encoding="utf-8"))
+        cached["analysis"]["from_cache"] = True
+        return cached
+    except (OSError, ValueError, KeyError):
+        pass
+    result = analyze(file_path)
+    temporary = None
+    try:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        handle, temporary = tempfile.mkstemp(dir=cache_dir, suffix=".tmp")
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            json.dump(result, stream, ensure_ascii=False, separators=(",", ":"))
+        os.replace(temporary, target)
+    except (OSError, TypeError):
+        logger.warning("Analyse non mémorisée : écriture du cache impossible.")
+        if temporary:
+            Path(temporary).unlink(missing_ok=True)
+    return result

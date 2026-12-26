@@ -1,0 +1,142 @@
+{
+ "images": {
+  "TRAIN": 268,
+  "VAL": 36,
+  "DEV": 37
+ },
+ "positives": {
+  "TRAIN": 237,
+  "VAL": 30,
+  "DEV": 30
+ },
+ "negatives": {
+  "TRAIN": 31,
+  "VAL": 6,
+  "DEV": 7
+ },
+ "independent_sources": {
+  "TRAIN": 49,
+  "VAL": 12,
+  "DEV": 13
+ },
+ "independent_physical_documents": {
+  "TRAIN": 18,
+  "VAL": 6,
+  "DEV": 6
+ },
+ "independent_videos": {
+  "TRAIN": 54,
+  "VAL": 6,
+  "DEV": 6
+ },
+ "negative_authors": {
+  "TRAIN": 31,
+  "VAL": 6,
+  "DEV": 7
+ },
+ "backgrounds": {
+  "TRAIN": [
+   "background01",
+   "background02",
+   "background03"
+  ],
+  "VAL": [
+   "background04"
+  ],
+  "DEV": [
+   "background05"
+  ]
+ },
+ "document_kinds": {
+  "TRAIN": [
+   "datasheet",
+   "letter",
+   "magazine",
+   "paper",
+   "patent",
+   "tax"
+  ],
+  "VAL": [
+   "datasheet",
+   "letter",
+   "magazine",
+   "paper",
+   "patent",
+   "tax"
+  ],
+  "DEV": [
+   "datasheet",
+   "letter",
+   "magazine",
+   "paper",
+   "patent",
+   "tax"
+  ]
+ },
+ "scenario_candidates": {
+  "positive_reference": {
+   "TRAIN": 237,
+   "VAL": 30,
+   "DEV": 30
+  },
+  "positive_auto_perspective_candidate": {
+   "TRAIN": 182,
+   "VAL": 11,
+   "DEV": 23
+  },
+  "positive_auto_small_page_candidate": {
+   "TRAIN": 237,
+   "VAL": 29,
+   "DEV": 30
+  },
+  "positive_auto_blur_candidate": {
+   "TRAIN": 45,
+   "VAL": 6,
+   "DEV": 9
+  },
+  "positive_auto_low_light_candidate": {
+   "TRAIN": 25,
+   "VAL": 19,
+   "DEV": 16
+  },
+  "negative_other_distractor": {
+   "TRAIN": 4,
+   "VAL": 1,
+   "DEV": 1
+  },
+  "negative_screen_light": {
+   "TRAIN": 4,
+   "VAL": 1,
+   "DEV": 1
+  },
+  "negative_book": {
+   "TRAIN": 9,
+   "VAL": 1,
+   "DEV": 2
+  },
+  "negative_box": {
+   "TRAIN": 10,
+   "VAL": 2,
+   "DEV": 2
+  },
+  "negative_tablet": {
+   "TRAIN": 4,
+   "VAL": 1,
+   "DEV": 1
+  }
+ },
+ "balance": {
+  "TRAIN": 0.786,
+  "VAL": 0.106,
+  "DEV": 0.109
+ },
+ "positive_balance": {
+  "TRAIN": 0.798,
+  "VAL": 0.101,
+  "DEV": 0.101
+ },
+ "excluded_ids": [
+  "openimages_55d391da105421e9",
+  "openimages_ba965d3fd74e1e61"
+ ]
+}

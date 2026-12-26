@@ -1,0 +1,8 @@
+{
+  "_comment": "TEMPLATE, NOT AN AUTHORISATION. Copy to p218-authorisation.json, fill in and sign as a human. The gate refuses 'ai' and any hash different from the frozen candidate.",
+  "authorised_by": "",
+  "date": "",
+  "mode": "candidate_shadow",
+  "candidate_onnx_sha256": "",
+  "real_invoice_pilot_passed": false
+}

@@ -1,0 +1,123 @@
+{
+ "schema_version": "veriflow-export-1",
+ "generated_at": "2026-12-23T11:48:14+00:00",
+ "count": 4,
+ "invoices": [
+  {
+   "invoice_id": 1,
+   "document_id": 1,
+   "filename": "31aed1c83d4c4356b065d00598cba71c.pdf",
+   "fields": {
+    "invoice_number": "F2026P0001",
+    "invoice_date": "2026-11-15",
+    "supplier": "Synthetix Fournitures P2",
+    "customer": "VeriFlow Essais P2",
+    "subtotal_ht": "38.00",
+    "vat_amount": "7.60",
+    "total_ttc": "45.60",
+    "currency": "EUR"
+   },
+   "validation": {
+    "status": "pending",
+    "requires_review": false,
+    "human_corrections": []
+   },
+   "provenance": {
+    "extraction_method": "hybrid",
+    "extracted_at": "2026-12-23T11:03:46.901387+00:00",
+    "text_source": "native",
+    "withheld_fields": [],
+    "ocr_engines": [],
+    "amounts_consistent": true
+   },
+   "anomalies": []
+  },
+  {
+   "invoice_id": 2,
+   "document_id": 2,
+   "filename": "b5239d81e31d4b78ac7ec5eb93f3014b.pdf",
+   "fields": {
+    "invoice_number": "F2026P0002",
+    "invoice_date": "2026-11-15",
+    "supplier": "Synthetix Fournitures P2",
+    "customer": "VeriFlow Essais P2",
+    "subtotal_ht": "40.00",
+    "vat_amount": "8.00",
+    "total_ttc": "48.00",
+    "currency": "EUR"
+   },
+   "validation": {
+    "status": "pending",
+    "requires_review": false,
+    "human_corrections": []
+   },
+   "provenance": {
+    "extraction_method": "hybrid",
+    "extracted_at": "2026-12-23T11:03:47.789549+00:00",
+    "text_source": "native",
+    "withheld_fields": [],
+    "ocr_engines": [],
+    "amounts_consistent": true
+   },
+   "anomalies": []
+  },
+  {
+   "invoice_id": 3,
+   "document_id": 3,
+   "filename": "3ff93889b2244e8681991005093152d8.pdf",
+   "fields": {
+    "invoice_number": "F2026P0003",
+    "invoice_date": "2026-11-15",
+    "supplier": "Synthetix Fournitures P2",
+    "customer": "VeriFlow Essais P2",
+    "subtotal_ht": "38.00",
+    "vat_amount": "7.60",
+    "total_ttc": "45.60",
+    "currency": "EUR"
+   },
+   "validation": {
+    "status": "pending",
+    "requires_review": false,
+    "human_corrections": []
+   },
+   "provenance": {
+    "extraction_method": "hybrid",
+    "extracted_at": "2026-12-23T11:03:48.401976+00:00",
+    "text_source": "native",
+    "withheld_fields": [],
+    "ocr_engines": [],
+    "amounts_consistent": true
+   },
+   "anomalies": []
+  },
+  {
+   "invoice_id": 4,
+   "document_id": 4,
+   "filename": "2c6ed3ed6d18421dbfefd9cbb6d7594d.pdf",
+   "fields": {
+    "invoice_number": "F2026P0004",
+    "invoice_date": "2026-11-15",
+    "supplier": "Synthetix Fournitures P2",
+    "customer": "VeriFlow Essais P2",
+    "subtotal_ht": "38.00",
+    "vat_amount": "7.60",
+    "total_ttc": "45.60",
+    "currency": "EUR"
+   },
+   "validation": {
+    "status": "pending",
+    "requires_review": false,
+    "human_corrections": []
+   },
+   "provenance": {
+    "extraction_method": "hybrid",
+    "extracted_at": "2026-12-23T11:03:49.341380+00:00",
+    "text_source": "native",
+    "withheld_fields": [],
+    "ocr_engines": [],
+    "amounts_consistent": true
+   },
+   "anomalies": []
+  }
+ ]
+}

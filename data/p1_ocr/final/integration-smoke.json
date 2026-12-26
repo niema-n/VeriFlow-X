@@ -1,0 +1,182 @@
+{
+ "tesseract_version": "tesseract 5.5.0",
+ "documents": 5,
+ "runs": {
+  "easyocr": {
+   "total_seconds": 66.7,
+   "rows": [
+    {
+     "doc": "facture-instantane",
+     "seconds": 24.65,
+     "method": "easyocr",
+     "trace": {},
+     "chars": 307,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "facture-concurrence",
+     "seconds": 10.86,
+     "method": "easyocr",
+     "trace": {},
+     "chars": 307,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "facture-surfacturee",
+     "seconds": 10.41,
+     "method": "easyocr",
+     "trace": {},
+     "chars": 308,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "facture-nominale",
+     "seconds": 10.2,
+     "method": "easyocr",
+     "trace": {},
+     "chars": 307,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "clean-us-handling-alias",
+     "seconds": 10.62,
+     "method": "easyocr",
+     "trace": {},
+     "chars": 420,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "supplier"
+     ]
+    }
+   ]
+  },
+  "hybrid": {
+   "total_seconds": 2.2,
+   "rows": [
+    {
+     "doc": "facture-instantane",
+     "seconds": 0.45,
+     "method": "tesseract",
+     "trace": {
+      "ocr_engine": "tesseract",
+      "ocr_engine_reason": "category_qualified",
+      "ocr_policy": "hybrid",
+      "ocr_category": "scanned_pdf_page",
+      "ocr_engine_version": "tesseract 5.5.0"
+     },
+     "chars": 323,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "invoice_number",
+      "supplier",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "facture-concurrence",
+     "seconds": 0.41,
+     "method": "tesseract",
+     "trace": {
+      "ocr_engine": "tesseract",
+      "ocr_engine_reason": "category_qualified",
+      "ocr_policy": "hybrid",
+      "ocr_category": "scanned_pdf_page",
+      "ocr_engine_version": "tesseract 5.5.0"
+     },
+     "chars": 323,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "invoice_number",
+      "supplier",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "facture-surfacturee",
+     "seconds": 0.46,
+     "method": "tesseract",
+     "trace": {
+      "ocr_engine": "tesseract",
+      "ocr_engine_reason": "category_qualified",
+      "ocr_policy": "hybrid",
+      "ocr_category": "scanned_pdf_page",
+      "ocr_engine_version": "tesseract 5.5.0"
+     },
+     "chars": 324,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "invoice_number",
+      "supplier",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "facture-nominale",
+     "seconds": 0.44,
+     "method": "tesseract",
+     "trace": {
+      "ocr_engine": "tesseract",
+      "ocr_engine_reason": "category_qualified",
+      "ocr_policy": "hybrid",
+      "ocr_category": "scanned_pdf_page",
+      "ocr_engine_version": "tesseract 5.5.0"
+     },
+     "chars": 323,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date",
+      "invoice_number",
+      "supplier",
+      "total_ttc"
+     ]
+    },
+    {
+     "doc": "clean-us-handling-alias",
+     "seconds": 0.44,
+     "method": "tesseract",
+     "trace": {
+      "ocr_engine": "tesseract",
+      "ocr_engine_reason": "category_qualified",
+      "ocr_policy": "hybrid",
+      "ocr_category": "scanned_pdf_page",
+      "ocr_engine_version": "tesseract 5.5.0"
+     },
+     "chars": 428,
+     "ocr_pages": 1,
+     "fields_found": [
+      "currency",
+      "invoice_date"
+     ]
+    }
+   ]
+  }
+ }
+}

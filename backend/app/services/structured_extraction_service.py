@@ -1,0 +1,364 @@
+"""P7.B1.4 — association spatiale libellé/valeur sur la représentation commune (fonctions pures).
+
+Aucune règle ne dépend d'un fournisseur, d'un identifiant, d'un montant ou d'un gabarit. Un libellé peut se trouver
+n'importe où sur une ligne ; sa valeur est cherchée à sa droite, puis en dessous dans la même colonne. Plusieurs
+valeurs différentes pour un même champ, à force de libellé égale, donnent une abstention. Rien n'est calculé ici :
+les valeurs sont celles imprimées, avec leur preuve (page, libellé, texte brut, boîtes, confiance OCR).
+"""
+
+import re
+import unicodedata
+from decimal import Decimal
+from statistics import median
+
+from backend.app.services.field_extraction_service import DATE_VALUE, _date_order, _parse_date, _valid_reference
+from backend.app.services.line_item_extraction_service import classify_header_cell, number_format, read_number, resolve
+
+AMOUNTS = ("subtotal_ht", "vat_amount", "total_ttc")
+PARTIES = ("supplier", "customer")
+FIELDS = ("invoice_number", "invoice_date", "supplier", "customer", *AMOUNTS)
+
+_NUMBER_WORD = r"(?:num(?:ero|ber)?\b\.?|n\s?[°ºo*](?![a-z])\.?|ref(?:erence\b|\.)?|no\b\.?|#)"
+_RATE = r"(?:\s*(?:a\s+)?\(?\s*\d{1,2}(?:[.,]\d+)?\s*%\s*\)?)?"
+
+
+def _label(field, strength, expression):
+    return field, strength, re.compile(r"(?<![a-z0-9])(?:" + expression + r")", re.IGNORECASE)
+
+
+LABELS = [
+    # Références et mentions qui ne sont pas des champs : elles délimitent les valeurs et évitent les confusions.
+    _label("other", 3, r"(?:" + _NUMBER_WORD + r"|code)\s*(?:de\s+)?(?:client|commande|tva|siret|contrat|devis|bon)\b"),
+    _label("other", 3, r"(?:client|customer)\s+(?:no\b\.?|number|id|code|ref(?:erence)?|#|n\s?[°ºo])"),
+    _label("other", 3, r"(?:purchase\s+order|p\.?o\.?\s*(?:number|no\b\.?|#)|order\s*(?:no\b\.?|number|#)|"
+                       r"commande\s*(?:n\s?[°ºo]|#)|delivery\s+note|bon\s+de\s+(?:commande|livraison))"),
+    _label("other", 3, r"tva\s+intracom[a-z]*|(?:vat|tax)\s*(?:id\b|no\b\.?|number|reg(?:istration)?\b|code\b|#)"),
+    _label("other", 3, r"(?:siret|siren|iban|bic|swift|rib)\b|(?:tel(?:ephone)?|phone|e-?mail|courriel)\s*:"),
+    _label("other", 3, r"total\s+(?:des\s+)?(?:lignes|articles|items|quantites?|pages)\b"),
+    _label("other", 3, r"(?:supplier|vendor|seller|fournisseur|vendeur|buyer|client|customer)\s+(?:inv\.?|invoice|ref(?:erence|\.)?|order|code|n\s?[°ºo])\s*(?:no\b\.?|#|number)?(?=\s*:)"),
+    _label("other", 3, r"(?:original|against|related|corrected|facture\s+d['’ ]?\s*origine|sur\s+la)\s*(?:tax\s+)?(?:invoice|facture)"
+                       r"(?:\s*(?:no\b\.?|number|ref(?:erence\b|\.)?|#|n\s?[°ºo]))?"),
+    _label("other", 3, r"refer(?:s|ence)?\.?\s*(?:to\s+)?inv(?:oice\b|\.)?(?:\s*(?:no\b\.?|number|#))?"),
+    _label("credit_number", 3, r"(?:credit\s+(?:note|memo)\s*(?:no\b\.?|number|ref(?:erence\b|\.)?|#)|cn\s*(?:no\b\.?|#)|"
+                               r"(?:n\s?[°ºo*]\.?|numero)\s*(?:d['’ ]?\s*)?avoir|avoir\s*(?:n\s?[°ºo*]\.?|numero|#))"),
+    _label("other_date", 3, r"date\s+(?:d['’ ]?\s*)?(?:echeance|de\s+paiement|de\s+livraison|de\s+commande|limite)\b"
+                            r"|echeance\b|(?:due|delivery|ship(?:ping)?|order|payment)\s+date\b|due\s+by\b|valid\s+until\b"),
+
+    _label("invoice_number", 3, r"(?:" + _NUMBER_WORD + r")\s*(?:de\s+(?:la\s+)?)?(?:facture|invoice)\b"),
+    _label("invoice_number", 3, r"(?:facture|invoice)\s*(?:" + _NUMBER_WORD + r"|id\b)"),
+    _label("invoice_number", 3, r"inv\.?\s*(?:no\b\.?|#|number\b)"),
+    _label("invoice_number", 2, r"(?:facture|invoice)\s*(?=:)"),
+
+    _label("invoice_date", 3, r"date\s+(?:de\s+(?:la\s+)?)?(?:facture|facturation)\b|date\s+d['’ ]?\s*emission\b"
+                              r"|emise?\s+le\b|(?:invoice|issue|billing)\s+date\b|date\s+of\s+(?:issue|invoice)\b"),
+    _label("invoice_date", 1, r"date\b"),
+
+    _label("supplier", 3, r"(?:fournisseur|emetteur|vendeur|supplier|vendor|seller|sold\s+by|bill\s+from)\b"),
+    _label("supplier", 1, r"from\s*(?=:)"),
+    _label("customer", 3, r"(?:nom\s+du\s+client|client|facturee?\s+a|adressee?\s+a|destinataire|acheteur|"
+                          r"customer(?:\s+name)?|bill(?:ed)?\s+to|sold\s+to|invoice\s+to|buyer)(?![a-z])"),
+
+    _label("subtotal_ht", 3, r"(?:total|montant)\s+h\.?\s?t\.?(?![a-z])|(?:sous|sub)[ -]?total(?:\s+h\.?t\.?)?(?![a-z])"
+                             r"|total\s+hors\s+taxes?\b|(?:net|base)\s+h\.?t\.?(?![a-z])"
+                             r"|(?:total|amount)\s+(?:excl(?:uding|usive|\.)?(?:\s+(?:of\s+)?(?:vat|tax))?|"
+                             r"before\s+(?:vat|tax))(?![a-z])"),
+    _label("vat_amount", 3, r"(?:total|montant)\s+(?:de\s+(?:la\s+)?)?t\.?v\.?a\.?(?![a-z])" + _RATE +
+                            r"|total\s+(?:vat|tax)\b" + _RATE),
+    _label("vat_amount", 2, r"(?:t\.?v\.?a\.?(?![a-z])|sales\s+tax\b|vat\b|gst\b|tax\b(?!\s+invoice))" + _RATE),
+    _label("total_ttc", 3, r"(?:total|montant)\s+t\.?t\.?c\.?(?![a-z])|grand\s+total\b|invoice\s+total\b"
+                           r"|total\s+incl(?:uding|\.)?\s*(?:vat|tax)\b"),
+    # « À payer » : c'est le TTC, sauf si un acompte, un paiement ou une retenue en a été déduit.
+    _label("payable", 3, r"net\s+a\s+payer\b|total\s+a\s+payer\b|(?:net\s+)?(?:amount|balance)\s+(?:due|payable)\b"
+                         r"|(?:invoice\s+)?total\s+(?:amount\s+)?(?:due|payable)\b"),
+    _label("total_ttc", 1, r"montant\s+total\b|total(?:\s+amount)?\b"),
+
+    _label("discount", 3, r"(?:remise|escompte|rabais|discount)\b" + _RATE),
+    _label("fees", 3, r"(?:frais(?:\s+de\s+(?:port|livraison|transport))?|port\b|shipping|freight|"
+                      r"delivery\s+(?:fee|charge))(?![a-z])"),
+    _label("deposit", 3, r"(?:acompte|deposit|amount\s+paid|deja\s+paye|(?:less\s*:?\s*)?withholding(?:\s+tax)?|"
+                         r"retenue(?:\s+a\s+la\s+source|\s+de\s+garantie)?)(?![a-z])"),
+]
+# Libellés courants ou ambigus : ils ne valent qu'en début de colonne ou suivis de « : ».
+MONEY_FIELDS = (*AMOUNTS, "payable", "discount", "fees", "deposit")
+NEEDS_POSITION = {("invoice_date", 1), ("total_ttc", 1), ("vat_amount", 2), ("supplier", 3), ("supplier", 1),
+                  ("customer", 3), ("discount", 3), ("fees", 3), ("deposit", 3)}
+CREDIT_NOTE = re.compile(r"^(?:avoir\b(?!\s+(?:de|le|la|a)\b)|facture\s+d['’ ]?\s*avoir\b|note\s+de\s+credit\b|"
+                         r"credit\s+(?:note|memo)\b|nota\s+de\s+credito\b)", re.IGNORECASE)
+EXEMPTION = re.compile(r"exonere|exoneration|tva\s+non\s+applicable|autoliquidation|reverse\s+charge|vat\s+exempt|"
+                       r"tax\s+exempt|zero[- ]rated", re.IGNORECASE)
+CURRENCY_MARK = re.compile(r"(?<![a-z])(?:eur|euros?|mad|dhs?|usd|gbp|zar|nad|zmw|bwp|chf|cad|aud|nzd|jpy|cny|xof|xaf|"
+                           r"tnd|dzd)(?![a-z])|n\$|[€£$¥]|(?<![a-z])r(?=\s?\d)", re.IGNORECASE)
+
+
+def fold(text):
+    """Accents retirés sans changer la longueur : les positions restent valables sur le texte d'origine."""
+    return "".join(unicodedata.normalize("NFD", char)[0] for char in text)
+
+
+class Line:
+    def __init__(self, page, index, tokens):
+        self.page, self.index, self.tokens = page, index, tokens
+        unit = median(t["box"][3] - t["box"][1] for t in tokens)
+        self.height = max(unit, 1.0)
+        text, spans, previous = "", [], None
+        for item in tokens:
+            if previous is not None:
+                text += "  " if item["box"][0] - previous["box"][2] > 0.8 * self.height else " "
+            spans.append((len(text), len(text) + len(item["text"]), item))
+            text += item["text"]
+            previous = item
+        self.text, self.folded, self.spans = text, fold(text), spans
+        self.top = min(t["box"][1] for t in tokens)
+        self.bottom = max(t["box"][3] for t in tokens)
+
+    def support(self, start, end):
+        return [item for a, b, item in self.spans if a < end and b > start]
+
+    def segments(self, start=0, end=None):
+        """Groupes séparés par un saut de colonne : (début, fin, texte)."""
+        end = len(self.text) if end is None else end
+        found, cursor = [], start
+        for part in re.split(r"( {2,})", self.text[start:end]):
+            if part.strip():
+                lead = len(part) - len(part.lstrip())
+                found.append((cursor + lead, cursor + len(part.rstrip()), part.strip()))
+            cursor += len(part)
+        return found
+
+
+def box_of(tokens):
+    if not tokens:
+        return None
+    return [min(t["box"][0] for t in tokens), min(t["box"][1] for t in tokens),
+            max(t["box"][2] for t in tokens), max(t["box"][3] for t in tokens)]
+
+
+def confidence_of(tokens):
+    scores = [t["conf"] for t in tokens if t["conf"] is not None]
+    return min(scores) if scores else None
+
+
+def is_column_header(line):
+    """Ligne de titres d'un tableau : ses « Total HT » désignent des colonnes, pas des totaux."""
+    kinds = [kind for kind, _, _ in (classify_header_cell(text) for _, _, text in line.segments()) if kind]
+    distinct = set(kinds)
+    return (len(distinct) >= 2 and "description" in distinct) or (
+        len(distinct) >= 3 and bool(distinct & {"quantity", "unit_price"}))
+
+
+def find_labels(line):
+    matches = [(match.start(), match.end(), field, strength)
+               for field, strength, pattern in LABELS for match in pattern.finditer(line.folded)]
+    matches.sort(key=lambda item: (item[0], -(item[1] - item[0])))
+    kept, end = [], 0
+    for start, stop, field, strength in matches:
+        if start < end:
+            continue
+        if (field, strength) in NEEDS_POSITION:
+            before = line.text[:start]
+            at_start = not before.strip(" |•-*") or before.endswith("  ")
+            chained = field in PARTIES and any(item[2] in PARTIES for item in kept)
+            colon = line.text[stop:].lstrip().startswith(":")
+            if not (at_start or colon or chained):
+                continue
+        kept.append((start, stop, field, strength))
+        end = stop
+    return kept
+
+
+# --- Lecture des valeurs ----------------------------------------------------------------------------------
+
+def parse_money(text, number_style="unknown"):
+    """Montant unique d'un segment (devise et taux retirés), ou None si autre chose s'y trouve."""
+    rest = re.sub(r"\(\s*\d{1,2}(?:[.,]\d+)?\s*%\s*\)|\d{1,2}(?:[.,]\d+)?\s*%", " ", fold(text))
+    rest = CURRENCY_MARK.sub(" ", rest).strip(" \t:=|;")
+    rest = " ".join(rest.split())
+    negative = rest.startswith("(") and rest.endswith(")")
+    if negative:
+        rest = "-" + rest[1:-1].strip()
+    rest = re.sub(r"^([+-])\s+", r"\1", rest).rstrip(".")
+    rest = re.sub(r"(?<=\d)['’](?=\d{3})", "", rest)
+    if not rest or len(re.sub(r"\D", "", rest)) > 18:
+        return None
+    reading = read_number(rest)
+    if not reading.valid:
+        return None
+    resolve(reading, number_style)
+    if reading.value is None or reading.value.as_tuple().exponent < -2:
+        return None
+    return format(reading.value.quantize(Decimal("0.01")), ".2f")
+
+
+def document_number_style(lines):
+    readings = []
+    for line in lines:
+        for _, _, text in line.segments():
+            cleaned = CURRENCY_MARK.sub(" ", fold(text)).strip(" :=|;%()")
+            if re.fullmatch(r"-?\d[\d .,]*\d", cleaned):
+                readings.append(read_number(cleaned))
+    return number_format(readings)
+
+
+def _reference(text):
+    text = text.strip(" \t:#=|;,.")
+    dated = re.match(r"^(\S+)\s+(?:du|en date du|dated|of|-)\s+.*\d{4}\b", text, re.IGNORECASE)
+    if dated:
+        text = dated.group(1)
+    text = re.sub(r"(?<=[-/_])\s+|\s+(?=[-/_])", "", text)  # « FAC-2026- 001 » : espace ajouté par l'OCR
+    if len(text) >= 2 and _valid_reference(text) and not re.fullmatch(r"\d+[.,]\d{2}", text):
+        return text
+    return None
+
+
+def _date(text, order):
+    text = text.strip(" \t:=|;,.")
+    match = re.match(DATE_VALUE, text)
+    if not match or re.search(DATE_VALUE, text[match.end():]) or re.match(r"[\w/]", text[match.end():]):
+        return None
+    return _parse_date(match.group(0), order)
+
+
+def _party(text):
+    text = text.strip(" \t:=|;,-–—")
+    if (len(text) > 120 or sum(c.isalpha() for c in text) < 2 or text[:1].isdigit()
+            or re.search(r"[:@]|#|\b(?:siret|iban|tel|phone|adresse|address|date|facture|invoice|inv|number)\b|\bno\.?$",
+                         fold(text), re.I)):
+        return None
+    return text
+
+
+def _parse(field, text, order, style):
+    if field in ("invoice_number", "credit_number"):
+        return _reference(text)
+    if field == "invoice_date":
+        return _date(text, order)
+    if field in PARTIES:
+        return _party(text)
+    return parse_money(text, style)
+
+
+def _plausible(field, text):
+    """Le texte ressemble-t-il à une valeur (illisible) de ce champ ? Un mot isolé comme « Total » n'en est pas une."""
+    if field in PARTIES:
+        return any(c.isalpha() for c in text)
+    return any(c.isdigit() for c in text)
+
+
+def _inline(line, field, label, next_start):
+    start, stop = label[0], label[1]
+    segments = line.segments(stop, next_start)
+    segments = [(a, b, t) for a, b, t in segments if t.strip(" :=|#.-–—")]
+    if not segments:
+        return None
+    label_right = box_of(line.support(start, stop))[2]
+    if field in MONEY_FIELDS:
+        return segments[0][0], segments[-1][1], " ".join(t for _, _, t in segments)
+    a, b, text = segments[0]
+    if box_of(line.support(a, b))[0] - label_right > 25 * line.height:
+        return None
+    return a, b, text
+
+
+def _below(lines, position, label):
+    line = lines[position]
+    head = box_of(line.support(label[0], label[1]))
+    for candidate in lines[position + 1:position + 3]:
+        if candidate.page != line.page or candidate.top - line.bottom > 2.2 * line.height:
+            break
+        labels = find_labels(candidate)
+        aligned = []
+        for a, b, text in candidate.segments():
+            box = box_of(candidate.support(a, b))
+            overlap = min(box[2], head[2]) - max(box[0], head[0])
+            if overlap > 0 or abs(box[0] - head[0]) <= 1.5 * line.height:
+                aligned.append((a, b, text))
+        if not aligned:
+            continue
+        if len(aligned) != 1 or any(x[0] < aligned[0][1] and x[1] > aligned[0][0] for x in labels):
+            return None
+        return candidate, aligned[0]
+    return None
+
+
+def observe(pages):
+    """Toutes les associations libellé/valeur lues, champ par champ, plus les signaux de document."""
+    lines = []
+    for page in pages:
+        for tokens in page["lines"]:
+            if tokens:
+                lines.append(Line(page["number"], len(lines), tokens))
+    text = "\n".join(line.text for line in lines)
+    order, style = _date_order(text), document_number_style(lines)
+    observations, rates = [], set()
+    headers = {line.index for line in lines if is_column_header(line)}
+    credit_note = any(CREDIT_NOTE.match(fold(segment)) and len(segment) <= 40
+                      for line in lines[:15] for _, _, segment in line.segments())
+
+    for position, line in enumerate(lines):
+        if line.index in headers:
+            continue
+        labels = find_labels(line)
+        for number, label in enumerate(labels):
+            start, stop, field, strength = label
+            if field in ("other", "other_date"):
+                if field == "other":
+                    next_start = labels[number + 1][0] if number + 1 < len(labels) else len(line.text)
+                    segments = line.segments(stop, next_start)
+                    if segments and (value := _reference(segments[0][2])):
+                        observations.append({"field": "other_reference", "strength": strength, "value": value})
+                continue
+            next_start = labels[number + 1][0] if number + 1 < len(labels) else len(line.text)
+            rate = re.search(r"(\d{1,2}(?:[.,]\d+)?)\s*%", line.text[start:next_start])
+            if field == "vat_amount" and rate:
+                rates.add(Decimal(rate.group(1).replace(",", ".")))
+            found = _inline(line, field, label, next_start)
+            where, value_line, value_span = "inline", line, None
+            value = None
+            if found:
+                value_span = (found[0], found[1])
+                raw = found[2]
+                value = _parse(field, raw, order, style)
+                if value is None and field not in MONEY_FIELDS:
+                    value = _parse(field, raw.split("  ")[0], order, style)
+            else:
+                raw = ""
+                below = _below(lines, position, label)
+                if below:
+                    value_line, (a, b, raw) = below
+                    value_span, where = (a, b), "below"
+                    value = _parse(field, raw, order, style)
+                    if value is None:
+                        continue  # ce qui se trouve dessous n'est pas une valeur de ce champ
+            if value is None and not _plausible(field, raw):
+                continue
+            support_label = line.support(start, stop)
+            support_value = value_line.support(*value_span) if value_span else []
+            observations.append({
+                "field": field, "strength": strength, "value": value, "page": line.page,
+                "label": line.text[start:stop].strip(), "raw": raw[:160], "where": where,
+                "rate": rate.group(1).replace(",", ".") if rate else None,
+                "label_box": box_of(support_label), "value_box": box_of(support_value),
+                "confidence": confidence_of([*support_label, *support_value]),
+                "value_confidence": confidence_of(support_value),
+            })
+    return {"observations": observations, "rates": sorted(rates), "credit_note": credit_note,
+            "exempt": bool(EXEMPTION.search(fold(text))), "number_style": style, "date_order": order,
+            "text": text, "lines": lines}
+
+
+def select(observations, field):
+    """(statut, valeur, preuve) : found, conflict, unreadable ou absent."""
+    deducted = any(item["field"] == "deposit" for item in observations)
+    wanted = {field, "payable"} if field == "total_ttc" and not deducted else {field}
+    candidates = [item for item in observations if item["field"] in wanted]
+    if not candidates:
+        return "absent", None, []
+    top = max(item["strength"] for item in candidates)
+    candidates = [item for item in candidates if item["strength"] == top]
+    values = {item["value"].casefold() if field in PARTIES and item["value"] else item["value"]
+              for item in candidates}
+    if len(values) > 1:
+        return "conflict", None, candidates
+    if None in values:
+        return "unreadable", None, candidates
+    return "found", candidates[0]["value"], candidates

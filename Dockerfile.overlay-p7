@@ -1,0 +1,13 @@
+# Image de démonstration P7 : code courant copié sur l'image locale validée, SANS aucun téléchargement (ni apt ni pip).
+#   npm run build (dans frontend/app), puis :
+#   docker build --network none --pull=false -f Dockerfile.overlay-p7 -t veriflowx-demo:p7-20261226 .
+# L'image « veriflowx-demo:p1-tesseract » (démonstration stable) n'est pas modifiée.
+ARG BASE=veriflowx-demo:p1-tesseract
+FROM ${BASE}
+USER root
+RUN rm -rf /app/backend /app/frontend
+COPY alembic.ini ./
+COPY backend ./backend
+COPY frontend ./frontend
+COPY scripts/v3_cv/baseline.py scripts/v3_cv/live_capture.py scripts/v3_cv/p212_capture.py scripts/v3_cv/p212_corpus.py ./scripts/v3_cv/
+USER app

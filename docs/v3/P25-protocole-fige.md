@@ -1,0 +1,11 @@
+# P2.5 — Protocole DEV figé avant mesure
+
+20 décembre 2026. Les seuils de segmentation sont repris sans changement de [P2.1](P16-P21-P22-computer-vision.md). Ce fichier est rédigé avant la première exécution P2.5.
+
+La campagne utilise 27 factures sources synthétiques distinctes, une par vidéo de huit frames. Chaque source appartient à DEV selon le hachage défini dans `scripts/v3_cv/synthetic.py`. Les scénarios sont référence, perspective forte, faible lumière, surexposition, flou de mouvement, occultation, fond encombré, scène négative simple et scène négative avec écran rectangulaire. Chaque scénario comporte trois vidéos. Les identifiants sources ne se répètent pas entre vidéos. Le générateur reconstruit le masque et les coins à partir de l’identifiant source, du scénario, de l’index et de la graine fixe. Un manifeste SHA-256 permet de contrôler les vidéos et les masques.
+
+Sur les frames positives, IoU, Dice et rappel sont calculés pixel par pixel. Une détection absente vaut zéro. L’erreur moyenne des coins est calculée sur les frames détectées, avec la couverture des détections indiquée à côté. Sur les scènes négatives, le taux de faux positifs est le nombre de frames avec détection divisé par le nombre de frames négatives. La netteté et la stabilité des captures retenues, la latence de détection à chaud et le pic RSS du processus sont consignés. La qualité de la perspective corrigée est contrôlée par test ciblé.
+
+Les seuils de P2.1 à confronter aux mesures sont IoU ≥ 0,85, Dice ≥ 0,92, rappel ≥ 0,95, faux positifs sur frames négatives ≤ 2 %, latence CPU médiane/p95 ≤ 150/300 ms, pic RAM ≤ 4 Go et robustesse ≥ 99 %. Le seuil de précision des contours à 3 px, également fixé en P2.1 à ≥ 0,90, est conservé. Il doit être mesuré avant de conclure à une adoption. L’erreur des coins et la qualité des captures sont rapportées en mesures descriptives puisqu’aucun seuil n’avait été figé pour elles.
+
+La décision GO vers un fine-tuning demande un avantage plausible sur les cas d’échec d’OpenCV, la licence exploitable du checkpoint choisi, et un protocole de comparaison identique en données, résolution et matériel. La campagne P2.5 elle-même ne déclenche aucun entraînement. TEST reste scellé.

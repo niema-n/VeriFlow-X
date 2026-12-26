@@ -1,0 +1,38 @@
+{
+ "facture-instantane": {
+  "invoice_number": "F2026P0004",
+  "invoice_date": "2026-11-15",
+  "vendor_name": "Synthetix Fournitures P2",
+  "subtotal": 38.0,
+  "tax": 7.6,
+  "total": 45.6,
+  "currency": "EUR"
+ },
+ "facture-concurrence": {
+  "invoice_number": "F2026P0003",
+  "invoice_date": "2026-11-15",
+  "vendor_name": "Synthetix Fournitures P2",
+  "subtotal": 38.0,
+  "tax": 7.6,
+  "total": 45.6,
+  "currency": "EUR"
+ },
+ "facture-surfacturee": {
+  "invoice_number": "F2026P0002",
+  "invoice_date": "2026-11-15",
+  "vendor_name": "Synthetix Fournitures P2",
+  "subtotal": 40.0,
+  "tax": 8.0,
+  "total": 48.0,
+  "currency": "EUR"
+ },
+ "facture-nominale": {
+  "invoice_number": "F2026P0001",
+  "invoice_date": "2026-11-15",
+  "vendor_name": "Synthetix Fournitures P2",
+  "subtotal": 38.0,
+  "tax": 7.6,
+  "total": 45.6,
+  "currency": "EUR"
+ }
+}

@@ -18,9 +18,16 @@ def create_document(
         status="registered"
     )
 
-    db.add(document)
-    db.commit()
-    db.refresh(document)
+    try:
+        db.add(document)
+        db.flush()
+        db.refresh(document)
+        # Détache après chargement : aucune requête après le commit.
+        db.expunge(document)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
     return document
 

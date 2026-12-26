@@ -1,0 +1,42 @@
+{
+ "synthetic_video": {
+  "frames_written": 187,
+  "fps": 15,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "decoded_frames": 187,
+ "saved": 1,
+ "rejections": {
+  "duplicate": 7,
+  "quality": 2,
+  "no_document": 3
+ },
+ "captures": [
+  {
+   "png": "ac23f72486574cbd8ed4ae6c0ee63101.png",
+   "seconds": 0.0,
+   "sharpness": 530.9,
+   "brightness": 121.3,
+   "perspective_corrected": true,
+   "review_required": true,
+   "financial_approval": false,
+   "fields": {
+    "invoice_number": null,
+    "invoice_date": null,
+    "vendor_name": null,
+    "subtotal": null,
+    "tax": null,
+    "total": null,
+    "currency": "EUR"
+   },
+   "verification": {
+    "warnings": [
+     "Champs non d\u00e9tect\u00e9s ou non fiables : invoice_number, invoice_date, supplier, customer."
+    ]
+   }
+  }
+ ]
+}

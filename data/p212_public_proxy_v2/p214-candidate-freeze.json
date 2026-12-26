@@ -1,0 +1,18 @@
+{
+ "frozen_at": "2026-12-22T12:28:07+00:00",
+ "candidate": "T2-seed2613",
+ "arm": "T2",
+ "seed": 2613,
+ "checkpoint": "best_candidate.pt",
+ "checkpoint_sha256": "b61dfd903b3e5514faec89165e5f6e9f0a168208e18918b9cc57942465c477ee",
+ "onnx": "T2-seed2613-512.onnx",
+ "onnx_sha256": "935b49d9dda9308f91400b856b0bc228552a8ac713a82d8d3e47dd4fb43258c5",
+ "geometry": "pad_top_left 512",
+ "selection_sha256": "dd9ace82726036fdf5030442311e69637211d91fed544f30a5ad525d33bf5a79",
+ "selection_rule_sha256": "949bff3c1f0857e83a51d40e23295309b73c34245f4ba3584e38d16e650f7e92",
+ "verification_sha256": "1aec275f65baf40c137f7c3f53b1e51922e0d3672e8df243102ffb1e4c154faa",
+ "val_evaluation_sha256": "9d51bf2c65b129213f61543c2deb54d2ebc6239733fb11cf743fec5dde7669c8",
+ "campaign_config_sha256": "e9d43f646b0596a3ccd2fe1282e0c641d5b59ce66a690c55006e88df4aa1b951",
+ "dev_state_at_freeze": "no DEV score of any kind exists; ledger scoring_events empty",
+ "rule": "no other checkpoint may be scored on DEV after this file exists"
+}

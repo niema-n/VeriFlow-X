@@ -1,0 +1,761 @@
+{
+ "engine": "tesseract",
+ "preprocess": true,
+ "init_s": 0.0,
+ "rss_before_mb": 27.7109375,
+ "rss_peak_mb": 401.515625,
+ "cpu_count": 12,
+ "documents": 28,
+ "rows": [
+  {
+   "doc_id": "synthetique-veriflow/facture-surfacturee-300dpi",
+   "group": "synthetic",
+   "seconds": 0.7702480440057116,
+   "chars": 325,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 233.69723958841928,
+    "sharpness": 22400.431537794826,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "correct",
+    "invoice_number": "correct",
+    "invoice_date": "correct",
+    "currency": "correct",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "wrong"
+   },
+   "text_sha256": "6774604b17553a2d"
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-instantane",
+   "group": "synthetic",
+   "seconds": 0.5169303459988441,
+   "chars": 320,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 204.0556070389373,
+    "sharpness": 37620.0915522677,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "correct",
+    "invoice_number": "correct",
+    "invoice_date": "correct",
+    "currency": "correct",
+    "subtotal": "correct",
+    "tax": "correct",
+    "total": "correct"
+   },
+   "text_sha256": "be69dc3ef70092ba",
+   "cer": 0.012698412698412698,
+   "wer": 0.05357142857142857,
+   "bag_f1": 0.9464285714285714,
+   "reference_chars": 315
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-concurrence",
+   "group": "synthetic",
+   "seconds": 0.6722881250025239,
+   "chars": 320,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 204.00379745712056,
+    "sharpness": 37606.11181387504,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "correct",
+    "invoice_number": "correct",
+    "invoice_date": "correct",
+    "currency": "correct",
+    "subtotal": "correct",
+    "tax": "correct",
+    "total": "correct"
+   },
+   "text_sha256": "1407059369f793a9",
+   "cer": 0.012698412698412698,
+   "wer": 0.05357142857142857,
+   "bag_f1": 0.9464285714285714,
+   "reference_chars": 315
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-nominale-300dpi",
+   "group": "synthetic",
+   "seconds": 0.8550522879959317,
+   "chars": 324,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 233.69039116177623,
+    "sharpness": 22415.435899335884,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "correct",
+    "invoice_number": "correct",
+    "invoice_date": "correct",
+    "currency": "correct",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "wrong"
+   },
+   "text_sha256": "7496b35243dc31e3"
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-surfacturee-150dpi",
+   "group": "synthetic",
+   "seconds": 0.6387257079986739,
+   "chars": 321,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 203.5313636899256,
+    "sharpness": 37501.465965484036,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "correct",
+    "invoice_number": "correct",
+    "invoice_date": "correct",
+    "currency": "correct",
+    "subtotal": "correct",
+    "tax": "correct",
+    "total": "correct"
+   },
+   "text_sha256": "b468d14759f4a49d"
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-nominale-150dpi",
+   "group": "synthetic",
+   "seconds": 0.7429089669967652,
+   "chars": 320,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 204.07349662388577,
+    "sharpness": 37596.30247174264,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "correct",
+    "invoice_number": "correct",
+    "invoice_date": "correct",
+    "currency": "correct",
+    "subtotal": "correct",
+    "tax": "correct",
+    "total": "correct"
+   },
+   "text_sha256": "57e08181108a0412"
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-surfacturee",
+   "group": "synthetic",
+   "seconds": 0.4062536490018829,
+   "chars": 321,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 203.5313636899256,
+    "sharpness": 37501.465965484036,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "correct",
+    "invoice_number": "correct",
+    "invoice_date": "correct",
+    "currency": "correct",
+    "subtotal": "correct",
+    "tax": "correct",
+    "total": "correct"
+   },
+   "text_sha256": "b468d14759f4a49d",
+   "cer": 0.012658227848101266,
+   "wer": 0.05357142857142857,
+   "bag_f1": 0.9464285714285714,
+   "reference_chars": 316
+  },
+  {
+   "doc_id": "synthetique-veriflow/facture-nominale",
+   "group": "synthetic",
+   "seconds": 0.34031481399870245,
+   "chars": 320,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 204.07349662388577,
+    "sharpness": 37596.30247174264,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "correct",
+    "invoice_number": "correct",
+    "invoice_date": "correct",
+    "currency": "correct",
+    "subtotal": "correct",
+    "tax": "correct",
+    "total": "correct"
+   },
+   "text_sha256": "57e08181108a0412",
+   "cer": 0.012698412698412698,
+   "wer": 0.05357142857142857,
+   "bag_f1": 0.9464285714285714,
+   "reference_chars": 315
+  },
+  {
+   "doc_id": "ieb-v1/clean-us-handling-alias",
+   "group": "ieb_pdf",
+   "seconds": 0.40063999199628597,
+   "chars": 422,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 223.47987429101084,
+    "sharpness": 10430.879126551754,
+    "skew_degrees": -2.220446049250313e-16,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "804bdf9a8aeac506",
+   "cer": 0.25116279069767444,
+   "wer": 0.19672131147540983,
+   "bag_f1": 0.9833333333333333,
+   "reference_chars": 430
+  },
+  {
+   "doc_id": "ieb-v1/tax-sage-subtotal-after-vat-3",
+   "group": "ieb_pdf",
+   "seconds": 0.58220309799799,
+   "chars": 664,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 200.4066335821053,
+    "sharpness": 16468.625202180152,
+    "skew_degrees": -2.220446049250313e-16,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "efdf44f7833328a1",
+   "cer": 0.22748091603053436,
+   "wer": 0.21621621621621623,
+   "bag_f1": 0.9864253393665158,
+   "reference_chars": 655
+  },
+  {
+   "doc_id": "ieb-v1/hard-statement-na",
+   "group": "ieb_pdf",
+   "seconds": 0.6084201829944504,
+   "chars": 785,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 195.81535053998047,
+    "sharpness": 13219.234588465288,
+    "skew_degrees": -2.220446049250313e-16,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention"
+   },
+   "text_sha256": "5cc158a81afb6467",
+   "cer": 0.1524547803617571,
+   "wer": 0.1774193548387097,
+   "bag_f1": 0.9838709677419355,
+   "reference_chars": 774
+  },
+  {
+   "doc_id": "ieb-v1/clean-us-single-service",
+   "group": "ieb_pdf",
+   "seconds": 0.4093456740010879,
+   "chars": 465,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 223.48882061257805,
+    "sharpness": 10744.35079735117,
+    "skew_degrees": -2.220446049250313e-16,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "ae062cc9958c948f",
+   "cer": 0.23851203501094093,
+   "wer": 0.2318840579710145,
+   "bag_f1": 1.0,
+   "reference_chars": 457
+  },
+  {
+   "doc_id": "ieb-v1/currency-dual-usd-zar-1",
+   "group": "ieb_pdf",
+   "seconds": 0.8798819660005393,
+   "chars": 766,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 187.94596765434991,
+    "sharpness": 27632.134186879477,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "correct",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "2c687b692359d58b",
+   "cer": 0.21456436931079323,
+   "wer": 0.24793388429752067,
+   "bag_f1": 0.9543568464730291,
+   "reference_chars": 769
+  },
+  {
+   "doc_id": "ieb-v1/tax-percentage-line-2",
+   "group": "ieb_pdf",
+   "seconds": 0.8821184509943123,
+   "chars": 719,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 195.54736581128515,
+    "sharpness": 28554.575212732016,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "812b9f5b9bf8ed7c",
+   "cer": 0.12482468443197756,
+   "wer": 0.13445378151260504,
+   "bag_f1": 0.9831932773109243,
+   "reference_chars": 713
+  },
+  {
+   "doc_id": "ieb-v1/hard-missing-invoice-number-1",
+   "group": "ieb_pdf",
+   "seconds": 0.782256573002087,
+   "chars": 695,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 190.45080322595845,
+    "sharpness": 27580.74061455808,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "12b7a54d6fe1d028",
+   "cer": 0.07375886524822695,
+   "wer": 0.07476635514018691,
+   "bag_f1": 0.9811320754716981,
+   "reference_chars": 705
+  },
+  {
+   "doc_id": "ieb-v1/tax-exclusive-vat-column-gb",
+   "group": "ieb_pdf",
+   "seconds": 0.7136713410000084,
+   "chars": 684,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 183.8877767416842,
+    "sharpness": 10879.10501693221,
+    "skew_degrees": -2.220446049250313e-16,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "afc5738d9f5700d7",
+   "cer": 0.2912621359223301,
+   "wer": 0.3225806451612903,
+   "bag_f1": 0.925,
+   "reference_chars": 721
+  },
+  {
+   "doc_id": "ieb-v1/clean-us-shipping-and-discount",
+   "group": "ieb_pdf",
+   "seconds": 0.575228795001749,
+   "chars": 532,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 217.16385447322887,
+    "sharpness": 22248.9105690232,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "wrong",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "6db7e0bdfde27db8",
+   "cer": 0.17904761904761904,
+   "wer": 0.15789473684210525,
+   "bag_f1": 1.0,
+   "reference_chars": 525
+  },
+  {
+   "doc_id": "ieb-v1/freight-carrier-na-6",
+   "group": "ieb_pdf",
+   "seconds": 0.5994101029937156,
+   "chars": 795,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 194.08102586403686,
+    "sharpness": 32840.79701598159,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "correct",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "8cdb1a5782baae13",
+   "cer": 0.6259541984732825,
+   "wer": 0.627906976744186,
+   "bag_f1": 0.8984375,
+   "reference_chars": 786
+  },
+  {
+   "doc_id": "ieb-v1/photo-low-light-mild",
+   "group": "ieb_image",
+   "seconds": 1.4639448590023676,
+   "chars": 619,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 143.2116902135442,
+    "sharpness": 7947.879834621153,
+    "skew_degrees": -2.220446049250313e-16,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "2c7c7f164e28c0cc"
+  },
+  {
+   "doc_id": "ieb-v1/photo-coffee-stain-mild",
+   "group": "ieb_image",
+   "seconds": 0.8634293779978179,
+   "chars": 742,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 195.01538412748067,
+    "sharpness": 29591.369044285653,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "14f30f1d0552e6fa"
+  },
+  {
+   "doc_id": "ieb-v1/handwritten-invoice-book-poor-6",
+   "group": "ieb_image",
+   "seconds": 0.9028390320017934,
+   "chars": 630,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 193.0506134829343,
+    "sharpness": 29058.275364564583,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "84424618c6730b94"
+  },
+  {
+   "doc_id": "ieb-v1/scan-fax-moderate",
+   "group": "ieb_image",
+   "seconds": 0.6601083880013903,
+   "chars": 616,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 255.0,
+    "sharpness": 28386.92400905577,
+    "skew_degrees": -2.220446049250313e-16,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "eee5e42c532e38cd"
+  },
+  {
+   "doc_id": "ieb-v1/photo-coffee-stain-moderate",
+   "group": "ieb_image",
+   "seconds": 0.7975827390037011,
+   "chars": 696,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 189.42733945146395,
+    "sharpness": 28720.344348911443,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "c913a1ab45ca7c1a"
+  },
+  {
+   "doc_id": "ieb-v1/photo-combo-mild",
+   "group": "ieb_image",
+   "seconds": 1.0024787530055619,
+   "chars": 564,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": true,
+    "contrast": 162.4089757044253,
+    "sharpness": 139.89328301938104,
+    "skew_degrees": -2.220446049250313e-16,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "correct",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "765dbef9319b1f47"
+  },
+  {
+   "doc_id": "ieb-v1/photo-orientation-moderate",
+   "group": "ieb_image",
+   "seconds": 1.0919224019962712,
+   "chars": 656,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 202.52511183591483,
+    "sharpness": 24585.430307637173,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "wrong",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "64875688254a3e6a"
+  },
+  {
+   "doc_id": "ieb-v1/scan-stamp-moderate",
+   "group": "ieb_image",
+   "seconds": 0.7830787259954377,
+   "chars": 751,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 153.8354240204207,
+    "sharpness": 24993.26334300891,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "084d7a65f42aac33"
+  },
+  {
+   "doc_id": "ieb-v1/scan-noise-mild",
+   "group": "ieb_image",
+   "seconds": 1.370045673000277,
+   "chars": 749,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 202.00240589079363,
+    "sharpness": 32023.5959437876,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "abstention",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "6aede6c3fc379209"
+  },
+  {
+   "doc_id": "ieb-v1/handwritten-invoice-book-poor-8",
+   "group": "ieb_image",
+   "seconds": 0.7449726729973918,
+   "chars": 582,
+   "error": null,
+   "pre": {
+    "deskewed": false,
+    "enhanced": false,
+    "contrast": 193.70308050799466,
+    "sharpness": 27844.211556293914,
+    "skew_degrees": -0.1000000000000002,
+    "skew_confidence": 1.0
+   },
+   "fields": {
+    "vendor_name": "abstention",
+    "invoice_number": "abstention",
+    "invoice_date": "abstention",
+    "currency": "wrong",
+    "subtotal": "abstention",
+    "tax": "abstention",
+    "total": "abstention"
+   },
+   "text_sha256": "57911012cca571c7"
+  }
+ ]
+}

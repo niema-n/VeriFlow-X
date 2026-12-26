@@ -1,0 +1,44 @@
+{
+  "version": "P7-criteres-1",
+  "fixes_le": "2026-12-25",
+  "regle": "Fixés avant tout développement et avant toute mesure. Aucune règle n'est choisie d'après un résultat EVAL.",
+  "systemes": {
+    "v1": "copie figée du code avant P7 (%LOCALAPPDATA%/VeriFlowX-P7/avant)",
+    "v2": "moteur P7"
+  },
+  "partitions": {
+    "DEV": "gabarits synthétiques D1-D6 et IEB v1 DEV (découpage P1.12, SHA-256) : seuls documents consultables un à un",
+    "EVAL": "gabarits synthétiques E1-E6 et IEB v1 EVAL : agrégats seulement, une mesure par système"
+  },
+  "champs": ["invoice_number", "invoice_date", "supplier", "customer", "subtotal_ht", "vat_amount", "total_ttc", "currency"],
+  "champs_critiques": ["invoice_date", "subtotal_ht", "vat_amount", "total_ttc", "currency"],
+  "bloquants": {
+    "B1_faux_critiques_synthetique_eval": "v2 = 0 valeur critique fausse affirmée",
+    "B2_faux_critiques_ieb_eval": "v2 <= v1, en nombre",
+    "B3_non_regression_pdf_natif": "aucun champ juste en v1 ne devient faux en v2 sur PDF natif ; au plus 1 % passe à l'abstention",
+    "B4_memoire": "pic RSS <= 6 Go",
+    "B5_robustesse": ">= 95 % des documents traités sans exception"
+  },
+  "progres": {
+    "P1_images_rappel": "rappel des champs sur images EVAL synthétiques : v2 >= v1 + 0,15",
+    "P2_faux_tous_champs": "taux de faux sur champs affirmés : synthétique EVAL <= 1 % ; IEB EVAL <= v1 + 0,5 point",
+    "P3_latence": "médiane image v2 <= médiane image v1 ; p95 <= 120 s"
+  },
+  "seuils_historiques_P1.3_images": {
+    "exactitude_champs": 0.80,
+    "couverture_champs": 0.80,
+    "precision_champs": 0.98,
+    "f1_lignes": 0.80,
+    "lignes_minimum": 100,
+    "faux_financiers": 0
+  },
+  "lignes_ocr": {
+    "L1_qualifiees": "précision des montants des lignes marquées qualifiées = 100 % (aucun montant faux), sinon lignes OCR non activées",
+    "L2_appariement": "une ligne est juste si son montant de ligne est exact ; la désignation est mesurée à part (similarité >= 0,8)"
+  },
+  "verdicts": {
+    "GO": "bloquants et progrès atteints, et seuils historiques atteints pour la capacité",
+    "GO avec réserves": "bloquants atteints, progrès mesuré, seuils historiques non tous atteints ou corpus non indépendant",
+    "NO-GO": "un bloquant échoue pour la capacité : elle reste désactivée"
+  }
+}

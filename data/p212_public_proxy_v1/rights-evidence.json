@@ -1,0 +1,62 @@
+{
+  "4b523b5b89444fcf": {
+    "verified": true,
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "landing_url": "https://www.flickr.com/photos/toky/2181038007",
+    "landing_sha256": "e061b52f7bf439a7bc61fea6e1d29f677cba140c3341ec5d77087c90ab99843d",
+    "author": "TOKY Branding and Design",
+    "author_profile": "https://www.flickr.com/people/toky/",
+    "original_url": "https://c8.staticflickr.com/3/2110/2181038007_df83df865e_o.jpg",
+    "official_metadata_sha256": "ed93a0e121fe345effdfc7359b848dbc64a1ff6778c8c73563157cb500b33a17"
+  },
+  "16374cbdb62f53de": {
+    "verified": true,
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "landing_url": "https://www.flickr.com/photos/supersentido/578114517",
+    "landing_sha256": "2a97f446bc140b1c260f7f5cbfe8b1b5d4e6e35c15708c1323394ff1efe0fb09",
+    "author": "Supersentido",
+    "author_profile": "https://www.flickr.com/people/supersentido/",
+    "original_url": "https://c7.staticflickr.com/2/1209/578114517_64fcb86321_o.jpg",
+    "official_metadata_sha256": "ed93a0e121fe345effdfc7359b848dbc64a1ff6778c8c73563157cb500b33a17"
+  },
+  "403656193dc35cad": {
+    "verified": true,
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "landing_url": "https://www.flickr.com/photos/makototakeuchi/7775526472",
+    "landing_sha256": "b0635a651375ee944cbc30c7fd802af4c976089cc50a89ea3173ffdce3d3c3d9",
+    "author": "makototakeuchi",
+    "author_profile": "https://www.flickr.com/people/makototakeuchi/",
+    "original_url": "https://c6.staticflickr.com/9/8292/7775526472_ef4363719b_o.jpg",
+    "official_metadata_sha256": "ed93a0e121fe345effdfc7359b848dbc64a1ff6778c8c73563157cb500b33a17"
+  },
+  "1cd9ac0169ec7df0": {
+    "verified": true,
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "landing_url": "https://www.flickr.com/photos/ignisscripta/2108704925",
+    "landing_sha256": "0749bfa9fcd76d1ecda588a5c3312374d7a1a4bb8b510824e4e09ba7ec1ca6a5",
+    "author": "ignisscripta",
+    "author_profile": "https://www.flickr.com/people/ignisscripta/",
+    "original_url": "https://farm1.staticflickr.com/2012/2108704925_b8f9c11de7_o.jpg",
+    "official_metadata_sha256": "ed93a0e121fe345effdfc7359b848dbc64a1ff6778c8c73563157cb500b33a17"
+  },
+  "1bf773db87da415a": {
+    "verified": true,
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "landing_url": "https://www.flickr.com/photos/bryanllq/19944750169",
+    "landing_sha256": "c187673f1614459db076e06da393a6337ecd8df65645fb8153ff8f09c5f58c8d",
+    "author": "Bllq21",
+    "author_profile": "https://www.flickr.com/people/bryanllq/",
+    "original_url": "https://c3.staticflickr.com/1/544/19944750169_0e03f1da75_o.jpg",
+    "official_metadata_sha256": "ed93a0e121fe345effdfc7359b848dbc64a1ff6778c8c73563157cb500b33a17"
+  },
+  "1c15b52782e87852": {
+    "verified": true,
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "landing_url": "https://www.flickr.com/photos/thecostumeguild/8415021525",
+    "landing_sha256": "10df6a88edcd386ec650999f33d71250a080404ebee7869656dc501871fb4d56",
+    "author": "The Costume Guild",
+    "author_profile": "https://www.flickr.com/people/thecostumeguild/",
+    "original_url": "https://farm3.staticflickr.com/8369/8415021525_97b868e757_o.jpg",
+    "official_metadata_sha256": "ed93a0e121fe345effdfc7359b848dbc64a1ff6778c8c73563157cb500b33a17"
+  }
+}

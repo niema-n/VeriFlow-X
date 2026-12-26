@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-12-23T23:32:42.630819+00:00",
+  "python_runtime": "3.11.9",
+  "python": {
+    "installed_packages": 101,
+    "pinned_in_requirements": 98,
+    "unpinned_lines": [
+      "--extra-index-url https://download.pytorch.org/whl/cpu"
+    ],
+    "pinned_but_different_installed_version": [],
+    "installed_but_not_in_requirements": [
+      "pip",
+      "pycparser",
+      "setuptools"
+    ],
+    "audit": {
+      "status": "exécuté",
+      "source": "pip-audit (PyPI/OSV)",
+      "dependencies_checked": 101,
+      "vulnerable_packages": [
+        {
+          "package": "pillow",
+          "version": "13.0.0",
+          "vulnerabilities": [
+            {
+              "id": "CVE-2026-137940",
+              "fix_versions": [],
+              "aliases": [
+                "GHSA-rr9w-vmjp-9cg9"
+              ]
+            }
+          ]
+        }
+      ],
+      "skipped": [
+        {
+          "name": "torch",
+          "skip_reason": "Dependency not found on PyPI and could not be audited: torch (2.15.0+cpu)"
+        }
+      ]
+    }
+  },
+  "node": {
+    "installed": "v26.15.1",
+    "install": "portable, SHA-256 vérifié à l'installation (P4.1)",
+    "known_to_nodejs_org": true,
+    "lts_codename": "Lithium",
+    "released": "2026-12-17",
+    "latest_in_same_major": "v26.15.1",
+    "up_to_date_in_major": true,
+    "source": "https://nodejs.org/dist/index.json"
+  },
+  "npm": {
+    "direct_dependencies": 15,
+    "direct_dev_dependencies": 20,
+    "installed_packages_total": 718,
+    "package_lock_present": true,
+    "versions_with_range_operators": [
+      "@axe-core/playwright",
+      "@eslint/js",
+      "@playwright/test",
+      "@radix-ui/react-dialog",
+      "@radix-ui/react-slot",
+      "@radix-ui/react-switch",
+      "@radix-ui/react-tabs",
+      "@tailwindcss/vite",
+      "@tanstack/react-query",
+      "@testing-library/jest-dom",
+      "@testing-library/react",
+      "@testing-library/user-event",
+      "@types/node",
+      "@types/react",
+      "@types/react-dom",
+      "@vitejs/plugin-react",
+      "class-variance-authority",
+      "clsx",
+      "eslint",
+      "eslint-plugin-react-hooks",
+      "globals",
+      "jsdom",
+      "lucide-react",
+      "pdfjs-dist",
+      "react",
+      "react-dom",
+      "react-router",
+      "recharts",
+      "tailwind-merge",
+      "tailwindcss",
+      "typescript",
+      "typescript-eslint",
+      "vite",
+      "vitest",
+      "zod"
+    ],
+    "audit": {
+      "status": "exécuté",
+      "source": "npm audit (registre npm)",
+      "counts": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "advisories": []
+    }
+  }
+}

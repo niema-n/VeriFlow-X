@@ -1,0 +1,225 @@
+{
+ "method": "metadata only; nothing downloaded",
+ "huggingface": [
+  {
+   "id": "arvindrajan92/sroie_document_understanding",
+   "sha": "3e9c4eb6eb75d1a72396ab005bcd0abdcf319060",
+   "license_tag": "mit",
+   "gated": false,
+   "private": false,
+   "files": [
+    {
+     "name": "README.md",
+     "bytes": 2280
+    },
+    {
+     "name": "data/train-00000-of-00001-66201d4afd6b73ca.parquet",
+     "bytes": 217146103
+    }
+   ],
+   "total_bytes": 217148383,
+   "downloads": 511,
+   "last_modified": "2022-10-30T06:30:53.000Z",
+   "note": "SROIE 2019 (652 tickets) avec bo\u00eetes, textes et \u00e9tiquettes company/date/address/total",
+   "viewer": {
+    "rows": 652,
+    "parquet_bytes": 217146103,
+    "columns": [
+     "image",
+     "ocr"
+    ]
+   }
+  },
+  {
+   "id": "naver-clova-ix/cord-v2",
+   "sha": "7f0115a4b758a71d6473b8d085751692da2fef98",
+   "license_tag": "cc-by-4.0",
+   "gated": false,
+   "private": false,
+   "files": [
+    {
+     "name": "README.md",
+     "bytes": 27
+    },
+    {
+     "name": "data/test-00000-of-00001-9c204eb3f4e11791.parquet",
+     "bytes": 234202795
+    },
+    {
+     "name": "data/train-00000-of-00004-b4aaeceff1d90ecb.parquet",
+     "bytes": 490224630
+    },
+    {
+     "name": "data/train-00001-of-00004-7dbbe248962764c5.parquet",
+     "bytes": 441418432
+    },
+    {
+     "name": "data/train-00002-of-00004-688fe1305a55e5cc.parquet",
+     "bytes": 443802181
+    },
+    {
+     "name": "data/train-00003-of-00004-2d0cd200555ed7fd.parquet",
+     "bytes": 455555434
+    },
+    {
+     "name": "data/validation-00000-of-00001-cc3c5779fe22e8ca.parquet",
+     "bytes": 242080800
+    },
+    {
+     "name": "dataset_infos.json",
+     "bytes": 1048
+    }
+   ],
+   "total_bytes": 2307285347,
+   "downloads": 29477,
+   "last_modified": "2022-07-19T23:43:33.000Z",
+   "note": "CORD v2 (tickets indon\u00e9siens), CC BY 4.0",
+   "viewer": {
+    "rows": 1000,
+    "parquet_bytes": 2307284272,
+    "columns": []
+   }
+  },
+  {
+   "id": "katanaml-org/invoices-donut-data-v1",
+   "sha": "d2cde298e79c94fb05bc320999deb4b7889b0464",
+   "license_tag": "mit",
+   "gated": false,
+   "private": false,
+   "files": [
+    {
+     "name": "README.md",
+     "bytes": 1045
+    },
+    {
+     "name": "data/test-00000-of-00001-56af6bd5ff7eb34d.parquet",
+     "bytes": 10441675
+    },
+    {
+     "name": "data/train-00000-of-00001-a5c51039eab2980a.parquet",
+     "bytes": 167160443
+    },
+    {
+     "name": "data/validation-00000-of-00001-b8a5c4a6237baf25.parquet",
+     "bytes": 19910632
+    }
+   ],
+   "total_bytes": 197513795,
+   "downloads": 2202,
+   "last_modified": "2023-05-09T07:05:11.000Z",
+   "note": "factures synth\u00e9tiques (Donut), MIT",
+   "viewer": {
+    "rows": 501,
+    "parquet_bytes": 197512750,
+    "columns": [
+     "image",
+     "ground_truth"
+    ]
+   }
+  },
+  {
+   "id": "rajistics/sroie",
+   "sha": "bf6db08f17f5f5c0ad4fd19a551ce4ede617a6b9",
+   "license_tag": null,
+   "gated": false,
+   "private": false,
+   "files": [
+    {
+     "name": "data/train-00000-of-00002-6faf7ea2b2edf041.parquet",
+     "bytes": 282945809
+    },
+    {
+     "name": "data/train-00001-of-00002-0456f9e2e5b319c7.parquet",
+     "bytes": 294340441
+    },
+    {
+     "name": "dataset_infos.json",
+     "bytes": 1002
+    }
+   ],
+   "total_bytes": 577287252,
+   "downloads": 1674,
+   "last_modified": "2022-09-10T02:14:50.000Z",
+   "note": "SROIE, miroir sans licence d\u00e9clar\u00e9e",
+   "viewer": {
+    "rows": 626,
+    "parquet_bytes": 577286250,
+    "columns": [
+     "image",
+     "text"
+    ]
+   }
+  }
+ ],
+ "github": [
+  {
+   "repo": "zzzDavid/ICDAR-2019-SROIE",
+   "license": "MIT",
+   "size_kb": 285327,
+   "archived": false,
+   "pushed_at": "2020-07-20T17:09:36Z"
+  }
+ ],
+ "licence_verification_p113": {
+  "pages": {
+   "rrc_sroie_downloads": {
+    "url": "https://rrc.cvc.uab.es/?ch=13&com=downloads",
+    "status": 200,
+    "sha256": "190e71feea9fef0192d4cb63871e65222c6f10e73847cbb66a1ef28c9071f8dc",
+    "keyword_hits": []
+   },
+   "rrc_sroie_introduction": {
+    "url": "https://rrc.cvc.uab.es/?ch=13&com=introduction",
+    "status": 200,
+    "sha256": "ec299b9e92cbfea032ef8a6549846d97c42ee9ca61e5663c767c9d4e113e3ea1",
+    "keyword_hits": [
+     "OCR is becoming mature for many practical tasks (such as name card recognition, license plate recognition and hand-written text recognition). However, receipts OCR has much higher accuracy requirements than the general OCR tasks for many commerc"
+    ]
+   },
+   "rrc_terms": {
+    "url": "https://rrc.cvc.uab.es/?com=terms",
+    "status": 200,
+    "sha256": "c926575f936d0104b5ffb19a15e4d6a87d510345a459d38b1607e9cb7e4e4dfa",
+    "keyword_hits": []
+   },
+   "rrc_faq": {
+    "url": "https://rrc.cvc.uab.es/?com=faq",
+    "status": 200,
+    "sha256": "dea653c59a51b8ff456b83cb54605df8747d50f3f49a5751e4c2657428329bc0",
+    "keyword_hits": []
+   },
+   "hf_mirror_card": {
+    "url": "https://huggingface.co/datasets/arvindrajan92/sroie_document_understanding/raw/main/README.md",
+    "status": 200,
+    "sha256": "008c949c7255cbf0039f2ae3cf3d1e93694abd3e47abd6b590bb31cee66a9273",
+    "keyword_hits": [
+     "--- license: mit dataset_info: features: - name: image dtype: image - name: ocr list: - name: box sequence: sequence: float64 - name: label dtype: string - name: text dt",
+     "notations](#annotations) - [Additional Information](#additional-information) - [Licensing Information](#licensing-information) - [Contributions](#contributions) ## Dataset Description This dataset is an enriched version of SROIE 2019 dataset wit",
+     " - [Additional Information](#additional-information) - [Licensing Information](#licensing-information) - [Contributions](#contributions) ## Dataset Description This dataset is an enriched version of SROIE 2019 dataset with additional labels for "
+    ]
+   },
+   "github_code_readme": {
+    "url": "https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/master/README.md",
+    "status": 200,
+    "sha256": "8354f606fe808eab944e1d5052d13166285ce04266b44cf6fdadd7c9b43440a5",
+    "keyword_hits": [
+     "alised. Eventually we decided to use CTPN for localisation and CRNN for OCR. ## License ``` Copyright (c) 2019 Niansong Zhang, Songyi Yang, Shengjie Xiu Permission is hereby granted, free of charge, to any person obtaining a copy of this softwar",
+     "hout limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyrig"
+    ]
+   }
+  },
+  "original_data_licence_found": false,
+  "evidence": "aucune licence ni condition d'usage explicite pour les donn\u00e9es SROIE sur le portail officiel (t\u00e9l\u00e9chargement derri\u00e8re inscription ; pages de conditions, FAQ et pr\u00e9sentation sans mention de licence). La licence MIT visible est celle du code d'un d\u00e9p\u00f4t GitHub tiers et l'\u00e9tiquette MIT du miroir Hugging Face ne peut pas re-licencier des donn\u00e9es issues de la comp\u00e9tition.",
+  "academic_use_rights_established": false,
+  "download_allowed_by_user_condition": false,
+  "decision": "NE PAS t\u00e9l\u00e9charger SROIE (217 Mo) ni installer PyArrow ; alternative retenue : CORD v2 (CC BY 4.0, split test 234 Mo, 100 tickets)",
+  "alternative": {
+   "id": "naver-clova-ix/cord-v2",
+   "licence": "CC BY 4.0 (\u00e9tiquette de la carte officielle du d\u00e9p\u00f4t naver-clova-ix)",
+   "smallest_split": "data/test-00000-of-00001-9c204eb3f4e11791.parquet, 234,2 Mo",
+   "content": "tickets de caisse (pas des factures)",
+   "download": "non lanc\u00e9 : aucune autorisation explicite pour cette alternative"
+  },
+  "receipts_vs_invoices": "les tickets sont une classe distincte (document_class=receipt) : OCR seulement, jamais de champs facture (HT/TVA/TTC, n\u00b0 de facture)"
+ }
+}

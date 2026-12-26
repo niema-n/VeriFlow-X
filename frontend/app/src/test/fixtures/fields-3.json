@@ -1,0 +1,94 @@
+{
+ "document_id": 3,
+ "filename": "3ff93889b2244e8681991005093152d8.pdf",
+ "document_type": "invoice",
+ "supplier": "Synthetix Fournitures P2",
+ "extraction": {
+  "page_count": 1,
+  "ocr_pages": 0,
+  "extraction_mode": "hybrid",
+  "text": "FACTURE N° F2026P0003\nDate de facture : 15/11/2026\nFournisseur : Synthetix Fournitures P2\nClient : VeriFlow Essais P2\nVotre commande N° BC­2026­0142\n\nRéf.         Désignation                               Qté         P.U. HT            Montant\n\nA­100        Vis inox M6 x 20                           250            0,12               30,00\nB­220       Rondelle plate                            200            0,04                 8,00\n\n                                                                      Total HT                38,00 EUR\n                                                TVA 20 %                7,60 EUR\n                                                                      Total TTC               45,60 EUR",
+  "pages": [
+   {
+    "page_number": 1,
+    "method": "pymupdf",
+    "text": "FACTURE N° F2026P0003\nDate de facture : 15/11/2026\nFournisseur : Synthetix Fournitures P2\nClient : VeriFlow Essais P2\nVotre commande N° BC­2026­0142\n\nRéf.         Désignation                               Qté         P.U. HT            Montant\n\nA­100        Vis inox M6 x 20                           250            0,12               30,00\nB­220       Rondelle plate                            200            0,04                 8,00\n\n                                                                      Total HT                38,00 EUR\n                                                TVA 20 %                7,60 EUR\n                                                                      Total TTC               45,60 EUR"
+   }
+  ]
+ },
+ "fields": {
+  "invoice_number": "F2026P0003",
+  "invoice_date": "2026-11-15",
+  "supplier": "Synthetix Fournitures P2",
+  "customer": "VeriFlow Essais P2",
+  "subtotal_ht": "38.00",
+  "vat_amount": "7.60",
+  "total_ttc": "45.60",
+  "currency": "EUR",
+  "amounts_consistent": true,
+  "warnings": [],
+  "requires_review": false,
+  "verification": {
+   "version": "P1.9-1",
+   "text_source": "native",
+   "withheld": [],
+   "fields": {
+    "invoice_number": {
+     "status": "accepted",
+     "extracted": "F2026P0003",
+     "reasons": [],
+     "evidence": {
+      "candidates": [
+       {
+        "label": "FACTURE N°",
+        "raw": "F2026P0003",
+        "label_line": 1,
+        "value_line": 1,
+        "value": "F2026P0003"
+       }
+      ]
+     }
+    },
+    "invoice_date": {
+     "status": "accepted",
+     "extracted": "2026-11-15",
+     "reasons": [],
+     "evidence": {
+      "dmy_proof": true,
+      "mdy_proof": false,
+      "distinct_dates": 1,
+      "french_markers": true,
+      "raw_tokens": [
+       "15/11/2026"
+      ]
+     }
+    },
+    "currency": {
+     "status": "accepted",
+     "extracted": "EUR",
+     "reasons": [],
+     "evidence": {
+      "found": [
+       "EUR"
+      ]
+     }
+    },
+    "subtotal_ht": {
+     "status": "verified",
+     "extracted": "38.00",
+     "reasons": []
+    },
+    "vat_amount": {
+     "status": "verified",
+     "extracted": "7.60",
+     "reasons": []
+    },
+    "total_ttc": {
+     "status": "verified",
+     "extracted": "45.60",
+     "reasons": []
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,206 @@
+{
+ "DEV-raw": {
+  "documents": 80,
+  "fields": 554,
+  "correct": 0.069,
+  "wrong": 0.016,
+  "abstention": 0.915,
+  "by_field": {
+   "currency": {
+    "correct": 5,
+    "wrong": 3,
+    "abstention": 71,
+    "n": 79
+   },
+   "invoice_date": {
+    "correct": 7,
+    "wrong": 6,
+    "abstention": 66,
+    "n": 79
+   },
+   "invoice_number": {
+    "correct": 16,
+    "wrong": 0,
+    "abstention": 63,
+    "n": 79
+   },
+   "subtotal": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 77,
+    "n": 79
+   },
+   "tax": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 77,
+    "n": 79
+   },
+   "total": {
+    "correct": 4,
+    "wrong": 0,
+    "abstention": 75,
+    "n": 79
+   },
+   "vendor_name": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 78,
+    "n": 80
+   }
+  }
+ },
+ "DEV-guarded": {
+  "documents": 80,
+  "fields": 554,
+  "correct": 0.069,
+  "wrong": 0.0,
+  "abstention": 0.931,
+  "by_field": {
+   "currency": {
+    "correct": 5,
+    "wrong": 0,
+    "abstention": 74,
+    "n": 79
+   },
+   "invoice_date": {
+    "correct": 7,
+    "wrong": 0,
+    "abstention": 72,
+    "n": 79
+   },
+   "invoice_number": {
+    "correct": 16,
+    "wrong": 0,
+    "abstention": 63,
+    "n": 79
+   },
+   "subtotal": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 77,
+    "n": 79
+   },
+   "tax": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 77,
+    "n": 79
+   },
+   "total": {
+    "correct": 4,
+    "wrong": 0,
+    "abstention": 75,
+    "n": 79
+   },
+   "vendor_name": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 78,
+    "n": 80
+   }
+  }
+ },
+ "EVAL-raw": {
+  "documents": 37,
+  "fields": 253,
+  "correct": 0.095,
+  "wrong": 0.004,
+  "abstention": 0.901,
+  "by_field": {
+   "currency": {
+    "correct": 5,
+    "wrong": 0,
+    "abstention": 31,
+    "n": 36
+   },
+   "invoice_date": {
+    "correct": 4,
+    "wrong": 1,
+    "abstention": 31,
+    "n": 36
+   },
+   "invoice_number": {
+    "correct": 6,
+    "wrong": 0,
+    "abstention": 30,
+    "n": 36
+   },
+   "subtotal": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 34,
+    "n": 36
+   },
+   "tax": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 34,
+    "n": 36
+   },
+   "total": {
+    "correct": 3,
+    "wrong": 0,
+    "abstention": 33,
+    "n": 36
+   },
+   "vendor_name": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 35,
+    "n": 37
+   }
+  }
+ },
+ "EVAL-guarded": {
+  "documents": 37,
+  "fields": 253,
+  "correct": 0.087,
+  "wrong": 0.0,
+  "abstention": 0.913,
+  "by_field": {
+   "currency": {
+    "correct": 5,
+    "wrong": 0,
+    "abstention": 31,
+    "n": 36
+   },
+   "invoice_date": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 34,
+    "n": 36
+   },
+   "invoice_number": {
+    "correct": 6,
+    "wrong": 0,
+    "abstention": 30,
+    "n": 36
+   },
+   "subtotal": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 34,
+    "n": 36
+   },
+   "tax": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 34,
+    "n": 36
+   },
+   "total": {
+    "correct": 3,
+    "wrong": 0,
+    "abstention": 33,
+    "n": 36
+   },
+   "vendor_name": {
+    "correct": 2,
+    "wrong": 0,
+    "abstention": 35,
+    "n": 37
+   }
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+  "136486a8ec13f164": {
+    "verified": true,
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "landing_url": "https://www.flickr.com/photos/61818890@N08/7609246994",
+    "landing_sha256": "263885dbd1f543c887a9c0344211e4d37617b96fdac5fd6ff1cda0cc2cee72ce",
+    "author": "Newsum Antiques",
+    "author_profile": "https://www.flickr.com/people/61818890@N08/",
+    "original_url": "https://farm5.staticflickr.com/7134/7609246994_26aa3866ee_o.jpg",
+    "official_metadata_sha256": null,
+    "scenario": "negative_box",
+    "image_sha256": "a7bf908f02f8ec3cbd37f41299e5cac68f58d6c71d7053ba81790334e1b1a2de"
+  },
+  "41bece651eeeb9bc": {
+    "verified": false,
+    "error": "HTTP Error 404: Not Found",
+    "scenario": "negative_book"
+  },
+  "4caa7f161916628e": {
+    "verified": true,
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "landing_url": "https://www.flickr.com/photos/experiencela/37341136",
+    "landing_sha256": "3348d90e959a067dab9694c246fe8baabf3d0e06d254fc211ba2f41da86117ff",
+    "author": "Curt Gibbs",
+    "author_profile": "https://www.flickr.com/people/experiencela/",
+    "original_url": "https://c7.staticflickr.com/1/22/37341136_e8fa19f85b_o.jpg",
+    "official_metadata_sha256": null,
+    "scenario": "negative_book",
+    "image_sha256": "1c752f7f1790582448982138b265d9959df60f015996fd5f8a93f5645278d2d6"
+  }
+}

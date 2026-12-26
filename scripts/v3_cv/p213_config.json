@@ -1,0 +1,32 @@
+{
+  "schema": "P213-training-config",
+  "frozen_on": "2026-12-22",
+  "authorisation": "NONE: the real campaign needs the explicit P2.14 authorisation. This file only prepares it.",
+  "geometry": "pad_top_left",
+  "size": 512,
+  "batch_size": 8,
+  "workers": 2,
+  "amp": true,
+  "seeds": [2613, 2614, 2615],
+  "max_epochs": 16,
+  "min_epochs": 5,
+  "patience": 4,
+  "per_run_budget_s": 900,
+  "campaign_budget_s": 18000,
+  "lr_finetune": 0.0001,
+  "lr_scratch": 0.0003,
+  "init_checkpoint": "p213/reference/unet-p210.pt",
+  "replay_ratio": 1.0,
+  "synthetic_extent": true,
+  "eligible": {"recall": 0.95, "fp": 0.02},
+  "overfit": {"train_iou": 0.99, "stale": 4},
+  "onnx_parity_tolerance": 0.001,
+  "arms": {
+    "T1": {"init": "p210", "aug": "base", "negative_weight": 1.5, "role": "public TRAIN + 1:1 synthetic replay, P2.10 augmentations"},
+    "T2": {"init": "p210", "aug": "full", "negative_weight": 1.5, "role": "T1 + photometric, low contrast, motion blur, zoom-out/zoom-in, occluders"},
+    "T3": {"init": "p210", "aug": "base", "negative_weight": 3.0, "role": "T1 with negatives weighted 3.0"},
+    "T4": {"init": "random", "aug": "base", "negative_weight": 1.5, "role": "paired random-initialisation control of T1"}
+  },
+  "comparison_rule": "paired by seed against T1; per-document bootstrap on the reviewed VAL; an arm is kept only if VAL IoU and recall improve without a higher VAL false-positive count; DEV is never scored here",
+  "not_prepared": ["leave-one-background-out cross validation (strategy item 6): phase 2 after the first campaign"]
+}

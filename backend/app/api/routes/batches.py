@@ -1,0 +1,130 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import UploadFile
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.formparsers import MultiPartException
+
+from backend.app.api.routes import documents
+from backend.app.core.config import settings
+from backend.app.db.database import get_db
+from backend.app.schemas.document import DocumentType
+from backend.app.services import ingestion_batch_service as batches
+
+
+router = APIRouter(prefix="/batches", tags=["Lots d'ingestion"])
+stream_router = APIRouter(prefix="/stream", tags=["Streaming local"])
+
+
+@stream_router.get("/recent", summary="Consulter les dernières réceptions locales")
+def read_recent_stream(
+    limit: Annotated[int, Query(ge=1, le=50)] = 20, db: Session = Depends(get_db),
+):
+    return batches.recent_stream_items(db, limit)
+
+
+def _bounded_request(request: Request) -> Request:
+    # Limit the entire stream before multipart parsing spools the files.
+    overhead = 64 * 1024 + settings.BATCH_MAX_FILES * 1024
+    limit = settings.BATCH_MAX_TOTAL_BYTES + overhead
+    received = 0
+
+    async def receive():
+        nonlocal received
+        message = await request.receive()
+        received += len(message.get("body", b""))
+        if received > limit:
+            raise MultiPartException("La taille totale du lot est dépassée.")
+        return message
+
+    return Request(request.scope, receive)
+
+
+@router.post(
+    "", status_code=202, summary="Accepter un lot de PDF, JPG, JPEG ou PNG",
+    openapi_extra={"requestBody": {"required": True, "content": {"multipart/form-data": {"schema": {
+        "type": "object",
+        "required": ["files", "document_type", "supplier"],
+        "properties": {
+            "files": {"type": "array", "items": {"type": "string", "format": "binary"}},
+            "document_type": {"type": "string", "enum": [kind.value for kind in DocumentType]},
+            "supplier": {"type": "string", "maxLength": 200},
+        },
+    }}}}},
+)
+async def submit(
+    request: Request, response: Response, db: Session = Depends(get_db),
+    idempotency_key: Annotated[str | None, Header(max_length=200)] = None,
+):
+    content_type = request.headers.get("content-type", "")
+    if content_type.split(";", 1)[0].lower().strip() != "multipart/form-data":
+        raise HTTPException(415, "Le lot doit être transmis en multipart/form-data.")
+    if idempotency_key is not None:
+        idempotency_key = idempotency_key.strip()
+        if not idempotency_key or not idempotency_key.isprintable():
+            raise HTTPException(422, "Clé d'idempotence invalide.")
+
+    bounded = _bounded_request(request)
+    try:
+        async with bounded.form(max_files=settings.BATCH_MAX_FILES, max_fields=2, max_part_size=4096) as form:
+            files = form.getlist("files")
+            if not files or not all(isinstance(upload, UploadFile) for upload in files):
+                raise HTTPException(422, "Au moins un fichier est requis dans le champ files.")
+            if sum(upload.size or 0 for upload in files) > settings.BATCH_MAX_TOTAL_BYTES:
+                raise HTTPException(413, "La taille totale du lot est dépassée.")
+            if set(form.keys()) - {"files", "document_type", "supplier"}:
+                raise HTTPException(422, "Champ de lot inconnu.")
+            try:
+                document_type = DocumentType(form.get("document_type"))
+            except ValueError:
+                raise HTTPException(422, "Type de document invalide.") from None
+            supplier_values = form.getlist("supplier")
+            type_values = form.getlist("document_type")
+            supplier = supplier_values[0].strip() if len(supplier_values) == 1 and isinstance(supplier_values[0], str) else ""
+            if len(type_values) != 1 or not 1 <= len(supplier) <= 200 or "\x00" in supplier:
+                raise HTTPException(422, "Le fournisseur et le type doivent être renseignés une fois.")
+            batch_id, replayed = await batches.submit_batch(
+                db, files, document_type=document_type, supplier=supplier, upload_dir=documents.UPLOAD_DIR,
+                idempotency_key=idempotency_key,
+            )
+    except batches.BatchConflict as error:
+        raise HTTPException(409, str(error)) from None
+    except StarletteHTTPException as error:
+        if error.status_code == 400 and (str(error.detail).startswith("Too many files.")
+                                         or error.detail == "La taille totale du lot est dépassée."):
+            raise HTTPException(413, "Le nombre de fichiers ou la taille du lot dépasse la limite.") from None
+        raise
+    except (OSError, SQLAlchemyError):
+        raise HTTPException(500, "Impossible de stocker le lot.") from None
+
+    summary = await run_in_threadpool(batches.read_batch, db, batch_id)
+    response.headers["Location"] = str(request.url_for("batch_status", batch_id=batch_id))
+    if replayed:
+        response.status_code = 200
+    elif not summary["job_count"]:
+        response.status_code = 422
+    return {**summary, "replayed": replayed}
+
+
+@router.get("/{batch_id}", summary="Consulter l'état d'un lot", name="batch_status")
+def read_batch(batch_id: UUID, db: Session = Depends(get_db)):
+    summary = batches.read_batch(db, batch_id)
+    if summary is None:
+        raise HTTPException(404, "Lot introuvable.")
+    return summary
+
+
+@router.get("/{batch_id}/items", summary="Lister les éléments d'un lot")
+def read_items(
+    batch_id: UUID, db: Session = Depends(get_db),
+    offset: Annotated[int, Query(ge=0)] = 0, limit: Annotated[int, Query(ge=1, le=100)] = 20,
+):
+    page = batches.read_items(db, batch_id, offset=offset, limit=limit)
+    if page is None:
+        raise HTTPException(404, "Lot introuvable.")
+    return page
+

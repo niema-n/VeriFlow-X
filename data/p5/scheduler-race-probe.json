@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-12-23T17:39:13.474635+00:00",
+  "database": "base jetable sur le cluster isol\u00e9, supprim\u00e9e",
+  "modes": {
+    "ancien": {
+      "trials": 25,
+      "parallel_processes": 4,
+      "trials_with_more_than_one_running_run": 25
+    },
+    "verrou": {
+      "trials": 25,
+      "parallel_processes": 4,
+      "trials_with_more_than_one_running_run": 0
+    },
+    "complet": {
+      "trials": 25,
+      "parallel_processes": 4,
+      "trials_with_more_than_one_running_run": 0
+    }
+  }
+}

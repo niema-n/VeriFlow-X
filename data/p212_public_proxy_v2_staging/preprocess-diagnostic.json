@@ -1,0 +1,738 @@
+{
+  "scope": "public proxy v1 exploratory only; no threshold or model selection",
+  "manifest_sha256": "e8f028580327e2c6de6f711f8f23b141c17a459b2ad93351a5e0aa2be501cbef",
+  "opencv": "5.1.0",
+  "onnxruntime": "1.32.0",
+  "models": {
+    "unet-p28": {
+      "onnx_sha256": "728fc896c7fbbd512f96f834bc34441fe82d55f9126a83827a861b5bd4c4db68",
+      "strategies": {
+        "pad_top_left": {
+          "positive_frames": 15,
+          "negative_frames": 1,
+          "mean_iou": 0.2176331174748882,
+          "mean_recall": 0.9238473431576675,
+          "negative_pixel_candidates": 1,
+          "rows": [
+            {
+              "id": "smartdoc_datasheet001_0021",
+              "positive": true,
+              "predicted_area": 1040559,
+              "iou": 0.2788519918547514,
+              "recall": 0.9931268895075751
+            },
+            {
+              "id": "smartdoc_datasheet001_0064",
+              "positive": true,
+              "predicted_area": 947357,
+              "iou": 0.28913716118881044,
+              "recall": 0.9967824850849096
+            },
+            {
+              "id": "smartdoc_datasheet001_0107",
+              "positive": true,
+              "predicted_area": 879082,
+              "iou": 0.27504955556186633,
+              "recall": 0.9948926763526396
+            },
+            {
+              "id": "smartdoc_datasheet001_0150",
+              "positive": true,
+              "predicted_area": 1053425,
+              "iou": 0.26798639029090704,
+              "recall": 0.9929854618606431
+            },
+            {
+              "id": "smartdoc_datasheet001_0193",
+              "positive": true,
+              "predicted_area": 919313,
+              "iou": 0.25512771759797476,
+              "recall": 0.9954343900226373
+            },
+            {
+              "id": "smartdoc_letter001_0018",
+              "positive": true,
+              "predicted_area": 1021227,
+              "iou": 0.26456848040122866,
+              "recall": 0.9998667801502424
+            },
+            {
+              "id": "smartdoc_letter001_0053",
+              "positive": true,
+              "predicted_area": 1028973,
+              "iou": 0.2174403179801651,
+              "recall": 0.9999016834475146
+            },
+            {
+              "id": "smartdoc_letter001_0088",
+              "positive": true,
+              "predicted_area": 1024079,
+              "iou": 0.2031796375084344,
+              "recall": 1.0
+            },
+            {
+              "id": "smartdoc_letter001_0123",
+              "positive": true,
+              "predicted_area": 1054224,
+              "iou": 0.20755432875179042,
+              "recall": 0.9999725797016672
+            },
+            {
+              "id": "smartdoc_letter001_0158",
+              "positive": true,
+              "predicted_area": 1030730,
+              "iou": 0.2103166595521751,
+              "recall": 0.9998616338277618
+            },
+            {
+              "id": "smartdoc_magazine001_0020",
+              "positive": true,
+              "predicted_area": 986065,
+              "iou": 0.17843985791338143,
+              "recall": 0.801138341572095
+            },
+            {
+              "id": "smartdoc_magazine001_0059",
+              "positive": true,
+              "predicted_area": 922818,
+              "iou": 0.15283709516523178,
+              "recall": 0.735852778161305
+            },
+            {
+              "id": "smartdoc_magazine001_0099",
+              "positive": true,
+              "predicted_area": 1120606,
+              "iou": 0.1308238160710284,
+              "recall": 0.8115837784159532
+            },
+            {
+              "id": "smartdoc_magazine001_0139",
+              "positive": true,
+              "predicted_area": 1061507,
+              "iou": 0.1743079452370534,
+              "recall": 0.7974593341049796
+            },
+            {
+              "id": "smartdoc_magazine001_0178",
+              "positive": true,
+              "predicted_area": 915574,
+              "iou": 0.15887580704852444,
+              "recall": 0.7388513351550889
+            },
+            {
+              "id": "openimages_1cd9ac0169ec7df0",
+              "positive": false,
+              "predicted_area": 16460,
+              "negative_pixel_candidate": true
+            }
+          ]
+        },
+        "pad_center": {
+          "positive_frames": 15,
+          "negative_frames": 1,
+          "mean_iou": 0.2083785572299783,
+          "mean_recall": 0.924329127330573,
+          "negative_pixel_candidates": 1,
+          "rows": [
+            {
+              "id": "smartdoc_datasheet001_0021",
+              "positive": true,
+              "predicted_area": 1090311,
+              "iou": 0.266358648676365,
+              "recall": 0.9937383640493962
+            },
+            {
+              "id": "smartdoc_datasheet001_0064",
+              "positive": true,
+              "predicted_area": 986452,
+              "iou": 0.27788639199987036,
+              "recall": 0.9973387334261625
+            },
+            {
+              "id": "smartdoc_datasheet001_0107",
+              "positive": true,
+              "predicted_area": 924060,
+              "iou": 0.26196063764124194,
+              "recall": 0.9957391032805206
+            },
+            {
+              "id": "smartdoc_datasheet001_0150",
+              "positive": true,
+              "predicted_area": 1105350,
+              "iou": 0.2556560145961667,
+              "recall": 0.993715704069345
+            },
+            {
+              "id": "smartdoc_datasheet001_0193",
+              "positive": true,
+              "predicted_area": 966508,
+              "iou": 0.2428685573590534,
+              "recall": 0.9960448336964908
+            },
+            {
+              "id": "smartdoc_letter001_0018",
+              "positive": true,
+              "predicted_area": 1084531,
+              "iou": 0.24912614896082952,
+              "recall": 0.9998667801502424
+            },
+            {
+              "id": "smartdoc_letter001_0053",
+              "positive": true,
+              "predicted_area": 1063426,
+              "iou": 0.2103958068471613,
+              "recall": 0.9999016834475146
+            },
+            {
+              "id": "smartdoc_letter001_0088",
+              "positive": true,
+              "predicted_area": 1077688,
+              "iou": 0.19307257759203034,
+              "recall": 1.0
+            },
+            {
+              "id": "smartdoc_letter001_0123",
+              "positive": true,
+              "predicted_area": 1083455,
+              "iou": 0.20195466195829845,
+              "recall": 0.9999725797016672
+            },
+            {
+              "id": "smartdoc_letter001_0158",
+              "positive": true,
+              "predicted_area": 1087908,
+              "iou": 0.1992642956347656,
+              "recall": 0.999866246033503
+            },
+            {
+              "id": "smartdoc_magazine001_0020",
+              "positive": true,
+              "predicted_area": 1017205,
+              "iou": 0.1733368335478626,
+              "recall": 0.8016300563949036
+            },
+            {
+              "id": "smartdoc_magazine001_0059",
+              "positive": true,
+              "predicted_area": 979263,
+              "iou": 0.14459968607386076,
+              "recall": 0.736365608789128
+            },
+            {
+              "id": "smartdoc_magazine001_0099",
+              "positive": true,
+              "predicted_area": 1150414,
+              "iou": 0.12756107827416074,
+              "recall": 0.8117340776725086
+            },
+            {
+              "id": "smartdoc_magazine001_0139",
+              "positive": true,
+              "predicted_area": 1108109,
+              "iou": 0.16739775936507278,
+              "recall": 0.797904197783096
+            },
+            {
+              "id": "smartdoc_magazine001_0178",
+              "positive": true,
+              "predicted_area": 948274,
+              "iou": 0.15423925992293525,
+              "recall": 0.7411189414641162
+            },
+            {
+              "id": "openimages_1cd9ac0169ec7df0",
+              "positive": false,
+              "predicted_area": 16140,
+              "negative_pixel_candidate": true
+            }
+          ]
+        },
+        "stretch_square": {
+          "positive_frames": 15,
+          "negative_frames": 1,
+          "mean_iou": 0.21762965682768323,
+          "mean_recall": 0.9312435613089107,
+          "negative_pixel_candidates": 1,
+          "rows": [
+            {
+              "id": "smartdoc_datasheet001_0021",
+              "positive": true,
+              "predicted_area": 1042038,
+              "iou": 0.27696724667740713,
+              "recall": 0.9889661297760773
+            },
+            {
+              "id": "smartdoc_datasheet001_0064",
+              "positive": true,
+              "predicted_area": 948398,
+              "iou": 0.2873581723155727,
+              "recall": 0.9928632974256245
+            },
+            {
+              "id": "smartdoc_datasheet001_0107",
+              "positive": true,
+              "predicted_area": 878309,
+              "iou": 0.27474634288259947,
+              "recall": 0.9933477417658274
+            },
+            {
+              "id": "smartdoc_datasheet001_0150",
+              "positive": true,
+              "predicted_area": 1053313,
+              "iou": 0.26684079830425195,
+              "recall": 0.9895519191678047
+            },
+            {
+              "id": "smartdoc_datasheet001_0193",
+              "positive": true,
+              "predicted_area": 922177,
+              "iou": 0.253665501846824,
+              "recall": 0.9933402290859454
+            },
+            {
+              "id": "smartdoc_letter001_0018",
+              "positive": true,
+              "predicted_area": 1050268,
+              "iou": 0.25721363714693474,
+              "recall": 0.9997446619546312
+            },
+            {
+              "id": "smartdoc_letter001_0053",
+              "positive": true,
+              "predicted_area": 1041129,
+              "iou": 0.21486891303032427,
+              "recall": 0.999776553289806
+            },
+            {
+              "id": "smartdoc_letter001_0088",
+              "positive": true,
+              "predicted_area": 1043230,
+              "iou": 0.1994497857615291,
+              "recall": 1.0
+            },
+            {
+              "id": "smartdoc_letter001_0123",
+              "positive": true,
+              "predicted_area": 1042207,
+              "iou": 0.2099428429971877,
+              "recall": 0.9999542995027786
+            },
+            {
+              "id": "smartdoc_letter001_0158",
+              "positive": true,
+              "predicted_area": 1057954,
+              "iou": 0.20492530005690163,
+              "recall": 0.9999446535311047
+            },
+            {
+              "id": "smartdoc_magazine001_0020",
+              "positive": true,
+              "predicted_area": 988691,
+              "iou": 0.17960848776681584,
+              "recall": 0.8073261157139874
+            },
+            {
+              "id": "smartdoc_magazine001_0059",
+              "positive": true,
+              "predicted_area": 947091,
+              "iou": 0.16396987147497574,
+              "recall": 0.7987632892167499
+            },
+            {
+              "id": "smartdoc_magazine001_0099",
+              "positive": true,
+              "predicted_area": 1111133,
+              "iou": 0.13300120074227703,
+              "recall": 0.8175367025416678
+            },
+            {
+              "id": "smartdoc_magazine001_0139",
+              "positive": true,
+              "predicted_area": 1071968,
+              "iou": 0.17284891153179496,
+              "recall": 0.7981183914058928
+            },
+            {
+              "id": "smartdoc_magazine001_0178",
+              "positive": true,
+              "predicted_area": 930206,
+              "iou": 0.16903783987985188,
+              "recall": 0.7894194352557649
+            },
+            {
+              "id": "openimages_1cd9ac0169ec7df0",
+              "positive": false,
+              "predicted_area": 16566,
+              "negative_pixel_candidate": true
+            }
+          ]
+        }
+      }
+    },
+    "unet-p210": {
+      "onnx_sha256": "c53a117951627638a7c369c9065dfc0b3bcb1c48c71b05038645d7aee086304f",
+      "strategies": {
+        "pad_top_left": {
+          "positive_frames": 15,
+          "negative_frames": 1,
+          "mean_iou": 0.341922124990411,
+          "mean_recall": 0.8283112457984027,
+          "negative_pixel_candidates": 1,
+          "rows": [
+            {
+              "id": "smartdoc_datasheet001_0021",
+              "positive": true,
+              "predicted_area": 868045,
+              "iou": 0.33589745360300327,
+              "recall": 0.9970314448221087
+            },
+            {
+              "id": "smartdoc_datasheet001_0064",
+              "positive": true,
+              "predicted_area": 823050,
+              "iou": 0.33337583206444266,
+              "recall": 0.9981676525229316
+            },
+            {
+              "id": "smartdoc_datasheet001_0107",
+              "positive": true,
+              "predicted_area": 822597,
+              "iou": 0.2949640899549059,
+              "recall": 0.9976538360397081
+            },
+            {
+              "id": "smartdoc_datasheet001_0150",
+              "positive": true,
+              "predicted_area": 889865,
+              "iou": 0.3189547635328211,
+              "recall": 0.9973107426352615
+            },
+            {
+              "id": "smartdoc_datasheet001_0193",
+              "positive": true,
+              "predicted_area": 837303,
+              "iou": 0.2809459356230962,
+              "recall": 0.9978252944118968
+            },
+            {
+              "id": "smartdoc_letter001_0018",
+              "positive": true,
+              "predicted_area": 457962,
+              "iou": 0.5805041520703921,
+              "recall": 0.9897420715686638
+            },
+            {
+              "id": "smartdoc_letter001_0053",
+              "positive": true,
+              "predicted_area": 461533,
+              "iou": 0.48001131659025087,
+              "recall": 0.9932787229573619
+            },
+            {
+              "id": "smartdoc_letter001_0088",
+              "positive": true,
+              "predicted_area": 493332,
+              "iou": 0.42020839323390174,
+              "recall": 0.9973951324541505
+            },
+            {
+              "id": "smartdoc_letter001_0123",
+              "positive": true,
+              "predicted_area": 343514,
+              "iou": 0.6323787683063123,
+              "recall": 0.9955624817198011
+            },
+            {
+              "id": "smartdoc_letter001_0158",
+              "positive": true,
+              "predicted_area": 497010,
+              "iou": 0.43380013497878905,
+              "recall": 0.9960980739428824
+            },
+            {
+              "id": "smartdoc_magazine001_0020",
+              "positive": true,
+              "predicted_area": 364353,
+              "iou": 0.22622460246210363,
+              "recall": 0.47698948687600085
+            },
+            {
+              "id": "smartdoc_magazine001_0059",
+              "positive": true,
+              "predicted_area": 440296,
+              "iou": 0.12662860386362562,
+              "recall": 0.3564222174007377
+            },
+            {
+              "id": "smartdoc_magazine001_0099",
+              "positive": true,
+              "predicted_area": 316885,
+              "iou": 0.275830768216555,
+              "recall": 0.5839448187015218
+            },
+            {
+              "id": "smartdoc_magazine001_0139",
+              "positive": true,
+              "predicted_area": 506295,
+              "iou": 0.24267731061209322,
+              "recall": 0.6025513755761602
+            },
+            {
+              "id": "smartdoc_magazine001_0178",
+              "positive": true,
+              "predicted_area": 517640,
+              "iou": 0.14642974974387146,
+              "recall": 0.4446953353468527
+            },
+            {
+              "id": "openimages_1cd9ac0169ec7df0",
+              "positive": false,
+              "predicted_area": 4824,
+              "negative_pixel_candidate": true
+            }
+          ]
+        },
+        "pad_center": {
+          "positive_frames": 15,
+          "negative_frames": 1,
+          "mean_iou": 0.33914975152103355,
+          "mean_recall": 0.8283631147943764,
+          "negative_pixel_candidates": 1,
+          "rows": [
+            {
+              "id": "smartdoc_datasheet001_0021",
+              "positive": true,
+              "predicted_area": 913895,
+              "iou": 0.31932113398003903,
+              "recall": 0.9976463354228227
+            },
+            {
+              "id": "smartdoc_datasheet001_0064",
+              "positive": true,
+              "predicted_area": 824682,
+              "iou": 0.3328634884467849,
+              "recall": 0.9984984930396246
+            },
+            {
+              "id": "smartdoc_datasheet001_0107",
+              "positive": true,
+              "predicted_area": 895753,
+              "iou": 0.27108688496236827,
+              "recall": 0.9982249687725988
+            },
+            {
+              "id": "smartdoc_datasheet001_0150",
+              "positive": true,
+              "predicted_area": 940382,
+              "iou": 0.3018705332571123,
+              "recall": 0.9974020229113493
+            },
+            {
+              "id": "smartdoc_datasheet001_0193",
+              "positive": true,
+              "predicted_area": 888550,
+              "iou": 0.26517013982260856,
+              "recall": 0.9990716169126811
+            },
+            {
+              "id": "smartdoc_letter001_0018",
+              "positive": true,
+              "predicted_area": 458705,
+              "iou": 0.5841798258768098,
+              "recall": 0.9947119120748992
+            },
+            {
+              "id": "smartdoc_letter001_0053",
+              "positive": true,
+              "predicted_area": 451956,
+              "iou": 0.492225542092048,
+              "recall": 0.9960986204400113
+            },
+            {
+              "id": "smartdoc_letter001_0088",
+              "positive": true,
+              "predicted_area": 464259,
+              "iou": 0.44747312082603136,
+              "recall": 0.9989090314890999
+            },
+            {
+              "id": "smartdoc_letter001_0123",
+              "positive": true,
+              "predicted_area": 345068,
+              "iou": 0.6297931991271298,
+              "recall": 0.9958092644047968
+            },
+            {
+              "id": "smartdoc_letter001_0158",
+              "positive": true,
+              "predicted_area": 488383,
+              "iou": 0.44274432782994744,
+              "recall": 0.9981228322633016
+            },
+            {
+              "id": "smartdoc_magazine001_0020",
+              "positive": true,
+              "predicted_area": 349861,
+              "iou": 0.21587879576045257,
+              "recall": 0.4478521200306343
+            },
+            {
+              "id": "smartdoc_magazine001_0059",
+              "positive": true,
+              "predicted_area": 413969,
+              "iou": 0.0844715538644404,
+              "recall": 0.23689323260813822
+            },
+            {
+              "id": "smartdoc_magazine001_0099",
+              "positive": true,
+              "predicted_area": 316580,
+              "iou": 0.29487816622334606,
+              "recall": 0.6147132236506616
+            },
+            {
+              "id": "smartdoc_magazine001_0139",
+              "positive": true,
+              "predicted_area": 495218,
+              "iou": 0.2707603668385146,
+              "recall": 0.6477009197968456
+            },
+            {
+              "id": "smartdoc_magazine001_0178",
+              "positive": true,
+              "predicted_area": 677635,
+              "iou": 0.13452919390787044,
+              "recall": 0.5037921280981831
+            },
+            {
+              "id": "openimages_1cd9ac0169ec7df0",
+              "positive": false,
+              "predicted_area": 4744,
+              "negative_pixel_candidate": true
+            }
+          ]
+        },
+        "stretch_square": {
+          "positive_frames": 15,
+          "negative_frames": 1,
+          "mean_iou": 0.34974321286073395,
+          "mean_recall": 0.7251956072699819,
+          "negative_pixel_candidates": 0,
+          "rows": [
+            {
+              "id": "smartdoc_datasheet001_0021",
+              "positive": true,
+              "predicted_area": 761558,
+              "iou": 0.3709725868680682,
+              "recall": 0.9745401130715493
+            },
+            {
+              "id": "smartdoc_datasheet001_0064",
+              "positive": true,
+              "predicted_area": 700173,
+              "iou": 0.39071223324230475,
+              "recall": 0.9961026260011562
+            },
+            {
+              "id": "smartdoc_datasheet001_0107",
+              "positive": true,
+              "predicted_area": 687189,
+              "iou": 0.3513966845533296,
+              "recall": 0.9942229307737821
+            },
+            {
+              "id": "smartdoc_datasheet001_0150",
+              "positive": true,
+              "predicted_area": 794227,
+              "iou": 0.35294125022411854,
+              "recall": 0.9882669737428775
+            },
+            {
+              "id": "smartdoc_datasheet001_0193",
+              "positive": true,
+              "predicted_area": 695064,
+              "iou": 0.33336484283917833,
+              "recall": 0.9866974149406089
+            },
+            {
+              "id": "smartdoc_letter001_0018",
+              "positive": true,
+              "predicted_area": 364447,
+              "iou": 0.6349353549872874,
+              "recall": 0.9121119046737964
+            },
+            {
+              "id": "smartdoc_letter001_0053",
+              "positive": true,
+              "predicted_area": 383838,
+              "iou": 0.5621874558099474,
+              "recall": 0.9771771530207761
+            },
+            {
+              "id": "smartdoc_letter001_0088",
+              "positive": true,
+              "predicted_area": 389801,
+              "iou": 0.5226536475046606,
+              "recall": 0.986298012226537
+            },
+            {
+              "id": "smartdoc_letter001_0123",
+              "positive": true,
+              "predicted_area": 294727,
+              "iou": 0.7270367069664206,
+              "recall": 0.9879899093302135
+            },
+            {
+              "id": "smartdoc_letter001_0158",
+              "positive": true,
+              "predicted_area": 407955,
+              "iou": 0.5184984444876531,
+              "recall": 0.9839264629916611
+            },
+            {
+              "id": "smartdoc_magazine001_0020",
+              "positive": true,
+              "predicted_area": 269815,
+              "iou": 0.14115032524484725,
+              "recall": 0.2689157905730001
+            },
+            {
+              "id": "smartdoc_magazine001_0059",
+              "positive": true,
+              "predicted_area": 324805,
+              "iou": 0.04175502612280681,
+              "recall": 0.10427720467859326
+            },
+            {
+              "id": "smartdoc_magazine001_0099",
+              "positive": true,
+              "predicted_area": 179929,
+              "iou": 0.11157853840947238,
+              "recall": 0.19732682036554927
+            },
+            {
+              "id": "smartdoc_magazine001_0139",
+              "positive": true,
+              "predicted_area": 318634,
+              "iou": 0.09198543513695406,
+              "recall": 0.19479674260929022
+            },
+            {
+              "id": "smartdoc_magazine001_0178",
+              "positive": true,
+              "predicted_area": 573635,
+              "iou": 0.09497966051396048,
+              "recall": 0.325284050050338
+            },
+            {
+              "id": "openimages_1cd9ac0169ec7df0",
+              "positive": false,
+              "predicted_area": 0,
+              "negative_pixel_candidate": false
+            }
+          ]
+        }
+      }
+    }
+  }
+}

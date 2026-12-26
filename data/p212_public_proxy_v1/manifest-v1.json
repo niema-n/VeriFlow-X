@@ -1,0 +1,963 @@
+{
+  "schema": "P212-public-proxy-v1",
+  "source_archive_sha256": "90d1a64f476ffe290ebbddf4337e108d471b9c25420551223f447db972844a9a",
+  "source_urls": [
+    "https://zenodo.org/records/1230218",
+    "https://storage.googleapis.com/openimages/web/download_v7.html"
+  ],
+  "annotation_policy": "source annotations converted; human review pending; not P2.12 real invoice corpus",
+  "frames": [
+    {
+      "id": "smartdoc_datasheet001_0021",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_datasheet001",
+      "session_id": "smartdoc_video_datasheet001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_datasheet001_0021.png",
+      "image_sha256": "98380fba2153475cabc5193770eea02392b95871b801b7ce2cc7d0b7365cb6b7",
+      "mask": "page_masks/smartdoc_datasheet001_0021.png",
+      "mask_sha256": "6d91a2dc2f5faf1268d2254010699e8c0c416de65a28e44c94e3e2a1db6180aa",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            730.808,
+            199.662
+          ],
+          [
+            1172.3,
+            196.886
+          ],
+          [
+            1249.75,
+            785.118
+          ],
+          [
+            709.243,
+            799.384
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/datasheet001.gt.xml",
+        "xml_sha256": "cf22c7916787712c1542881b38c06edba787147eeb88a50897e29218b288a30b",
+        "frame_index_1_based": 21,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/datasheet001.avi",
+      "video_sha256": "a45f09604883d201c4e9691c67e67b3a86ffbf60470f661acf9ceac525aad6b0",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_datasheet001_0064",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_datasheet001",
+      "session_id": "smartdoc_video_datasheet001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_datasheet001_0064.png",
+      "image_sha256": "8fb39d68d9aa7f8494bdf2b2bc1ce7edb90e2c7ebdcda0d2b78322528df2c6ea",
+      "mask": "page_masks/smartdoc_datasheet001_0064.png",
+      "mask_sha256": "c1da1f4d44e89f640104a57735b63ae8a6a8590c5e85fddd49d866df784a1745",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            653.878,
+            204.466
+          ],
+          [
+            1084.95,
+            189.571
+          ],
+          [
+            1124.42,
+            758.856
+          ],
+          [
+            592.77,
+            774.587
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/datasheet001.gt.xml",
+        "xml_sha256": "cf22c7916787712c1542881b38c06edba787147eeb88a50897e29218b288a30b",
+        "frame_index_1_based": 64,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/datasheet001.avi",
+      "video_sha256": "a45f09604883d201c4e9691c67e67b3a86ffbf60470f661acf9ceac525aad6b0",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_datasheet001_0107",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_datasheet001",
+      "session_id": "smartdoc_video_datasheet001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_datasheet001_0107.png",
+      "image_sha256": "47bf1ef21fd9e503964639ae339bcb25b31b1dd62852def916f91f1925ae94f7",
+      "mask": "page_masks/smartdoc_datasheet001_0107.png",
+      "mask_sha256": "d78c86b10fa164a2eda88655097c5d4149d226376758760a194e68ba77df2cac",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            670.262,
+            170.242
+          ],
+          [
+            1084.67,
+            152.149
+          ],
+          [
+            1189.78,
+            662.14
+          ],
+          [
+            680.754,
+            702.116
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/datasheet001.gt.xml",
+        "xml_sha256": "cf22c7916787712c1542881b38c06edba787147eeb88a50897e29218b288a30b",
+        "frame_index_1_based": 107,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/datasheet001.avi",
+      "video_sha256": "a45f09604883d201c4e9691c67e67b3a86ffbf60470f661acf9ceac525aad6b0",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_datasheet001_0150",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_datasheet001",
+      "session_id": "smartdoc_video_datasheet001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_datasheet001_0150.png",
+      "image_sha256": "166ad5b3fa609cbc204a3ba9262619df2f172e873f0dc969d767354a713270af",
+      "mask": "page_masks/smartdoc_datasheet001_0150.png",
+      "mask_sha256": "7a386948e18e4c0f5bcf4a0dc20fc4202478f1637e301333cd94e82db56af344",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            753.945,
+            198.067
+          ],
+          [
+            1186.39,
+            192.913
+          ],
+          [
+            1259.54,
+            789.915
+          ],
+          [
+            753.336,
+            808.353
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/datasheet001.gt.xml",
+        "xml_sha256": "cf22c7916787712c1542881b38c06edba787147eeb88a50897e29218b288a30b",
+        "frame_index_1_based": 150,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/datasheet001.avi",
+      "video_sha256": "a45f09604883d201c4e9691c67e67b3a86ffbf60470f661acf9ceac525aad6b0",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_datasheet001_0193",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_datasheet001",
+      "session_id": "smartdoc_video_datasheet001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_datasheet001_0193.png",
+      "image_sha256": "20e925277b62bf128a4d076247e3dddda2ec8f4381aaaf8398ffbdf22776afcd",
+      "mask": "page_masks/smartdoc_datasheet001_0193.png",
+      "mask_sha256": "4a75d223ab542547d4e88bfbed8738571115979a2436c1d2624f4a076c87b398",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            715.297,
+            216.15
+          ],
+          [
+            1119.62,
+            209.336
+          ],
+          [
+            1188.27,
+            725.82
+          ],
+          [
+            694.298,
+            743.405
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/datasheet001.gt.xml",
+        "xml_sha256": "cf22c7916787712c1542881b38c06edba787147eeb88a50897e29218b288a30b",
+        "frame_index_1_based": 193,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/datasheet001.avi",
+      "video_sha256": "a45f09604883d201c4e9691c67e67b3a86ffbf60470f661acf9ceac525aad6b0",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_letter001_0018",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_letter001",
+      "session_id": "smartdoc_video_letter001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_letter001_0018.png",
+      "image_sha256": "a1822699d83d3d5d2586d546f65344715e34290e6ec0cd5e63df43af13edf4a7",
+      "mask": "page_masks/smartdoc_letter001_0018.png",
+      "mask_sha256": "955dd2330e02f172e19a2d8c654acea52c083cb1176560765e7ccf04e26ecac4",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            667.893,
+            220.518
+          ],
+          [
+            1093.25,
+            215.747
+          ],
+          [
+            1184.69,
+            777.967
+          ],
+          [
+            674.763,
+            806.663
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/letter001.gt.xml",
+        "xml_sha256": "1c1a11864f61d4af6076f9760800bafffc33a07d6091f03ef043015dc24f1034",
+        "frame_index_1_based": 18,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/letter001.avi",
+      "video_sha256": "56c8e36ac0c2b6e5c88965a09c3c9d242f751e4740b84bc46995e8d3e2f6a1ee",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_letter001_0053",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_letter001",
+      "session_id": "smartdoc_video_letter001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_letter001_0053.png",
+      "image_sha256": "c8768f357b64da333bbc459191f04dcb76434482449c854ce1017aa8a49b5560",
+      "mask": "page_masks/smartdoc_letter001_0053.png",
+      "mask_sha256": "eaa754c6b1be8c7076537277718f4b53c7e3a84be6fb2ee707b599aa9efb0bd4",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            626.958,
+            288.04
+          ],
+          [
+            1020.65,
+            237.239
+          ],
+          [
+            1171.05,
+            714.604
+          ],
+          [
+            692.485,
+            798.044
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/letter001.gt.xml",
+        "xml_sha256": "1c1a11864f61d4af6076f9760800bafffc33a07d6091f03ef043015dc24f1034",
+        "frame_index_1_based": 53,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/letter001.avi",
+      "video_sha256": "56c8e36ac0c2b6e5c88965a09c3c9d242f751e4740b84bc46995e8d3e2f6a1ee",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_letter001_0088",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_letter001",
+      "session_id": "smartdoc_video_letter001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_letter001_0088.png",
+      "image_sha256": "c7e8de0ad30279114003ae75db910af8b6d386b601cf038ffb907a505383732c",
+      "mask": "page_masks/smartdoc_letter001_0088.png",
+      "mask_sha256": "d29f8289cc7617fff28c134ebee50e7cd64f218b580efa41c68f246d80f02999",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            667.164,
+            311.464
+          ],
+          [
+            1046.26,
+            267.139
+          ],
+          [
+            1214.19,
+            725.781
+          ],
+          [
+            757.51,
+            806.345
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/letter001.gt.xml",
+        "xml_sha256": "1c1a11864f61d4af6076f9760800bafffc33a07d6091f03ef043015dc24f1034",
+        "frame_index_1_based": 88,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/letter001.avi",
+      "video_sha256": "56c8e36ac0c2b6e5c88965a09c3c9d242f751e4740b84bc46995e8d3e2f6a1ee",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_letter001_0123",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_letter001",
+      "session_id": "smartdoc_video_letter001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_letter001_0123.png",
+      "image_sha256": "c90adfc19c27365f579362b4ac7b9754bfc68482e8fccfe981dfe327087c8014",
+      "mask": "page_masks/smartdoc_letter001_0123.png",
+      "mask_sha256": "0fee60332529f25f912b19019f3d560ecda41c39d2192186d2a105d19550db80",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            709.738,
+            213.321
+          ],
+          [
+            1102.12,
+            233.327
+          ],
+          [
+            1119.24,
+            733.868
+          ],
+          [
+            644.317,
+            714.531
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/letter001.gt.xml",
+        "xml_sha256": "1c1a11864f61d4af6076f9760800bafffc33a07d6091f03ef043015dc24f1034",
+        "frame_index_1_based": 123,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/letter001.avi",
+      "video_sha256": "56c8e36ac0c2b6e5c88965a09c3c9d242f751e4740b84bc46995e8d3e2f6a1ee",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_letter001_0158",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_letter001",
+      "session_id": "smartdoc_video_letter001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_letter001_0158.png",
+      "image_sha256": "1fc4e326f13087afffc64257764298e88c790c3e36dc990cb925a3e5a587ae34",
+      "mask": "page_masks/smartdoc_letter001_0158.png",
+      "mask_sha256": "6fc55ecedc12c916a8ecbf29fe82d90ca182d49a0c2a9870ddf067b4da546600",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            654.403,
+            302.316
+          ],
+          [
+            1034.85,
+            250.363
+          ],
+          [
+            1180.36,
+            738.559
+          ],
+          [
+            733.317,
+            820.456
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/letter001.gt.xml",
+        "xml_sha256": "1c1a11864f61d4af6076f9760800bafffc33a07d6091f03ef043015dc24f1034",
+        "frame_index_1_based": 158,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/letter001.avi",
+      "video_sha256": "56c8e36ac0c2b6e5c88965a09c3c9d242f751e4740b84bc46995e8d3e2f6a1ee",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_magazine001_0020",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_magazine001",
+      "session_id": "smartdoc_video_magazine001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_magazine001_0020.png",
+      "image_sha256": "fcb9ca515e2978d4f601d5aa2bafef028abf90d0b4cd9fb6970c138f53e8ec5c",
+      "mask": "page_masks/smartdoc_magazine001_0020.png",
+      "mask_sha256": "3b35d1024dda8d3efdeff65bfb3caa1c2ae7c4dc740b9c7d6077fae969500a19",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            702.55,
+            293.962
+          ],
+          [
+            1097.8,
+            266.625
+          ],
+          [
+            1130.64,
+            788.694
+          ],
+          [
+            642.095,
+            808.651
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/magazine001.gt.xml",
+        "xml_sha256": "57674f6e70ee7668e63ddd40ccda6ab01a0deef8bed18f654b192fa3476face6",
+        "frame_index_1_based": 20,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/magazine001.avi",
+      "video_sha256": "defa5b8b69177ae878033b9befde6dab757fbbff1614942d1d0f981c86d79234",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_magazine001_0059",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_magazine001",
+      "session_id": "smartdoc_video_magazine001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_magazine001_0059.png",
+      "image_sha256": "c6b184c2e18cbe0b7742ffa966f8c8756932a7c9a7bdf8e64aca14473db2b4f4",
+      "mask": "page_masks/smartdoc_magazine001_0059.png",
+      "mask_sha256": "150e5b724d4405e772f5b86a3ea58cda88e48e7edf7f44adf4991bf5b34d6a0f",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            744.545,
+            259.095
+          ],
+          [
+            1117.13,
+            319.88
+          ],
+          [
+            1186.75,
+            794.103
+          ],
+          [
+            719.905,
+            753.148
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/magazine001.gt.xml",
+        "xml_sha256": "57674f6e70ee7668e63ddd40ccda6ab01a0deef8bed18f654b192fa3476face6",
+        "frame_index_1_based": 59,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/magazine001.avi",
+      "video_sha256": "defa5b8b69177ae878033b9befde6dab757fbbff1614942d1d0f981c86d79234",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_magazine001_0099",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_magazine001",
+      "session_id": "smartdoc_video_magazine001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_magazine001_0099.png",
+      "image_sha256": "99f614bbce92184c6869ed9bcc23467fb75811eff7ae7707adc3e6675f355a29",
+      "mask": "page_masks/smartdoc_magazine001_0099.png",
+      "mask_sha256": "cbe629da1bcb96311740a293be5067770d43859d4e264d75e0ffa7fa5baeebbb",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            853.795,
+            227.425
+          ],
+          [
+            1217.81,
+            288.673
+          ],
+          [
+            1124.98,
+            738.835
+          ],
+          [
+            681.703,
+            645.063
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/magazine001.gt.xml",
+        "xml_sha256": "57674f6e70ee7668e63ddd40ccda6ab01a0deef8bed18f654b192fa3476face6",
+        "frame_index_1_based": 99,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/magazine001.avi",
+      "video_sha256": "defa5b8b69177ae878033b9befde6dab757fbbff1614942d1d0f981c86d79234",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_magazine001_0139",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_magazine001",
+      "session_id": "smartdoc_video_magazine001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_magazine001_0139.png",
+      "image_sha256": "09fae7dbdd00bc8b87aa1b816e8a985c370b55797c9cc3f8e2010c9b20362cd9",
+      "mask": "page_masks/smartdoc_magazine001_0139.png",
+      "mask_sha256": "efbb7377c1772bee1af7f532f6d496cbd3859beb1d279b37d157d6f63923888f",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            780.339,
+            226.057
+          ],
+          [
+            1184.23,
+            206.267
+          ],
+          [
+            1274.17,
+            747.953
+          ],
+          [
+            798.254,
+            777.268
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/magazine001.gt.xml",
+        "xml_sha256": "57674f6e70ee7668e63ddd40ccda6ab01a0deef8bed18f654b192fa3476face6",
+        "frame_index_1_based": 139,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/magazine001.avi",
+      "video_sha256": "defa5b8b69177ae878033b9befde6dab757fbbff1614942d1d0f981c86d79234",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "smartdoc_magazine001_0178",
+      "dataset": "SmartDoc2015Challenge1_sample",
+      "real_acquisition": true,
+      "document_content": "printed_public_document",
+      "positive": true,
+      "scenario_candidate": "positive_reference",
+      "split": "DEV",
+      "source_id": "smartdoc_magazine001",
+      "session_id": "smartdoc_video_magazine001",
+      "provenance_group": "smartdoc_sample_background00",
+      "image": "frames/smartdoc_magazine001_0178.png",
+      "image_sha256": "4c181f0914c5825629789fd7ce7cafc6753886d0bf111f1983c14daeef043e57",
+      "mask": "page_masks/smartdoc_magazine001_0178.png",
+      "mask_sha256": "921a86b3f4644b6515860338f7799cfb392b005c8d04766b7145ace437508d08",
+      "width": 1920,
+      "height": 1080,
+      "annotation": {
+        "type": "source_quadrilateral",
+        "corners_tl_tr_br_bl": [
+          [
+            1044.77,
+            175.461
+          ],
+          [
+            1427.88,
+            215.704
+          ],
+          [
+            1423.28,
+            719.326
+          ],
+          [
+            973.03,
+            659.986
+          ]
+        ],
+        "xml": "sampleDataset/input_sample_groundtruth/background00_gt/magazine001.gt.xml",
+        "xml_sha256": "57674f6e70ee7668e63ddd40ccda6ab01a0deef8bed18f654b192fa3476face6",
+        "frame_index_1_based": 178,
+        "mask_semantics": "page_quadrilateral_extent",
+        "human_review": "pending"
+      },
+      "video": "sampleDataset/input_sample/background00/magazine001.avi",
+      "video_sha256": "defa5b8b69177ae878033b9befde6dab757fbbff1614942d1d0f981c86d79234",
+      "license": "CC-BY-4.0",
+      "license_url": "https://zenodo.org/records/1230218"
+    },
+    {
+      "id": "openimages_403656193dc35cad",
+      "dataset": "OpenImagesV7_validation",
+      "real_acquisition": true,
+      "document_content": "none_confirmed_by_visual_selection_review_pending",
+      "positive": false,
+      "scenario_candidate": "negative_screen_light",
+      "split": "TRAIN",
+      "source_id": "oi_403656193dc35cad",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/makototakeuchi/",
+      "image": "frames/openimages_403656193dc35cad.jpg",
+      "image_sha256": "7780bb5b8a6f1ab5bddab89d610a1e0a55a44bcfcee98511b993f42a48c6a3a4",
+      "object_mask": "object_masks/openimages_403656193dc35cad.png",
+      "object_mask_sha256": "6de051cda9c247379240c21464cef7e164b8db454dc97da8d58a473c634cfa44",
+      "mask": null,
+      "width": 1024,
+      "height": 680,
+      "annotation": {
+        "type": "source_object_mask",
+        "label_mid": "/m/01c648",
+        "source_masks": [
+          {
+            "path": "403656193dc35cad_m01c648_93c9bbf9.png",
+            "sha256": "c2d487cd17e1a90bc6ae96289e3a072bb962de88f16e371d11561c305f3c6732"
+          },
+          {
+            "path": "403656193dc35cad_m01c648_90d004e2.png",
+            "sha256": "375c753f1547a0afddd4e9d1c37ff2a0c9231426bf72ee472c2c25902eea2bd7"
+          }
+        ],
+        "mask_zip": "validation-masks-4.zip",
+        "mask_zip_sha256": "1fb8b193c272fbdf967a4462853ae1cade3bb22499459ed0151a8a8eeffcc94c",
+        "resize": "nearest_to_cvdf_image",
+        "human_review": "pending"
+      },
+      "license": "CC-BY-2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "makototakeuchi",
+      "landing_url": "https://www.flickr.com/photos/makototakeuchi/7775526472",
+      "rights_evidence_sha256": "140e859d00d9ed6fd81edb52d506982746773c9d476a1e1162c0169f08062389"
+    },
+    {
+      "id": "openimages_4b523b5b89444fcf",
+      "dataset": "OpenImagesV7_validation",
+      "real_acquisition": true,
+      "document_content": "none_confirmed_by_visual_selection_review_pending",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "split": "TRAIN",
+      "source_id": "oi_4b523b5b89444fcf",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/toky/",
+      "image": "frames/openimages_4b523b5b89444fcf.jpg",
+      "image_sha256": "19e9ee7c01ee9d432b77d216eb2e5ba5860d98c9141c13d277b9bd3bc77eb20d",
+      "object_mask": "object_masks/openimages_4b523b5b89444fcf.png",
+      "object_mask_sha256": "5fb7fe60dfbf046ce00fc28245602d93524bdf79cc9e8e66a723cf66a3e850b3",
+      "mask": null,
+      "width": 1024,
+      "height": 705,
+      "annotation": {
+        "type": "source_object_mask",
+        "label_mid": "/m/0bt_c3",
+        "source_masks": [
+          {
+            "path": "4b523b5b89444fcf_m0bt_c3_2a34e533.png",
+            "sha256": "fa7236d766c7ca160f347b4bec2b8887b34f37d208a40277aa1fb4d79fd4fc41"
+          }
+        ],
+        "mask_zip": "validation-masks-4.zip",
+        "mask_zip_sha256": "1fb8b193c272fbdf967a4462853ae1cade3bb22499459ed0151a8a8eeffcc94c",
+        "resize": "nearest_to_cvdf_image",
+        "human_review": "pending"
+      },
+      "license": "CC-BY-2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "TOKY Branding and Design",
+      "landing_url": "https://www.flickr.com/photos/toky/2181038007",
+      "rights_evidence_sha256": "140e859d00d9ed6fd81edb52d506982746773c9d476a1e1162c0169f08062389"
+    },
+    {
+      "id": "openimages_1cd9ac0169ec7df0",
+      "dataset": "OpenImagesV7_validation",
+      "real_acquisition": true,
+      "document_content": "none_confirmed_by_visual_selection_review_pending",
+      "positive": false,
+      "scenario_candidate": "negative_book",
+      "split": "DEV",
+      "source_id": "oi_1cd9ac0169ec7df0",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/ignisscripta/",
+      "image": "frames/openimages_1cd9ac0169ec7df0.jpg",
+      "image_sha256": "ec398aa0d7748b704f13a3c27e8ec2a4f31d906c8bf2027bcc136495c0443e9a",
+      "object_mask": "object_masks/openimages_1cd9ac0169ec7df0.png",
+      "object_mask_sha256": "665d113333f8872a0d8a7313e3ce128b674ee29ebf07d2d51f6e375aaa044c33",
+      "mask": null,
+      "width": 744,
+      "height": 1024,
+      "annotation": {
+        "type": "source_object_mask",
+        "label_mid": "/m/0bt_c3",
+        "source_masks": [
+          {
+            "path": "1cd9ac0169ec7df0_m0bt_c3_6932e993.png",
+            "sha256": "9996bb67beeaf860ff711e7c25134830dcde6ce7f3e63da98cd51b7919762090"
+          }
+        ],
+        "mask_zip": "validation-masks-1.zip",
+        "mask_zip_sha256": "effbb15384e96789b54cf1da4ef58af66f1fa88b4b7517ffea9c395a58687993",
+        "resize": "nearest_to_cvdf_image",
+        "human_review": "pending"
+      },
+      "license": "CC-BY-2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "ignisscripta",
+      "landing_url": "https://www.flickr.com/photos/ignisscripta/2108704925",
+      "rights_evidence_sha256": "140e859d00d9ed6fd81edb52d506982746773c9d476a1e1162c0169f08062389"
+    },
+    {
+      "id": "openimages_16374cbdb62f53de",
+      "dataset": "OpenImagesV7_validation",
+      "real_acquisition": true,
+      "document_content": "none_confirmed_by_visual_selection_review_pending",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "split": "TRAIN",
+      "source_id": "oi_16374cbdb62f53de",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/supersentido/",
+      "image": "frames/openimages_16374cbdb62f53de.jpg",
+      "image_sha256": "4d95f152fa6fbe6e7cb54d2772457ef2f47588f6be749331448009541a9c61fc",
+      "object_mask": "object_masks/openimages_16374cbdb62f53de.png",
+      "object_mask_sha256": "0834100f63d07d2849a3a1857f335806a8ce97eeba92d0a9b640303951d4fff1",
+      "mask": null,
+      "width": 736,
+      "height": 1024,
+      "annotation": {
+        "type": "source_object_mask",
+        "label_mid": "/m/025dyy",
+        "source_masks": [
+          {
+            "path": "16374cbdb62f53de_m025dyy_21d09276.png",
+            "sha256": "ca2bb8bbb833d673f78410871a23cdc0364928c7474aa872a36a86f2cb22764a"
+          }
+        ],
+        "mask_zip": "validation-masks-1.zip",
+        "mask_zip_sha256": "effbb15384e96789b54cf1da4ef58af66f1fa88b4b7517ffea9c395a58687993",
+        "resize": "nearest_to_cvdf_image",
+        "human_review": "pending"
+      },
+      "license": "CC-BY-2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Supersentido",
+      "landing_url": "https://www.flickr.com/photos/supersentido/578114517",
+      "rights_evidence_sha256": "140e859d00d9ed6fd81edb52d506982746773c9d476a1e1162c0169f08062389"
+    },
+    {
+      "id": "openimages_1c15b52782e87852",
+      "dataset": "OpenImagesV7_validation",
+      "real_acquisition": true,
+      "document_content": "none_confirmed_by_visual_selection_review_pending",
+      "positive": false,
+      "scenario_candidate": "negative_box",
+      "split": "VAL",
+      "source_id": "oi_1c15b52782e87852",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/thecostumeguild/",
+      "image": "frames/openimages_1c15b52782e87852.jpg",
+      "image_sha256": "f474e31676c99e74802e222505c92d9bf866002ee53520340bf051bf1c147bc4",
+      "object_mask": "object_masks/openimages_1c15b52782e87852.png",
+      "object_mask_sha256": "54c1a043e8572d6890759909c2b690097894543a35824f4de2aa53af12679cfa",
+      "mask": null,
+      "width": 768,
+      "height": 1024,
+      "annotation": {
+        "type": "source_object_mask",
+        "label_mid": "/m/025dyy",
+        "source_masks": [
+          {
+            "path": "1c15b52782e87852_m025dyy_ae7fdea5.png",
+            "sha256": "d8b9e71d3bb336abe6303ba106e48e700728b6c64bd367c14403baacae9a11a3"
+          }
+        ],
+        "mask_zip": "validation-masks-1.zip",
+        "mask_zip_sha256": "effbb15384e96789b54cf1da4ef58af66f1fa88b4b7517ffea9c395a58687993",
+        "resize": "nearest_to_cvdf_image",
+        "human_review": "pending"
+      },
+      "license": "CC-BY-2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "The Costume Guild",
+      "landing_url": "https://www.flickr.com/photos/thecostumeguild/8415021525",
+      "rights_evidence_sha256": "140e859d00d9ed6fd81edb52d506982746773c9d476a1e1162c0169f08062389"
+    },
+    {
+      "id": "openimages_1bf773db87da415a",
+      "dataset": "OpenImagesV7_validation",
+      "real_acquisition": true,
+      "document_content": "none_confirmed_by_visual_selection_review_pending",
+      "positive": false,
+      "scenario_candidate": "negative_tablet",
+      "split": "TRAIN",
+      "source_id": "oi_1bf773db87da415a",
+      "session_id": null,
+      "provenance_group": "https://www.flickr.com/people/bryanllq/",
+      "image": "frames/openimages_1bf773db87da415a.jpg",
+      "image_sha256": "72e5c0622f1bca13aadbcbea19434f80790cd519f3ff4b9a40dab956b87a9bf6",
+      "object_mask": "object_masks/openimages_1bf773db87da415a.png",
+      "object_mask_sha256": "7803e56eccf7de254b37d6a70f6e80ed58eee08dd5f537c7b57d3b705c85c1b8",
+      "mask": null,
+      "width": 1024,
+      "height": 1024,
+      "annotation": {
+        "type": "source_object_mask",
+        "label_mid": "/m/0bh9flk",
+        "source_masks": [
+          {
+            "path": "1bf773db87da415a_m0bh9flk_9ec4f016.png",
+            "sha256": "9fd9f2e1e4a9daa44070824c7868cde7e8d99f28c0572299e406aee477baeacb"
+          }
+        ],
+        "mask_zip": "validation-masks-1.zip",
+        "mask_zip_sha256": "effbb15384e96789b54cf1da4ef58af66f1fa88b4b7517ffea9c395a58687993",
+        "resize": "nearest_to_cvdf_image",
+        "human_review": "pending"
+      },
+      "license": "CC-BY-2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Bllq21",
+      "landing_url": "https://www.flickr.com/photos/bryanllq/19944750169",
+      "rights_evidence_sha256": "140e859d00d9ed6fd81edb52d506982746773c9d476a1e1162c0169f08062389"
+    }
+  ]
+}

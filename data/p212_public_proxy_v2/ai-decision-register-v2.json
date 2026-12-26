@@ -1,0 +1,21 @@
+{
+  "schema": "P212-ai-decision-register",
+  "protocol": "alt-protocol-v2-ai.json",
+  "decided_by": "AI-assisted protocol",
+  "human_signature": "none",
+  "created_at": "2026-12-22T01:28:47+00:00",
+  "inputs_sha256": {
+    "ai_prereview_csv": "7b60000aeeb3b0d7cc2425a42be6defce99f46cdb2344fc3b891cd9397255e80",
+    "ai_visual_verdicts": "ddb9e6055622ab7d7927ab02b357773eaf33fdf7fb2668294e216de5601906cf",
+    "manifest": "b9135e532b2e7e0b701dae2217a3676f46e2e78ecad48deea2e80e41191860a8",
+    "geometry_csv": "ca50fe0386c21bf762f3099362a3537fcacfd3ed877dc2288e2742d12eb4a834"
+  },
+  "rows": 172,
+  "decisions": {
+    "accepted_by_ai": 140,
+    "accepted_by_ai_with_reservation": 30,
+    "excluded_by_ai": 2
+  },
+  "register_sha256": "d1272792c539ac0e6572a86512481307fb8d0a9537c50f8718b20dbff1cf9cbc",
+  "statement": "These are AI opinions recorded for traceability. No human reviewed any image under this protocol."
+}

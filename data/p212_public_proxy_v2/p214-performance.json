@@ -1,0 +1,16 @@
+{
+ "scope": "full pipeline per 1920x1080 frame (resize, pad, ONNX, restore), CPU, 2 threads, onnxruntime",
+ "frames": 60,
+ "latency_median_s": 0.2942488500266336,
+ "latency_p95_s": 0.3365357000147924,
+ "latency_max_s": 0.38512979994993657,
+ "peak_rss_bytes": 910237696,
+ "onnx_vs_torch_max_abs_logit_diff_dev_val_images": 0.00019598007202148438,
+ "parity_pass": true,
+ "thresholds": {
+  "latency_median_s": 0.15,
+  "latency_p95_s": 0.3,
+  "ram_bytes": 4294967296
+ },
+ "cpu_count": 12
+}

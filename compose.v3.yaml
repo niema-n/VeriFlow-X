@@ -1,0 +1,100 @@
+# VeriFlow X V3 : pile conteneurisée complète (P5.8) — React (servie par le relais same-origin), FastAPI, PostgreSQL, worker, migration.
+# Image : la surcouche légère veriflowx-demo:p1-tesseract (Tesseract + code courant) ; aucun retéléchargement de Torch ni d'EasyOCR.
+#   docker build -f Dockerfile.overlay-tesseract -t veriflowx-demo:p1-tesseract .
+#   docker compose -f compose.v3.yaml --env-file .env.v3 up -d
+# Isolation : projet « veriflowx-v3 », volumes et réseau propres (aucun volume de la démonstration n'est monté).
+# Exposition : seule l'interface est publiée, sur 127.0.0.1 de l'hôte. PostgreSQL n'est publié nulle part ; l'API n'écoute que sur la boucle
+# locale de son conteneur, partagée avec l'interface (garde « boucle locale » conservée). L'authentification est OBLIGATOIRE (AUTH_ENABLED=true).
+name: veriflowx-v3
+
+x-app: &app
+  image: ${VERIFLOW_IMAGE:-veriflowx-demo:p1-tesseract}
+  restart: unless-stopped
+  environment:
+    APP_ENV: local
+    DEBUG: "false"
+    AUTH_ENABLED: "true"
+    ENABLE_LOCAL_INVOICE_CORRECTIONS: "true"
+    UPLOAD_DIR: /data/uploads
+    CONNECTOR_SECRETS_DIR: /data/connector-secrets
+    CONNECTOR_TOKEN_KEY: ${CONNECTOR_TOKEN_KEY:?renseigner CONNECTOR_TOKEN_KEY dans .env.v3 (clé Fernet)}
+    SESSION_COOKIE_SECURE: "false"   # HTTP local ; à passer à true derrière HTTPS
+    VERIFLOW_CONTAINER: "1"
+    OCR_ENGINE_POLICY: ${OCR_ENGINE_POLICY:-hybrid}
+    # Port interne 5441 : l'application refuse 5432 par conception.
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-veriflow_v3}:${POSTGRES_PASSWORD:?renseigner POSTGRES_PASSWORD dans .env.v3}@db:5441/${POSTGRES_DB:-veriflow_v3}
+  volumes:
+    - uploads:/data/uploads
+    - connector-secrets:/data/connector-secrets
+    - models:/models/EasyOCR
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "port=5441"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-veriflow_v3}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?renseigner POSTGRES_PASSWORD dans .env.v3}
+      POSTGRES_DB: ${POSTGRES_DB:-veriflow_v3}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -p 5441 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${UI_PORT:-18082}:${UI_PORT:-18082}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  ui:
+    <<: *app
+    network_mode: "service:api"
+    command: ["python", "-B", "frontend/serveur_local.py", "--bind", "0.0.0.0", "--port", "${UI_PORT:-18082}", "--api", "http://127.0.0.1:8000", "--ui", "spa"]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:${UI_PORT:-18082}/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "backend.app.services.ingestion_worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  uploads:
+  connector-secrets:
+  models:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${V3_SUBNET:-10.213.78.0/24}

@@ -1,0 +1,110 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
+import { Download, Send } from "lucide-react";
+import { Alert, Spinner } from "@/components/ui/feedback";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Field, Input, Select } from "@/components/ui/form";
+import { useToast } from "@/components/ui/toast";
+import { CornerEditor } from "@/features/CornerEditor";
+import { defaultQuad, validateQuad, type Point } from "@/lib/geometry";
+import { CAPTURE_WARNINGS } from "@/lib/labels";
+import { rectifyImage, useSubmitBatch } from "@/lib/queries";
+import type { Candidate } from "@/lib/capture";
+import type { RectifyInfo } from "@/lib/schemas";
+import { downloadBlob } from "@/lib/utils";
+
+/** Confirmation et modification des quatre coins -> redressement OpenCV -> transmission à l'OCR. Rien n'est transmis avant votre action. */
+export function CandidateReview({ candidate, onTransmitted }: { candidate: Candidate; onTransmitted: (id: string, batchId: string) => void }) {
+  const initial = (candidate.corners ?? defaultQuad(candidate.width, candidate.height)) as Point[];
+  const [corners, setCorners] = useState<Point[]>(initial);
+  const [upscale, setUpscale] = useState(true);
+  const [keepOriginal, setKeepOriginal] = useState(true);
+  const [documentType, setDocumentType] = useState("invoice");
+  const [supplier, setSupplier] = useState("");
+  const [rectified, setRectified] = useState<{ png: Blob; url: string; info: RectifyInfo } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submit = useSubmitBatch();
+  const { notify } = useToast();
+
+  // Réinitialise seulement si la capture elle-même change (pas quand son drapeau « transmise » est mis à jour après l'envoi).
+  useEffect(() => {
+    setCorners((candidate.corners ?? defaultQuad(candidate.width, candidate.height)) as Point[]);
+    setRectified(null);
+    setError(null);
+  }, [candidate.id, candidate.corners, candidate.width, candidate.height]);
+  useEffect(() => () => { if (rectified) URL.revokeObjectURL(rectified.url); }, [rectified]);
+
+  const problem = validateQuad(corners, candidate.width, candidate.height);
+  const supplierError = supplier.trim() ? null : "Le fournisseur est obligatoire.";
+
+  const rectify = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const { png, info } = await rectifyImage(candidate.blob, corners, upscale);
+      setRectified({ png, url: URL.createObjectURL(png), info });
+    } catch (e) {
+      setRectified(null);
+      setError(e instanceof Error ? e.message : "Redressement impossible.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const transmit = () => {
+    if (!rectified || supplierError) return;
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    const file = new File([rectified.png], `capture-${stamp}.png`, { type: "image/png" });
+    if (keepOriginal) downloadBlob(candidate.blob, `capture-originale-${stamp}.${candidate.blob.type === "image/png" ? "png" : "jpg"}`);
+    submit.mutate({ files: [file], documentType, supplier: supplier.trim() }, {
+      onSuccess: (batch) => { notify({ tone: batch.job_count ? "success" : "danger", title: batch.job_count ? "Capture transmise à l'OCR" : "Capture refusée", description: "La facture sera soumise à revue humaine ; aucune approbation automatique." }); if (batch.job_count) onTransmitted(candidate.id, batch.id); },
+      onError: (e) => notify({ tone: "danger", title: "Transmission impossible", description: e.message }),
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-4" data-testid="candidate-review">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone="neutral">{candidate.source === "webcam" ? "Webcam" : candidate.source === "mp4" ? `Vidéo ${candidate.seconds?.toFixed(1)} s` : "Image importée"}</Badge>
+        <Badge tone="neutral">{candidate.width}×{candidate.height}</Badge>
+        {candidate.dpi !== null && <Badge tone={candidate.dpi < 90 ? "danger" : candidate.dpi < 120 ? "warning" : "success"}>≈ {candidate.dpi} DPI</Badge>}
+        <Badge tone={candidate.detected ? "success" : "warning"}>{candidate.detected ? "Document détecté (OpenCV)" : "Aucune détection : coins par défaut"}</Badge>
+        {candidate.manual && <Badge tone="info">Capture manuelle</Badge>}
+      </div>
+      {candidate.warnings.length > 0 && <Alert tone="warning" title="Avertissements de qualité"><ul className="list-disc pl-5" data-testid="quality-warnings">{candidate.warnings.map((w) => <li key={w}>{CAPTURE_WARNINGS[w] ?? w}</li>)}</ul></Alert>}
+      <h3 className="text-sm font-semibold">1. Confirmez ou corrigez les quatre coins</h3>
+      <CornerEditor imageUrl={candidate.url} width={candidate.width} height={candidate.height} corners={corners} detected={candidate.corners as Point[] | null} onChange={(c) => { setCorners(c); setRectified(null); }} />
+      <div className="flex flex-wrap items-center gap-4">
+        <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={upscale} onChange={(e) => { setUpscale(e.target.checked); setRectified(null); }} /> Agrandir ×1,5 entre 90 et 120 DPI (gain mesuré en P3)</label>
+        <Button onClick={() => void rectify()} disabled={!!problem || busy} data-testid="rectify">{busy ? "Redressement…" : "Confirmer les coins et redresser"}</Button>
+        {busy && <Spinner label="Redressement…" />}
+      </div>
+      {error && <Alert tone="danger" title="Redressement refusé">{error}</Alert>}
+      {rectified && (
+        <div className="flex flex-col gap-4 rounded-xl border border-border p-4" data-testid="rectified">
+          <h3 className="text-sm font-semibold">2. Vérifiez le résultat, puis transmettez</h3>
+          <img src={rectified.url} alt="Document redressé" className="max-h-96 self-start rounded-lg border border-border bg-white object-contain" />
+          <div className="flex flex-wrap gap-2 text-sm">
+            <Badge tone="neutral">{rectified.info.width}×{rectified.info.height}</Badge>
+            <Badge tone={rectified.info.below_automatic_minimum ? "danger" : rectified.info.low_resolution ? "warning" : "success"}>≈ {rectified.info.estimated_dpi} DPI</Badge>
+            {rectified.info.upscale_factor !== 1 && <Badge tone="info">Agrandi ×{rectified.info.upscale_factor}</Badge>}
+          </div>
+          {rectified.info.below_automatic_minimum && <Alert tone="danger" title="Résolution insuffisante pour un OCR fiable">{CAPTURE_WARNINGS.below_automatic_minimum} Aucun agrandissement n'est appliqué : il fabriquerait des valeurs fausses. Rapprochez le document de la caméra ou utilisez une meilleure résolution.</Alert>}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Type de document">{(p) => <Select {...p} value={documentType} onChange={(e) => setDocumentType(e.target.value)}><option value="invoice">Facture</option><option value="purchase_order">Bon de commande</option><option value="delivery_note">Bon de livraison</option></Select>}</Field>
+            <Field label="Fournisseur" error={supplier ? null : supplierError} hint="Obligatoire.">{(p) => <Input {...p} value={supplier} maxLength={200} onChange={(e) => setSupplier(e.target.value)} />}</Field>
+          </div>
+          <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={keepOriginal} onChange={(e) => setKeepOriginal(e.target.checked)} /> Conserver la capture originale (téléchargée sur cet ordinateur lors de la transmission)</label>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button onClick={transmit} disabled={!!supplierError || submit.isPending || !!candidate.transmitted} data-testid="transmit"><Send className="h-4 w-4" /> {submit.isPending ? "Transmission…" : "Transmettre à l'OCR"}</Button>
+            <Button variant="outline" onClick={() => downloadBlob(candidate.blob, `capture-originale.${candidate.blob.type === "image/png" ? "png" : "jpg"}`)}><Download className="h-4 w-4" /> Télécharger l'original</Button>
+            {candidate.transmitted && <Link className="text-sm text-primary underline" to="/exports" data-testid="followup">Transmise : suivre le traitement</Link>}
+          </div>
+          <p className="text-xs text-muted-foreground">Le traitement OCR est asynchrone. La facture créée restera « en attente » : elle exige une revue humaine et n'est jamais approuvée automatiquement.</p>
+        </div>
+      )}
+    </div>
+  );
+}

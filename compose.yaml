@@ -1,0 +1,95 @@
+# VeriFlow X : environnement de démonstration isolé (PostgreSQL, migrations, API, worker, interface D1).
+# Démarrage : docker compose --env-file .env.docker up -d --build
+# Seule l'interface est publiée, et seulement sur 127.0.0.1. L'API (sans authentification) n'écoute que sur la boucle
+# locale de son conteneur, partagée avec l'interface : elle n'est joignable ni depuis le réseau ni depuis l'hôte.
+name: veriflowx-demo
+
+x-app: &app
+  image: veriflowx-demo:local
+  build: .
+  restart: unless-stopped
+  environment:
+    APP_ENV: local
+    DEBUG: "false"
+    ENABLE_LOCAL_INVOICE_CORRECTIONS: ${ENABLE_LOCAL_INVOICE_CORRECTIONS:-true}
+    UPLOAD_DIR: /data/uploads
+    VERIFLOW_CONTAINER: "1"
+    # Le port interne 5440 évite 5432, que l'application refuse par conception.
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-veriflow_demo}:${POSTGRES_PASSWORD:?renseigner POSTGRES_PASSWORD dans .env.docker}@db:5440/${POSTGRES_DB:-veriflow_demo}
+  volumes:
+    - uploads:/data/uploads
+    - models:/models/EasyOCR
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "port=5440"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-veriflow_demo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?renseigner POSTGRES_PASSWORD dans .env.docker}
+      POSTGRES_DB: ${POSTGRES_DB:-veriflow_demo}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-55440}:5440"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -p 5440 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${UI_PORT:-18080}:${UI_PORT:-18080}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  ui:
+    <<: *app
+    network_mode: "service:api"
+    command: ["python", "-B", "frontend/serveur_local.py", "--bind", "0.0.0.0", "--port", "${UI_PORT:-18080}", "--api", "http://127.0.0.1:8000"]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:${UI_PORT:-18080}/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "backend.app.services.ingestion_worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  uploads:
+  models:
+
+# Sous-réseau explicite : évite l'épuisement des plages par défaut de Docker quand de nombreux projets coexistent.
+# Modifier DEMO_SUBNET dans .env.docker en cas de conflit avec un réseau existant.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${DEMO_SUBNET:-10.213.77.0/24}

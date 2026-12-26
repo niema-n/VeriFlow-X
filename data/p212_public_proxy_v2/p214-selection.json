@@ -1,0 +1,180 @@
+{
+ "rule_sha256": "949bff3c1f0857e83a51d40e23295309b73c34245f4ba3584e38d16e650f7e92",
+ "g0": {
+  "T1-2613": {
+   "checks": {
+    "finite_loss": true,
+    "onnx_self_contained_and_parity": true,
+    "synthetic_internal_iou_ge_0.90": true,
+    "val_iou_ge_0.5": true
+   },
+   "pass": true
+  },
+  "T1-2614": {
+   "checks": {
+    "finite_loss": true,
+    "onnx_self_contained_and_parity": true,
+    "synthetic_internal_iou_ge_0.90": true,
+    "val_iou_ge_0.5": true
+   },
+   "pass": true
+  },
+  "T2-2613": {
+   "checks": {
+    "finite_loss": true,
+    "onnx_self_contained_and_parity": true,
+    "synthetic_internal_iou_ge_0.90": true,
+    "val_iou_ge_0.5": true
+   },
+   "pass": true
+  },
+  "T2-2614": {
+   "checks": {
+    "finite_loss": true,
+    "onnx_self_contained_and_parity": true,
+    "synthetic_internal_iou_ge_0.90": true,
+    "val_iou_ge_0.5": true
+   },
+   "pass": true
+  },
+  "T3-2613": {
+   "checks": {
+    "finite_loss": true,
+    "onnx_self_contained_and_parity": true,
+    "synthetic_internal_iou_ge_0.90": true,
+    "val_iou_ge_0.5": true
+   },
+   "pass": true
+  },
+  "T3-2614": {
+   "checks": {
+    "finite_loss": true,
+    "onnx_self_contained_and_parity": true,
+    "synthetic_internal_iou_ge_0.90": true,
+    "val_iou_ge_0.5": true
+   },
+   "pass": true
+  },
+  "T4-2613": {
+   "checks": {
+    "finite_loss": true,
+    "onnx_self_contained_and_parity": true,
+    "synthetic_internal_iou_ge_0.90": false,
+    "val_iou_ge_0.5": true
+   },
+   "pass": false
+  },
+  "T4-2614": {
+   "checks": {
+    "finite_loss": true,
+    "onnx_self_contained_and_parity": true,
+    "synthetic_internal_iou_ge_0.90": false,
+    "val_iou_ge_0.5": false
+   },
+   "pass": false
+  }
+ },
+ "verdicts_vs_T1": {
+  "T2": {
+   "delta_iou_mean": 0.04635278208023142,
+   "delta_iou_ci95": [
+    0.008588507831576544,
+    0.10850381751739084
+   ],
+   "delta_recall_mean": 0.10200839321387006,
+   "delta_recall_ci95": [
+    0.05888396229840292,
+    0.1762613736856483
+   ],
+   "per_seed_delta_iou": {
+    "2613": 0.05532912217886393,
+    "2614": 0.03737644198159892
+   },
+   "false_positives_arm_vs_T1": [
+    0,
+    0
+   ],
+   "seed_gap_iou": 0.016086803344179668,
+   "conditions": {
+    "G0_both_seeds": true,
+    "delta_iou_positive_ci_excludes_0": true,
+    "delta_recall_non_negative": true,
+    "false_positives_not_above_T1": true,
+    "same_sign_in_each_seed": true,
+    "seed_gap_le_0.05": true
+   },
+   "qualifies": true
+  },
+  "T3": {
+   "delta_iou_mean": 0.04535868356418313,
+   "delta_iou_ci95": [
+    0.021663696980721386,
+    0.08852191813867423
+   ],
+   "delta_recall_mean": 0.05535815751127124,
+   "delta_recall_ci95": [
+    0.029224769642751974,
+    0.10123928122217019
+   ],
+   "per_seed_delta_iou": {
+    "2613": 0.05177601726585229,
+    "2614": 0.03894134986251396
+   },
+   "false_positives_arm_vs_T1": [
+    0,
+    0
+   ],
+   "seed_gap_iou": 0.02120481613810621,
+   "conditions": {
+    "G0_both_seeds": true,
+    "delta_iou_positive_ci_excludes_0": true,
+    "delta_recall_non_negative": true,
+    "false_positives_not_above_T1": true,
+    "same_sign_in_each_seed": true,
+    "seed_gap_le_0.05": true
+   },
+   "qualifies": true
+  },
+  "T4": {
+   "delta_iou_mean": -0.3660334735769735,
+   "delta_iou_ci95": [
+    -0.42167002752162874,
+    -0.2898263491597525
+   ],
+   "delta_recall_mean": -0.3586047969730847,
+   "delta_recall_ci95": [
+    -0.4180014276886032,
+    -0.27687072677020413
+   ],
+   "per_seed_delta_iou": {
+    "2613": 0.07807604179963597,
+    "2614": -0.8101429889535833
+   },
+   "false_positives_arm_vs_T1": [
+    4,
+    0
+   ],
+   "seed_gap_iou": 0.8541795472117742,
+   "conditions": {
+    "G0_both_seeds": false,
+    "delta_iou_positive_ci_excludes_0": false,
+    "delta_recall_non_negative": false,
+    "false_positives_not_above_T1": false,
+    "same_sign_in_each_seed": false,
+    "seed_gap_le_0.05": false
+   },
+   "qualifies": false
+  }
+ },
+ "qualifying_arms": [
+  "T2",
+  "T3"
+ ],
+ "chosen_arm": "T2",
+ "chosen_seed": 2613,
+ "reason": "highest worst-seed VAL IoU among qualifying arms",
+ "seed_choice_basis": {
+  "2613": 0.9270029271780822,
+  "2614": 0.9216661842520436
+ }
+}

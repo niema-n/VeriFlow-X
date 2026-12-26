@@ -1,0 +1,123 @@
+{
+  "files_delivered": 761,
+  "total_mb": 45.8,
+  "largest": [
+    {
+      "file": "data/p212_public_proxy_v1/validation-annotations-object-segmentation.csv",
+      "mb": 2.79
+    },
+    {
+      "file": "data/p212_public_proxy_v1/frames/smartdoc_magazine001_0178.png",
+      "mb": 1.43
+    },
+    {
+      "file": "data/p212_public_proxy_v1/frames/smartdoc_magazine001_0099.png",
+      "mb": 1.29
+    },
+    {
+      "file": "data/p212_public_proxy_v1/frames/smartdoc_magazine001_0059.png",
+      "mb": 1.27
+    },
+    {
+      "file": "data/p212_public_proxy_v1/frames/smartdoc_magazine001_0139.png",
+      "mb": 1.24
+    },
+    {
+      "file": "data/p212_public_proxy_v1/frames/smartdoc_letter001_0018.png",
+      "mb": 1.23
+    },
+    {
+      "file": "docs/v3/captures-p1/1-pretraitement-page-degradee.png",
+      "mb": 1.18
+    },
+    {
+      "file": "data/p212_public_proxy_v1/frames/smartdoc_datasheet001_0064.png",
+      "mb": 1.17
+    },
+    {
+      "file": "data/p212_public_proxy_v1/frames/smartdoc_magazine001_0020.png",
+      "mb": 1.16
+    },
+    {
+      "file": "data/p212_public_proxy_v1/frames/smartdoc_datasheet001_0021.png",
+      "mb": 1.15
+    },
+    {
+      "file": "data/p212_public_proxy_v1/frames/smartdoc_letter001_0123.png",
+      "mb": 1.1
+    },
+    {
+      "file": "data/p212_public_proxy_v1/frames/smartdoc_datasheet001_0150.png",
+      "mb": 1.04
+    }
+  ],
+  "over_5mb": [],
+  "risky_extensions": [],
+  "size_by_top_level_mb": {
+    "data": 33.4,
+    "docs": 8.5,
+    "frontend": 1.5,
+    "scripts": 0.9,
+    "backend": 0.5,
+    "demo": 0.5,
+    "tests": 0.5,
+    "VERIFLOW_X_ROADMAP_FINALE.md": 0.0,
+    "README.md": 0.0,
+    "alembic.ini": 0.0,
+    ".github": 0.0,
+    "compose.v3.yaml": 0.0,
+    "compose.yaml": 0.0,
+    "requirements.txt": 0.0,
+    "Dockerfile": 0.0,
+    "Dockerfile.overlay-tesseract": 0.0,
+    ".gitignore": 0.0,
+    ".dockerignore": 0.0,
+    ".env.docker.example": 0.0,
+    ".env.v3.example": 0.0,
+    ".env.example": 0.0,
+    "pytest.ini": 0.0
+  },
+  "extensions": {
+    ".py": 269,
+    ".json": 121,
+    ".png": 89,
+    ".md": 87,
+    ".tsx": 45,
+    ".jpg": 29,
+    ".ts": 23,
+    "(aucune)": 11,
+    ".csv": 11,
+    ".pfb": 10,
+    ".svg": 9,
+    ".js": 9
+  },
+  "ignored_entries_sample": [
+    ".env",
+    ".env.docker",
+    ".pytest_cache/",
+    ".venv-p212/",
+    ".venv/",
+    ".vscode/",
+    "backend/__pycache__/",
+    "backend/alembic/__pycache__/",
+    "backend/alembic/versions/__pycache__/",
+    "backend/app/__pycache__/",
+    "backend/app/api/__pycache__/",
+    "backend/app/api/routes/__pycache__/",
+    "backend/app/core/__pycache__/",
+    "backend/app/db/__pycache__/",
+    "backend/app/models/__pycache__/",
+    "backend/app/schemas/__pycache__/",
+    "backend/app/security/__pycache__/",
+    "backend/app/services/__pycache__/",
+    "data/p212_public_proxy_v1/cvat-review-images.zip",
+    "data/p212_public_proxy_v1/models_experimental/",
+    "data/p212_public_proxy_v1/sampleDataset.tar.gz",
+    "data/p212_public_proxy_v1/sampleDataset/",
+    "data/p212_public_proxy_v1/validation-images-with-rotation.csv",
+    "data/p212_public_proxy_v1/validation-masks-1.zip",
+    "data/p212_public_proxy_v1/validation-masks-4.zip"
+  ],
+  "env_files_delivered": [],
+  "license_file_present": false
+}

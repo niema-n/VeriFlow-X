@@ -1,0 +1,135 @@
+{
+  "scope": "runtime parity on identical 512x512 tensors; no ground truth read",
+  "tolerance_logits": 0.001,
+  "strategy": "pad_top_left",
+  "images": 343,
+  "manifest_sha256": "b9135e532b2e7e0b701dae2217a3676f46e2e78ecad48deea2e80e41191860a8",
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "onnxruntime": "1.31.1",
+    "opencv": "5.1.0",
+    "numpy": "2.4.6",
+    "python": "3.11.9"
+  },
+  "models": {
+    "unet-p28": {
+      "checkpoint_sha256": "f88986f4792afde5124ddc108b3d42dfcefc5b209f5f017363e6d93fe95038a4",
+      "onnx_sha256": "728fc896c7fbbd512f96f834bc34441fe82d55f9126a83827a861b5bd4c4db68",
+      "max_abs_logit_diff": 5.446374416351318e-06,
+      "median_max_abs_logit_diff": 2.7120113372802734e-06,
+      "mean_binary_disagreement": 2.2243132744169096e-08,
+      "max_binary_disagreement": 3.814697265625e-06,
+      "images_over_tolerance": 0,
+      "parity_pass": true,
+      "route_effect": {
+        "images": 343,
+        "failures": 0,
+        "mean_iou_between_padded_and_rectangular_torch": 0.9554912985236736,
+        "min_iou": 0.5
+      },
+      "by_split": {
+        "TRAIN": {
+          "n": 269,
+          "max_abs_logit_diff": 5.446374416351318e-06
+        },
+        "VAL": {
+          "n": 37,
+          "max_abs_logit_diff": 5.304813385009766e-06
+        },
+        "DEV": {
+          "n": 37,
+          "max_abs_logit_diff": 3.2782554626464844e-06
+        }
+      },
+      "worst_images": [
+        {
+          "id": "openimages_8b031007bf62947a",
+          "split": "TRAIN",
+          "positive": false,
+          "max_abs_logit_diff": 5.446374416351318e-06,
+          "mean_abs_logit_diff": 3.208142231869715e-07,
+          "binary_disagreement": 0.0,
+          "tensor_sha256": "cc530c05f5f1ec3e"
+        },
+        {
+          "id": "openimages_945782e585e04e0e",
+          "split": "VAL",
+          "positive": false,
+          "max_abs_logit_diff": 5.304813385009766e-06,
+          "mean_abs_logit_diff": 3.4964000406034756e-07,
+          "binary_disagreement": 0.0,
+          "tensor_sha256": "1908eb2275173316"
+        },
+        {
+          "id": "smartdoc_magazine004_background04_0116",
+          "split": "VAL",
+          "positive": true,
+          "max_abs_logit_diff": 3.829598426818848e-06,
+          "mean_abs_logit_diff": 4.4465889459388563e-07,
+          "binary_disagreement": 0.0,
+          "tensor_sha256": "6a4182ce003452e5"
+        }
+      ]
+    },
+    "unet-p210": {
+      "checkpoint_sha256": "64b3f2216832018529b6a14548dd5cdb578e45a1616ad8452899bbaefec097b2",
+      "onnx_sha256": "c53a117951627638a7c369c9065dfc0b3bcb1c48c71b05038645d7aee086304f",
+      "max_abs_logit_diff": 0.0003490447998046875,
+      "median_max_abs_logit_diff": 2.6702880859375e-05,
+      "mean_binary_disagreement": 3.3364699116253645e-08,
+      "max_binary_disagreement": 3.814697265625e-06,
+      "images_over_tolerance": 0,
+      "parity_pass": true,
+      "route_effect": {
+        "images": 343,
+        "failures": 0,
+        "mean_iou_between_padded_and_rectangular_torch": 0.9036814283789371,
+        "min_iou": 0.0
+      },
+      "by_split": {
+        "TRAIN": {
+          "n": 269,
+          "max_abs_logit_diff": 0.0001964569091796875
+        },
+        "VAL": {
+          "n": 37,
+          "max_abs_logit_diff": 0.00017642974853515625
+        },
+        "DEV": {
+          "n": 37,
+          "max_abs_logit_diff": 0.0003490447998046875
+        }
+      },
+      "worst_images": [
+        {
+          "id": "smartdoc_letter001_background05_0040",
+          "split": "DEV",
+          "positive": true,
+          "max_abs_logit_diff": 0.0003490447998046875,
+          "mean_abs_logit_diff": 7.014765287749469e-06,
+          "binary_disagreement": 0.0,
+          "tensor_sha256": "74ec8e8ea86954ec"
+        },
+        {
+          "id": "smartdoc_magazine005_background05_0079",
+          "split": "DEV",
+          "positive": true,
+          "max_abs_logit_diff": 0.00023317337036132812,
+          "mean_abs_logit_diff": 3.878885308949975e-06,
+          "binary_disagreement": 0.0,
+          "tensor_sha256": "03ad5a356445d98c"
+        },
+        {
+          "id": "smartdoc_datasheet004_background05_0002",
+          "split": "DEV",
+          "positive": true,
+          "max_abs_logit_diff": 0.0002071857452392578,
+          "mean_abs_logit_diff": 4.98547433380736e-06,
+          "binary_disagreement": 0.0,
+          "tensor_sha256": "6be2526fb43f5d0d"
+        }
+      ]
+    }
+  },
+  "parity_pass": true
+}

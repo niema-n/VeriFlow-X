@@ -1,0 +1,464 @@
+{
+ "schema": "P212-dev-edge-uncertainty",
+ "tolerance_px": 40,
+ "basis": "native-resolution pass (ai-visual-verdicts-v2.json full_resolution_pass); no model, no DEV score",
+ "summary": {
+  "frames": 30,
+  "median_iou_ceiling": 0.912,
+  "min_iou_ceiling": 0.902,
+  "max_iou_ceiling": 0.919
+ },
+ "interpretation": "one pile edge of the official quadrilateral 40 px off costs about 9 IoU points even for a perfect predictor; two such edges (about 0.83) already sit below the P2.5 IoU threshold 0.85, and a 3 px contour criterion is meaningless on pile edges. DEV can rank methods and expose gross failures, not certify IoU or contour thresholds on frames with pile edges. Official quadrilaterals are kept; nothing is corrected.",
+ "frames": [
+  {
+   "id": "smartdoc_tax004_background05_0002",
+   "video": "testDataset/background05/tax004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.915,
+   "per_edge_iou_top_right_bottom_left": [
+    0.94,
+    0.917,
+    0.929,
+    0.915
+   ]
+  },
+  {
+   "id": "smartdoc_tax004_background05_0025",
+   "video": "testDataset/background05/tax004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": true,
+   "iou_ceiling_one_edge_off_40px": 0.915,
+   "per_edge_iou_top_right_bottom_left": [
+    0.937,
+    0.915,
+    0.924,
+    0.918
+   ]
+  },
+  {
+   "id": "smartdoc_tax004_background05_0036",
+   "video": "testDataset/background05/tax004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.915,
+   "per_edge_iou_top_right_bottom_left": [
+    0.935,
+    0.916,
+    0.922,
+    0.915
+   ]
+  },
+  {
+   "id": "smartdoc_tax004_background05_0068",
+   "video": "testDataset/background05/tax004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": true,
+   "iou_ceiling_one_edge_off_40px": 0.908,
+   "per_edge_iou_top_right_bottom_left": [
+    0.936,
+    0.908,
+    0.927,
+    0.914
+   ]
+  },
+  {
+   "id": "smartdoc_tax004_background05_0073",
+   "video": "testDataset/background05/tax004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.908,
+   "per_edge_iou_top_right_bottom_left": [
+    0.937,
+    0.908,
+    0.93,
+    0.915
+   ]
+  },
+  {
+   "id": "smartdoc_paper004_background05_0011",
+   "video": "testDataset/background05/paper004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.909,
+   "per_edge_iou_top_right_bottom_left": [
+    0.942,
+    0.917,
+    0.934,
+    0.909
+   ]
+  },
+  {
+   "id": "smartdoc_paper004_background05_0022",
+   "video": "testDataset/background05/paper004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.916,
+   "per_edge_iou_top_right_bottom_left": [
+    0.939,
+    0.916,
+    0.926,
+    0.916
+   ]
+  },
+  {
+   "id": "smartdoc_paper004_background05_0030",
+   "video": "testDataset/background05/paper004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.914,
+   "per_edge_iou_top_right_bottom_left": [
+    0.935,
+    0.914,
+    0.921,
+    0.915
+   ]
+  },
+  {
+   "id": "smartdoc_paper004_background05_0047",
+   "video": "testDataset/background05/paper004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.912,
+   "per_edge_iou_top_right_bottom_left": [
+    0.936,
+    0.912,
+    0.926,
+    0.915
+   ]
+  },
+  {
+   "id": "smartdoc_paper004_background05_0067",
+   "video": "testDataset/background05/paper004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.909,
+   "per_edge_iou_top_right_bottom_left": [
+    0.939,
+    0.917,
+    0.933,
+    0.909
+   ]
+  },
+  {
+   "id": "smartdoc_patent001_background05_0008",
+   "video": "testDataset/background05/patent001.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.919,
+   "per_edge_iou_top_right_bottom_left": [
+    0.941,
+    0.919,
+    0.932,
+    0.919
+   ]
+  },
+  {
+   "id": "smartdoc_patent001_background05_0031",
+   "video": "testDataset/background05/patent001.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.908,
+   "per_edge_iou_top_right_bottom_left": [
+    0.935,
+    0.908,
+    0.925,
+    0.912
+   ]
+  },
+  {
+   "id": "smartdoc_patent001_background05_0037",
+   "video": "testDataset/background05/patent001.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.912,
+   "per_edge_iou_top_right_bottom_left": [
+    0.935,
+    0.912,
+    0.922,
+    0.912
+   ]
+  },
+  {
+   "id": "smartdoc_patent001_background05_0064",
+   "video": "testDataset/background05/patent001.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.911,
+   "per_edge_iou_top_right_bottom_left": [
+    0.938,
+    0.918,
+    0.928,
+    0.911
+   ]
+  },
+  {
+   "id": "smartdoc_patent001_background05_0085",
+   "video": "testDataset/background05/patent001.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.913,
+   "per_edge_iou_top_right_bottom_left": [
+    0.935,
+    0.914,
+    0.921,
+    0.913
+   ]
+  },
+  {
+   "id": "smartdoc_magazine005_background05_0002",
+   "video": "testDataset/background05/magazine005.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.913,
+   "per_edge_iou_top_right_bottom_left": [
+    0.94,
+    0.918,
+    0.933,
+    0.913
+   ]
+  },
+  {
+   "id": "smartdoc_magazine005_background05_0031",
+   "video": "testDataset/background05/magazine005.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.913,
+   "per_edge_iou_top_right_bottom_left": [
+    0.937,
+    0.913,
+    0.925,
+    0.915
+   ]
+  },
+  {
+   "id": "smartdoc_magazine005_background05_0036",
+   "video": "testDataset/background05/magazine005.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.913,
+   "per_edge_iou_top_right_bottom_left": [
+    0.935,
+    0.913,
+    0.923,
+    0.917
+   ]
+  },
+  {
+   "id": "smartdoc_magazine005_background05_0068",
+   "video": "testDataset/background05/magazine005.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.908,
+   "per_edge_iou_top_right_bottom_left": [
+    0.941,
+    0.919,
+    0.936,
+    0.908
+   ]
+  },
+  {
+   "id": "smartdoc_magazine005_background05_0079",
+   "video": "testDataset/background05/magazine005.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.91,
+   "per_edge_iou_top_right_bottom_left": [
+    0.942,
+    0.918,
+    0.936,
+    0.91
+   ]
+  },
+  {
+   "id": "smartdoc_datasheet004_background05_0002",
+   "video": "testDataset/background05/datasheet004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.915,
+   "per_edge_iou_top_right_bottom_left": [
+    0.944,
+    0.918,
+    0.933,
+    0.915
+   ]
+  },
+  {
+   "id": "smartdoc_datasheet004_background05_0035",
+   "video": "testDataset/background05/datasheet004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.916,
+   "per_edge_iou_top_right_bottom_left": [
+    0.937,
+    0.916,
+    0.923,
+    0.916
+   ]
+  },
+  {
+   "id": "smartdoc_datasheet004_background05_0038",
+   "video": "testDataset/background05/datasheet004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.912,
+   "per_edge_iou_top_right_bottom_left": [
+    0.936,
+    0.913,
+    0.923,
+    0.912
+   ]
+  },
+  {
+   "id": "smartdoc_datasheet004_background05_0062",
+   "video": "testDataset/background05/datasheet004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.902,
+   "per_edge_iou_top_right_bottom_left": [
+    0.934,
+    0.906,
+    0.924,
+    0.902
+   ]
+  },
+  {
+   "id": "smartdoc_datasheet004_background05_0080",
+   "video": "testDataset/background05/datasheet004.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.913,
+   "per_edge_iou_top_right_bottom_left": [
+    0.938,
+    0.913,
+    0.926,
+    0.914
+   ]
+  },
+  {
+   "id": "smartdoc_letter001_background05_0017",
+   "video": "testDataset/background05/letter001.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.911,
+   "per_edge_iou_top_right_bottom_left": [
+    0.935,
+    0.911,
+    0.92,
+    0.914
+   ]
+  },
+  {
+   "id": "smartdoc_letter001_background05_0024",
+   "video": "testDataset/background05/letter001.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.91,
+   "per_edge_iou_top_right_bottom_left": [
+    0.934,
+    0.91,
+    0.92,
+    0.913
+   ]
+  },
+  {
+   "id": "smartdoc_letter001_background05_0040",
+   "video": "testDataset/background05/letter001.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": true,
+   "iou_ceiling_one_edge_off_40px": 0.904,
+   "per_edge_iou_top_right_bottom_left": [
+    0.931,
+    0.908,
+    0.921,
+    0.904
+   ]
+  },
+  {
+   "id": "smartdoc_letter001_background05_0069",
+   "video": "testDataset/background05/letter001.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": true,
+   "iou_ceiling_one_edge_off_40px": 0.912,
+   "per_edge_iou_top_right_bottom_left": [
+    0.939,
+    0.915,
+    0.928,
+    0.912
+   ]
+  },
+  {
+   "id": "smartdoc_letter001_background05_0091",
+   "video": "testDataset/background05/letter001.avi",
+   "occluders": "marker, mandarin, highlighter, cable (background05)",
+   "pile_edges": "indeterminate: top sheet and lower sheets share the same colour",
+   "exterior_edges": "on the page edge in the frames inspected at native resolution",
+   "eyeball": false,
+   "iou_ceiling_one_edge_off_40px": 0.908,
+   "per_edge_iou_top_right_bottom_left": [
+    0.937,
+    0.908,
+    0.925,
+    0.915
+   ]
+  }
+ ]
+}

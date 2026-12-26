@@ -1,0 +1,1474 @@
+[
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "480p",
+  "frame": [
+   640,
+   480
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0002",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 10.0
+    }
+   ],
+   "subtotal": 40.0,
+   "tax": 8.0,
+   "total": 48.0,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-surfacturee-300dpi__480p.png",
+  "capture_px": [
+   354,
+   417
+  ],
+  "estimated_dpi": 42.8,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "720p",
+  "frame": [
+   1280,
+   720
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0002",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 10.0
+    }
+   ],
+   "subtotal": 40.0,
+   "tax": 8.0,
+   "total": 48.0,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-surfacturee-300dpi__720p.png",
+  "capture_px": [
+   531,
+   626
+  ],
+  "estimated_dpi": 64.2,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "1080p",
+  "frame": [
+   1920,
+   1080
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0002",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 10.0
+    }
+   ],
+   "subtotal": 40.0,
+   "tax": 8.0,
+   "total": 48.0,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-surfacturee-300dpi__1080p.png",
+  "capture_px": [
+   799,
+   938
+  ],
+  "estimated_dpi": 96.6,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-300dpi",
+  "resolution": "1440p",
+  "frame": [
+   2560,
+   1440
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0002",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 10.0
+    }
+   ],
+   "subtotal": 40.0,
+   "tax": 8.0,
+   "total": 48.0,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-surfacturee-300dpi__1440p.png",
+  "capture_px": [
+   1065,
+   1251
+  ],
+  "estimated_dpi": 128.8,
+  "low_resolution": false
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "480p",
+  "frame": [
+   640,
+   480
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0004",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-instantane__480p.png",
+  "capture_px": [
+   354,
+   417
+  ],
+  "estimated_dpi": 42.8,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "720p",
+  "frame": [
+   1280,
+   720
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0004",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-instantane__720p.png",
+  "capture_px": [
+   531,
+   626
+  ],
+  "estimated_dpi": 64.2,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "1080p",
+  "frame": [
+   1920,
+   1080
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0004",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-instantane__1080p.png",
+  "capture_px": [
+   799,
+   938
+  ],
+  "estimated_dpi": 96.6,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-instantane",
+  "resolution": "1440p",
+  "frame": [
+   2560,
+   1440
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0004",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-instantane__1440p.png",
+  "capture_px": [
+   1065,
+   1251
+  ],
+  "estimated_dpi": 128.8,
+  "low_resolution": false
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "480p",
+  "frame": [
+   640,
+   480
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0003",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-concurrence__480p.png",
+  "capture_px": [
+   354,
+   417
+  ],
+  "estimated_dpi": 42.8,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "720p",
+  "frame": [
+   1280,
+   720
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0003",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-concurrence__720p.png",
+  "capture_px": [
+   531,
+   626
+  ],
+  "estimated_dpi": 64.2,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "1080p",
+  "frame": [
+   1920,
+   1080
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0003",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-concurrence__1080p.png",
+  "capture_px": [
+   799,
+   938
+  ],
+  "estimated_dpi": 96.6,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-concurrence",
+  "resolution": "1440p",
+  "frame": [
+   2560,
+   1440
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0003",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-concurrence__1440p.png",
+  "capture_px": [
+   1065,
+   1251
+  ],
+  "estimated_dpi": 128.8,
+  "low_resolution": false
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "480p",
+  "frame": [
+   640,
+   480
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0001",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-nominale-300dpi__480p.png",
+  "capture_px": [
+   354,
+   417
+  ],
+  "estimated_dpi": 42.8,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "720p",
+  "frame": [
+   1280,
+   720
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0001",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-nominale-300dpi__720p.png",
+  "capture_px": [
+   531,
+   626
+  ],
+  "estimated_dpi": 64.2,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "1080p",
+  "frame": [
+   1920,
+   1080
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0001",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-nominale-300dpi__1080p.png",
+  "capture_px": [
+   799,
+   938
+  ],
+  "estimated_dpi": 96.6,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-300dpi",
+  "resolution": "1440p",
+  "frame": [
+   2560,
+   1440
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0001",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-nominale-300dpi__1440p.png",
+  "capture_px": [
+   1065,
+   1251
+  ],
+  "estimated_dpi": 128.8,
+  "low_resolution": false
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "480p",
+  "frame": [
+   640,
+   480
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0002",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 10.0
+    }
+   ],
+   "subtotal": 40.0,
+   "tax": 8.0,
+   "total": 48.0,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-surfacturee-150dpi__480p.png",
+  "capture_px": [
+   354,
+   417
+  ],
+  "estimated_dpi": 42.8,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "720p",
+  "frame": [
+   1280,
+   720
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0002",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 10.0
+    }
+   ],
+   "subtotal": 40.0,
+   "tax": 8.0,
+   "total": 48.0,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-surfacturee-150dpi__720p.png",
+  "capture_px": [
+   531,
+   626
+  ],
+  "estimated_dpi": 64.2,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "1080p",
+  "frame": [
+   1920,
+   1080
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0002",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 10.0
+    }
+   ],
+   "subtotal": 40.0,
+   "tax": 8.0,
+   "total": 48.0,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-surfacturee-150dpi__1080p.png",
+  "capture_px": [
+   799,
+   938
+  ],
+  "estimated_dpi": 96.6,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee-150dpi",
+  "resolution": "1440p",
+  "frame": [
+   2560,
+   1440
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0002",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 10.0
+    }
+   ],
+   "subtotal": 40.0,
+   "tax": 8.0,
+   "total": 48.0,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-surfacturee-150dpi__1440p.png",
+  "capture_px": [
+   1065,
+   1251
+  ],
+  "estimated_dpi": 128.8,
+  "low_resolution": false
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "480p",
+  "frame": [
+   640,
+   480
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0001",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-nominale-150dpi__480p.png",
+  "capture_px": [
+   354,
+   417
+  ],
+  "estimated_dpi": 42.8,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "720p",
+  "frame": [
+   1280,
+   720
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0001",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-nominale-150dpi__720p.png",
+  "capture_px": [
+   531,
+   626
+  ],
+  "estimated_dpi": 64.2,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "1080p",
+  "frame": [
+   1920,
+   1080
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0001",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-nominale-150dpi__1080p.png",
+  "capture_px": [
+   799,
+   938
+  ],
+  "estimated_dpi": 96.6,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale-150dpi",
+  "resolution": "1440p",
+  "frame": [
+   2560,
+   1440
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0001",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-nominale-150dpi__1440p.png",
+  "capture_px": [
+   1065,
+   1251
+  ],
+  "estimated_dpi": 128.8,
+  "low_resolution": false
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "480p",
+  "frame": [
+   640,
+   480
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0002",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 10.0
+    }
+   ],
+   "subtotal": 40.0,
+   "tax": 8.0,
+   "total": 48.0,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-surfacturee__480p.png",
+  "capture_px": [
+   354,
+   417
+  ],
+  "estimated_dpi": 42.8,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "720p",
+  "frame": [
+   1280,
+   720
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0002",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 10.0
+    }
+   ],
+   "subtotal": 40.0,
+   "tax": 8.0,
+   "total": 48.0,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-surfacturee__720p.png",
+  "capture_px": [
+   531,
+   626
+  ],
+  "estimated_dpi": 64.2,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "1080p",
+  "frame": [
+   1920,
+   1080
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0002",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 10.0
+    }
+   ],
+   "subtotal": 40.0,
+   "tax": 8.0,
+   "total": 48.0,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-surfacturee__1080p.png",
+  "capture_px": [
+   799,
+   938
+  ],
+  "estimated_dpi": 96.6,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-surfacturee",
+  "resolution": "1440p",
+  "frame": [
+   2560,
+   1440
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0002",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 10.0
+    }
+   ],
+   "subtotal": 40.0,
+   "tax": 8.0,
+   "total": 48.0,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-surfacturee__1440p.png",
+  "capture_px": [
+   1065,
+   1251
+  ],
+  "estimated_dpi": 128.8,
+  "low_resolution": false
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "480p",
+  "frame": [
+   640,
+   480
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0001",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-nominale__480p.png",
+  "capture_px": [
+   354,
+   417
+  ],
+  "estimated_dpi": 42.8,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "720p",
+  "frame": [
+   1280,
+   720
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0001",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-nominale__720p.png",
+  "capture_px": [
+   531,
+   626
+  ],
+  "estimated_dpi": 64.2,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "1080p",
+  "frame": [
+   1920,
+   1080
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0001",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-nominale__1080p.png",
+  "capture_px": [
+   799,
+   938
+  ],
+  "estimated_dpi": 96.6,
+  "low_resolution": true
+ },
+ {
+  "doc": "synthetique-veriflow/facture-nominale",
+  "resolution": "1440p",
+  "frame": [
+   2560,
+   1440
+  ],
+  "expected": {
+   "vendor_name": "Synthetix Fournitures P2",
+   "customer_name": "VeriFlow Essais P2",
+   "invoice_date": "2026-11-15",
+   "currency": "EUR",
+   "document_type": "invoice",
+   "invoice_number": "F2026P0001",
+   "lines": [
+    {
+     "description": "Vis inox M6 x 20",
+     "amount": 30.0
+    },
+    {
+     "description": "Rondelle plate",
+     "amount": 8.0
+    }
+   ],
+   "subtotal": 38.0,
+   "tax": 7.6,
+   "total": 45.6,
+   "scored": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "currency",
+    "subtotal",
+    "tax",
+    "total"
+   ]
+  },
+  "reason": "accepted",
+  "png": "facture-nominale__1440p.png",
+  "capture_px": [
+   1065,
+   1251
+  ],
+  "estimated_dpi": 128.8,
+  "low_resolution": false
+ }
+]

@@ -1,0 +1,49 @@
+{
+  "schema": "P212-dev-scoring-ledger",
+  "partition": "DEV (SmartDoc documents with sha-rank 5 of 5 per type, background05; 7 Open Images authors)",
+  "scoring_events": [
+    {
+      "date": "2026-12-22T12:28:26+00:00",
+      "authorised_by": "user instruction of the P2.14 final qualification (2026-12-22)",
+      "methods": [
+        "opencv",
+        "p28",
+        "p210",
+        "T2-seed2613"
+      ],
+      "candidate_freeze_sha256": "334bd11b935e6b7e108fd168f7f180a7e4750f1c03cdcffb5af9c0dac4919933",
+      "partitions": [
+        "public proxy v2 DEV (30 positives, 7 negatives)",
+        "synthetic DEV historical and new (P2.5 frozen)"
+      ],
+      "single_evaluation": true
+    }
+  ],
+  "non_scoring_uses": [
+    {
+      "date": "2026-12-22",
+      "use": "page-extent masks rasterised from the official quadrilaterals and checked against them (p212_public_v2 validate)"
+    },
+    {
+      "date": "2026-12-22",
+      "use": "PyTorch vs ONNX parity: logits compared with each other only; no mask or label was read (p212_parity)"
+    },
+    {
+      "date": "2026-12-22",
+      "use": "import into CVAT for human review"
+    },
+    {
+      "date": "2026-12-22",
+      "use": "AI pre-review: edge/geometry checks and visual pass over DEV frames with their official quadrilaterals; no model prediction, no metric against a model (p212_ai_prereview)"
+    },
+    {
+      "date": "2026-12-22",
+      "use": "full-resolution visual pass over the 30 DEV frames and edge tiles (no model, no metric)"
+    },
+    {
+      "date": "2026-12-22",
+      "use": "edge-shift IoU ceiling computed from the official quadrilaterals alone (p212_ai_qualification.dev_uncertainty): geometry, no model, no score"
+    }
+  ],
+  "rule": "append an event with date, method, model hash and report hash BEFORE any DEV score is computed; the gate then reports NO-GO unless P2.14 authorised it"
+}

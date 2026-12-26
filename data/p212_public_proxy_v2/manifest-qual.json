@@ -1,0 +1,4746 @@
+{
+ "schema": "P217-qualification-set",
+ "status": "SEALED until the P2.17 freeze: extracted and hashed only, never viewed, trained on or scored",
+ "documents": [
+  "smartdoc_datasheet004",
+  "smartdoc_letter001",
+  "smartdoc_magazine005",
+  "smartdoc_paper004",
+  "smartdoc_patent001",
+  "smartdoc_tax004"
+ ],
+ "backgrounds": [
+  "background01",
+  "background02",
+  "background03",
+  "background04"
+ ],
+ "frame_selection": "protocol-v2.1 rules, de-duplication seeded with the DEV frames of the same documents",
+ "frames": [
+  {
+   "id": "smartdoc_datasheet004_background02_0029",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background02",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background02_0029.png",
+   "image_sha256": "a3ce92be24d90a64f358cf6dc5e08765cef2fc8880bb44a67cfdeed069dd7a14",
+   "mask": "page_masks/smartdoc_datasheet004_background02_0029.png",
+   "mask_sha256": "f4b164bf01ee5b0c80f511bc94efeb290671005a9a2ef32c7a5a36f54d5f9d5e",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/datasheet004.avi",
+   "frame_index_1_based": 29,
+   "temporal_bin": 0,
+   "dhash256": "77ff77ff77ff77fffbfffdfffdfff9fff9fff9fff9fff8fffeffffffbfff9fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      852.625,
+      229.156
+     ],
+     [
+      1195.39,
+      304.174
+     ],
+     [
+      1107.94,
+      753.236
+     ],
+     [
+      701.865,
+      656.288
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background02_0042",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background02",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background02_0042.png",
+   "image_sha256": "80b449ca8f38e27b06fab324da8e2a3a8a560446e9ce96fd367719a37ec5b77d",
+   "mask": "page_masks/smartdoc_datasheet004_background02_0042.png",
+   "mask_sha256": "3e122d6fcbd1b6b12015e107aaaf85fd48026a051d22be289372bfa5c8ae1c6c",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/datasheet004.avi",
+   "frame_index_1_based": 42,
+   "temporal_bin": 1,
+   "dhash256": "6fff7fffffffeffffffff1fff9fff9fff97ff9fff9fff9ff7affffffffff7fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      819.571,
+      208.077
+     ],
+     [
+      1186.58,
+      237.928
+     ],
+     [
+      1179.12,
+      726.393
+     ],
+     [
+      747.318,
+      689.805
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background02_0083",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background02",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background02_0083.png",
+   "image_sha256": "6b777d1024772570fc0b075c1e6ea8cb432683170172bfb14813fe6233b6407a",
+   "mask": "page_masks/smartdoc_datasheet004_background02_0083.png",
+   "mask_sha256": "ceb6797bdcb9c4f73bec5c8935ef5a5a505c383c55c5956992b3591bc4b894bc",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/datasheet004.avi",
+   "frame_index_1_based": 83,
+   "temporal_bin": 2,
+   "dhash256": "fdfffefffefffbfffbfff9fff9fffbfffbfff8fff9ff7aff7bff7fff7fff7fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      775.64,
+      230.764
+     ],
+     [
+      1192.6,
+      243.177
+     ],
+     [
+      1240.37,
+      826.281
+     ],
+     [
+      758.359,
+      824.615
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background02_0151",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background02",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background02_0151.png",
+   "image_sha256": "aed18840463da2d1b5f7577149b6b240d6ecda3b3477c35d559e00cecf4b9e15",
+   "mask": "page_masks/smartdoc_datasheet004_background02_0151.png",
+   "mask_sha256": "2cd888e3adf29cf4dc4e1407db015152d39ff61678c7fb0ffedbf083fbdf271a",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/datasheet004.avi",
+   "frame_index_1_based": 151,
+   "temporal_bin": 3,
+   "dhash256": "fdffffffffffffffdfffdfffcfffdbffdfffc7ffcffff7ffffffffffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1119.58,
+      276.55
+     ],
+     [
+      1484.53,
+      278.477
+     ],
+     [
+      1595.07,
+      776.006
+     ],
+     [
+      1165.44,
+      779.281
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background02_0192",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background02",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background02_0192.png",
+   "image_sha256": "f8d63e299189f9e23f9adc6841274efe53130fe8a23ee8fed678158085d1f731",
+   "mask": "page_masks/smartdoc_datasheet004_background02_0192.png",
+   "mask_sha256": "05fb1a22150eb0e3a0c4e80a7a6ba3855056d08c079ea270f960af3a31b54742",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/datasheet004.avi",
+   "frame_index_1_based": 192,
+   "temporal_bin": 4,
+   "dhash256": "1aff9fff3fff3fff3fff3eff3e7f3e7f7effbeff3e7f7eff3eff3fff3fff3fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      646.494,
+      230.196
+     ],
+     [
+      1008.68,
+      253.229
+     ],
+     [
+      995.483,
+      723.326
+     ],
+     [
+      564.264,
+      699.931
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background03_0023",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background03",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background03_0023.png",
+   "image_sha256": "11149db29bdb92ad03e567c75c6bb80062349c65d1221a086262fd18e3258f19",
+   "mask": "page_masks/smartdoc_tax004_background03_0023.png",
+   "mask_sha256": "c6fd0bb22e8aa168f7e96de25121f4a62bd14a43d81334fb2dc3bcdf55ff99c5",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/tax004.avi",
+   "frame_index_1_based": 23,
+   "temporal_bin": 0,
+   "dhash256": "fffffffffffffffff8fff3fff9fffbfff97ff97f79ff99ff3dff7fffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      753.573,
+      228.11
+     ],
+     [
+      1129.45,
+      238.785
+     ],
+     [
+      1276.84,
+      758.457
+     ],
+     [
+      853.94,
+      803.028
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background03_0084",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background03",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background03_0084.png",
+   "image_sha256": "15f010353fbe06ff2ecff5794487d803d7b7fa906e5126d84f0eee36dcb4f5b1",
+   "mask": "page_masks/smartdoc_tax004_background03_0084.png",
+   "mask_sha256": "a41eb110365280c197ff63d5e8428f8c4fb940742e0d677f836550bd41113885",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/tax004.avi",
+   "frame_index_1_based": 84,
+   "temporal_bin": 2,
+   "dhash256": "fff7ffffffffffffffff7cfffcfffcfffdfff97ff9fffcffffffffffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      869.65,
+      265.477
+     ],
+     [
+      1192.06,
+      326.592
+     ],
+     [
+      1040.55,
+      717.62
+     ],
+     [
+      660.946,
+      618.033
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background03_0125",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background03",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background03_0125.png",
+   "image_sha256": "1c1cf71ba9e2652d21f585b85ce0f979801b042abd1ce146b62fc97287df0660",
+   "mask": "page_masks/smartdoc_tax004_background03_0125.png",
+   "mask_sha256": "9fab76d923a56063af7cb1adab8003dec2b0d1629bc27364ff9250ba24db3418",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/tax004.avi",
+   "frame_index_1_based": 125,
+   "temporal_bin": 3,
+   "dhash256": "f9cffbdff9dffdeefff7fbfdf9edfbedf3fff2fff7d7f7fff7fbfffffffeffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      977.783,
+      218.046
+     ],
+     [
+      1338.03,
+      213.542
+     ],
+     [
+      1223.33,
+      756.391
+     ],
+     [
+      829.891,
+      697.716
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background03_0205",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background03",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background03_0205.png",
+   "image_sha256": "875d74fa43446fe6897612411b84f83b7a0e45d3d3b21a67fd39e9f1f81c01f6",
+   "mask": "page_masks/smartdoc_tax004_background03_0205.png",
+   "mask_sha256": "235595089a6a2d83c894000444906a2e006637f258b70c6531241dc2891dabe9",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/tax004.avi",
+   "frame_index_1_based": 205,
+   "temporal_bin": 4,
+   "dhash256": "ffff7fff7fff7fff7dff3dff3cff3cff3cff4cbfbcff3cff7e7f7fbfffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      680.766,
+      159.645
+     ],
+     [
+      1044.28,
+      244.01
+     ],
+     [
+      1128.0,
+      776.951
+     ],
+     [
+      718.451,
+      766.089
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background01_0002",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background01",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background01_0002.png",
+   "image_sha256": "f23907f4571494f7dbdadffe3961a01d6d60b409d66768315c3938e5f5e5346b",
+   "mask": "page_masks/smartdoc_patent001_background01_0002.png",
+   "mask_sha256": "8b7b85ccb92cf0b72c7dd55ca27a4e62dc3101668bdd4e0e77201136d57eb527",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/patent001.avi",
+   "frame_index_1_based": 2,
+   "temporal_bin": 0,
+   "dhash256": "00ff00ff00ff00ff00ef03cf004f006f007f00ff00ff80ff807fc0f0c401f003",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      689.796,
+      362.451
+     ],
+     [
+      1047.18,
+      272.379
+     ],
+     [
+      1331.24,
+      707.259
+     ],
+     [
+      933.749,
+      858.892
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background01_0045",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background01",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background01_0045.png",
+   "image_sha256": "410cd10902712aa21d21c24060bcce87c111898da944b587e36a51d7bc9891d7",
+   "mask": "page_masks/smartdoc_patent001_background01_0045.png",
+   "mask_sha256": "6b7d1e2624c6c879f2214b45a07a90039d456492d3565fbff0c068a299e7a8f9",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/patent001.avi",
+   "frame_index_1_based": 45,
+   "temporal_bin": 1,
+   "dhash256": "007f007f007f007f000f002f004f002f005f001f805f807f803f801f801fe41f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      490.623,
+      238.463
+     ],
+     [
+      894.692,
+      218.179
+     ],
+     [
+      933.914,
+      742.42
+     ],
+     [
+      447.377,
+      778.175
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background01_0076",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background01",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background01_0076.png",
+   "image_sha256": "9f3db0e6b2cf61a252108791df6a43080a981daec5a35a34269ada09b20f1850",
+   "mask": "page_masks/smartdoc_patent001_background01_0076.png",
+   "mask_sha256": "641ee4ac19c2c35e0bbe0fff32674ea626c520b4769bb6ccadcd1f3238f03da8",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/patent001.avi",
+   "frame_index_1_based": 76,
+   "temporal_bin": 2,
+   "dhash256": "80ff00ff00ff00ff00ff01ef036f044f027f017f01ff01ff00ff017f817881c1",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      679.491,
+      294.043
+     ],
+     [
+      1059.31,
+      178.83
+     ],
+     [
+      1349.75,
+      661.081
+     ],
+     [
+      935.97,
+      835.556
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background01_0134",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background01",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background01_0134.png",
+   "image_sha256": "4c65abc88b135b12dc4d3f69dfe2e1adbee0d77fc56f63b7da4c28e543a58b5f",
+   "mask": "page_masks/smartdoc_patent001_background01_0134.png",
+   "mask_sha256": "8b8913d1382a7da113a755bfa876b6551e1b614e1f5a849cc79531d6b8d473ed",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/patent001.avi",
+   "frame_index_1_based": 134,
+   "temporal_bin": 3,
+   "dhash256": "007f007f007f007f007f007f011f00ff003f003f003f00bf003f003f803f2307",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      684.426,
+      227.858
+     ],
+     [
+      1089.37,
+      253.139
+     ],
+     [
+      1084.7,
+      798.276
+     ],
+     [
+      598.003,
+      770.995
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background01_0177",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background01",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background01_0177.png",
+   "image_sha256": "e32a2ff95fb2290b587eea9c8e7630456394b9568377ecb0fe216cda7ed64793",
+   "mask": "page_masks/smartdoc_patent001_background01_0177.png",
+   "mask_sha256": "a6b68e459ed0659fd3f7dad1affd47254740ba948e92ecbafac7f6f1b8718c30",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/patent001.avi",
+   "frame_index_1_based": 177,
+   "temporal_bin": 4,
+   "dhash256": "00ff00fb00ff00ff007f007700b7022b01b7006f006f016f01ef007f007f007f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      730.266,
+      182.489
+     ],
+     [
+      1153.95,
+      181.828
+     ],
+     [
+      1202.58,
+      743.335
+     ],
+     [
+      689.442,
+      745.393
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background01_0005",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background01",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background01_0005.png",
+   "image_sha256": "ce73087a435b0c1999256a884f4ad12c1db634178ef8a575e640ab7f2721afd2",
+   "mask": "page_masks/smartdoc_magazine005_background01_0005.png",
+   "mask_sha256": "80f1eaf58e43bb6ad017a6ea383fb064b7a7be261992009e2698396ec68ccad4",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/magazine005.avi",
+   "frame_index_1_based": 5,
+   "temporal_bin": 0,
+   "dhash256": "807f007f807f00ff037f027f007f015f019f019f81bf80dfc0bec1f0e401f003",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      642.032,
+      409.354
+     ],
+     [
+      979.68,
+      289.302
+     ],
+     [
+      1279.56,
+      707.02
+     ],
+     [
+      920.564,
+      894.474
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background01_0043",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background01",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background01_0043.png",
+   "image_sha256": "c6b067120996fdf3b92ec744a1ee3bf5aa6e6172ca41f1f41e7c0a2156332365",
+   "mask": "page_masks/smartdoc_magazine005_background01_0043.png",
+   "mask_sha256": "488812c2252c585b90b975fbe2c5886fa056c2c3250590a0a08d070c4f5225df",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/magazine005.avi",
+   "frame_index_1_based": 43,
+   "temporal_bin": 1,
+   "dhash256": "403f003f003f003f006f00cf008f004f001f007700578067806f801fc01fc0ff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      408.593,
+      277.547
+     ],
+     [
+      832.931,
+      195.606
+     ],
+     [
+      991.688,
+      736.058
+     ],
+     [
+      497.99,
+      863.971
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background01_0078",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background01",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background01_0078.png",
+   "image_sha256": "ff5fce8c4bc8533b372f197e428cf442a7b984a730ca5874395976a333757dc1",
+   "mask": "page_masks/smartdoc_magazine005_background01_0078.png",
+   "mask_sha256": "cb31d5409913c347b003b075d07bf402b72869e3b2769d0194bacd487a44cf12",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/magazine005.avi",
+   "frame_index_1_based": 78,
+   "temporal_bin": 2,
+   "dhash256": "80ff00ff80ff00ff01ff02ff06ff04ff02ff033f033f013f01ff80ff81f8ca01",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      741.548,
+      322.996
+     ],
+     [
+      1084.09,
+      212.515
+     ],
+     [
+      1363.11,
+      652.211
+     ],
+     [
+      995.507,
+      821.137
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background01_0119",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background01",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background01_0119.png",
+   "image_sha256": "6cf3d537df2ff347d48a1f45f5291ac074a5d5cd9a077ddb4d3df26bc4a44b10",
+   "mask": "page_masks/smartdoc_magazine005_background01_0119.png",
+   "mask_sha256": "3182e0542757715b3ab20d6a103afeb832c31a106660ffaac7669cdf3202ec48",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/magazine005.avi",
+   "frame_index_1_based": 119,
+   "temporal_bin": 3,
+   "dhash256": "00ff00ff00ff007f017f053f053f027f037f017f031f039f031f017f007f003f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      725.113,
+      179.098
+     ],
+     [
+      1179.95,
+      163.092
+     ],
+     [
+      1295.02,
+      774.849
+     ],
+     [
+      748.471,
+      820.794
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background01_0163",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background01",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background01_0163.png",
+   "image_sha256": "c6ed9c31e174bcd5622b6417594222c38e087e86a2a1e87e6b01454de7173c26",
+   "mask": "page_masks/smartdoc_magazine005_background01_0163.png",
+   "mask_sha256": "dd7fb4b950bb83fc7c29d08e8abe5416caa9840084b72cb4be847a9509b67da1",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/magazine005.avi",
+   "frame_index_1_based": 163,
+   "temporal_bin": 4,
+   "dhash256": "01ff01ff01ff01ff04ff0cff09ff04ff03ff073f063f027f03ff00ff00ff210f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      814.171,
+      307.104
+     ],
+     [
+      1216.01,
+      220.417
+     ],
+     [
+      1485.54,
+      745.143
+     ],
+     [
+      1018.37,
+      888.254
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background03_0029",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background03",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background03_0029.png",
+   "image_sha256": "ddb7be0fdadf6b9180480e8d0efe492688d1252233d98126ba1b6573b6f1958d",
+   "mask": "page_masks/smartdoc_magazine005_background03_0029.png",
+   "mask_sha256": "ba17891d4740b556bcdab6b8ef4a1622b3d0e62c1253c00714266b42fae2ab3c",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/magazine005.avi",
+   "frame_index_1_based": 29,
+   "temporal_bin": 0,
+   "dhash256": "fffffffffffff8ffe6ffeaffe6fff3fff3fff3fffb9ffb9ffb3ffdffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      677.027,
+      178.667
+     ],
+     [
+      1143.94,
+      151.456
+     ],
+     [
+      1425.9,
+      763.898
+     ],
+     [
+      887.235,
+      891.225
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background03_0072",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background03",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background03_0072.png",
+   "image_sha256": "e942ca380b1c1a0d557b54bd0a2df311176170a975ce387395d62acd85995196",
+   "mask": "page_masks/smartdoc_magazine005_background03_0072.png",
+   "mask_sha256": "287c5795dadf4c8b37902d840e523424189aa8254a4bb9a19f1c6cf21f2a1b31",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/magazine005.avi",
+   "frame_index_1_based": 72,
+   "temporal_bin": 2,
+   "dhash256": "fffcfffffffff17ff77ff77ff5fff2fff3fff3fffb9ffb3ffb7fffffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      733.57,
+      223.65
+     ],
+     [
+      1206.02,
+      210.105
+     ],
+     [
+      1353.87,
+      811.192
+     ],
+     [
+      730.432,
+      847.994
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background03_0123",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background03",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background03_0123.png",
+   "image_sha256": "ce14b7c6d2a8e951354e4083a366a8584da7ab51c07e6023e6deabd218fc8877",
+   "mask": "page_masks/smartdoc_magazine005_background03_0123.png",
+   "mask_sha256": "e88e69124c726fb645e2e6583b22f79cc787f74b2620a275b27eab69fb17e040",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/magazine005.avi",
+   "frame_index_1_based": 123,
+   "temporal_bin": 3,
+   "dhash256": "ff3fffbfffbffffffffde7fdeef9efffe5ffe7ffe7ffec7fe4ffe5ffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      926.76,
+      207.894
+     ],
+     [
+      1367.16,
+      141.156
+     ],
+     [
+      1470.7,
+      691.894
+     ],
+     [
+      895.703,
+      741.129
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background03_0143",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background03",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background03_0143.png",
+   "image_sha256": "d27389c82191c5b221c32c4bdc192e802df8f6eaf4dcba33b63c1e0a309e6994",
+   "mask": "page_masks/smartdoc_magazine005_background03_0143.png",
+   "mask_sha256": "d1f28da13e034ca5860c7f9fbf37ed138d79f1d42ff07aa8f7a8a1b53385ef62",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/magazine005.avi",
+   "frame_index_1_based": 143,
+   "temporal_bin": 4,
+   "dhash256": "ffcfffcfffc7ffcff9e7e6f7eeffeaffe7fff7fff7fff63ff67ff67ff7ffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      827.675,
+      162.197
+     ],
+     [
+      1297.51,
+      105.009
+     ],
+     [
+      1420.92,
+      731.309
+     ],
+     [
+      828.7,
+      783.645
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background04_0020",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background04",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background04_0020.png",
+   "image_sha256": "4fccac14d9e4a15a8b44f8e1a6f876f99d8fe39744fd746c111b97dd2d7a1985",
+   "mask": "page_masks/smartdoc_tax004_background04_0020.png",
+   "mask_sha256": "5359c4b8617352980dd0e9ccd0b81cc82b43cdc32909ec529b0fd45d3f0ead1d",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/tax004.avi",
+   "frame_index_1_based": 20,
+   "temporal_bin": 0,
+   "dhash256": "000700070007040709070c0f0c870f070987090719071dc73e0f3e0f3c073807",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      643.872,
+      713.497
+     ],
+     [
+      750.14,
+      253.246
+     ],
+     [
+      1403.58,
+      376.985
+     ],
+     [
+      1377.76,
+      840.927
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background04_0044",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background04",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background04_0044.png",
+   "image_sha256": "985a53af13ad8d12fb56bc490ca239f253d24cabb0242eb8124c5ba0743e0641",
+   "mask": "page_masks/smartdoc_tax004_background04_0044.png",
+   "mask_sha256": "b07d176efe0cbeb67409a01cc2bc51a96c321207bae8fb6bef079c7c3826cb33",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/tax004.avi",
+   "frame_index_1_based": 44,
+   "temporal_bin": 1,
+   "dhash256": "003f003f003f403fc43fe43fcc1fef5fe91fe91fc31f81bf007f001f001f103f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      628.08,
+      606.76
+     ],
+     [
+      834.815,
+      242.631
+     ],
+     [
+      1437.95,
+      433.888
+     ],
+     [
+      1289.14,
+      861.647
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background04_0051",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background04",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background04_0051.png",
+   "image_sha256": "b1f5203467bc201e7d970ed1c0ca895d1e961ec66677057e6b7fb63b5daf2df2",
+   "mask": "page_masks/smartdoc_tax004_background04_0051.png",
+   "mask_sha256": "56571739316f03483de7dffc9b269a3a1c0a59a8aa6d15adecf673767b0a7c13",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/tax004.avi",
+   "frame_index_1_based": 51,
+   "temporal_bin": 2,
+   "dhash256": "001f001f003f043f2c3f6c1f6e0fef1fe99fe91fe13fc02fc01f000f001f8c0c",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      631.667,
+      688.13
+     ],
+     [
+      787.478,
+      293.135
+     ],
+     [
+      1414.79,
+      421.379
+     ],
+     [
+      1339.97,
+      861.573
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background04_0075",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background04",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background04_0075.png",
+   "image_sha256": "7638ec69c23711f8c0806d04ad5f8e6e922b36ef6b25d6ef1599b266bc129bfa",
+   "mask": "page_masks/smartdoc_tax004_background04_0075.png",
+   "mask_sha256": "58eaad724ea5b52699c7883b5d70c8699bf6771ac95ca331bf1741883c8197b8",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/tax004.avi",
+   "frame_index_1_based": 75,
+   "temporal_bin": 3,
+   "dhash256": "00070007000f000f0007080f098f0a070a0709070907190f1c071c031c031c3f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      725.151,
+      722.744
+     ],
+     [
+      745.917,
+      279.127
+     ],
+     [
+      1387.61,
+      293.996
+     ],
+     [
+      1444.91,
+      730.403
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background04_0124",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background04",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background04_0124.png",
+   "image_sha256": "8fcda10159060d11e8d07622fcff7f398c7ed63d8b814ce33f3d3a5865ddd3f1",
+   "mask": "page_masks/smartdoc_tax004_background04_0124.png",
+   "mask_sha256": "236dcf401f36598c82e090704f5dd81061dcadefa1aa8ac294d476be058f458c",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/tax004.avi",
+   "frame_index_1_based": 124,
+   "temporal_bin": 4,
+   "dhash256": "003d00d100f808f019f818f81138169c123e11bf103f123f01bf00ff00ff007f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      725.376,
+      663.859
+     ],
+     [
+      862.6,
+      197.771
+     ],
+     [
+      1577.97,
+      312.857
+     ],
+     [
+      1447.23,
+      862.914
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background02_0032",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background02",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background02_0032.png",
+   "image_sha256": "8f572c7fa57e53a3c4936971c432ee2ce7044bd63eb8ddf0fc61f1675d868acf",
+   "mask": "page_masks/smartdoc_magazine005_background02_0032.png",
+   "mask_sha256": "202b44b587883e6739946c1c3771a4ca50a6708af60afec80f73394a29d76218",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/magazine005.avi",
+   "frame_index_1_based": 32,
+   "temporal_bin": 0,
+   "dhash256": "f9fffdfffffffffff9fffe7ffcfffdff7f7fff3f7e3f7eff3fff3fff1fff1fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      846.654,
+      345.701
+     ],
+     [
+      1182.75,
+      289.483
+     ],
+     [
+      1375.42,
+      705.277
+     ],
+     [
+      982.295,
+      791.072
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background02_0068",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background02",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background02_0068.png",
+   "image_sha256": "74e886b12d9e271428532078596bfeecb5a4adbdbe9d4abfb7dcc62b5a7de923",
+   "mask": "page_masks/smartdoc_magazine005_background02_0068.png",
+   "mask_sha256": "75d3fcd7d87a3d81737fd0e34de9f6fdbd33d00e706624cb24cea7cbce8089eb",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/magazine005.avi",
+   "frame_index_1_based": 68,
+   "temporal_bin": 2,
+   "dhash256": "fffffffffffffffffbffff7fff3ffafffefff67ffe7f7fff7fff3fff1fff4fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      915.427,
+      308.799
+     ],
+     [
+      1266.53,
+      364.784
+     ],
+     [
+      1235.16,
+      792.742
+     ],
+     [
+      800.233,
+      713.709
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background02_0119",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background02",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background02_0119.png",
+   "image_sha256": "19c8c5e652127ff77f8961fc6f7331ce3325487d24e404bc06019f58a9bedd99",
+   "mask": "page_masks/smartdoc_magazine005_background02_0119.png",
+   "mask_sha256": "f8a90a4d07d9564f63d0a65f95c03e6d73661fd2676c9d9f87f85d219aa5dad0",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/magazine005.avi",
+   "frame_index_1_based": 119,
+   "temporal_bin": 3,
+   "dhash256": "fcfffcfffffffffff2fff67ff67ff6ff77fffe3ffe3f7a7f7fff7fff3fff3fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      866.098,
+      287.488
+     ],
+     [
+      1226.24,
+      287.502
+     ],
+     [
+      1296.42,
+      767.361
+     ],
+     [
+      874.798,
+      774.717
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background02_0137",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background02",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background02_0137.png",
+   "image_sha256": "b5ce328e441326fc98f6833fdfe9946bdac16e09dde8d7af90d3056f2d979e3f",
+   "mask": "page_masks/smartdoc_magazine005_background02_0137.png",
+   "mask_sha256": "0e0c2b979abdbee8f50f454da508b127f085ea5a980ed3060b3ab353f29cfecd",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/magazine005.avi",
+   "frame_index_1_based": 137,
+   "temporal_bin": 4,
+   "dhash256": "77ff7ffffffffabffb9ffb7f7fff7b3ffbbf7f3fffff7fff7fff3fff2fff27ff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      795.328,
+      400.68
+     ],
+     [
+      1147.5,
+      424.255
+     ],
+     [
+      1153.17,
+      889.735
+     ],
+     [
+      723.779,
+      859.084
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background03_0085",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background03",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background03_0085.png",
+   "image_sha256": "ad112ee37dbf7be41ccf129a18871640d1779dab6d2ac140d310d8a55c2a2748",
+   "mask": "page_masks/smartdoc_patent001_background03_0085.png",
+   "mask_sha256": "123064d80c4134eff9233ea9a96df532aa55ac01a485e6e21391caf6e124802c",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/patent001.avi",
+   "frame_index_1_based": 85,
+   "temporal_bin": 2,
+   "dhash256": "fffffffffffffffffefff1fff3fffbfff9fff9fff9fff9ffffffffffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      783.195,
+      283.207
+     ],
+     [
+      1156.63,
+      264.887
+     ],
+     [
+      1282.83,
+      725.422
+     ],
+     [
+      820.367,
+      761.959
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background03_0157",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background03",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background03_0157.png",
+   "image_sha256": "c71db6ce4fe68d6a01290a8aada56686e57532fabdce48cda50bba5789c3af50",
+   "mask": "page_masks/smartdoc_patent001_background03_0157.png",
+   "mask_sha256": "f130dbc4e089abe474a254fa8d9c922a95be493d66deffcfe5060dbe3d582080",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/patent001.avi",
+   "frame_index_1_based": 157,
+   "temporal_bin": 3,
+   "dhash256": "fffffffffffff9ffe7ffe7ffe2ffe7fff7fff3fff3fff3fff3ffffffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      844.034,
+      267.549
+     ],
+     [
+      1261.02,
+      224.809
+     ],
+     [
+      1436.05,
+      793.349
+     ],
+     [
+      939.661,
+      864.201
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background04_0017",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background04",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background04_0017.png",
+   "image_sha256": "42022f5c4c9639e0fd807d8dc29bc43356ecb4a0f98ded5166727c2a48ccf62b",
+   "mask": "page_masks/smartdoc_datasheet004_background04_0017.png",
+   "mask_sha256": "21d92a86c8c519ca4ce8e2ec29c2257f95958e55b8e74e001342078688c5c5c8",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/datasheet004.avi",
+   "frame_index_1_based": 17,
+   "temporal_bin": 0,
+   "dhash256": "001f001f001f003f603fe01f641f721fe15fe33fec7fe02fc01f800f000f001f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1348.73,
+      264.053
+     ],
+     [
+      1440.88,
+      693.38
+     ],
+     [
+      677.419,
+      737.814
+     ],
+     [
+      697.516,
+      306.17
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background04_0050",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background04",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background04_0050.png",
+   "image_sha256": "f458feaf1b65fbaa5840029bc883d86665115358785e3f0c51225f7270a3cb94",
+   "mask": "page_masks/smartdoc_datasheet004_background04_0050.png",
+   "mask_sha256": "8450a82c1679e4baa126dfc81622a763806ff63a73df102a3f4eb14afa28c37c",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/datasheet004.avi",
+   "frame_index_1_based": 50,
+   "temporal_bin": 1,
+   "dhash256": "00070007000708070c071cc708c738c32cc736671e673a6333c3004b10a300e1",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1399.56,
+      217.923
+     ],
+     [
+      1618.16,
+      626.63
+     ],
+     [
+      844.869,
+      752.75
+     ],
+     [
+      734.442,
+      274.16
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background04_0068",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background04",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background04_0068.png",
+   "image_sha256": "5cd72b2c06d4c86ac7706d84091d1cfa55e9b32fa1b6a7ee6dfbc63fc3c4561a",
+   "mask": "page_masks/smartdoc_datasheet004_background04_0068.png",
+   "mask_sha256": "0ce971a911fcd52cf4231805ae4292bcbc0d95f45453adf48cffd371995b12f7",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/datasheet004.avi",
+   "frame_index_1_based": 68,
+   "temporal_bin": 2,
+   "dhash256": "00070007000700070c0718c73cc7304712c712671e6718e71c87188300c31001",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1373.66,
+      259.999
+     ],
+     [
+      1572.0,
+      648.413
+     ],
+     [
+      838.633,
+      769.126
+     ],
+     [
+      743.494,
+      324.94
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background04_0120",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background04",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background04_0120.png",
+   "image_sha256": "514b0a380092dca3113f63b9f502d7d9e0d5d72e2a8c9e78d9a2c6b9488ad195",
+   "mask": "page_masks/smartdoc_datasheet004_background04_0120.png",
+   "mask_sha256": "31d092532eb3831839a8fabb9b4e9483de20d24b5356eddcf18eb65e9c0ddd34",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/datasheet004.avi",
+   "frame_index_1_based": 120,
+   "temporal_bin": 3,
+   "dhash256": "700f700ff00f701f600f746f767f627f667f006f020f060f020f010f11c811cf",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1350.23,
+      412.401
+     ],
+     [
+      1471.58,
+      783.763
+     ],
+     [
+      696.925,
+      793.73
+     ],
+     [
+      724.394,
+      411.517
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background04_0135",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background04",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background04_0135.png",
+   "image_sha256": "f6a1226c53a1e03bda444d5292e8a00692cdc88056277f8a202b9929b92d095b",
+   "mask": "page_masks/smartdoc_datasheet004_background04_0135.png",
+   "mask_sha256": "8b0896178035399ede6ce91e3e1ddb51d6e4c6c5218d54b3c4c7d00a852c4796",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/datasheet004.avi",
+   "frame_index_1_based": 135,
+   "temporal_bin": 4,
+   "dhash256": "000f000f000f0007000f300f380f360f324f366f386f302f700f200f400f400f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1345.09,
+      290.445
+     ],
+     [
+      1459.71,
+      704.549
+     ],
+     [
+      731.01,
+      764.506
+     ],
+     [
+      712.144,
+      326.761
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background01_0005",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background01",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background01_0005.png",
+   "image_sha256": "08f3a82ac1e3fcc893c1a2b938dcf621f38fee16e676020df9855b2c02b01d5b",
+   "mask": "page_masks/smartdoc_paper004_background01_0005.png",
+   "mask_sha256": "a7983ea31f3402e43271942eb4c856cf27c0a2aeb3b8cbd5a8930cc1d1cb1575",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/paper004.avi",
+   "frame_index_1_based": 5,
+   "temporal_bin": 0,
+   "dhash256": "00ffc0ff80ff00ff00ff03ff02df00ff817f817fc0ffc07fe1f0f403f03fe07f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      746.102,
+      396.517
+     ],
+     [
+      1063.92,
+      337.357
+     ],
+     [
+      1284.84,
+      717.731
+     ],
+     [
+      921.061,
+      821.291
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background01_0054",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background01",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background01_0054.png",
+   "image_sha256": "195f27ebfc9564458de6942dfad3fae349efeaad07d3001ff1a025f9c42309e7",
+   "mask": "page_masks/smartdoc_paper004_background01_0054.png",
+   "mask_sha256": "3379900de39d8f148e61df03240da6040840943618aae9bea779c8e8345ff587",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/paper004.avi",
+   "frame_index_1_based": 54,
+   "temporal_bin": 1,
+   "dhash256": "007f007f007f007f007f017f017f017f017f017f007f007f803fd01f91fe91ff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      727.929,
+      316.043
+     ],
+     [
+      1103.66,
+      325.534
+     ],
+     [
+      1129.54,
+      822.267
+     ],
+     [
+      676.013,
+      816.709
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background01_0082",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background01",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background01_0082.png",
+   "image_sha256": "5d2055c2e6aef4ed29d430b776680be67a70bb3a6e9048d30889b8a186448439",
+   "mask": "page_masks/smartdoc_paper004_background01_0082.png",
+   "mask_sha256": "3f884f24dee753e7e3a2be02d29ab17a19883d37bdda93f325cd351ae4b7bd3d",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/paper004.avi",
+   "frame_index_1_based": 82,
+   "temporal_bin": 2,
+   "dhash256": "00ff00ff00ff00ff00ff01ff03ff0fff03ff07ff05ff00ff01ff03ff00ff01ff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      864.859,
+      203.289
+     ],
+     [
+      1246.87,
+      153.804
+     ],
+     [
+      1484.64,
+      647.011
+     ],
+     [
+      1044.19,
+      741.705
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background01_0123",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background01",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background01_0123.png",
+   "image_sha256": "49fc9d59b64e9d122b0c4cde5f81693591ab0eaecd96e482f02752d2e184c60e",
+   "mask": "page_masks/smartdoc_paper004_background01_0123.png",
+   "mask_sha256": "fc375ad028a2d2f15a80dadac0e38d66a6d52b2f9ae1cf2a60d64f9869edea2f",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/paper004.avi",
+   "frame_index_1_based": 123,
+   "temporal_bin": 3,
+   "dhash256": "00ff00ff00ff007f00ff01ff07ff05df056f057f027f02ff02ff00ff01ff007f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      729.166,
+      142.743
+     ],
+     [
+      1201.15,
+      112.508
+     ],
+     [
+      1448.0,
+      710.163
+     ],
+     [
+      864.603,
+      803.576
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background01_0202",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background01",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background01_0202.png",
+   "image_sha256": "cd880564a283fcadae86420b3d0007de24d9444960b3e5dc0a758bd3bf4a0d41",
+   "mask": "page_masks/smartdoc_paper004_background01_0202.png",
+   "mask_sha256": "7cbd42e883f02a5936de7c98556efb3ab9002561cac53ce8ded5fc9d22c401b1",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/paper004.avi",
+   "frame_index_1_based": 202,
+   "temporal_bin": 4,
+   "dhash256": "01fe01fe01ff01ff01ff03ff07ff0fff0fff0bbf01ff01ff07ff07ff01fd01fd",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      972.767,
+      202.842
+     ],
+     [
+      1340.65,
+      175.375
+     ],
+     [
+      1540.44,
+      658.191
+     ],
+     [
+      1114.37,
+      718.199
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background02_0032",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background02",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background02_0032.png",
+   "image_sha256": "494ef4869fc4a007e54d7576afaeb667b2ee39e6e2dc6dabe8ab67e8a685809b",
+   "mask": "page_masks/smartdoc_patent001_background02_0032.png",
+   "mask_sha256": "c070f791c9e7e9eea3f04ee122302fd2a338c7d4991c04351ad3f07744caa83f",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/patent001.avi",
+   "frame_index_1_based": 32,
+   "temporal_bin": 0,
+   "dhash256": "79ff79fffffffffffffff9fff3fff4fff2fffbfffbff7bff7fff3fff3fff1fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      872.266,
+      292.475
+     ],
+     [
+      1201.24,
+      263.068
+     ],
+     [
+      1318.22,
+      668.862
+     ],
+     [
+      929.197,
+      713.068
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background02_0046",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background02",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background02_0046.png",
+   "image_sha256": "86e52ffa167d7e7c718c85fc3473221dea6801375f55adafe6b8a5f5a4137a4c",
+   "mask": "page_masks/smartdoc_patent001_background02_0046.png",
+   "mask_sha256": "a767cad746aca767361ff05439218135e17387113dd368fb2dce13ccf1c717ad",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/patent001.avi",
+   "frame_index_1_based": 46,
+   "temporal_bin": 1,
+   "dhash256": "f1fff3fffffffffffffff3ffe7ffe9fff5ff77fff7ffbbffffff7fff7fff3fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      930.547,
+      309.613
+     ],
+     [
+      1262.82,
+      257.499
+     ],
+     [
+      1442.16,
+      675.215
+     ],
+     [
+      1055.36,
+      752.118
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background02_0066",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background02",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background02_0066.png",
+   "image_sha256": "5d014eeaa10cebc6e4ba9040238e440037338cc1261fa4cefe21b01e68a36c29",
+   "mask": "page_masks/smartdoc_patent001_background02_0066.png",
+   "mask_sha256": "75e6f54986de99aec86002d890f307ea1eaafc7383bbf48bf3912262c0fb22f4",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/patent001.avi",
+   "frame_index_1_based": 66,
+   "temporal_bin": 2,
+   "dhash256": "78fffcfffcfffefffffffbfffbfffb7ffbfffbfffbfffbfffcff7fff7fff7fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      867.177,
+      235.191
+     ],
+     [
+      1226.76,
+      267.245
+     ],
+     [
+      1232.42,
+      731.988
+     ],
+     [
+      807.446,
+      695.597
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background02_0114",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background02",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background02_0114.png",
+   "image_sha256": "3fbe3e1c1575334989d634f35697c274cb72bff836e4250d4da0881fe67200c9",
+   "mask": "page_masks/smartdoc_patent001_background02_0114.png",
+   "mask_sha256": "1ef234fe6c8ac32f67241cf93c367b636ecd1f0201913a75ec92e105f831aa8e",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/patent001.avi",
+   "frame_index_1_based": 114,
+   "temporal_bin": 3,
+   "dhash256": "d9fff0fff8fff0fff7fff5fff3fff3fff3fff3fff3fffbff7fff7fffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      861.84,
+      324.391
+     ],
+     [
+      1249.75,
+      305.235
+     ],
+     [
+      1336.02,
+      849.671
+     ],
+     [
+      893.326,
+      882.393
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background02_0131",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background02",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background02_0131.png",
+   "image_sha256": "a2160cc9730b23a501713dbbaa0ce5ab332a2b5927a5826d578e27fe15824c90",
+   "mask": "page_masks/smartdoc_patent001_background02_0131.png",
+   "mask_sha256": "1940d23dd9cb0e3f00f4924eddafa33d009bc51342f8fd68cf1a4f9cc8610645",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/patent001.avi",
+   "frame_index_1_based": 131,
+   "temporal_bin": 4,
+   "dhash256": "70fff1fff9fff9fff8fff3fff4fff3fffbfffbfffbff7bff3fff7fff7fff3fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      850.375,
+      279.929
+     ],
+     [
+      1210.19,
+      268.381
+     ],
+     [
+      1293.92,
+      741.319
+     ],
+     [
+      872.017,
+      764.149
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background04_0005",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background04",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background04_0005.png",
+   "image_sha256": "32cd567472983f238c12d2a7de0ecd1dc66ad95cf9e43dda47da5ca2f41a2a2e",
+   "mask": "page_masks/smartdoc_paper004_background04_0005.png",
+   "mask_sha256": "b20731dbb8c0d4b3fa3669b2c4f37fc536733dc3b131e4bc82703028193e8bc5",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/paper004.avi",
+   "frame_index_1_based": 5,
+   "temporal_bin": 0,
+   "dhash256": "038103810b010d810c610f310f010e210f210da3062300c300cf184f000f0043",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1324.76,
+      530.953
+     ],
+     [
+      1335.25,
+      933.28
+     ],
+     [
+      623.975,
+      743.908
+     ],
+     [
+      736.705,
+      337.972
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background04_0037",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background04",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background04_0037.png",
+   "image_sha256": "40125815b96f2112ca70ffb87eea745c3120b6fec2b044ba371c3a5230c94a80",
+   "mask": "page_masks/smartdoc_paper004_background04_0037.png",
+   "mask_sha256": "216e5d79ad654b88bf29715e032b3f2a56431fa0326156f53460f89a822d8ece",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/paper004.avi",
+   "frame_index_1_based": 37,
+   "temporal_bin": 1,
+   "dhash256": "007f007f807f807f807f887f883f8c3f843f947f007f007f003f007f3e7f0a6f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1479.7,
+      395.038
+     ],
+     [
+      1414.05,
+      824.527
+     ],
+     [
+      692.239,
+      692.602
+     ],
+     [
+      851.067,
+      328.191
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background04_0048",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background04",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background04_0048.png",
+   "image_sha256": "2d16f9143bdefc159a6c9af25efaf5000d491548bc5066e9b1886284e7661e0b",
+   "mask": "page_masks/smartdoc_paper004_background04_0048.png",
+   "mask_sha256": "f2aec60b3caa18e26510a6caeee985b88d056f8839f67d0591352514abbb7e92",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/paper004.avi",
+   "frame_index_1_based": 48,
+   "temporal_bin": 2,
+   "dhash256": "00ff007f007f00fd007f807f847f843f8c3f083f083f057f007f007f003d007d",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1442.78,
+      325.663
+     ],
+     [
+      1339.21,
+      767.598
+     ],
+     [
+      671.912,
+      611.833
+     ],
+     [
+      826.283,
+      229.78
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background04_0078",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background04",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background04_0078.png",
+   "image_sha256": "c900573527d5c7b1e46163022cb875025bb7d1e6a2a145277d6f9f6e2b26f5c9",
+   "mask": "page_masks/smartdoc_paper004_background04_0078.png",
+   "mask_sha256": "fc8e3f39ed95bb0a1b612de2778e43684489774b9654d1816b1872e8a43a927d",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/paper004.avi",
+   "frame_index_1_based": 78,
+   "temporal_bin": 3,
+   "dhash256": "0007000300030003070300e30c230c030f010e830e230f230e230f030f0b0e87",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1396.83,
+      344.718
+     ],
+     [
+      1393.77,
+      806.227
+     ],
+     [
+      674.902,
+      698.456
+     ],
+     [
+      752.194,
+      187.993
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background04_0095",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background04",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background04_0095.png",
+   "image_sha256": "f905507e0332d72d15def7bbb58361c71053bdecf80e6e943524d0984b8d3eb1",
+   "mask": "page_masks/smartdoc_paper004_background04_0095.png",
+   "mask_sha256": "7d00fe0c70264c915125b70a620bae63283ea4f21760ade2a99344e165f947cc",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/paper004.avi",
+   "frame_index_1_based": 95,
+   "temporal_bin": 4,
+   "dhash256": "0003000100010381046106110e010e810e010f010fa10f210f410d0301430c17",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1326.83,
+      453.976
+     ],
+     [
+      1330.09,
+      903.427
+     ],
+     [
+      584.596,
+      759.476
+     ],
+     [
+      685.338,
+      278.753
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background04_0011",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background04",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background04_0011.png",
+   "image_sha256": "f1c707dce840c4e933d334007e2739d8f37a6aaebf8c8ac625384da6796715b0",
+   "mask": "page_masks/smartdoc_magazine005_background04_0011.png",
+   "mask_sha256": "a73c7ec746c3884e18c529288473a6bc9fbbe6f2a323a95131ef9c0cffb84182",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/magazine005.avi",
+   "frame_index_1_based": 11,
+   "temporal_bin": 0,
+   "dhash256": "000f000f001f001f000f1c0f3e4f3e0f3e4f7e6f7e4f7e47700f700f600f0007",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1256.12,
+      309.154
+     ],
+     [
+      1306.98,
+      760.993
+     ],
+     [
+      537.992,
+      762.272
+     ],
+     [
+      588.986,
+      305.215
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background04_0041",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background04",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background04_0041.png",
+   "image_sha256": "3cf69c31d18e3076f3b363abde2741fe78b173ec4bdc6f5a8afbd064e65d3116",
+   "mask": "page_masks/smartdoc_magazine005_background04_0041.png",
+   "mask_sha256": "925a1f67a91eeba41cf3ad3911df771cb7fa865f35071f191cec87005c4d7028",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/magazine005.avi",
+   "frame_index_1_based": 41,
+   "temporal_bin": 1,
+   "dhash256": "e01ef01ff01ff01ff03ff43fe40fe64fcecf8e4f0edf00df003f003f003f0e1f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1297.48,
+      374.727
+     ],
+     [
+      1246.77,
+      765.946
+     ],
+     [
+      544.536,
+      621.389
+     ],
+     [
+      699.105,
+      272.472
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background04_0062",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background04",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background04_0062.png",
+   "image_sha256": "488d6b5092c8cad3841eef1a3acf70ea4119038911b9e7112c9cb6c8caf100cc",
+   "mask": "page_masks/smartdoc_magazine005_background04_0062.png",
+   "mask_sha256": "b9e5690fb5837dd8a89bd3817cde351f955b148028b32013788208e04f431ede",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/magazine005.avi",
+   "frame_index_1_based": 62,
+   "temporal_bin": 2,
+   "dhash256": "0007180f180f3807380f3c4f3ccf3cc73ccf7cd721c7000f01074007610100e6",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1280.41,
+      404.136
+     ],
+     [
+      1363.76,
+      788.971
+     ],
+     [
+      624.057,
+      772.191
+     ],
+     [
+      666.706,
+      377.106
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background04_0107",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background04",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background04_0107.png",
+   "image_sha256": "19c3ef8468c5ffb678d616adbe036fdb1c22ea98af4239a3eb49d6886109d938",
+   "mask": "page_masks/smartdoc_magazine005_background04_0107.png",
+   "mask_sha256": "455a00b63f0ded3cdae41cda8318e98b49f8ec3eb2894a9fb3c9126e075bb6d0",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/magazine005.avi",
+   "frame_index_1_based": 107,
+   "temporal_bin": 3,
+   "dhash256": "000f0017000f000f0c4f0c4f0c4f0c4f0c4f0c4f2c4f6c4ff00ff00ff00ff81f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1347.95,
+      291.491
+     ],
+     [
+      1380.62,
+      840.368
+     ],
+     [
+      551.647,
+      836.401
+     ],
+     [
+      584.48,
+      286.338
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_magazine005_background04_0149",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "magazine",
+   "source_id": "smartdoc_magazine005",
+   "document": "smartdoc_magazine005",
+   "session_id": "smartdoc_magazine005_background04",
+   "provenance_group": "smartdoc_magazine005",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_magazine005_background04_0149.png",
+   "image_sha256": "4314901bd17610d3dee5845a23094af431d8fb223fdd55efc33d11410865c027",
+   "mask": "page_masks/smartdoc_magazine005_background04_0149.png",
+   "mask_sha256": "f65d3603a0422a9d0bc1a043294ea959a9498e5d1003f949da5e6263aae86374",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/magazine005.avi",
+   "frame_index_1_based": 149,
+   "temporal_bin": 4,
+   "dhash256": "e81fe81ff01ff01ff81ffc1ffc0ffccfecdfecdfcc9f019f001f041f001f061f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1345.73,
+      373.72
+     ],
+     [
+      1326.76,
+      772.543
+     ],
+     [
+      607.821,
+      642.686
+     ],
+     [
+      734.673,
+      276.422
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background04_0023",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background04",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background04_0023.png",
+   "image_sha256": "98dd1653feba969b3607d41ea480237a5274205e768ad8b2403954a14e2328f6",
+   "mask": "page_masks/smartdoc_letter001_background04_0023.png",
+   "mask_sha256": "d4bb58a438dbf41c08a5e5ac90e3cd0cf9ec0e1f91d588929b834b756ea36d91",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/letter001.avi",
+   "frame_index_1_based": 23,
+   "temporal_bin": 0,
+   "dhash256": "000f000f000f000f080f318f2b0f290f2baf362f31c7260f000f010f600f6387",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1308.53,
+      312.378
+     ],
+     [
+      1483.85,
+      687.469
+     ],
+     [
+      789.611,
+      828.714
+     ],
+     [
+      704.401,
+      405.903
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background04_0052",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background04",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background04_0052.png",
+   "image_sha256": "1a97dc0bf96352a41c52ee218429846a178a9d5cb11553c92d30e22ce6bdf97f",
+   "mask": "page_masks/smartdoc_letter001_background04_0052.png",
+   "mask_sha256": "bbf82d584a45ca88192df4622600f030acfa12910f481de2590edb2f77209203",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/letter001.avi",
+   "frame_index_1_based": 52,
+   "temporal_bin": 1,
+   "dhash256": "c072e07dc07fe07fe03fc03f84bf85bf01bf03bf07bf007f007f007f007d1c1f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1361.57,
+      338.505
+     ],
+     [
+      1384.17,
+      713.937
+     ],
+     [
+      675.233,
+      663.722
+     ],
+     [
+      762.884,
+      310.292
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background04_0060",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background04",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background04_0060.png",
+   "image_sha256": "e531d5772cdcc6095093030a934559e45904802b68a0beda213031a70c9eb130",
+   "mask": "page_masks/smartdoc_letter001_background04_0060.png",
+   "mask_sha256": "6f3e3146730340f3f19388c239e0349a5e0b95f96c4bc660b26fefa139e3e2d3",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/letter001.avi",
+   "frame_index_1_based": 60,
+   "temporal_bin": 2,
+   "dhash256": "003f803fc03fe03fe03fc0bfc33fc93f8b3f837f037f003f003f003f001f0e61",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1363.08,
+      345.179
+     ],
+     [
+      1452.55,
+      721.612
+     ],
+     [
+      744.873,
+      759.133
+     ],
+     [
+      765.242,
+      381.588
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background04_0096",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background04",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background04_0096.png",
+   "image_sha256": "8b6109d384cf33111fd8c4cd7554aee967717828f333a35d1fa7bb30353325fe",
+   "mask": "page_masks/smartdoc_letter001_background04_0096.png",
+   "mask_sha256": "3836a9e63e3cc44516316ce7a6474bbe22e008dd2e3d92362a4d8d7b397a7e94",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/letter001.avi",
+   "frame_index_1_based": 96,
+   "temporal_bin": 3,
+   "dhash256": "000f000f000f000f008f030f060f1a0f134f374739c7360f3c0f300f300f2107",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1383.7,
+      275.963
+     ],
+     [
+      1561.46,
+      658.643
+     ],
+     [
+      913.756,
+      813.468
+     ],
+     [
+      797.432,
+      380.616
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background04_0122",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background04",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background04_0122.png",
+   "image_sha256": "05a2971ac93826147416323548ccd147509f4f429b48f64d703149942fd9e202",
+   "mask": "page_masks/smartdoc_letter001_background04_0122.png",
+   "mask_sha256": "da9db908781533f7d4bed54c777b90ce5832b81772751f417c57b4787b19e086",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/letter001.avi",
+   "frame_index_1_based": 122,
+   "temporal_bin": 4,
+   "dhash256": "001f001f001f001f001f001f239f659fe91fe39fe69fe03fe21fc01fc01f801f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1339.64,
+      239.07
+     ],
+     [
+      1445.47,
+      690.705
+     ],
+     [
+      705.901,
+      771.659
+     ],
+     [
+      679.29,
+      306.788
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background02_0002",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background02",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background02_0002.png",
+   "image_sha256": "31cbdfd28a577f3561740f77a86f7357be85bcd291935dcb23e7569e87edd843",
+   "mask": "page_masks/smartdoc_paper004_background02_0002.png",
+   "mask_sha256": "122fe4351410ece5d735681d0daad0fa8a281cc6bcec7d1e530b0452ed69b140",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/paper004.avi",
+   "frame_index_1_based": 2,
+   "temporal_bin": 0,
+   "dhash256": "38ff78ff7dff7fff7cff7bff7bff7bff7bff7bff79ff7dff3fff3fff3fff1fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      788.142,
+      298.859
+     ],
+     [
+      1139.1,
+      279.607
+     ],
+     [
+      1228.37,
+      740.214
+     ],
+     [
+      823.182,
+      773.642
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background02_0037",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background02",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background02_0037.png",
+   "image_sha256": "f1c2bb4ff8687325846a5f965309f50b16d91b1d5ed2526edd70ad7d3ec47d1a",
+   "mask": "page_masks/smartdoc_paper004_background02_0037.png",
+   "mask_sha256": "bb8c3f9305dd4efee8b16ede91536f97ce7498252aaf32e57e81d60b9357e978",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/paper004.avi",
+   "frame_index_1_based": 37,
+   "temporal_bin": 1,
+   "dhash256": "7dfffffffffffffffffff3fff3fff3fff3fff3ff73ff79ff7fff3fff3fff3fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      929.517,
+      292.486
+     ],
+     [
+      1265.79,
+      327.544
+     ],
+     [
+      1289.29,
+      763.377
+     ],
+     [
+      891.12,
+      725.425
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background02_0073",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background02",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background02_0073.png",
+   "image_sha256": "e50611a5e9a000c43922e914f4c9ae7fe22b1ed40522f8f8dbb853057622b397",
+   "mask": "page_masks/smartdoc_paper004_background02_0073.png",
+   "mask_sha256": "ca4c6691d96a9755a6ed280a5ee030e80a64184b1c33f739b074043fedca1155",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/paper004.avi",
+   "frame_index_1_based": 73,
+   "temporal_bin": 2,
+   "dhash256": "7fff7fff7ffffffffffffbfffbfffbff7bff7aff79ff3fff3fff1fff1fff17ff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      852.74,
+      328.608
+     ],
+     [
+      1182.68,
+      348.548
+     ],
+     [
+      1205.47,
+      722.04
+     ],
+     [
+      793.949,
+      695.888
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background02_0114",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background02",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background02_0114.png",
+   "image_sha256": "2fb9b93c08c9a4ab20a6ed78bf2f5dbb51fc9526fe188b04f6a7f7edf2a7cfd8",
+   "mask": "page_masks/smartdoc_paper004_background02_0114.png",
+   "mask_sha256": "3eba9f19eaa408cc83fde9fa3284d52d9325bcf90e2881072a49693a88d0dee8",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/paper004.avi",
+   "frame_index_1_based": 114,
+   "temporal_bin": 3,
+   "dhash256": "f8fff8fff8fff9fffdfff1fff7fff5fff7ff77ff77ff33ffbbffbbff3fff7fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      854.606,
+      189.27
+     ],
+     [
+      1242.09,
+      170.179
+     ],
+     [
+      1364.17,
+      689.094
+     ],
+     [
+      925.545,
+      731.748
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background02_0153",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background02",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background02_0153.png",
+   "image_sha256": "4cee85b31d702e8ca20d8ed17863542ca129829462f873970931fb8315256cbe",
+   "mask": "page_masks/smartdoc_paper004_background02_0153.png",
+   "mask_sha256": "43df59b15b230babbfbe0ebba557117f47fa1ba4dccfe70248ed83f50326aecc",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/paper004.avi",
+   "frame_index_1_based": 153,
+   "temporal_bin": 4,
+   "dhash256": "71ff79fff5fffffffffff9fff9fffafffafffbfffbfffbfffcffffffffffbfff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      897.947,
+      209.905
+     ],
+     [
+      1245.81,
+      279.012
+     ],
+     [
+      1171.84,
+      729.549
+     ],
+     [
+      764.145,
+      640.812
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background02_0023",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background02",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background02_0023.png",
+   "image_sha256": "8b291fced014921647d25b14f7a3425049bb202a4f8911f76568f57241c6e3be",
+   "mask": "page_masks/smartdoc_tax004_background02_0023.png",
+   "mask_sha256": "5b4bb2894e709d03a584fb5a58329fb4803ca22cb8b9adf6b0086f2de23d52b0",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/tax004.avi",
+   "frame_index_1_based": 23,
+   "temporal_bin": 0,
+   "dhash256": "3dff3fff7fff7fff7dff7cff7cfffdff7cbffdff7dff3fff3fff5fff4fff47ff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      807.267,
+      304.845
+     ],
+     [
+      1137.43,
+      367.602
+     ],
+     [
+      1078.98,
+      778.68
+     ],
+     [
+      680.246,
+      698.149
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background02_0052",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background02",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background02_0052.png",
+   "image_sha256": "e5c734589032c4891fdc83930d1ab5dac8c51409ca8d5936314d2b91531a9996",
+   "mask": "page_masks/smartdoc_tax004_background02_0052.png",
+   "mask_sha256": "df3db1597461c7acb3e5e80788dcebb4a413ebbc9686a5a1142d76908015cb78",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/tax004.avi",
+   "frame_index_1_based": 52,
+   "temporal_bin": 1,
+   "dhash256": "31ff61ff63fff3fffffffffffffff3fffdfff2fff2fff6fff3fff3ffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      895.532,
+      134.941
+     ],
+     [
+      1254.63,
+      112.829
+     ],
+     [
+      1341.99,
+      582.782
+     ],
+     [
+      938.479,
+      610.919
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background02_0084",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background02",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background02_0084.png",
+   "image_sha256": "465d2e0cdc1db994941c4c12141ba05bf2859728732301a67db4888193f2358f",
+   "mask": "page_masks/smartdoc_tax004_background02_0084.png",
+   "mask_sha256": "1ede8a022a5166a6b97379a0b26e7b6c6271525ec7e313041e5d34ed10421a72",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/tax004.avi",
+   "frame_index_1_based": 84,
+   "temporal_bin": 2,
+   "dhash256": "fcfffcfffdfffffff3fff5fff3fffb7ffb7ff97ffbfff9ffffffffff7fff7fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      829.296,
+      268.75
+     ],
+     [
+      1222.29,
+      282.995
+     ],
+     [
+      1266.45,
+      809.084
+     ],
+     [
+      798.749,
+      794.848
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background02_0158",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background02",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background02_0158.png",
+   "image_sha256": "32b7c5c0992d090625bf7a863f2ee84aeec6af1e7f3f22ca5bfb71ecb59a575e",
+   "mask": "page_masks/smartdoc_tax004_background02_0158.png",
+   "mask_sha256": "c95df507e821fcd19af05d2683cf5ec3619ff741d9443cde8db445bab5a72938",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/tax004.avi",
+   "frame_index_1_based": 158,
+   "temporal_bin": 3,
+   "dhash256": "f0fff1fffbfffffffdfff3ffe6ffeafff6ffb2fff5fffbff7dff7fff7fff3fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      814.598,
+      291.71
+     ],
+     [
+      1170.88,
+      200.876
+     ],
+     [
+      1445.95,
+      639.13
+     ],
+     [
+      1043.81,
+      781.522
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background02_0172",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background02",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background02_0172.png",
+   "image_sha256": "9d00ece3d51e1f1daa355bbe25d14ad0ae80ee4c3323ab61515dc8607a1a5886",
+   "mask": "page_masks/smartdoc_tax004_background02_0172.png",
+   "mask_sha256": "ea9e84869f406cc39bb55b6fc6c9074bd56c5121f9e2584139b372e03e7c71cc",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/tax004.avi",
+   "frame_index_1_based": 172,
+   "temporal_bin": 4,
+   "dhash256": "70fff0fff9fffefffbfffffff9fffafff6ff7b7f797f7bff2dff1fff0fff0fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      704.305,
+      305.653
+     ],
+     [
+      1008.7,
+      161.317
+     ],
+     [
+      1373.81,
+      493.431
+     ],
+     [
+      1061.52,
+      697.195
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background03_0038",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background03",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background03_0038.png",
+   "image_sha256": "6aa75f802812ccc41a432a75984dbe025116a7a105536180815d9c69f99a444a",
+   "mask": "page_masks/smartdoc_letter001_background03_0038.png",
+   "mask_sha256": "71be7fc4be7ac3f865e3dab82db814c5a82b06d994d3eee030f6b8eaa9954696",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/letter001.avi",
+   "frame_index_1_based": 38,
+   "temporal_bin": 0,
+   "dhash256": "fffffffffffffffff0fff7fff7fff3fff3fff3fff3fffbfff9ffffffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      772.628,
+      206.327
+     ],
+     [
+      1202.23,
+      188.106
+     ],
+     [
+      1378.09,
+      760.389
+     ],
+     [
+      870.088,
+      825.917
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background03_0078",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background03",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background03_0078.png",
+   "image_sha256": "7817c6d8e9db36c015b4b64fa0528bcce97e713045ac12b3ff07be00024f8465",
+   "mask": "page_masks/smartdoc_letter001_background03_0078.png",
+   "mask_sha256": "1d0c4c22c0c83b4ea0dc3e027a5c410e86e35720211e4444662a08aaedf6b1cd",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/letter001.avi",
+   "frame_index_1_based": 78,
+   "temporal_bin": 2,
+   "dhash256": "fffffffffffffffff8fff9fff97ff9fff9fffdfffdffffffffffffffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      748.262,
+      349.843
+     ],
+     [
+      1113.03,
+      342.091
+     ],
+     [
+      1231.58,
+      749.594
+     ],
+     [
+      763.772,
+      777.679
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background04_0023",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background04",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background04_0023.png",
+   "image_sha256": "97e22ac3b47f873f519109dcf078125a202c0111d5b2cc59255df61197f96723",
+   "mask": "page_masks/smartdoc_patent001_background04_0023.png",
+   "mask_sha256": "0613472bbee72868aa9efd92993f2092907683a5acc2d7d5590d31e676ec8642",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/patent001.avi",
+   "frame_index_1_based": 23,
+   "temporal_bin": 0,
+   "dhash256": "000f000f000f200f300f698f618f698f698f69af69af660f000f000f000f800f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1363.59,
+      313.51
+     ],
+     [
+      1489.46,
+      751.078
+     ],
+     [
+      683.945,
+      808.764
+     ],
+     [
+      676.056,
+      342.145
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background04_0039",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background04",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background04_0039.png",
+   "image_sha256": "dcf22934693c743d7796b2bf761ada839e8d5740ef6c3c7be89e65cded64a88e",
+   "mask": "page_masks/smartdoc_patent001_background04_0039.png",
+   "mask_sha256": "6f6a891eff304caf3da34314ec24dbe9a59598ddd10315d1a0f196b0c4651d96",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/patent001.avi",
+   "frame_index_1_based": 39,
+   "temporal_bin": 1,
+   "dhash256": "007d007e007f007e007f80bf009f809f09bfc9bf893f807f807f005f003f005f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1387.23,
+      309.975
+     ],
+     [
+      1426.33,
+      781.883
+     ],
+     [
+      689.082,
+      792.992
+     ],
+     [
+      728.737,
+      345.236
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background04_0052",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background04",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background04_0052.png",
+   "image_sha256": "4c30f0a1073776d5b85392ca62d6a81fa2923500793abc5f717d041badec35f3",
+   "mask": "page_masks/smartdoc_patent001_background04_0052.png",
+   "mask_sha256": "45fc41ab819a58c112655fc6b68079b929fdaeacb03159c217a08292b19f5192",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/patent001.avi",
+   "frame_index_1_based": 52,
+   "temporal_bin": 2,
+   "dhash256": "000f000f000f000f000f099f039f299f498f698f699f600f780ff00ff01f701f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1401.82,
+      282.602
+     ],
+     [
+      1475.16,
+      771.217
+     ],
+     [
+      705.556,
+      810.376
+     ],
+     [
+      697.719,
+      295.016
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background04_0083",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background04",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background04_0083.png",
+   "image_sha256": "7ed5670e072c3b43f8a39854bb7f5604759c3eaecb799e7f0ef8710f626e2ce7",
+   "mask": "page_masks/smartdoc_patent001_background04_0083.png",
+   "mask_sha256": "d01b769b649a1c9504ec5be7fe1af3a81f6a1ac4faf14392526b9d3283388705",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/patent001.avi",
+   "frame_index_1_based": 83,
+   "temporal_bin": 3,
+   "dhash256": "000b00030063016303230ba301a309a30983098308a303830f010f010f030f03",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1352.0,
+      284.528
+     ],
+     [
+      1490.04,
+      783.155
+     ],
+     [
+      749.66,
+      963.48
+     ],
+     [
+      634.004,
+      379.306
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_patent001_background04_0108",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "patent",
+   "source_id": "smartdoc_patent001",
+   "document": "smartdoc_patent001",
+   "session_id": "smartdoc_patent001_background04",
+   "provenance_group": "smartdoc_patent001",
+   "background": "background04",
+   "split": "QUAL",
+   "image": "frames/smartdoc_patent001_background04_0108.png",
+   "image_sha256": "c6e43e93e8289c8536aa918349201dec1d232167a60f4d0472b2acc168306b51",
+   "mask": "page_masks/smartdoc_patent001_background04_0108.png",
+   "mask_sha256": "89433fc79b704495240b40b73998f5de57d6a7133bdfed8aa98556aa8fc85389",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background04/patent001.avi",
+   "frame_index_1_based": 108,
+   "temporal_bin": 4,
+   "dhash256": "003f403fe03fe03fe01fe19fe19fe19fe19fe1bf903f801f801f001f103f1e0f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1354.43,
+      414.423
+     ],
+     [
+      1388.26,
+      845.131
+     ],
+     [
+      678.112,
+      815.896
+     ],
+     [
+      733.422,
+      396.119
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background01_0038",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background01",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background01_0038.png",
+   "image_sha256": "bb18dc63c1c10396230aa6f9631ad87a25eb982621f148d32acb30673e296eef",
+   "mask": "page_masks/smartdoc_datasheet004_background01_0038.png",
+   "mask_sha256": "22dea91b84a04e2ce25be8025685462ab010893ba8740df2f8b5dd45c420852a",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/datasheet004.avi",
+   "frame_index_1_based": 38,
+   "temporal_bin": 0,
+   "dhash256": "007f007f007f007f001f001f001f006f002f003f002f003f002f001f002f001f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      528.183,
+      172.09
+     ],
+     [
+      993.756,
+      186.784
+     ],
+     [
+      993.744,
+      835.194
+     ],
+     [
+      447.006,
+      827.181
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background01_0053",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background01",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background01_0053.png",
+   "image_sha256": "501a1998368310eaa401bb6d10196ebaf18741d8a426acc1930f972d0dc50970",
+   "mask": "page_masks/smartdoc_datasheet004_background01_0053.png",
+   "mask_sha256": "81164e2a5b685e8b542d4254b9340d6b0d05c3f0cf7d21441accc88e0abe4bda",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/datasheet004.avi",
+   "frame_index_1_based": 53,
+   "temporal_bin": 1,
+   "dhash256": "007f007f007f007f007f001f003f009f009f005f007f00ff007f007f001f003f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      624.245,
+      135.283
+     ],
+     [
+      1086.55,
+      154.682
+     ],
+     [
+      1106.63,
+      792.326
+     ],
+     [
+      561.68,
+      781.473
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background01_0081",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background01",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background01_0081.png",
+   "image_sha256": "215a64d5a7de4664f8a97fa101a4682a7244962456aece461e4970e8824a46d3",
+   "mask": "page_masks/smartdoc_datasheet004_background01_0081.png",
+   "mask_sha256": "ce2f0851964a1d657dc31ee271fbd1a4f1248dd5786c4be3de1233c3d9e38360",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/datasheet004.avi",
+   "frame_index_1_based": 81,
+   "temporal_bin": 2,
+   "dhash256": "00ff00ff00ff00ff00ff00ff00ff036f034f037f00ff01ff00ff01ff007f007f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      725.597,
+      194.973
+     ],
+     [
+      1170.63,
+      135.76
+     ],
+     [
+      1379.87,
+      735.777
+     ],
+     [
+      880.555,
+      848.657
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background01_0130",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background01",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background01_0130.png",
+   "image_sha256": "f49861c327cf48b00fc561818e1cab53332298511dc3857e1c071ef4df978b74",
+   "mask": "page_masks/smartdoc_datasheet004_background01_0130.png",
+   "mask_sha256": "865b06111982d9b1ea9687415452ed67ae2f76a07036a6fd568377cbe7f46380",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/datasheet004.avi",
+   "frame_index_1_based": 130,
+   "temporal_bin": 3,
+   "dhash256": "00ff00ff00ff007f007f007f007f01ff00ef00ef00ff00ef00ff003f007f003f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      726.21,
+      199.373
+     ],
+     [
+      1168.12,
+      206.157
+     ],
+     [
+      1245.39,
+      811.426
+     ],
+     [
+      720.056,
+      825.641
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background01_0200",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background01",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background01_0200.png",
+   "image_sha256": "c0235ceb15aa38738d19d473145aea4df3d589e6a327baea79cdea6143c6e12f",
+   "mask": "page_masks/smartdoc_datasheet004_background01_0200.png",
+   "mask_sha256": "18285d1bdf04bdc40b77cf9f4978d51025a306dab714c2f8fd917e84e2a644a8",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/datasheet004.avi",
+   "frame_index_1_based": 200,
+   "temporal_bin": 4,
+   "dhash256": "10ff00ff00ff01ff01ef03ff07df069f05cf01df01df01ff03ff02ff00fe03e0",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      803.913,
+      252.464
+     ],
+     [
+      1219.84,
+      184.552
+     ],
+     [
+      1462.72,
+      745.196
+     ],
+     [
+      990.816,
+      865.973
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background01_0002",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background01",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background01_0002.png",
+   "image_sha256": "bd0a9f5517beef5ad53a436ca4cc227fe7c26a14f06079e2b13d3fc278a9e55a",
+   "mask": "page_masks/smartdoc_tax004_background01_0002.png",
+   "mask_sha256": "5d1d9c92b1199d53b8e1a010c4cbb322bb644fc098613ecd46fbbf7f8aec58aa",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/tax004.avi",
+   "frame_index_1_based": 2,
+   "temporal_bin": 0,
+   "dhash256": "00ff00ff00ff00ff037f057f037f017f017f017f01ff00ff01ff007f00fe8b83",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      725.602,
+      300.694
+     ],
+     [
+      1128.16,
+      228.899
+     ],
+     [
+      1359.81,
+      767.103
+     ],
+     [
+      896.975,
+      894.961
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background01_0040",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background01",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background01_0040.png",
+   "image_sha256": "83342175c38b995c7431ee5fec6a80fdb46f9ea6eca0097e57114a3463d44d13",
+   "mask": "page_masks/smartdoc_tax004_background01_0040.png",
+   "mask_sha256": "65a81d6b68e037ec744bcf56793ba472e707d9ac06cf153ce4279180bc4cf742",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/tax004.avi",
+   "frame_index_1_based": 40,
+   "temporal_bin": 1,
+   "dhash256": "00ff00ff00ff00ff01bf02ff01bf01bf01bf00bf017f01ff007f00ff007f201e",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      746.46,
+      247.21
+     ],
+     [
+      1164.78,
+      252.967
+     ],
+     [
+      1200.12,
+      827.782
+     ],
+     [
+      694.76,
+      818.961
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background01_0066",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background01",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background01_0066.png",
+   "image_sha256": "e5392a13252b3ab0c58daeaf554c0938037cb5cc89deaba17db8dbcd4b080958",
+   "mask": "page_masks/smartdoc_tax004_background01_0066.png",
+   "mask_sha256": "e2c392e62de460aab156a9ecd7c61d62ba7277465d34b32442468200bc588e54",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/tax004.avi",
+   "frame_index_1_based": 66,
+   "temporal_bin": 2,
+   "dhash256": "01fe01ff01ff03ff00ff03ff06ff06ff02ff02ff02ff03ff01fd01ff01ff801f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      948.549,
+      246.481
+     ],
+     [
+      1377.84,
+      273.301
+     ],
+     [
+      1392.34,
+      875.137
+     ],
+     [
+      877.61,
+      830.478
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background01_0104",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background01",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background01_0104.png",
+   "image_sha256": "2662badd59d82e19bd913614dab83ca5e3e1825ca6db5048c2aab423825a6c6c",
+   "mask": "page_masks/smartdoc_tax004_background01_0104.png",
+   "mask_sha256": "6f6cd16c27ff71c3624426415e3580dd6df050f8a43184eaea3126b70c446b32",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/tax004.avi",
+   "frame_index_1_based": 104,
+   "temporal_bin": 3,
+   "dhash256": "01ff01ff01ff01ff03ff06ff0aff06ff02ff02ff01ff01ff03ff00ff00fc0781",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      821.694,
+      280.663
+     ],
+     [
+      1205.61,
+      208.078
+     ],
+     [
+      1435.31,
+      721.873
+     ],
+     [
+      996.233,
+      835.131
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_tax004_background01_0160",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "tax",
+   "source_id": "smartdoc_tax004",
+   "document": "smartdoc_tax004",
+   "session_id": "smartdoc_tax004_background01",
+   "provenance_group": "smartdoc_tax004",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_tax004_background01_0160.png",
+   "image_sha256": "8b5ac867b5a3b98cf40b05d9252b6716c3a92dbf6675a8b055229ea201a36a6e",
+   "mask": "page_masks/smartdoc_tax004_background01_0160.png",
+   "mask_sha256": "bafbe277167e4644aa3b63b391c93039ad5683b707412fb250129a2d51fc0a25",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/tax004.avi",
+   "frame_index_1_based": 160,
+   "temporal_bin": 4,
+   "dhash256": "007f007f007f007f007f00af006f006f005f005f005f007f007f003f003f803f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      547.05,
+      225.311
+     ],
+     [
+      972.948,
+      214.219
+     ],
+     [
+      997.387,
+      792.62
+     ],
+     [
+      488.175,
+      810.191
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background01_0038",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background01",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background01_0038.png",
+   "image_sha256": "fb64ef9fe9a043840ee5a31e35542c6dad5f5593d94c9d51ba23a7999ce5504c",
+   "mask": "page_masks/smartdoc_letter001_background01_0038.png",
+   "mask_sha256": "ae59d147dbc30b48e599219706e16702d157cba29ea8cb80dc9623bc08a82ea3",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/letter001.avi",
+   "frame_index_1_based": 38,
+   "temporal_bin": 0,
+   "dhash256": "00ff00ff00ff00ff02ff04ff06ff04ff06ff03ff01ff02ff03ff017f00ff02ff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      855.482,
+      222.993
+     ],
+     [
+      1289.48,
+      208.56
+     ],
+     [
+      1423.64,
+      812.792
+     ],
+     [
+      917.761,
+      855.01
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background01_0049",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background01",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background01_0049.png",
+   "image_sha256": "0a03673d4e13b8ca417754af658c0c4c67e536e52eaacfaeb00c9bfdde030fed",
+   "mask": "page_masks/smartdoc_letter001_background01_0049.png",
+   "mask_sha256": "02500209044025fdc5e9ec5303ec595a5f7e6ff3611822a423cf4b25ab2eea15",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/letter001.avi",
+   "frame_index_1_based": 49,
+   "temporal_bin": 1,
+   "dhash256": "01ff01ff01ff01ff01ff0dff0dff05ff05bf07df05ff05bf05ff01ff01ff01fe",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      914.525,
+      209.059
+     ],
+     [
+      1341.62,
+      198.839
+     ],
+     [
+      1475.84,
+      791.731
+     ],
+     [
+      978.551,
+      827.364
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background01_0078",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background01",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background01_0078.png",
+   "image_sha256": "093e791af4cfaba53a991ddc44b2def458d03ff379969c6e573da904ac1c3822",
+   "mask": "page_masks/smartdoc_letter001_background01_0078.png",
+   "mask_sha256": "090fc44214505183ebff41bde877f6ac97516ad55a54b1fc57464c8e0d4696d1",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/letter001.avi",
+   "frame_index_1_based": 78,
+   "temporal_bin": 2,
+   "dhash256": "00ff00ff00ff00ff007f023f013f017f017f00ef007f017f007f00bf007f203f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      768.861,
+      198.325
+     ],
+     [
+      1201.57,
+      234.694
+     ],
+     [
+      1213.88,
+      833.819
+     ],
+     [
+      696.178,
+      798.779
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background01_0123",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background01",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background01_0123.png",
+   "image_sha256": "ab159cfdd4b9a3fed341a6776d0fcff81701fad405ce70f4a191d8658d088584",
+   "mask": "page_masks/smartdoc_letter001_background01_0123.png",
+   "mask_sha256": "44c01b7f3d969fc6e3c64c3e6f818af345e4f58ab31e8e0025f5aa0bdb6ba38a",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/letter001.avi",
+   "frame_index_1_based": 123,
+   "temporal_bin": 3,
+   "dhash256": "00ff00ff00ff00ff007f017f017f017f01ff017f017f017f00bf007f80ffd0ff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      748.557,
+      273.067
+     ],
+     [
+      1127.9,
+      270.054
+     ],
+     [
+      1198.89,
+      789.27
+     ],
+     [
+      756.612,
+      807.626
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background01_0164",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background01",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background01",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background01_0164.png",
+   "image_sha256": "48e83a587954e607ebe86960e166577be214e588dfcece832a8656dbcf0e9bce",
+   "mask": "page_masks/smartdoc_letter001_background01_0164.png",
+   "mask_sha256": "8b9adadd40c8b84f5b74e01efff7a6f59f8bf992d957b16ce00eab53200d3dc9",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background01/letter001.avi",
+   "frame_index_1_based": 164,
+   "temporal_bin": 4,
+   "dhash256": "00ff00ff00ff00ff01ff077f067f067f037f017f027f027f017f01ff00bf007f",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      719.917,
+      180.038
+     ],
+     [
+      1186.51,
+      133.492
+     ],
+     [
+      1387.31,
+      769.555
+     ],
+     [
+      845.078,
+      868.581
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background02_0032",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background02",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background02_0032.png",
+   "image_sha256": "d6f55a9939b73b0c425d92be4a59350fa846733b9d0a31f2a5447d31bd283bee",
+   "mask": "page_masks/smartdoc_letter001_background02_0032.png",
+   "mask_sha256": "aa7635422ab46e2e90cb6664696643cdd51e4aa6f32c0a161bbbf7d04fc8eb43",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/letter001.avi",
+   "frame_index_1_based": 32,
+   "temporal_bin": 0,
+   "dhash256": "fcfffefffffffffffbfffa7ffb7ffb7ff97ffbfffafff8fffeffffffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      832.881,
+      244.126
+     ],
+     [
+      1214.61,
+      283.393
+     ],
+     [
+      1215.38,
+      799.001
+     ],
+     [
+      757.884,
+      753.107
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background02_0065",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background02",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background02_0065.png",
+   "image_sha256": "f298d1e11922df45a5109ce9176df3bec52143ca6e0679f26ab7ef57f650bb9a",
+   "mask": "page_masks/smartdoc_letter001_background02_0065.png",
+   "mask_sha256": "951e7ab80ead3e5b849cd77e158edccd023054a3437952f5c2cbf5118b91a599",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/letter001.avi",
+   "frame_index_1_based": 65,
+   "temporal_bin": 1,
+   "dhash256": "e3ffebffe3fff7ff97ffb7ffb7ff9fff9fffdfffd7ffd7ffdfffffffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      1141.25,
+      248.134
+     ],
+     [
+      1544.0,
+      237.277
+     ],
+     [
+      1682.0,
+      792.168
+     ],
+     [
+      1206.46,
+      807.605
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background02_0086",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background02",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background02_0086.png",
+   "image_sha256": "5c80f3a771a1da3cdd9bd329a320fc6302a6447e12b70c51501d4476f69dcd39",
+   "mask": "page_masks/smartdoc_letter001_background02_0086.png",
+   "mask_sha256": "6ed4c225a8a3b92ed17b2e09dd22cf622321de834946eb2712949ecb9d13881f",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/letter001.avi",
+   "frame_index_1_based": 86,
+   "temporal_bin": 2,
+   "dhash256": "fc7ffc7ffc7ffefff0fff3fff67ff2fff37ffbfffafff97ff9ffbfff3fff7fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      768.288,
+      273.32
+     ],
+     [
+      1161.28,
+      211.578
+     ],
+     [
+      1330.47,
+      732.886
+     ],
+     [
+      872.315,
+      826.729
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background02_0129",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background02",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background02_0129.png",
+   "image_sha256": "91b56171f6db3523104d1b17e6b6356eda38f28557da1a309e9ebd0fb93ace37",
+   "mask": "page_masks/smartdoc_letter001_background02_0129.png",
+   "mask_sha256": "c15b4d9169b1bacab95c4d7e123c01aaae03b001608c3e1ce511498356f94bb2",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/letter001.avi",
+   "frame_index_1_based": 129,
+   "temporal_bin": 3,
+   "dhash256": "f8fff8fffdfffdfffc7ff9fffb3ffb3ffbfff9bff9fff97ff97ffdffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      697.778,
+      170.371
+     ],
+     [
+      1134.99,
+      144.991
+     ],
+     [
+      1241.36,
+      739.144
+     ],
+     [
+      731.793,
+      785.535
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_letter001_background02_0198",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "letter",
+   "source_id": "smartdoc_letter001",
+   "document": "smartdoc_letter001",
+   "session_id": "smartdoc_letter001_background02",
+   "provenance_group": "smartdoc_letter001",
+   "background": "background02",
+   "split": "QUAL",
+   "image": "frames/smartdoc_letter001_background02_0198.png",
+   "image_sha256": "3f168c43c651f996bc05a98aba9ed39cf01b31b7a08b536c97bf31fa08a8e4d8",
+   "mask": "page_masks/smartdoc_letter001_background02_0198.png",
+   "mask_sha256": "b996f33a16e14b3d816872157e5796c7a391bd3e778a841b0299158268e120fd",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background02/letter001.avi",
+   "frame_index_1_based": 198,
+   "temporal_bin": 4,
+   "dhash256": "7dfffffffffffffffffffffffcfff3fff3fffbfffbfffafffaff7bff7fff3fff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      826.242,
+      191.11
+     ],
+     [
+      1189.02,
+      179.931
+     ],
+     [
+      1297.71,
+      612.495
+     ],
+     [
+      853.028,
+      635.559
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background03_0035",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background03",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background03_0035.png",
+   "image_sha256": "2fceb7594711884a38cbae81fcc2d5e723be9361cbc4ca88f36bbc06bb157449",
+   "mask": "page_masks/smartdoc_paper004_background03_0035.png",
+   "mask_sha256": "1f484d79d5a8a9d28238057731084ea8f3a30967b62cd715812e19cd618b94da",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/paper004.avi",
+   "frame_index_1_based": 35,
+   "temporal_bin": 0,
+   "dhash256": "fffffffffefff1ffe7fff7fff3fff3fff3fffafff9fff9ffffffffffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      763.152,
+      331.469
+     ],
+     [
+      1176.31,
+      295.882
+     ],
+     [
+      1382.94,
+      824.705
+     ],
+     [
+      869.55,
+      902.936
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_paper004_background03_0082",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "paper",
+   "source_id": "smartdoc_paper004",
+   "document": "smartdoc_paper004",
+   "session_id": "smartdoc_paper004_background03",
+   "provenance_group": "smartdoc_paper004",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_paper004_background03_0082.png",
+   "image_sha256": "b73d4fd2c24cda8a28824dbcc01f1abeab3e64a4e4b70565d508900776f03c31",
+   "mask": "page_masks/smartdoc_paper004_background03_0082.png",
+   "mask_sha256": "978ccfedbfc9750c8d824cfe0122405646e3f70dcd191c3a17ea08eff86a075b",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/paper004.avi",
+   "frame_index_1_based": 82,
+   "temporal_bin": 2,
+   "dhash256": "fffffffffffffe7ff9fffbfffbfff9fff9fff9fff97ffd7ffdffffffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      650.739,
+      229.922
+     ],
+     [
+      1100.47,
+      194.742
+     ],
+     [
+      1257.22,
+      788.345
+     ],
+     [
+      716.618,
+      861.36
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background03_0035",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background03",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background03_0035.png",
+   "image_sha256": "4c1fac94294170feb0133fc7a1174a082d212f6327d8361561b4f827d6215e9d",
+   "mask": "page_masks/smartdoc_datasheet004_background03_0035.png",
+   "mask_sha256": "1ba6a82fb541d498dc3579df46772f9d0960da88b7079746d8b3cbcd3d0c4672",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/datasheet004.avi",
+   "frame_index_1_based": 35,
+   "temporal_bin": 0,
+   "dhash256": "ffffffffffffffffe1ffcfffe7ffe7ffe7ffe7fff7fff3fff1ffffffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      868.74,
+      208.532
+     ],
+     [
+      1301.12,
+      186.582
+     ],
+     [
+      1497.69,
+      751.648
+     ],
+     [
+      968.567,
+      809.27
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  },
+  {
+   "id": "smartdoc_datasheet004_background03_0084",
+   "dataset": "SmartDoc2015Challenge1_full",
+   "positive": true,
+   "document_kind": "datasheet",
+   "source_id": "smartdoc_datasheet004",
+   "document": "smartdoc_datasheet004",
+   "session_id": "smartdoc_datasheet004_background03",
+   "provenance_group": "smartdoc_datasheet004",
+   "background": "background03",
+   "split": "QUAL",
+   "image": "frames/smartdoc_datasheet004_background03_0084.png",
+   "image_sha256": "d176a9d23a226c9c8efa8031508e2a655b92429427ad994c3f2e9e6c8abbb96b",
+   "mask": "page_masks/smartdoc_datasheet004_background03_0084.png",
+   "mask_sha256": "6b3d8730e041c340557dc68d9bd977e96d7b6bbc36e2ea3efa81c82eb371f932",
+   "width": 1920,
+   "height": 1080,
+   "video": "testDataset/background03/datasheet004.avi",
+   "frame_index_1_based": 84,
+   "temporal_bin": 2,
+   "dhash256": "fffffffffffffffffffff1fff3fff3fff3fff3fff3fff3fff3fffbffffffffff",
+   "annotation": {
+    "type": "source_quadrilateral",
+    "corners_tl_tr_br_bl": [
+     [
+      869.535,
+      206.231
+     ],
+     [
+      1251.31,
+      184.346
+     ],
+     [
+      1355.39,
+      696.968
+     ],
+     [
+      917.922,
+      732.264
+     ]
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "origin": "p217_qual_dev_documents_backgrounds_01_04"
+  }
+ ]
+}
