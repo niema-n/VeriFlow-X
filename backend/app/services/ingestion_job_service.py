@@ -253,3 +253,18 @@ def recover_expired_jobs(db: Session, *, limit: int = 100) -> int:
                 _record_failure(job, now, "Le bail du worker a expiré.", retryable=True)
         return len(jobs)
 
+
+
+def requeue_failed(db: Session, batch_id: UUID, positions: list[int] | None = None) -> list[int]:
+    """Relance humaine de travaux EN ÉCHEC d'un lot (les autres ne sont jamais touchés). Renvoie leurs positions."""
+    with db.begin():
+        query = select(IngestionJob).where(IngestionJob.batch_id == batch_id, IngestionJob.status == JobStatus.FAILED)
+        if positions is not None:
+            query = query.where(IngestionJob.batch_position.in_(positions))
+        now = datetime.now(timezone.utc)
+        requeued = []
+        for job in db.scalars(query.with_for_update()):
+            job.status, job.attempts, job.error = JobStatus.PENDING, 0, None
+            job.next_attempt_at, job.updated_at = now, now
+            requeued.append(job.batch_position)
+    return sorted(requeued)

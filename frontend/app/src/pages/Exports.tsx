@@ -8,7 +8,7 @@ import { Select } from "@/components/ui/form";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { JobBadge, PageHeader } from "@/components/status";
-import { BatchRow, useTrackedBatches } from "@/features/batches";
+import { BatchRow, ServerBatches, useTrackedBatches } from "@/features/batches";
 import { RunsTable } from "@/features/RunsTable";
 import { useAuth } from "@/lib/auth";
 import { exportText, useConnectors, useExport, useStream } from "@/lib/queries";
@@ -83,6 +83,7 @@ export function Exports() {
           <Alert tone="info">Les erreurs réseau vers l'API sont signalées par le bandeau rouge en haut de page ; les données se rafraîchissent d'elles-mêmes dès le retour du serveur.</Alert>
         </CardContent>
       </Card>
+      <ServerBatches known={tracked.map((b) => b.id)} />
     </>
   );
 }

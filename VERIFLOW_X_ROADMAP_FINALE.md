@@ -85,6 +85,7 @@
 | P7 finalisation T4 Gestion documentaire | **Terminé** | **GO** | §9 |
 | P7 finalisation T5 Version de démonstration (18091, image `p7-20261226`) | **Terminé** ; moteur P7 en profil expérimental | **GO avec réserves** | `docs/v3/P7-demonstration.md`, `scripts/p7_demo.ps1` |
 | **Clôture globale avant soutenance (2026-12-26)** | 52 exigences P7.B auditées (intitulés B.1–B.18 et B.33–B.52 incertains) ; 13 modules | **Prêt pour la soutenance avec réserves ; non apte à la production** | `docs/v3/P7-cloture-globale.md` |
+| **Clôture définitive du développement (2026-12-26)** | Propositions à l'import, relances, opérations groupées, correction multiple, extraction corrigée ; B.1–B.52 : 25 terminées, 27 avec réserves, 0 partielle, 0 non réalisée | **Prêt pour la soutenance avec réserves ; non apte à la production** | `docs/v3/P7-cloture-globale.md` |
 | P7.B3–B6 | Non commencés | — | — |
 
 ## Tâches restantes

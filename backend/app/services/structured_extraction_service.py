@@ -90,6 +90,16 @@ CURRENCY_MARK = re.compile(r"(?<![a-z])(?:eur|euros?|mad|dhs?|usd|gbp|zar|nad|zm
                            r"tnd|dzd)(?![a-z])|n\$|[€£$¥]|(?<![a-z])r(?=\s?\d)", re.IGNORECASE)
 
 
+# Qualificatif entre un libellé et son séparateur (« Fournisseur agréé : », « TVA collectée (20 %) ») : il appartient au
+# libellé, pas à la valeur. Les mots qui changent le sens du libellé (échéance, livraison, commande…) n'en sont pas.
+QUALIFIER = re.compile(r"(?:\s+(?!(?:echeance|limite|livraison|commande|paiement|reglement|validite|expedition|valeur|due|"
+                       r"delivery|ship|shipping|order|payment|expiry|valid)\b)[a-z']{2,15}){1,2}(?=\s*[:(\u2014\u2013]|\s+-\s)")
+QUALIFIABLE = {"supplier", "customer", "invoice_date", "subtotal_ht", "vat_amount", "total_ttc"}
+# « N° F-0001 » seul dans sa colonne, sous un titre « Facture » : numéro de facture de dernier recours.
+BARE_NUMBER = re.compile(r"n\s?[°ºo*]\.?\s*:?\s*((?=[a-z0-9/_.-]*\d)[a-z0-9][a-z0-9/_.-]{2,})", re.IGNORECASE)
+TITLE = re.compile(r"(?:facture|invoice|note\s+de\s+facturation)\b", re.IGNORECASE)
+
+
 def fold(text):
     """Accents retirés sans changer la longueur : les positions restent valables sur le texte d'origine."""
     return "".join(unicodedata.normalize("NFD", char)[0] for char in text)
@@ -154,6 +164,13 @@ def find_labels(line):
     for start, stop, field, strength in matches:
         if start < end:
             continue
+        if (field in PARTIES and kept and kept[-1][2] in PARTIES
+                and ":" in line.text[kept[-1][1]:start] and not line.text[kept[-1][1]:start].strip(" \t:-\u2013\u2014")):
+            continue  # « Destinataire : Client Exemple » : le mot fait partie du nom, ce n'est pas un second libellé
+        if field in QUALIFIABLE:
+            extra = QUALIFIER.match(line.folded, stop)
+            if extra and line.text[stop:extra.end()].islower():
+                stop = extra.end()
         if (field, strength) in NEEDS_POSITION:
             before = line.text[:start]
             at_start = not before.strip(" |•-*") or before.endswith("  ")
@@ -224,6 +241,9 @@ def _party(text):
             or re.search(r"[:@]|#|\b(?:siret|iban|tel|phone|adresse|address|date|facture|invoice|inv|number)\b|\bno\.?$",
                          fold(text), re.I)):
         return None
+    words = text.split()
+    if words[0].isalpha() and words[0].islower() and (len(words) == 1 or words[1][:1].isupper()):
+        return None  # qualificatif resté collé (« agréé Comptoir… ») ou seul : pas une raison sociale sûre
     return text
 
 
@@ -341,6 +361,20 @@ def observe(pages):
                 "confidence": confidence_of([*support_label, *support_value]),
                 "value_confidence": confidence_of(support_value),
             })
+    titled = any(TITLE.match(fold(segment)) and len(segment) <= 40
+                 for line in lines[:8] for _, _, segment in line.segments())
+    if titled and not credit_note and not any(item["field"] == "invoice_number" for item in observations):
+        for line in lines[:25]:
+            for start, end, segment in line.segments():
+                found = BARE_NUMBER.fullmatch(fold(segment))
+                value = _reference(segment[found.start(1):]) if found else None
+                if value:
+                    support = line.support(start, end)
+                    observations.append({
+                        "field": "invoice_number", "strength": 1, "value": value, "page": line.page,
+                        "label": segment[:found.start(1)].strip(), "raw": value, "where": "inline", "rate": None,
+                        "label_box": box_of(support[:1]), "value_box": box_of(support),
+                        "confidence": confidence_of(support), "value_confidence": confidence_of(support)})
     return {"observations": observations, "rates": sorted(rates), "credit_note": credit_note,
             "exempt": bool(EXEMPTION.search(fold(text))), "number_style": style, "date_order": order,
             "text": text, "lines": lines}

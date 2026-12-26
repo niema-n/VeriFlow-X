@@ -14,23 +14,23 @@ Statuts : **T** terminée et testée · **R** terminée avec réserves · **P** 
 
 | Id | Thème | Statut | Preuve ou manque |
 |---|---|---|---|
-| B.1 ? | Détection documentaire | **N** | Le type est choisi par l'opérateur ; seul le format du fichier est contrôlé |
-| B.2 ? | Identification du fournisseur | **P** | Lu à l'extraction ; saisi obligatoirement à l'import, jamais proposé |
-| B.3 ? | Lots mixtes | **R** | Fournisseur et type par fichier (un lot technique par couple) ; ajouté le 26/12 |
-| B.4 ? | Suivi persistant | **R** | Lots et travaux persistés ; la liste « suivis » est propre au navigateur |
-| B.5 ? | Relance | **P** | Nouvelles tentatives automatiques du worker ; pas de relance manuelle d'un travail en échec |
-| B.6 ? | Doublons | **R** | Même fichier dans un lot et lot rejoué dédoublonnés ; doublon probable signalé ; le même fichier dans un autre lot crée un document |
+| B.1 ? | Détection documentaire | **R** | Type proposé d'après le titre de la première page, modifiable (26/12 ; `test_p7_intake`, PW). Heuristique par mots-clés |
+| B.2 ? | Identification du fournisseur | **R** | Fournisseur proposé avant import ; divergence saisi/lu signalée (liste, document, anomalies). Dépend de la lecture |
+| B.3 ? | Lots mixtes | **T** | Fournisseur et type par fichier (PW « multifournisseur », « lot mixte ») |
+| B.4 ? | Suivi persistant | **R** | Lots du serveur listés dans Exports et suivi ; l'affichage de cette liste est testé avec une réponse simulée |
+| B.5 ? | Relance | **R** | Relance d'un fichier, d'un lot ou de tous les échecs (API testée ; clic testé avec un échec simulé). Un fichier refusé à la réception doit être réimporté |
+| B.6 ? | Doublons | **R** | Fichier déjà importé signalé avant envoi ; doublon probable signalé ensuite. L'import reste permis |
 | B.7 ? | Filtres | **T** | Recherche, type, validation, « à revoir » (P4) |
 | B.8 ? | Tri et pagination | **T** | Pagination 10/25/50 ; tri ajouté le 26/12 (PW « lot mixte … tri ») |
-| B.9 ? | Opérations groupées | **N** | Aucune action sur une sélection ; seul l'export est global |
+| B.9 ? | Opérations groupées | **R** | Sélection : relance d'analyse, export CSV (PW), téléchargement des originaux (non testé). Aucune approbation groupée, volontairement |
 | B.10 ? | Métadonnées | **T** | Liste et onglet Texte et provenance |
-| B.11 ? | Prévisualisation | **R** | Visionneuse après import ; pas d'aperçu avant envoi |
+| B.11 ? | Prévisualisation | **R** | Aperçu avant envoi (non testé en navigateur) et visionneuse |
 | B.12 ? | Non-régression (documents) | **T** | §4 |
 | B.13 ? | Diagnostic OCR PNG | **T** | Rapport P7 §1 |
 | B.14 ? | Tesseract alternatif | **T** | P7 : moteur principal en `p7`, réextraction explicite |
 | B.15 ? | Faux positifs | **R** | Gardes et abstentions ; critère P2 non atteint |
 | B.16 ? | Traitement terminé ≠ extraction réussie | **T** | États de l'onglet texte ; mention « à revoir » / « sans alerte » par fichier (26/12) |
-| B.17 ? | Bilan par fichier | **R** | Détail du lot (Exports) et motifs de refus sous la zone d'import ; pas de bilan exportable |
+| B.17 ? | Bilan par fichier | **R** | Bilan par lot exportable en CSV (non testé en navigateur), motifs de refus affichés |
 | B.18 ? | Non-régression (OCR) | **T** | §4 |
 | B.19 | Conservation du texte brut | **T** | Rapport P7 §8 |
 | B.20 | Preuves visuelles | **R** | Zones avec le moteur `p7` seulement |
@@ -55,7 +55,7 @@ Statuts : **T** terminée et testée · **R** terminée avec réserves · **P** 
 | B.39 ? | Coordonnées | **R** | Moteur `p7` seulement |
 | B.40 ? | Rejets et abstentions | **T** | Motifs affichés |
 | B.41 ? | Provenance | **T** | Par exécution, page et moteur |
-| B.42 ? | Correction groupée | **P** | Plusieurs cellules d'une ligne en une fois ; champs de facture un par un |
+| B.42 ? | Correction groupée | **T** | Plusieurs champs, une justification, une transaction, historique (`test_p7_intake`, PW) |
 | B.43 ? | Audit | **T** | Journal chaîné, actions de revue et d'export |
 | B.44 ? | Recalcul des anomalies | **T** | Corrigé le 26/12 : une anomalie levée par correction sort du centre ; l'historique reste |
 | B.45 ? | Preuves | **R** | Voir B.20 |
@@ -67,7 +67,7 @@ Statuts : **T** terminée et testée · **R** terminée avec réserves · **P** 
 | B.51 ? | Sécurité | **R** | RBAC, CSRF, contrôle des fichiers ; HTTP local |
 | B.52 ? | Non-régression (globale) | **T** | §4 |
 
-**Total :** 23 terminées, 24 avec réserves, 3 partielles (B.2, B.5, B.42), 2 non réalisées (B.1, B.9).
+**Total :** 25 terminées, 27 avec réserves, 0 partielle, 0 non réalisée.
 
 ## 3. Verdict par module
 
@@ -89,17 +89,15 @@ Statuts : **T** terminée et testée · **R** terminée avec réserves · **P** 
 
 ## 4. Tests et preuves
 
-| Exécution | Résultat |
+| Exécution (version finale) | Résultat |
 |---|---|
-| Suite backend (SQLite) | **1094 passés, 14 ignorés, 0 échec** |
-| Les 14 ignorés, sur PostgreSQL jetable | **passés** (6 fichiers concernés : 109/109) |
+| Suite backend (SQLite) | **1104 passés, 14 ignorés, 0 échec** |
+| Fichiers des 14 ignorés, sur PostgreSQL jetable | **109 / 109** |
 | Frontend : types, lint, tests unitaires, build | OK, 36/36 |
-| Playwright P7 (image, moteur `p7`) | **11/11** (10 en une passe, puis le scénario « lot mixte » ajouté, seul) |
+| Playwright P7 (image, moteur `p7`) | **15/15** ; captures `docs/v3/captures-p7/` |
 | Playwright P4 et P5 (image, moteur historique) | **28/28** |
-| Sauvegarde : restauration des deux bases | sans erreur, effectifs identiques |
-| Retour arrière de la démo | conteneurs stables inchangés (mêmes identifiants) |
-
-Preuves : `docs/v3/captures-p7/`, `docs/v3/captures-p4/`, `docs/v3/captures-p5/`.
+| Recette métier P6 sur pile vierge (image) | **15/15** ; données conservées après redémarrage |
+| Recherche de secrets | 0 occurrence non justifiée |
 
 **Les 14 tests ignorés** exigent un PostgreSQL temporaire déclaré explicitement (protection contre toute exécution sur une base réelle) ; ils portent sur la concurrence des travaux, des lots et du planificateur.
 
@@ -107,6 +105,8 @@ Preuves : `docs/v3/captures-p7/`, `docs/v3/captures-p4/`, `docs/v3/captures-p5/`
 1. `p4.spec.ts`, rapprochement : code technique → libellé français de la même anomalie.
 2. `p4.spec.ts`, texte natif : nouvelle désignation du moteur, plus une assertion rétablissant « aucun pourcentage de confiance ».
 3. `p4.spec.ts`, navigation mobile : sélecteur « Documents » rendu exact.
+5. `test_frontend_server.py` : `GET /api/v1/batches` (liste des lots) est désormais exposé ; le refus est vérifié avec `PATCH`.
+6. `p7.spec.ts`, états de chargement : délai simulé porté de 1,5 à 6 s (course entre chargement et clic) ; assertion inchangée.
 4. `test_matching_b2.py` : la « limite connue » des lignes de totaux est corrigée ; la garantie (ligne parasite → rien de confirmé) est conservée avec un libellé non reconnu, et un cas couvre le comportement corrigé.
 
 ## 5. Livraison et sauvegarde
@@ -120,3 +120,26 @@ Preuves : `docs/v3/captures-p7/`, `docs/v3/captures-p4/`, `docs/v3/captures-p5/`
 
 Avant la soutenance : répéter le scénario `docs/v3/P7-demonstration.md`.
 Après : B.1, B.5, B.9, propositions de fournisseur (B.2), fournisseur retenu sur les non-factures, évaluation sur factures réelles, OAuth et webcam réels, HTTPS.
+
+## 7. Vérification de l'extraction (dernière passe du 26/12)
+
+29 documents : les 12 factures fictives HTML de `P212-collecte-reelle` (jamais utilisées en P7), rendues en PDF natif puis en image, image inclinée, contraste faible ou photo simulée ; et 5 cas générés (remise, deux taux, USD, MAD, multipage). Script : `scripts/p7/verif_finale.py`.
+
+| Champs (232) | Avant correction | Après correction |
+|---|---|---|
+| Exacts / abstentions / faux | 88 / 129 / **15** | 186 / 40 / **6** |
+| PDF natifs des factures HTML (96) | 36 / 48 / 12 | **96 / 0 / 0** |
+| Cas complexes (40) | 40 / 0 / 0 | 40 / 0 / 0 |
+
+Causes corrigées, de façon générale : adjectif entre libellé et valeur ; nom commençant par un mot-libellé ; numéro « N° X » sous un titre « Facture » ; nom réduit à un qualificatif. S'y ajoute l'abstention sur le fournisseur d'un document sans numéro, date ni montant. Non-régression : valeurs DEV identiques (195 documents : 981 exactes, 7 fausses avant et après) ; recette T3 inchangée (116 exactes, 0 fausse).
+
+**Ce jeu a servi à corriger : il n'est plus indépendant, et ses résultats « après » sont optimistes.** Aucune facture réelle n'a été évaluée.
+
+**Restent en échec :** les 6 valeurs fausses sont des noms mal lus (« Exempie ») sur images inclinées ou photographiées ; sur ces images, **aucune ligne n'est reconstruite** (71 lignes sur 89 au total) : la revue permet de les saisir. Le critère P2 n'a pas été remesuré (corpus EVAL non rouvert) : le moteur reste expérimental.
+
+## 8. Non vérifié
+
+- Webcam physique : une caméra est présente (HP 5MP) mais aucune prise de vue n'a été faite sans l'utilisateur.
+- Connecteurs avec un compte réel : aucun compte utilisé.
+- HTTPS et exposition hors de la machine.
+

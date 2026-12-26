@@ -2,6 +2,8 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
@@ -12,8 +14,12 @@ from starlette.formparsers import MultiPartException
 from backend.app.api.routes import documents
 from backend.app.core.config import settings
 from backend.app.db.database import get_db
+from backend.app.models.ingestion_job import IngestionBatch
 from backend.app.schemas.document import DocumentType
 from backend.app.services import ingestion_batch_service as batches
+from backend.app.services import ingestion_job_service as jobs
+from backend.app.services import intake_service
+from backend.app.services.document_file_service import InvalidDocument, UploadTooLarge, discard_upload, store_upload
 
 
 router = APIRouter(prefix="/batches", tags=["Lots d'ingestion"])
@@ -108,6 +114,58 @@ async def submit(
     elif not summary["job_count"]:
         response.status_code = 422
     return {**summary, "replayed": replayed}
+
+
+@router.get("", summary="Derniers lots reçus, tous navigateurs confondus")
+def list_batches(limit: Annotated[int, Query(ge=1, le=50)] = 20, db: Session = Depends(get_db)):
+    with db.begin():
+        rows = db.execute(select(IngestionBatch.id, IngestionBatch.created_at, IngestionBatch.manifest)
+                          .order_by(IngestionBatch.created_at.desc()).limit(limit)).all()
+    return {"batches": [{"id": row.id, "created_at": row.created_at, "total": len(row.manifest),
+                         "label": str(row.manifest[0].get("name", ""))[:100] if row.manifest else ""} for row in rows]}
+
+
+@router.post("/inspect", summary="Proposer type et fournisseur avant import (rien n'est enregistré)")
+async def inspect_files(request: Request, db: Session = Depends(get_db)):
+    bounded = _bounded_request(request)
+    try:
+        async with bounded.form(max_files=10, max_fields=0) as form:
+            files = form.getlist("files")
+            if not files or not all(isinstance(upload, UploadFile) for upload in files):
+                raise HTTPException(422, "Au moins un fichier est requis dans le champ files.")
+            results = []
+            for upload in files:
+                entry = {"name": batches.display_name(upload.filename), "error": None, "duplicate_of": []}
+                path = None
+                try:
+                    path = await store_upload(upload, documents.UPLOAD_DIR / ".inspection")
+                    entry.update(await run_in_threadpool(intake_service.suggest, path))
+                    entry["duplicate_of"] = await run_in_threadpool(intake_service.already_imported, db, path)
+                except (InvalidDocument, UploadTooLarge) as error:
+                    entry["error"] = str(error)
+                finally:
+                    if path is not None:
+                        discard_upload(path)
+                results.append(entry)
+    except StarletteHTTPException as error:
+        if error.status_code == 400:
+            raise HTTPException(413, "Analyse limitée à 10 fichiers à la fois.") from None
+        raise
+    return {"files": results}
+
+
+class Retry(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    positions: list[int] | None = Field(default=None, max_length=100)
+
+
+@router.post("/{batch_id}/retry", summary="Relancer les traitements en échec d'un lot (tous, ou ceux indiqués)")
+def retry_batch(batch_id: UUID, body: Retry, db: Session = Depends(get_db)):
+    if batches.read_batch(db, batch_id) is None:
+        raise HTTPException(404, "Lot introuvable.")
+    requeued = jobs.requeue_failed(db, batch_id, body.positions)
+    return {"batch_id": batch_id, "requeued": requeued}
 
 
 @router.get("/{batch_id}", summary="Consulter l'état d'un lot", name="batch_status")

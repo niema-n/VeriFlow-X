@@ -25,7 +25,7 @@ AUDIT_ACTIONS = {
     ("POST", "/documents/{document_id}/line-review/validate"): "lines.validate",
     ("POST", "/documents/{document_id}/line-review/reopen"): "lines.reopen",
     ("POST", "/documents/upload"): "document.upload", ("POST", "/documents/"): "document.upload",
-    ("POST", "/batches"): "batch.submit", ("POST", "/captures/rectify"): "capture.rectify",
+    ("POST", "/batches"): "batch.submit", ("POST", "/batches/{batch_id}/retry"): "batch.retry", ("POST", "/captures/rectify"): "capture.rectify",
     ("POST", "/documents/{document_id}/analyze-and-save"): "document.analyze_save",
     ("POST", "/connectors"): "connector.create", ("POST", "/connectors/{connector_id}/connect"): "connector.connect",
     ("POST", "/connectors/{connector_id}/disconnect"): "connector.disconnect", ("POST", "/connectors/{connector_id}/sync"): "connector.sync",

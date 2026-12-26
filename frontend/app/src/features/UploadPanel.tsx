@@ -9,7 +9,8 @@ import { BatchesProgress } from "@/features/batches";
 import { useToast } from "@/components/ui/toast";
 import { request } from "@/lib/api";
 import { useSubmitBatch } from "@/lib/queries";
-import { BatchItemsSchema } from "@/lib/schemas";
+import { BatchItemsSchema, InspectionSchema, type Inspection } from "@/lib/schemas";
+import { documentTypeLabel } from "@/lib/labels";
 import { formatBytes } from "@/lib/utils";
 
 const MAX_BYTES = 10 * 1024 * 1024; // même limite que l'API (10 Mo par fichier)
@@ -37,11 +38,31 @@ export function UploadPanel() {
   const [files, setFiles] = useState<File[]>([]);
   const [problems, setProblems] = useState<string[]>([]);
   const [documentType, setDocumentType] = useState("invoice");
+  const [typeChosen, setTypeChosen] = useState(false);
   const [supplier, setSupplier] = useState("");
   const [perFile, setPerFile] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState<string[]>([]);
   const [types, setTypes] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
+  const [hints, setHints] = useState<Record<string, Inspection>>({});
+  const [inspecting, setInspecting] = useState(false);
+
+  // Propositions avant envoi : elles ne servent que si l'opérateur n'a rien saisi ni choisi.
+  const inspect = async (chosen: File[]) => {
+    const fresh = chosen.filter((f) => !hints[`${f.name}|${f.size}`]).slice(0, 10);
+    if (fresh.length === 0) return;
+    setInspecting(true);
+    try {
+      const form = new FormData();
+      fresh.forEach((f) => form.append("files", f));
+      const { files: found } = await request("POST", "/batches/inspect", InspectionSchema, { form });
+      const entries = found.map((hint, i) => [`${fresh[i]!.name}|${fresh[i]!.size}`, hint] as const);
+      setHints((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
+    } catch {
+      /* sans proposition, l'import reste possible : l'opérateur saisit lui-même */
+    }
+    setInspecting(false);
+  };
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const submit = useSubmitBatch();
@@ -51,9 +72,11 @@ export function UploadPanel() {
     const { ok, problems: p } = validateFiles([...files, ...incoming]);
     setFiles(ok);
     setProblems(p);
+    void inspect(ok);
   };
   const onDrop = (e: DragEvent) => { e.preventDefault(); setDragging(false); add([...e.dataTransfer.files]); };
-  const supplierOf = (file: File) => (perFile[`${file.name}|${file.size}`] ?? supplier).trim();
+  const supplierOf = (file: File) => (perFile[`${file.name}|${file.size}`] ?? (supplier.trim() || (hints[`${file.name}|${file.size}`]?.suggested_supplier ?? ""))).trim();
+  const kindOf = (file: File) => types[`${file.name}|${file.size}`] ?? (typeChosen ? documentType : (hints[`${file.name}|${file.size}`]?.suggested_type ?? documentType));
   const missing = files.some((f) => !supplierOf(f));
   const supplierError = missing ? "Chaque fichier doit avoir un fournisseur (commun ou propre à la ligne)." : supplier.length > 200 ? "200 caractères maximum." : null;
 
@@ -62,7 +85,7 @@ export function UploadPanel() {
     if (supplierError || files.length === 0) return;
     const groups = new Map<string, { name: string; kind: string; group: File[] }>();
     for (const file of files) {
-      const name = supplierOf(file), kind = types[`${file.name}|${file.size}`] ?? documentType;
+      const name = supplierOf(file), kind = kindOf(file);
       const key = JSON.stringify([name, kind]);
       groups.set(key, { name, kind, group: [...(groups.get(key)?.group ?? []), file] });
     }
@@ -107,15 +130,31 @@ export function UploadPanel() {
           <input ref={input} data-testid="file-input" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="sr-only" aria-label="Choisir des fichiers à importer" onChange={(e) => { add([...(e.target.files ?? [])]); e.target.value = ""; }} />
         </div>
         {problems.length > 0 && <Alert tone="warning" title="Fichiers écartés ou refusés"><ul className="list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul></Alert>}
+        {inspecting && <p className="text-xs text-muted-foreground" aria-live="polite">Analyse des fichiers (type et fournisseur proposés)…</p>}
+        {files.some((f) => hints[`${f.name}|${f.size}`]) && (
+          <ul className="flex flex-col gap-1 text-xs" data-testid="import-hints">
+            {files.map((f) => {
+              const hint = hints[`${f.name}|${f.size}`];
+              if (!hint) return null;
+              return (
+                <li key={`${f.name}-${f.size}`}>
+                  <strong>{f.name}</strong> : {hint.error ? <span className="text-danger">{hint.error}</span> : <>type proposé : {hint.suggested_type ? documentTypeLabel(hint.suggested_type) : "non déterminé"} · fournisseur proposé : {hint.suggested_supplier ?? "non déterminé"}</>}
+                  {hint.duplicate_of.length > 0 && <span className="text-warning"> · déjà importé (document {hint.duplicate_of.map((id) => `#${id}`).join(", ")})</span>}
+                  {" "}<button type="button" className="cursor-pointer text-primary underline" onClick={() => window.open(URL.createObjectURL(f), "_blank", "noopener")}>Aperçu</button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         {files.length > 0 && (
           <ul className="divide-y divide-border rounded-lg border border-border text-sm" aria-label="Fichiers sélectionnés">
             {files.map((f, i) => (
-              <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 px-3 py-2"><span className="min-w-0 truncate">{f.name}</span><Select className="max-w-44" aria-label={`Nature de ${f.name}`} value={types[`${f.name}|${f.size}`] ?? ""} onChange={(e) => setTypes(({ [`${f.name}|${f.size}`]: _old, ...others }) => (e.target.value ? { ...others, [`${f.name}|${f.size}`]: e.target.value } : others))}><option value="">Type commun</option><option value="invoice">Facture</option><option value="purchase_order">Bon de commande</option><option value="delivery_note">Bon de livraison</option></Select><Input className="max-w-52" aria-label={`Émetteur propre à ${f.name}`} placeholder={supplier || "Fournisseur"} maxLength={200} value={perFile[`${f.name}|${f.size}`] ?? ""} onChange={(e) => setPerFile(({ [`${f.name}|${f.size}`]: _old, ...others }) => (e.target.value ? { ...others, [`${f.name}|${f.size}`]: e.target.value } : others))} /><span className="flex items-center gap-2"><span className="tabular text-xs text-muted-foreground">{formatBytes(f.size)}</span><Button size="sm" variant="ghost" onClick={() => setFiles(files.filter((_, j) => j !== i))} aria-label={`Retirer ${f.name}`}>Retirer</Button></span></li>
+              <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 px-3 py-2"><span className="min-w-0 truncate">{f.name}</span><Select className="max-w-60" aria-label={`Nature de ${f.name}`} value={types[`${f.name}|${f.size}`] ?? ""} onChange={(e) => setTypes(({ [`${f.name}|${f.size}`]: _old, ...others }) => (e.target.value ? { ...others, [`${f.name}|${f.size}`]: e.target.value } : others))}><option value="">{`Auto : ${documentTypeLabel(kindOf(f))}`}</option><option value="invoice">Facture</option><option value="purchase_order">Bon de commande</option><option value="delivery_note">Bon de livraison</option></Select><Input className="max-w-52" aria-label={`Émetteur propre à ${f.name}`} placeholder={supplierOf(f) || "Fournisseur"} maxLength={200} value={perFile[`${f.name}|${f.size}`] ?? ""} onChange={(e) => setPerFile(({ [`${f.name}|${f.size}`]: _old, ...others }) => (e.target.value ? { ...others, [`${f.name}|${f.size}`]: e.target.value } : others))} /><span className="flex items-center gap-2"><span className="tabular text-xs text-muted-foreground">{formatBytes(f.size)}</span><Button size="sm" variant="ghost" onClick={() => setFiles(files.filter((_, j) => j !== i))} aria-label={`Retirer ${f.name}`}>Retirer</Button></span></li>
             ))}
           </ul>
         )}
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Type de document">{(p) => <Select {...p} value={documentType} onChange={(e) => setDocumentType(e.target.value)}><option value="invoice">Facture</option><option value="purchase_order">Bon de commande</option><option value="delivery_note">Bon de livraison</option></Select>}</Field>
+          <Field label="Type de document">{(p) => <Select {...p} value={documentType} onChange={(e) => { setDocumentType(e.target.value); setTypeChosen(true); }}><option value="invoice">Facture</option><option value="purchase_order">Bon de commande</option><option value="delivery_note">Bon de livraison</option></Select>}</Field>
           <Field label="Fournisseur" error={files.length > 0 ? supplierError : null} hint="Commun à tous les fichiers, sauf ceux dont le fournisseur est saisi sur leur ligne.">{(p) => <Input {...p} value={supplier} maxLength={200} onChange={(e) => setSupplier(e.target.value)} placeholder="Nom du fournisseur" />}</Field>
         </div>
         <div className="flex flex-wrap items-center gap-3">

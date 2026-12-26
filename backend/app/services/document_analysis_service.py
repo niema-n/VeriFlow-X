@@ -59,6 +59,7 @@ REASONS = {
     "ocr_uncorroborated_identifier": "Numéro lu par un seul moteur OCR avec une confiance insuffisante.",
     "ocr_decimal_missing": "Décimales probablement perdues à la lecture OCR.",
     "ocr_single_currency_symbol": "Devise déduite d'un seul symbole lu par OCR.",
+    "no_invoice_content": "Aucun numéro, date ni montant de facture : l'émetteur de ce document n'est pas affirmé.",
     "party_legal_form_only": "Seule la forme juridique a été lue, pas la raison sociale.",
     "vat_rate_mismatch": "La TVA imprimée ne correspond pas au taux imprimé.",
     "lines_sum_mismatch": "La somme des lignes diffère du sous-total imprimé.",
@@ -234,6 +235,11 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
             guarded["verification"]["withheld"].append(field)
         if field in AMOUNTS:
             guarded["amounts_consistent"] = None
+
+    # Sans numéro, date ni montant lus, le document n'est pas reconnaissable comme facture (lettre, courrier) :
+    # la raison sociale d'en-tête n'est pas affirmée comme fournisseur.
+    if all(result.get(name) is None for name in ("invoice_number", "invoice_date", *AMOUNTS)) and not reasons:
+        withhold("supplier", "no_invoice_content")
 
     if ocr_used:
         for field in ("invoice_date", *structured.PARTIES, *AMOUNTS):

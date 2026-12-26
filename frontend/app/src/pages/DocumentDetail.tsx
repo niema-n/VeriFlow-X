@@ -14,6 +14,7 @@ import { LinesPanel } from "@/features/LinesPanel";
 import { ReviewPanel } from "@/features/ReviewPanel";
 import { TextPanel } from "@/features/TextPanel";
 import { documentTypeLabel } from "@/lib/labels";
+import { supplierDiverges } from "@/lib/supplier";
 import { downloadDocument, useDocument, useExport, useLineItems, useProcurement, useProvenance } from "@/lib/queries";
 import { downloadBlob } from "@/lib/utils";
 
@@ -24,6 +25,7 @@ export function DocumentDetail() {
   const exp = useExport();
   const { notify } = useToast();
   const [detailRequested, setDetailRequested] = useState(false);
+  const [tab, setTab] = useState("fields");
   const invoice = exp.data?.invoices.find((i) => i.document_id === id);
   const isInvoice = doc.data?.document_type === "invoice";
   // Champs et texte sont relus en base. Seules les lignes sont encore recalculées : sur demande pour un document scanné.
@@ -60,9 +62,13 @@ export function DocumentDetail() {
           <Button variant="outline" onClick={() => void download()}><Download className="h-4 w-4" /> Télécharger l'original</Button>
         </>}
       />
-      <div className="grid gap-6 xl:grid-cols-2">
+      {invoice && supplierDiverges(d.supplier, invoice.fields.supplier) && (
+        <Alert tone="warning" className="mb-3" title="Fournisseur saisi différent du fournisseur lu">Saisi à l'import : « {d.supplier} ». Lu sur le document : « {invoice.fields.supplier} ». Aucune valeur n'a été remplacée.</Alert>
+      )}
+      {/* le tableau des lignes a besoin de toute la largeur */}
+      <div className={tab === "lines" ? "grid gap-6" : "grid gap-6 xl:grid-cols-2"}>
         <section aria-label="Document original"><DocumentViewer documentId={id} lineItems={lines.data ?? null} highlight={highlight} onClearHighlight={() => setHighlight(null)} /></section>
-        <section aria-label="Analyse du document" className="min-w-0">
+        <section aria-label="Analyse du document" className={tab === "lines" ? "order-first min-w-0" : "min-w-0"}>
           {isInvoice ? (
             exp.isLoading ? <Skeleton className="h-64" /> : exp.isError ? <ErrorState error={exp.error} onRetry={() => void exp.refetch()} /> : !invoice ? (
               <div className="flex flex-col gap-3">
@@ -70,7 +76,7 @@ export function DocumentDetail() {
                 <TextPanel doc={d} onShow={setHighlight} />
               </div>
             ) : (
-              <Tabs defaultValue="fields">
+              <Tabs value={tab} onValueChange={setTab}>
                 <TabsList aria-label="Analyse">
                   <TabsTrigger value="fields">Champs extraits</TabsTrigger><TabsTrigger value="text">Texte et provenance</TabsTrigger><TabsTrigger value="review">Revue humaine</TabsTrigger><TabsTrigger value="lines">Lignes</TabsTrigger>
                 </TabsList>

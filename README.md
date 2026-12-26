@@ -38,6 +38,19 @@ docker compose -f compose.v3.yaml --env-file .env.v3 run --rm api python -m back
 ```
 Démonstration clé en main (comptes et documents fictifs) : `scripts\p6_demo.ps1 start` puis `seed` — voir [la démonstration](docs/v3/P6-demonstration.md). Aucun compte n'existe par défaut.
 
+## Démonstration P7 (moteur d'extraction expérimental)
+
+Sur une copie de la démonstration, port 18091 ; la démonstration stable (18084) n'est pas modifiée.
+
+```powershell
+.\scripts\p7_demo.ps1 build    # interface + image, sans téléchargement
+.\scripts\p7_demo.ps1 clone    # copie base et fichiers de la démo stable (première fois)
+.\scripts\p7_demo.ps1 start    # http://127.0.0.1:18091/   |   stop   |   rollback
+.\scripts\p6_demo.ps1 accounts # comptes de démonstration
+```
+
+Détails et limites : [rapport P7](docs/v3/P7-gestion-documentaire.md), [clôture](docs/v3/P7-cloture-globale.md), [scénario de 12 minutes](docs/v3/P7-demonstration.md).
+
 ## Qualité vérifiée
 
 | Contrôle | Résultat |

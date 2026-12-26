@@ -90,7 +90,7 @@ def test_batch_and_stream_proxy_allowlist_and_query(servers):
     assert response.status == 201
     assert FakeApi.calls[-1]["headers"]["idempotency-key"] == "test"
     assert len(FakeApi.calls) == 4
-    for method, path in (("GET", "/api/v1/batches"), ("GET", batch + "/jobs"),
+    for method, path in (("PATCH", "/api/v1/batches"), ("GET", batch + "/jobs"),  # GET /batches : liste des lots, exposée en P7
                          ("POST", "/api/v1/stream/recent"), ("GET", "/api/v1/batches/invalid/items"),
                          ("POST", batch + "/approve")):
         assert call(port, method, path)[0].status == 404

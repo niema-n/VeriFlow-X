@@ -243,3 +243,7 @@ export const TextProvenanceSchema = z.looseObject({
 export type TextProvenance = z.infer<typeof TextProvenanceSchema>;
 export type ProvenanceField = TextProvenance["fields"][number];
 export const ReextractSchema = z.looseObject({ run_id: z.number(), status: z.string(), duration_ms: z.number().nullable() });
+
+export const InspectionSchema = z.object({ files: z.array(z.looseObject({ name: z.string(), error: z.string().nullable(), duplicate_of: z.array(z.number()), suggested_type: z.string().nullable().optional(), suggested_supplier: z.string().nullable().optional() })) });
+export type Inspection = z.infer<typeof InspectionSchema>["files"][number];
+export const RecentBatchesSchema = z.object({ batches: z.array(z.object({ id: z.string(), created_at: z.string(), total: z.number(), label: z.string() })) });

@@ -5,7 +5,7 @@ import {
   BatchItemsSchema, BatchSchema, CaptureAnalysisSchema, CaptureVideoSchema, ConnectorSchema, ConnectorsSchema, ConnectStartSchema, CorrectionResponseSchema, DisconnectSchema,
   DocumentSchema, DocumentsSchema, ExportSchema, FieldsSchema, HealthSchema, LineItemsSchema, MatchingSchema, RectifyInfoSchema, RunsSchema, SavedFieldsSchema, StatsSchema,
   ProcurementSchema, StreamSchema, SyncStartSchema, type RectifyInfo,
-  TextProvenanceSchema, ReextractSchema,
+  TextProvenanceSchema, ReextractSchema, RecentBatchesSchema,
   AuditPageSchema, AuditVerificationSchema, DecisionSchema, PasswordChangedSchema, SessionSchema, SystemMetricsSchema, SystemStatusSchema, UserSchema, UsersSchema,
 } from "./schemas";
 import { trackBatch } from "./batches";
@@ -49,6 +49,23 @@ export const useBatchList = (ids: string[]) => useQueries({
     refetchInterval: (q: { state: { data?: { status: string } } }) => (["queued", "running", "retry_scheduled"].includes(q.state.data?.status ?? "") ? 2000 : false),
   })),
 });
+export function useRetry(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (positions: number[] | null) => request("POST", `/batches/${id}/retry`, z.looseObject({ requeued: z.array(z.number()) }), { json: { positions } }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: keys.batch(id) }); void qc.invalidateQueries({ queryKey: keys.batchItems(id) }); },
+  });
+}
+export function useRetryAll() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (ids: string[]) => {
+      for (const id of ids) await request("POST", `/batches/${id}/retry`, z.looseObject({ requeued: z.array(z.number()) }), { json: { positions: null } });
+    },
+    onSettled: () => void qc.invalidateQueries(),
+  });
+}
+export const useRecentBatches = () => useQuery({ queryKey: ["batches"], queryFn: () => request("GET", "/batches?limit=20", RecentBatchesSchema), refetchInterval: 15_000 });
 export const useBatchItems = (id: string, enabled = true) => useQuery({
   queryKey: keys.batchItems(id), enabled, queryFn: () => request("GET", `/batches/${id}/items?offset=0&limit=100`, BatchItemsSchema),
   refetchInterval: (q) => (q.state.data?.items.some((i) => i.status !== "succeeded" && i.status !== "failed") ? 2000 : false),

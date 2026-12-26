@@ -1,3 +1,4 @@
+import { supplierDiverges } from "./supplier";
 import { sumByCurrency } from "./money";
 import type { DocumentRecord, ExportedInvoiceRecord } from "./schemas";
 
@@ -32,6 +33,13 @@ export function deriveAnomalies(invoices: ExportedInvoiceRecord[], documents: Do
       if (inv.fields[key] === null && !inv.provenance.withheld_fields.includes(key) && !open.some((m) => m.includes(key))) {
         out.push({ id: `miss-${inv.invoice_id}-${key}`, kind: "field", severity: "medium", message: `Champ « ${key} » absent.`, documentId: inv.document_id, invoiceId: inv.invoice_id, source: "calculé" });
       }
+    }
+  }
+  const entered = new Map(documents.map((d) => [d.id, d.supplier]));
+  for (const inv of invoices) {
+    const typed = entered.get(inv.document_id);
+    if (typed && supplierDiverges(typed, inv.fields.supplier)) {
+      out.push({ id: `sup-${inv.invoice_id}`, kind: "field", severity: "medium", message: `Fournisseur saisi « ${typed} » différent du fournisseur lu « ${inv.fields.supplier} ».`, documentId: inv.document_id, invoiceId: inv.invoice_id, source: "calculé" });
     }
   }
   const groups = new Map<string, ExportedInvoiceRecord[]>();

@@ -43,6 +43,7 @@ export function TextPanel({ doc, onShow }: { doc: DocumentRecord; onShow: (highl
   const text = (variant === "raw" ? run?.raw_text : run?.normalized_text) ?? "";
   const page = run?.pages.find((p) => p.number === pageNumber) ?? run?.pages[0];
   const scanned = !run || run.pages.some((p) => p.method !== "pymupdf");
+  const textTitle = run && !run.pages.some((p) => p.method !== "pymupdf") && run.pages.length > 0 ? "Texte extrait (PDF natif)" : "Texte OCR";
 
   const copy = async () => {
     try {
@@ -125,14 +126,14 @@ export function TextPanel({ doc, onShow }: { doc: DocumentRecord; onShow: (highl
           </section>
           <section aria-label="Texte brut">
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              <h3 className="mr-auto text-sm font-semibold">Texte OCR ({text.length} caractères)</h3>
+              <h3 className="mr-auto text-sm font-semibold">{textTitle} ({text.length} caractères)</h3>
               <select aria-label="Variante du texte" className="h-8 rounded-md border border-input bg-card px-2 text-sm" value={variant} onChange={(e) => setVariant(e.target.value as "raw" | "normalized")}>
                 <option value="raw">Brut</option><option value="normalized" disabled={!run.normalized_text}>Normalisé{run.normalized_text ? "" : " (indisponible)"}</option>
               </select>
               <Button size="sm" variant="outline" disabled={!text} onClick={() => void copy()}>Copier</Button>
               <Button size="sm" variant="outline" disabled={!text} onClick={() => void download()}>Exporter en TXT</Button>
             </div>
-            <pre tabIndex={0} aria-label="Texte brut extrait" className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-muted p-3 font-mono text-xs" data-testid="raw-text">{text || "(aucun texte)"}</pre>
+            <pre tabIndex={0} aria-label={textTitle} className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-muted p-3 font-mono text-xs" data-testid="raw-text">{text || "(aucun texte)"}</pre>
           </section>
           {page && page.lines.length > 0 && (
             <section aria-label="Mots reconnus">

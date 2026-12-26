@@ -72,7 +72,7 @@ test("copie et export TXT UTF-8 du texte brut et normalisé", async ({ page, con
 test("états de chargement, de traitement et d'erreur : un échec n'est pas une extraction vide", async ({ page }) => {
   await login(page, "operator");
   const url = /text-provenance(\?|$)/;
-  await page.route(url, async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+  await page.route(url, async (route) => { await new Promise((r) => setTimeout(r, 6000)); await route.continue(); });
   await open(page, setup().documents.scan);
   await textTab(page);
   await expect(page.getByTestId("provenance-loading")).toBeVisible();
@@ -285,4 +285,97 @@ test("lot mixte, mention d'extraction par fichier et tri de la liste", async ({ 
   const ids = (await page.getByTestId("document-row").locator("td:nth-child(1)").allInnerTexts()).map((t) => Number(t.slice(1)));
   expect(ids).toEqual([...ids].sort((a, b) => a - b));
   await shot(page, "p7-14-tri");
+});
+
+/** PDF natif minimal, contenu au choix (une ligne par entrée). */
+function textPdf(rows: string[]) {
+  const stream = rows.map((row, i) => `BT /F1 12 Tf 60 ${780 - 22 * i} Td (${row}) Tj ET`).join("\n");
+  const objects = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"];
+  let body = "%PDF-1.4\n";
+  const offsets = objects.map((o, i) => { const at = body.length; body += `${i + 1} 0 obj\n${o}\nendobj\n`; return at; });
+  const xref = body.length;
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return Buffer.from(body, "latin1");
+}
+
+test("import : type et fournisseur proposés, doublon signalé, saisie de l'opérateur prioritaire", async ({ page }) => {
+  await login(page, "operator");
+  await page.goto(`${setup().base_url}/documents`);
+  const stamp = Date.now();
+  const file = { name: `propose-${stamp}.pdf`, mimeType: "application/pdf", buffer: textPdf(["BON DE COMMANDE", "Fournisseur : Depot Propose", `Reference BC-${stamp}`]) };
+  await page.getByTestId("file-input").setInputFiles([file]);
+  const hints = page.getByTestId("import-hints");
+  await expect(hints).toContainText("type proposé : Bon de commande");
+  await expect(hints).toContainText("fournisseur proposé : Depot Propose");
+  await expect(page.getByRole("button", { name: /Importer 1/ })).toBeEnabled();
+  await shot(page, "p7-15-propositions");
+  await page.getByRole("button", { name: /Importer 1/ }).click();
+  await expect(page.getByTestId("import-progress")).toContainText("1/1", { timeout: 90_000 });
+  await page.getByTestId("file-input").setInputFiles([{ ...file, name: `copie-${stamp}.pdf` }]);
+  await expect(page.getByTestId("import-hints")).toContainText("déjà importé (document #");
+  await page.getByLabel("Fournisseur", { exact: true }).fill("Fournisseur Saisi");
+  await expect(page.getByLabel(`Émetteur propre à copie-${stamp}.pdf`)).toHaveAttribute("placeholder", "Fournisseur Saisi");
+});
+
+test("fournisseur divergent, opérations groupées et correction de plusieurs champs", async ({ page }) => {
+  await login(page, "operator");
+  await page.goto(`${setup().base_url}/documents`);
+  const stamp = Date.now();
+  await page.getByTestId("file-input").setInputFiles([{ name: `ecart-${stamp}.pdf`, mimeType: "application/pdf", buffer: textPdf(["FACTURE", "Fournisseur : Comptoir Lu", `Numero de facture : EC-${stamp}`, "Date de facture : 14/03/2026", "Total HT : 120.00 EUR", "TVA (20 %) : 24.00 EUR", "Total TTC : 150.00 EUR"]) }]);
+  await page.getByLabel("Fournisseur", { exact: true }).fill("Tout Autre Nom");
+  await page.getByRole("button", { name: /Importer 1/ }).click();
+  await expect(page.getByTestId("import-progress")).toContainText("1/1", { timeout: 90_000 });
+  await page.goto(`${setup().base_url}/documents?q=EC-${stamp}`);
+  const row = page.getByTestId("document-row");
+  await expect(row).toContainText("Lu : Comptoir Lu");
+  await row.getByRole("checkbox").check();
+  await expect(page.getByTestId("bulk-bar")).toContainText("1 sélectionné");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Exporter la sélection (CSV)" }).click()]);
+  expect(readFileSync(await download.path(), "utf-8")).toContain(`EC-${stamp}`);
+  await shot(page, "p7-16-groupe");
+  await row.getByRole("link", { name: "Ouvrir" }).click();
+  await expect(page.getByText("Fournisseur saisi différent du fournisseur lu")).toBeVisible();
+  await page.getByRole("tab", { name: "Texte et provenance" }).click();
+  await expect(page.getByRole("heading", { name: /Texte extrait \(PDF natif\)/ })).toBeVisible();
+  await page.getByRole("tab", { name: "Revue humaine" }).click();
+  await page.getByRole("button", { name: "Corriger plusieurs champs en une fois" }).click();
+  await page.getByLabel("Groupé : Total TTC").fill("144.00");
+  await page.getByLabel("Groupé : Client").fill("Atelier Corrigé");
+  await page.getByLabel("Justification commune").fill("relu sur la pièce");
+  await page.getByRole("button", { name: "Enregistrer 2 champ(s)" }).click();
+  await expect(page.getByRole("table", { name: "Historique des corrections" })).toContainText("Atelier Corrigé");
+  await expect(page.getByRole("table", { name: "Historique des corrections" })).toContainText("144.00");
+  await shot(page, "p7-17-correction-groupee");
+  await page.goto(`${setup().base_url}/documents?q=EC-${stamp}`);
+  await page.getByTestId("document-row").getByRole("checkbox").check();
+  await page.getByRole("button", { name: /Relancer l'analyse \(1\)/ }).click();
+  await expect(page.getByTestId("bulk-report")).toContainText("refusée");
+});
+
+test("tableau des lignes en pleine largeur, sans champ tronqué", async ({ page }) => {
+  await login(page, "operator");
+  await open(page, setup().documents.lines);
+  await page.getByRole("tab", { name: "Lignes" }).click();
+  const table = page.getByRole("table", { name: "Lignes en revue" });
+  await expect(table).toBeVisible();
+  const overflow = await table.evaluate((t) => t.parentElement!.scrollWidth - t.parentElement!.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  await expect(table).toBeInViewport();
+  await shot(page, "p7-18-lignes-larges");
+});
+
+test("lots du serveur et relance des échecs (échec simulé dans le navigateur)", async ({ page }) => {
+  await login(page, "operator");
+  const id = "0f0f0f0f-1111-2222-3333-444444444444";
+  const sent: string[] = [];
+  await page.route(/\/api\/v1\/batches\?limit=/, (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ batches: [{ id, created_at: new Date().toISOString(), total: 1, label: "echec.pdf" }] }) }));
+  await page.route(new RegExp(`/api/v1/batches/${id}$`), (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ id, status: "failed", total: 1, job_count: 1, created_at: new Date().toISOString(), counts: { queued: 0, running: 0, succeeded: 0, retry_scheduled: 0, failed: 1 } }) }));
+  await page.route(new RegExp(`/api/v1/batches/${id}/retry`), (r) => { sent.push(r.request().postData() ?? ""); return r.fulfill({ contentType: "application/json", body: JSON.stringify({ requeued: [1] }) }); });
+  await page.goto(`${setup().base_url}/exports`);
+  await page.getByRole("button", { name: "Relancer les échecs du lot" }).click();
+  await page.getByRole("button", { name: /Relancer tous les échecs/ }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  await shot(page, "p7-19-relance");
 });

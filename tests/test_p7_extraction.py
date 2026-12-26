@@ -262,3 +262,37 @@ def test_guard_labels_are_never_shown_as_printed_evidence():
     assert result["invoice_number"] == "FAC-2026-004512"
     assert "Invoice No" not in str(result["verification"]) + str(result["evidence"])
     assert result["evidence"]["invoice_number"]["raw"] == "FAC-2026-004512"
+
+
+def test_a_qualifier_between_label_and_value_belongs_to_the_label():
+    result = fields_of([[(40, "FACTURE")], [(40, "Fournisseur agréé : Comptoir Essai")], [(40, "Client facturé : Atelier Exemple")],
+                        [(40, "Numéro de facture : ZX-4471-B")], [(40, "Date comptable : 14/03/2026")],
+                        [(40, "Total HT : 120.00 EUR")], [(40, "TVA collectée (20 %) : 24.00 EUR")], [(40, "Total TTC : 144.00 EUR")]])
+    assert (result["supplier"], result["customer"], result["invoice_date"], result["vat_amount"]) == (
+        "Comptoir Essai", "Atelier Exemple", "2026-03-14", "24.00")
+
+
+def test_due_date_is_still_not_the_invoice_date():
+    result = fields_of([[(40, "FACTURE")], [(40, "Date limite de paiement : 30/04/2026")], [(40, "Total TTC : 144.00 EUR")]])
+    assert result["invoice_date"] is None
+
+
+def test_bare_number_is_used_only_under_an_invoice_title_and_without_explicit_label():
+    bare = [[(40, "N° F-0042")], [(40, "Total TTC : 144.00 EUR")]]
+    assert fields_of([[(40, "FACTURE")], *bare])["invoice_number"] == "F-0042"
+    assert fields_of([[(40, "BON DE COMMANDE")], *bare])["invoice_number"] is None
+    explicit = fields_of([[(40, "FACTURE")], [(40, "Numéro de facture : ZX-1-A")], *bare])
+    assert explicit["invoice_number"] == "ZX-1-A"
+    assert fields_of([[(40, "FACTURE")], [(40, "N° TVA FR123456")]])["invoice_number"] is None
+
+
+def test_a_name_starting_with_a_label_word_stays_whole_and_a_lone_qualifier_is_not_a_name():
+    result = fields_of([[(40, "FACTURE")], [(40, "Destinataire : Client Services Atlas")]])
+    assert result["customer"] == "Client Services Atlas"
+    assert structured._party("fictif") is None and structured._party("agree Comptoir Essai") is None
+
+
+def test_a_letter_without_invoice_content_does_not_assert_a_supplier():
+    result = fields_of([[(40, "Fournisseur : Comptoir Essai")], [(40, "Madame, Monsieur, veuillez trouver nos conditions.")]])
+    assert result["supplier"] is None
+    assert result["verification"]["fields"]["supplier"]["reasons"] == ["no_invoice_content"]

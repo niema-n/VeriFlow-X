@@ -6,6 +6,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api";
+import { BatchCorrection } from "@/features/BatchCorrection";
 import { DecisionPanel } from "@/features/DecisionPanel";
 import { CORRECTION_FIELDS, CURRENCIES, currentValue, normalise, validateCorrection, type CorrectionErrors, type CorrectionField } from "@/lib/corrections";
 import { fieldLabel } from "@/lib/labels";
@@ -81,6 +82,7 @@ export function ReviewPanel({ invoice }: { invoice: ExportedInvoiceRecord }) {
         {serverError && <Alert tone="danger" title="Correction refusée par l'API">{serverError}</Alert>}
         <div><Button type="submit" disabled={!editable || correct.isPending}>{correct.isPending ? "Enregistrement…" : "Enregistrer la correction"}</Button></div>
       </form>
+      <BatchCorrection invoice={invoice} />
       <section aria-label="Historique des corrections">
         <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><ShieldAlert className="h-4 w-4" aria-hidden /> Historique des corrections ({history.length})</h3>
         {history.length === 0 ? <p className="text-sm text-muted-foreground">Aucune correction humaine sur cette facture.</p> : (

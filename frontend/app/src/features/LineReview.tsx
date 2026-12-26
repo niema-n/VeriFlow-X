@@ -22,7 +22,8 @@ const Schema = z.looseObject({
 });
 const ACTIONS: Record<string, string> = { created: "ouverture", corrected: "correction", added: "ajout de ligne", validated: "validation", reopened: "réouverture" };
 const CHECKS: Record<string, string> = { ok: "Cohérente", mismatch: "Écart de calcul", incomplete: "Incomplète" };
-const input = "h-8 w-full min-w-14 rounded-md border border-input bg-card px-1 text-sm";
+const input = "h-9 w-full rounded-md border border-input bg-card px-2 text-sm";
+const WIDTH: Record<string, string> = { description: "min-w-56", quantity: "min-w-20", unit_price: "min-w-28", discount_percent: "min-w-20", line_total: "min-w-28" };
 
 /** Revue des lignes : les valeurs lues restent affichées sous chaque cellule corrigée ; rien n'est enregistré sans motif. */
 export function LineReview({ documentId, onShow }: { documentId: number; onShow: (highlight: Highlight) => void }) {
@@ -91,7 +92,7 @@ export function LineReview({ documentId, onShow }: { documentId: number; onShow:
                   const current = line[f as Field] ?? "";
                   const original = line.original?.[f] ?? null;
                   return (
-                    <TD key={f}>
+                    <TD key={f} className={WIDTH[f]}>
                       {editable ? <input className={input} aria-label={`${label} ligne ${line.line_number}`} value={edits[id] ?? current} onChange={(e) => setEdits({ ...edits, [id]: e.target.value })} /> : <span>{current || "—"}</span>}
                       {line.original && (original ?? "") !== current && <span className="block text-xs text-muted-foreground">lu : {original ?? "rien"}</span>}
                     </TD>

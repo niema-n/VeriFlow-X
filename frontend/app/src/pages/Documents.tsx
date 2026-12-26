@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Download, FileSearch } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +9,9 @@ import { Input, Select } from "@/components/ui/form";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { PageHeader, ValidationBadge } from "@/components/status";
+import { BulkBar } from "@/features/BulkBar";
 import { UploadPanel } from "@/features/UploadPanel";
+import { supplierDiverges } from "@/lib/supplier";
 import { useAuth } from "@/lib/auth";
 import { BatchRow, useTrackedBatches } from "@/features/batches";
 import { documentTypeLabel } from "@/lib/labels";
@@ -73,6 +75,14 @@ export function Documents() {
   const pages = Math.max(1, Math.ceil(filtered.length / size));
   const current = Math.min(page, pages);
   const visible = filtered.slice((current - 1) * size, current * size);
+  const [picked, setPicked] = useState<Set<number>>(new Set());
+  const selected = rows.filter((r) => picked.has(r.doc.id));
+  const allVisible = visible.length > 0 && visible.every((r) => picked.has(r.doc.id));
+  const toggle = (ids: number[], on: boolean) => setPicked((previous) => {
+    const next = new Set(previous);
+    for (const id of ids) { if (on) next.add(id); else next.delete(id); }
+    return next;
+  });
 
   const download = async (id: number) => {
     try {
@@ -104,18 +114,20 @@ export function Documents() {
           <label className="flex h-10 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={review} onChange={(e) => set({ review: e.target.checked ? "1" : null })} /> À revoir uniquement</label>
           {(q || type || status || review) && <Button variant="ghost" onClick={() => setParams({}, { replace: true })}>Réinitialiser</Button>}
         </div>
+        <BulkBar selected={selected} onClear={() => setPicked(new Set())} />
         {docs.isError ? <ErrorState error={docs.error} onRetry={() => void docs.refetch()} /> : docs.isLoading ? <Skeleton className="h-48" /> : filtered.length === 0 ? (
           <EmptyState icon={<FileSearch className="h-8 w-8" />} title={rows.length === 0 ? "Aucun document" : "Aucun résultat"}>{rows.length === 0 ? "Importez un premier document avec le panneau ci-dessus." : "Aucun document ne correspond aux filtres."}</EmptyState>
         ) : (
           <Card>
             <Table aria-label="Documents">
-              <THead><TR><TH>N°</TH><TH>Type</TH><TH>Fournisseur</TH><TH>N° de facture</TH><TH className="text-right">Total TTC</TH><TH>Validation</TH><TH>Importé</TH><TH><span className="sr-only">Actions</span></TH></TR></THead>
+              <THead><TR><TH><input type="checkbox" aria-label="Sélectionner la page" checked={allVisible} onChange={(e) => toggle(visible.map((r) => r.doc.id), e.target.checked)} /></TH><TH>N°</TH><TH>Type</TH><TH>Fournisseur</TH><TH>N° de facture</TH><TH className="text-right">Total TTC</TH><TH>Validation</TH><TH>Importé</TH><TH><span className="sr-only">Actions</span></TH></TR></THead>
               <TBody>
                 {visible.map(({ doc, inv }) => (
                   <TR key={doc.id} data-testid="document-row">
+                    <TD><input type="checkbox" aria-label={`Sélectionner le document ${doc.id}`} checked={picked.has(doc.id)} onChange={(e) => toggle([doc.id], e.target.checked)} /></TD>
                     <TD className="tabular font-medium"><Link className="text-primary hover:underline" to={`/documents/${doc.id}`}>#{doc.id}</Link></TD>
                     <TD>{documentTypeLabel(doc.document_type)}</TD>
-                    <TD>{doc.supplier}</TD>
+                    <TD>{doc.supplier}{supplierDiverges(doc.supplier, inv?.fields.supplier) && <Badge tone="warning">Lu : {inv?.fields.supplier}</Badge>}</TD>
                     <TD>{inv?.fields.invoice_number ?? <span className="text-muted-foreground">—</span>}</TD>
                     <TD className="tabular text-right">{inv ? formatAmount(inv.fields.total_ttc, inv.fields.currency) : "—"}</TD>
                     <TD>{inv ? <div className="flex flex-wrap items-center gap-1"><ValidationBadge status={inv.validation.status} />{inv.validation.requires_review && <Badge tone="warning">À revoir</Badge>}{(inv.open_anomalies ?? inv.anomalies).length > 0 && <Badge tone="danger">{(inv.open_anomalies ?? inv.anomalies).length} anomalie(s)</Badge>}</div> : <span className="text-muted-foreground">{doc.document_type === "invoice" ? "Non analysée" : "Sans objet"}</span>}</TD>

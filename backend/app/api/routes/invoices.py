@@ -7,13 +7,15 @@ from sqlalchemy.orm import Session
 
 from backend.app.core.config import settings
 from backend.app.db.database import get_db
+from pydantic import BaseModel, ConfigDict, Field
+
 from backend.app.security import audit
 from backend.app.services import export_service
 from backend.app.security.deps import actor_name, client_ip, current_principal
 from backend.app.schemas.invoice_correction import InvoiceCorrectionRequest, InvoiceCorrectionResponse
 from backend.app.schemas.invoice_validation import InvoiceDecisionRequest, InvoiceDecisionResponse
 from backend.app.services.invoice_correction_service import (
-    InvoiceCorrectionConflict, InvoiceNotFound, correct_invoice,
+    InvoiceCorrectionConflict, InvoiceNotFound, correct_invoice, correct_invoice_fields,
 )
 from backend.app.services.invoice_validation_service import (
     InvoiceApprovalBlocked, InvoiceDecisionConflict, decide_invoice,
@@ -94,6 +96,38 @@ def correct_invoice_endpoint(
         raise HTTPException(422, "Valeur de correction invalide.") from None
     except Exception:
         raise HTTPException(500, "Impossible d'enregistrer la correction.") from None
+
+
+class BatchCorrection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    changes: dict[str, str | None] = Field(min_length=1, max_length=8)
+    expected: dict[str, str | None] = Field(default_factory=dict, max_length=8)
+    reason: str = Field(min_length=1, max_length=2000)
+
+
+@router.patch("/{invoice_id}/corrections", summary="Corriger plusieurs champs en une seule transaction")
+def correct_invoice_fields_endpoint(body: BatchCorrection, http: Request,
+                                    invoice_id: int = Path(..., gt=0, le=9223372036854775807),
+                                    db: Session = Depends(get_db)):
+    who = current_principal(http)
+    try:
+        items = [InvoiceCorrectionRequest(field_name=field, new_value=value, reason=body.reason,
+                                          **({"expected_value": body.expected[field]} if field in body.expected else {}))
+                 for field, value in body.changes.items()]
+    except ValueError:
+        raise HTTPException(422, "Valeur de correction invalide : aucune modification.") from None
+    try:
+        result = correct_invoice_fields(db, invoice_id, items, actor=actor_name(http))
+        audit.record(db, "invoice.correct", "success", actor=who, resource_type="invoice", resource_id=invoice_id,
+                     detail={"field": ",".join(result["changed"])}, client_ip=client_ip(http))
+        return result
+    except InvoiceNotFound as error:
+        raise HTTPException(404, str(error)) from None
+    except InvoiceCorrectionConflict as error:
+        audit.record(db, "invoice.correct", "conflict", actor=who, resource_type="invoice", resource_id=invoice_id,
+                     client_ip=client_ip(http))
+        raise HTTPException(409, str(error)) from None
 
 
 def _decide(db: Session, invoice_id: int, decision, request: InvoiceDecisionRequest, http: Request):

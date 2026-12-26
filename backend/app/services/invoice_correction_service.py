@@ -140,3 +140,54 @@ def correct_invoice(
         if is_concurrency_error(error):
             raise InvoiceCorrectionConflict("Facture en cours de modification. Réessayez après rechargement.") from None
         raise
+
+
+def correct_invoice_fields(db: Session, invoice_id: int, corrections: list[InvoiceCorrectionRequest],
+                           actor: str | None = None) -> dict:
+    """Plusieurs champs en UNE transaction : tout est écrit et historisé, ou rien. Mêmes règles que la correction simple."""
+    try:
+        with db.begin():
+            invoice = db.scalar(select(Invoice).where(Invoice.id == invoice_id).with_for_update(nowait=True)
+                                .execution_options(populate_existing=True))
+            if invoice is None:
+                raise InvoiceNotFound("Facture introuvable.")
+            if invoice.validation_status != "pending":
+                raise InvoiceCorrectionConflict("Seules les factures au statut pending peuvent être corrigées.")
+            before = {name: getattr(invoice, name) for name in EDITABLE_FIELDS}
+            after, changed = dict(before), []
+            for item in corrections:
+                field = item.field_name
+                new_value = parse_correction_value(field, item.new_value)
+                if "expected_value" in item.model_fields_set \
+                        and before[field] != parse_correction_value(field, item.expected_value):
+                    raise InvoiceCorrectionConflict("Une valeur a changé. Rechargez la facture avant de corriger.")
+                if new_value != before[field]:
+                    after[field] = new_value
+                    changed.append((item, before[field], new_value))
+            checks = check_invoice_values(after)
+            requires_review = invoice.requires_review
+            if changed:
+                requires_review = bool(checks.warnings)
+                statement = (
+                    update(Invoice)
+                    .where(Invoice.id == invoice_id, Invoice.validation_status == "pending")
+                    .where(*(getattr(Invoice, name).is_not_distinct_from(value) for name, value in before.items()))
+                    .values({**{item.field_name: new for item, _, new in changed}, "requires_review": requires_review})
+                    .execution_options(synchronize_session=False)
+                )
+                if db.execute(statement).rowcount != 1:
+                    raise InvoiceCorrectionConflict("Modification concurrente détectée. Rechargez la facture.")
+                db.add_all([InvoiceCorrection(
+                    invoice_id=invoice_id, field_name=item.field_name, old_value=serialize_correction_value(old),
+                    new_value=serialize_correction_value(new), reason=item.reason, corrected_by=actor)
+                    for item, old, new in changed])
+                db.flush()
+                db.expire(invoice)
+            result = {"invoice_id": invoice_id, "changed": [item.field_name for item, _, _ in changed],
+                      "checks": checks.model_dump(mode="json"), "validation_status": "pending",
+                      "requires_review": requires_review}
+        return result
+    except DBAPIError as error:
+        if is_concurrency_error(error):
+            raise InvoiceCorrectionConflict("Facture en cours de modification. Réessayez après rechargement.") from None
+        raise
