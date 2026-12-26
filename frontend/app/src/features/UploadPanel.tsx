@@ -7,7 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, Input, Select } from "@/components/ui/form";
 import { BatchesProgress } from "@/features/batches";
 import { useToast } from "@/components/ui/toast";
+import { request } from "@/lib/api";
 import { useSubmitBatch } from "@/lib/queries";
+import { BatchItemsSchema } from "@/lib/schemas";
 import { formatBytes } from "@/lib/utils";
 
 const MAX_BYTES = 10 * 1024 * 1024; // même limite que l'API (10 Mo par fichier)
@@ -61,11 +63,16 @@ export function UploadPanel() {
     for (const file of files) groups.set(supplierOf(file), [...(groups.get(supplierOf(file)) ?? []), file]);
     setSending(true);
     const ids: string[] = [];
+    const refused: string[] = [];
     let rest = files;
     for (const [name, group] of groups) {
       try {
         const batch = await submit.mutateAsync({ files: group, documentType, supplier: name });
         ids.push(batch.id);
+        if (batch.job_count < batch.total) {  // le motif du refus est affiché ici, pas seulement dans le suivi
+          const detail = await request("GET", `/batches/${batch.id}/items?offset=0&limit=100`, BatchItemsSchema);
+          refused.push(...detail.items.filter((item) => item.status === "failed" && item.error).map((item) => `${String(item.name)} : ${String(item.error)}`));
+        }
         if (batch.job_count > 0) rest = rest.filter((f) => !group.includes(f));
         notify({ tone: batch.job_count === 0 ? "danger" : "success", title: batch.job_count === 0 ? "Aucun fichier accepté" : "Lot accepté", description: `${name} : ${batch.job_count}/${batch.total} fichier(s) en traitement${batch.replayed ? " (lot déjà reçu)" : ""}.` });
       } catch (e) {
@@ -74,7 +81,8 @@ export function UploadPanel() {
     }
     setSubmitted(ids);
     setFiles(rest);
-    if (rest.length === 0) { setProblems([]); setPerFile({}); }
+    setProblems(refused);
+    if (rest.length === 0) setPerFile({});
     setSending(false);
   };
 
@@ -93,7 +101,7 @@ export function UploadPanel() {
           <Button variant="outline" onClick={() => input.current?.click()}>Choisir des fichiers</Button>
           <input ref={input} data-testid="file-input" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="sr-only" aria-label="Choisir des fichiers à importer" onChange={(e) => { add([...(e.target.files ?? [])]); e.target.value = ""; }} />
         </div>
-        {problems.length > 0 && <Alert tone="warning" title="Fichiers écartés"><ul className="list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul></Alert>}
+        {problems.length > 0 && <Alert tone="warning" title="Fichiers écartés ou refusés"><ul className="list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul></Alert>}
         {files.length > 0 && (
           <ul className="divide-y divide-border rounded-lg border border-border text-sm" aria-label="Fichiers sélectionnés">
             {files.map((f, i) => (

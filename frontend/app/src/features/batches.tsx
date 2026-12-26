@@ -26,13 +26,13 @@ export function BatchesProgress({ ids }: { ids: string[] }) {
   if (ids.length === 0) return null;
   const sum = (pick: (b: NonNullable<(typeof batches)[number]["data"]>) => number) => batches.reduce((n, q) => n + (q.data ? pick(q.data) : 0), 0);
   const done = sum((b) => b.counts.succeeded + b.counts.failed);
-  const accepted = sum((b) => b.job_count);
+  const total = sum((b) => b.total);
   const rejected = sum((b) => b.total - b.job_count);
   const failed = sum((b) => b.counts.failed);
   return (
     <div className="flex flex-col gap-1" data-testid="import-progress" aria-live="polite">
-      <Progress value={done} max={Math.max(accepted, 1)} label="Progression de l'import" />
-      <span className="tabular text-xs text-muted-foreground">{done}/{accepted} fichier(s) traité(s) sur {ids.length} lot(s){failed ? ` · ${failed} en échec` : ""}{rejected ? ` · ${rejected} refusé(s)` : ""}</span>
+      <Progress value={done} max={Math.max(total, 1)} label="Progression de l'import" />
+      <span className="tabular text-xs text-muted-foreground">{done}/{total} fichier(s) traité(s) sur {ids.length} lot(s){failed ? ` · ${failed} en échec` : ""}{rejected ? ` · ${rejected} refusé(s)` : ""}</span>
     </div>
   );
 }
@@ -59,8 +59,8 @@ export function BatchRow({ tracked, detailed = false }: { tracked: TrackedBatch;
         </div>
       </div>
       <div className="mt-2 flex items-center gap-3">
-        <div className="flex-1"><Progress value={done} max={Math.max(data.job_count, 1)} label={`Progression du lot ${tracked.label}`} /></div>
-        <span className="tabular text-xs text-muted-foreground">{done}/{data.job_count} traités{data.counts.failed ? ` · ${data.counts.failed} en échec` : ""}</span>
+        <div className="flex-1"><Progress value={done} max={Math.max(data.total, 1)} label={`Progression du lot ${tracked.label}`} /></div>
+        <span className="tabular text-xs text-muted-foreground">{done}/{data.total} traités{data.counts.failed ? ` · ${data.counts.failed} en échec` : ""}</span>
       </div>
       {detailed && open && (
         <div className="mt-3">
