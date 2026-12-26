@@ -155,3 +155,23 @@ def test_totals_labels_under_the_quantity_column_are_not_line_items(tmp_path):
     result = extract_line_items(path)
     assert [line["description"] for line in result["lines"]] == ["Vis M8"]
     assert result["totals"]["document_subtotal_ht"] == "15.00"
+
+
+def test_a_human_correction_closes_the_anomaly_but_keeps_its_history(client, p7, isolated_app):
+    identifier = upload(client, table_pdf(subtotal="21.00"))
+    assert client.post(f"{BASE}/{identifier}/analyze-and-save").status_code == 200
+    from backend.app.services.export_service import build_records
+
+    with isolated_app["sessions"]() as db:
+        before = build_records(db)[0]
+    assert any("HT + TVA" in item for item in before["open_anomalies"])
+    with isolated_app["sessions"]() as db:
+        from backend.app.schemas.invoice_correction import InvoiceCorrectionRequest
+        from backend.app.services.invoice_correction_service import correct_invoice
+
+        correct_invoice(db, before["invoice_id"], InvoiceCorrectionRequest(
+            field_name="subtotal_ht", new_value="20.00", reason="relu sur la pièce"))
+    with isolated_app["sessions"]() as db:
+        after = build_records(db)[0]
+    assert not any("HT + TVA" in item for item in after["open_anomalies"])
+    assert after["anomalies"] == before["anomalies"]

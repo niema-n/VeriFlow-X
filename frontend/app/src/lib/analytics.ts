@@ -19,15 +19,17 @@ const FIELD_KEYS = ["invoice_number", "invoice_date", "supplier", "total_ttc", "
 export function deriveAnomalies(invoices: ExportedInvoiceRecord[], documents: DocumentRecord[]): Anomaly[] {
   const out: Anomaly[] = [];
   for (const inv of invoices) {
-    inv.anomalies.forEach((message, i) => {
+    const open = inv.open_anomalies ?? inv.anomalies;  // après correction humaine, seules les anomalies non levées
+    const corrected = inv.validation.human_corrections.length > 0;
+    open.forEach((message, i) => {
       const financial = /montant|total|tva|incoh/i.test(message);
       out.push({ id: `api-${inv.invoice_id}-${i}`, kind: financial ? "financial" : "field", severity: financial ? "high" : "medium", message, documentId: inv.document_id, invoiceId: inv.invoice_id, source: "api" });
     });
-    if (inv.provenance.amounts_consistent === false && !inv.anomalies.some((m) => /montant|total|tva|incoh/i.test(m))) {
+    if (!corrected && inv.provenance.amounts_consistent === false && !open.some((m) => /montant|total|tva|incoh/i.test(m))) {
       out.push({ id: `fin-${inv.invoice_id}`, kind: "financial", severity: "high", message: "Montants incohérents : HT + TVA ≠ TTC.", documentId: inv.document_id, invoiceId: inv.invoice_id, source: "api" });
     }
     for (const key of FIELD_KEYS) {
-      if (inv.fields[key] === null && !inv.provenance.withheld_fields.includes(key) && !inv.anomalies.some((m) => m.includes(key))) {
+      if (inv.fields[key] === null && !inv.provenance.withheld_fields.includes(key) && !open.some((m) => m.includes(key))) {
         out.push({ id: `miss-${inv.invoice_id}-${key}`, kind: "field", severity: "medium", message: `Champ « ${key} » absent.`, documentId: inv.document_id, invoiceId: inv.invoice_id, source: "calculé" });
       }
     }

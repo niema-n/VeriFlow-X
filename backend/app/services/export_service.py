@@ -14,6 +14,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.app.models import Document, ExtractionResult, Invoice, InvoiceCorrection
+from backend.app.schemas.invoice_correction import EDITABLE_FIELDS
+from backend.app.services.invoice_correction_service import check_invoice_values
+from backend.app.services.invoice_validation_service import unresolved_extraction_warnings
 
 SCHEMA_VERSION = "veriflow-export-1"
 STATUSES = ("pending", "approved", "rejected")
@@ -44,6 +47,19 @@ def _provenance(fields: dict | None) -> dict:
             "ocr_engines": engines, "amounts_consistent": fields.get("amounts_consistent")}
 
 
+def _open_anomalies(db: Session, invoice: Invoice, extraction, corrected: bool) -> list[str]:
+    """Anomalies encore ouvertes : après correction humaine, celles que la correction a levées disparaissent.
+
+    « anomalies » reste l'historique de l'extraction ; les règles de levée sont celles de l'approbation."""
+    if not corrected:
+        return list((extraction.warnings if extraction else None) or [])
+    remaining = unresolved_extraction_warnings(db, invoice)
+    values = {name: getattr(invoice, name) for name in EDITABLE_FIELDS}
+    if check_invoice_values(values).amounts_consistent is False:
+        remaining.append("Incohérence : HT + TVA différent du TTC.")
+    return list(dict.fromkeys(remaining))
+
+
 def build_records(db: Session, *, status: str | None = None, limit: int = 1000) -> list[dict]:
     if status is not None and status not in STATUSES:
         raise ValueError(f"statut inconnu : {status}")
@@ -72,6 +88,7 @@ def build_records(db: Session, *, status: str | None = None, limit: int = 1000) 
             "provenance": {"extraction_method": extraction.extraction_method if extraction else None,
                            "extracted_at": extraction.created_at.isoformat() if extraction else None, **provenance},
             "anomalies": list((extraction.warnings if extraction else None) or []),
+            "open_anomalies": _open_anomalies(db, invoice, extraction, bool(corrections)),
         })
     return records
 

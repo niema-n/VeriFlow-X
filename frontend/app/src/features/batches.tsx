@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import { Link } from "react-router";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ErrorState, Progress, Skeleton } from "@/components/ui/feedback";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
@@ -73,7 +74,7 @@ export function BatchRow({ tracked, detailed = false }: { tracked: TrackedBatch;
                 {items.data.items.map((it) => (
                   <TR key={it.position}>
                     <TD className="tabular">{it.position}</TD><TD>{it.name}{it.error && <span className="block text-xs text-danger">{it.error}</span>}</TD>
-                    <TD><JobBadge status={it.status} /></TD><TD className="tabular">{it.attempts}</TD>
+                    <TD><JobBadge status={it.status} />{it.status === "succeeded" && typeof (it.result as { requires_review?: unknown } | null | undefined)?.requires_review === "boolean" && <Badge tone={(it.result as { requires_review?: boolean }).requires_review ? "warning" : "success"}>{(it.result as { requires_review?: boolean }).requires_review ? "Extraction à revoir" : "Extraction sans alerte"}</Badge>}</TD><TD className="tabular">{it.attempts}</TD>
                     <TD>{it.document_id ? <Link className="text-primary underline" to={`/documents/${it.document_id}`}>#{it.document_id}{it.duplicate_of ? " (doublon)" : ""}</Link> : "—"}</TD>
                   </TR>
                 ))}

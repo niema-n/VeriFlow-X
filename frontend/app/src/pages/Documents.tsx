@@ -35,6 +35,7 @@ export function Documents() {
   const type = params.get("type") ?? "";
   const status = params.get("status") ?? "";
   const review = params.get("review") === "1";
+  const sort = params.get("sort") ?? "recent";
   const size = PAGE_SIZES.includes(Number(params.get("size"))) ? Number(params.get("size")) : 10;
   const page = Math.max(1, Number(params.get("page")) || 1);
   const set = (patch: Record<string, string | null>) => {
@@ -61,8 +62,14 @@ export function Documents() {
         if (!needle) return true;
         return [String(doc.id), doc.supplier, doc.filename, inv?.fields.invoice_number, inv?.fields.supplier, inv?.fields.customer].some((v) => v?.toLowerCase().includes(needle));
       })
-      .sort((a, b) => b.doc.created_at.localeCompare(a.doc.created_at) || b.doc.id - a.doc.id);
-  }, [rows, q, type, status, review]);
+      .sort((a, b) => {
+        const recent = b.doc.created_at.localeCompare(a.doc.created_at) || b.doc.id - a.doc.id;
+        if (sort === "oldest") return -recent;
+        if (sort === "supplier") return a.doc.supplier.localeCompare(b.doc.supplier, "fr") || recent;
+        if (sort === "total") return Number(b.inv?.fields.total_ttc ?? -1) - Number(a.inv?.fields.total_ttc ?? -1) || recent;
+        return recent;
+      });
+  }, [rows, q, type, status, review, sort]);
   const pages = Math.max(1, Math.ceil(filtered.length / size));
   const current = Math.min(page, pages);
   const visible = filtered.slice((current - 1) * size, current * size);
@@ -93,6 +100,7 @@ export function Documents() {
           <div className="min-w-56 flex-1"><label htmlFor="q" className="mb-1 block text-sm font-medium">Recherche</label><Input id="q" type="search" value={q} onChange={(e) => set({ q: e.target.value })} placeholder="N° de document, facture, fournisseur…" /></div>
           <div><label htmlFor="type" className="mb-1 block text-sm font-medium">Type</label><Select id="type" value={type} onChange={(e) => set({ type: e.target.value })}><option value="">Tous</option><option value="invoice">Factures</option><option value="purchase_order">Bons de commande</option><option value="delivery_note">Bons de livraison</option></Select></div>
           <div><label htmlFor="status" className="mb-1 block text-sm font-medium">Validation</label><Select id="status" value={status} onChange={(e) => set({ status: e.target.value })}><option value="">Toutes</option><option value="pending">En attente</option><option value="approved">Approuvées</option><option value="rejected">Rejetées</option></Select></div>
+          <div><label htmlFor="sort" className="mb-1 block text-sm font-medium">Tri</label><Select id="sort" value={sort} onChange={(e) => set({ sort: e.target.value === "recent" ? null : e.target.value })}><option value="recent">Plus récents</option><option value="oldest">Plus anciens</option><option value="supplier">Fournisseur (A-Z)</option><option value="total">Total TTC décroissant</option></Select></div>
           <label className="flex h-10 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={review} onChange={(e) => set({ review: e.target.checked ? "1" : null })} /> À revoir uniquement</label>
           {(q || type || status || review) && <Button variant="ghost" onClick={() => setParams({}, { replace: true })}>Réinitialiser</Button>}
         </div>
@@ -110,7 +118,7 @@ export function Documents() {
                     <TD>{doc.supplier}</TD>
                     <TD>{inv?.fields.invoice_number ?? <span className="text-muted-foreground">—</span>}</TD>
                     <TD className="tabular text-right">{inv ? formatAmount(inv.fields.total_ttc, inv.fields.currency) : "—"}</TD>
-                    <TD>{inv ? <div className="flex flex-wrap items-center gap-1"><ValidationBadge status={inv.validation.status} />{inv.validation.requires_review && <Badge tone="warning">À revoir</Badge>}{inv.anomalies.length > 0 && <Badge tone="danger">{inv.anomalies.length} anomalie(s)</Badge>}</div> : <span className="text-muted-foreground">{doc.document_type === "invoice" ? "Non analysée" : "Sans objet"}</span>}</TD>
+                    <TD>{inv ? <div className="flex flex-wrap items-center gap-1"><ValidationBadge status={inv.validation.status} />{inv.validation.requires_review && <Badge tone="warning">À revoir</Badge>}{(inv.open_anomalies ?? inv.anomalies).length > 0 && <Badge tone="danger">{(inv.open_anomalies ?? inv.anomalies).length} anomalie(s)</Badge>}</div> : <span className="text-muted-foreground">{doc.document_type === "invoice" ? "Non analysée" : "Sans objet"}</span>}</TD>
                     <TD className="text-xs text-muted-foreground">{formatDateTime(doc.created_at)}</TD>
                     <TD><div className="flex justify-end gap-1"><Button asChild size="sm" variant="outline"><Link to={`/documents/${doc.id}`}>Ouvrir</Link></Button><Button size="icon" variant="ghost" aria-label={`Télécharger l'original du document ${doc.id}`} title="Télécharger l'original" onClick={() => void download(doc.id)}><Download className="h-4 w-4" /></Button></div></TD>
                   </TR>

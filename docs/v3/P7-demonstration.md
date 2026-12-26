@@ -17,7 +17,7 @@ N'importez pas ces trois factures dans la pile P7 avant la soutenance : un secon
 | Temps | Compte | Geste | Ce que l'on montre |
 |---|---|---|---|
 | 0–1 | opérateur | Tableau de bord | Badge « Moteur P7 expérimental », indicateurs réels |
-| 1–3 | opérateur | Documents → importer les factures 1 et 2, fournisseur propre à chaque ligne (`Menara Equipement SARL`, `Ateliers Fassi`) | Import multifournisseur, progression d'ensemble |
+| 1–3 | opérateur | Documents → importer les factures 1 et 2, fournisseur propre à chaque ligne (`Rivage Distribution`, `Ateliers Fassi`) | Import multifournisseur, progression d'ensemble |
 | 3–5 | opérateur | Ouvrir la facture 2 (scannée) → Champs extraits → « Voir sur le document » sur le total TTC | État de chaque champ, preuve surlignée, score natif |
 | 5–6 | opérateur | Onglet Texte et provenance | Texte relu sans nouvel OCR, moteur, durées, export TXT |
 | 6–8 | opérateur | Onglet Lignes → « Ouvrir la revue des lignes » → motif, corriger une désignation, Enregistrer | Valeur lue conservée, historique |

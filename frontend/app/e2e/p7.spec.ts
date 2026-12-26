@@ -247,3 +247,42 @@ test("import multifournisseur : un fournisseur par fichier et progression d'ense
   await expect(page.getByTestId("import-progress")).toContainText("sur 2 lot(s)", { timeout: 60_000 });
   await shot(page, "p7-12-multifournisseur");
 });
+
+test("lot mixte, mention d'extraction par fichier et tri de la liste", async ({ page }) => {
+  test.setTimeout(180_000);
+  await login(page, "operator");
+  await page.goto(`${setup().base_url}/documents`);
+  const stamp = Date.now();
+  // Deux PDF natifs minimaux et distincts : une facture incomplète (à revoir) et un bon de commande.
+  const pdf = (text: string) => {
+    const objects = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+      `<< /Length ${text.length + 40} >>\nstream\nBT /F1 12 Tf 60 780 Td (${text}) Tj ET\nendstream`, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"];
+    let body = "%PDF-1.4\n";
+    const offsets = objects.map((o, i) => { const at = body.length; body += `${i + 1} 0 obj\n${o}\nendobj\n`; return at; });
+    const xref = body.length;
+    body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return Buffer.from(body, "latin1");
+  };
+  const invoice = `mixte-facture-${stamp}.pdf`;
+  const order = `mixte-commande-${stamp}.pdf`;
+  await page.getByTestId("file-input").setInputFiles([
+    { name: invoice, mimeType: "application/pdf", buffer: pdf(`Facture incomplete reference interne ${stamp} sans montant ni date`) },
+    { name: order, mimeType: "application/pdf", buffer: pdf(`BON DE COMMANDE BC-${stamp} document de parcours pour un lot mixte`) },
+  ]);
+  await page.getByLabel("Fournisseur", { exact: true }).fill("Zulu Parcours");
+  await page.getByLabel(`Nature de ${order}`).selectOption("purchase_order");
+  await page.getByRole("button", { name: /Importer 2/ }).click();
+  await expect(page.getByTestId("import-progress")).toContainText("2/2 fichier(s) traité(s) sur 2 lot(s)", { timeout: 90_000 });
+  await page.goto(`${setup().base_url}/exports`);
+  await page.getByRole("button", { name: "Afficher le détail du lot" }).nth(1).click();
+  await page.getByRole("button", { name: "Afficher le détail du lot" }).first().click();
+  await expect(page.getByText("Extraction à revoir").first()).toBeVisible();
+  await page.goto(`${setup().base_url}/documents?sort=supplier`);
+  const suppliers = await page.getByTestId("document-row").locator("td:nth-child(3)").allInnerTexts();
+  expect(suppliers).toEqual([...suppliers].sort((a, b) => a.localeCompare(b, "fr")));
+  await page.getByLabel("Tri").selectOption("oldest");
+  const ids = (await page.getByTestId("document-row").locator("td:nth-child(1)").allInnerTexts()).map((t) => Number(t.slice(1)));
+  expect(ids).toEqual([...ids].sort((a, b) => a - b));
+  await shot(page, "p7-14-tri");
+});

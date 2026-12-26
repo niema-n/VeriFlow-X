@@ -40,6 +40,7 @@ export function UploadPanel() {
   const [supplier, setSupplier] = useState("");
   const [perFile, setPerFile] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState<string[]>([]);
+  const [types, setTypes] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -59,15 +60,19 @@ export function UploadPanel() {
   // Un lot par fournisseur : le contrat de l'API reste inchangé, un échec n'annule pas les autres lots.
   const send = async () => {
     if (supplierError || files.length === 0) return;
-    const groups = new Map<string, File[]>();
-    for (const file of files) groups.set(supplierOf(file), [...(groups.get(supplierOf(file)) ?? []), file]);
+    const groups = new Map<string, { name: string; kind: string; group: File[] }>();
+    for (const file of files) {
+      const name = supplierOf(file), kind = types[`${file.name}|${file.size}`] ?? documentType;
+      const key = JSON.stringify([name, kind]);
+      groups.set(key, { name, kind, group: [...(groups.get(key)?.group ?? []), file] });
+    }
     setSending(true);
     const ids: string[] = [];
     const refused: string[] = [];
     let rest = files;
-    for (const [name, group] of groups) {
+    for (const { name, kind, group } of groups.values()) {
       try {
-        const batch = await submit.mutateAsync({ files: group, documentType, supplier: name });
+        const batch = await submit.mutateAsync({ files: group, documentType: kind, supplier: name });
         ids.push(batch.id);
         if (batch.job_count < batch.total) {  // le motif du refus est affiché ici, pas seulement dans le suivi
           const detail = await request("GET", `/batches/${batch.id}/items?offset=0&limit=100`, BatchItemsSchema);
@@ -82,7 +87,7 @@ export function UploadPanel() {
     setSubmitted(ids);
     setFiles(rest);
     setProblems(refused);
-    if (rest.length === 0) setPerFile({});
+    if (rest.length === 0) { setPerFile({}); setTypes({}); }
     setSending(false);
   };
 
@@ -105,7 +110,7 @@ export function UploadPanel() {
         {files.length > 0 && (
           <ul className="divide-y divide-border rounded-lg border border-border text-sm" aria-label="Fichiers sélectionnés">
             {files.map((f, i) => (
-              <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 px-3 py-2"><span className="min-w-0 truncate">{f.name}</span><Input className="max-w-52" aria-label={`Émetteur propre à ${f.name}`} placeholder={supplier || "Fournisseur"} maxLength={200} value={perFile[`${f.name}|${f.size}`] ?? ""} onChange={(e) => setPerFile(({ [`${f.name}|${f.size}`]: _old, ...others }) => (e.target.value ? { ...others, [`${f.name}|${f.size}`]: e.target.value } : others))} /><span className="flex items-center gap-2"><span className="tabular text-xs text-muted-foreground">{formatBytes(f.size)}</span><Button size="sm" variant="ghost" onClick={() => setFiles(files.filter((_, j) => j !== i))} aria-label={`Retirer ${f.name}`}>Retirer</Button></span></li>
+              <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 px-3 py-2"><span className="min-w-0 truncate">{f.name}</span><Select className="max-w-44" aria-label={`Nature de ${f.name}`} value={types[`${f.name}|${f.size}`] ?? ""} onChange={(e) => setTypes(({ [`${f.name}|${f.size}`]: _old, ...others }) => (e.target.value ? { ...others, [`${f.name}|${f.size}`]: e.target.value } : others))}><option value="">Type commun</option><option value="invoice">Facture</option><option value="purchase_order">Bon de commande</option><option value="delivery_note">Bon de livraison</option></Select><Input className="max-w-52" aria-label={`Émetteur propre à ${f.name}`} placeholder={supplier || "Fournisseur"} maxLength={200} value={perFile[`${f.name}|${f.size}`] ?? ""} onChange={(e) => setPerFile(({ [`${f.name}|${f.size}`]: _old, ...others }) => (e.target.value ? { ...others, [`${f.name}|${f.size}`]: e.target.value } : others))} /><span className="flex items-center gap-2"><span className="tabular text-xs text-muted-foreground">{formatBytes(f.size)}</span><Button size="sm" variant="ghost" onClick={() => setFiles(files.filter((_, j) => j !== i))} aria-label={`Retirer ${f.name}`}>Retirer</Button></span></li>
             ))}
           </ul>
         )}

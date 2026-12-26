@@ -29,7 +29,7 @@ export const ExportedInvoiceSchema = z.looseObject({
     human_corrections: z.array(z.looseObject({ field: z.string(), old: nullableString, new: nullableString, reason: z.string(), by: nullableString, at: z.string() })),
   }),
   provenance: ProvenanceSchema,
-  anomalies: z.array(z.string()),
+  anomalies: z.array(z.string()), open_anomalies: z.array(z.string()).optional(),
 });
 export const ExportSchema = z.looseObject({ schema_version: z.string(), generated_at: z.string(), count: z.number(), invoices: z.array(ExportedInvoiceSchema) });
 export type ExportedInvoiceRecord = z.infer<typeof ExportedInvoiceSchema>;
