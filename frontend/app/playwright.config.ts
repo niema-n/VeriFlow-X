@@ -37,5 +37,6 @@ export default defineConfig({
     { name: "docker", testMatch: /docker\.spec\.ts/ },
     // P7 : pile isolée préparée par scripts/p7/prepare_e2e.py (VERIFLOW_P7=<fichier>)
     { name: "p7", testMatch: /p7\.spec\.ts/ },
+    { name: "dashboard", testMatch: /dashboard\.spec\.ts/ },
   ],
 });

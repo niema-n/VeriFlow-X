@@ -5,7 +5,7 @@ import {
   BatchItemsSchema, BatchSchema, CaptureAnalysisSchema, CaptureVideoSchema, ConnectorSchema, ConnectorsSchema, ConnectStartSchema, CorrectionResponseSchema, DisconnectSchema,
   DocumentSchema, DocumentsSchema, ExportSchema, FieldsSchema, HealthSchema, LineItemsSchema, MatchingSchema, RectifyInfoSchema, RunsSchema, SavedFieldsSchema, StatsSchema,
   ProcurementSchema, StreamSchema, SyncStartSchema, type RectifyInfo,
-  TextProvenanceSchema, ReextractSchema, RecentBatchesSchema,
+  TextProvenanceSchema, ReextractSchema, RecentBatchesSchema, ProcessingSchema,
   AuditPageSchema, AuditVerificationSchema, DecisionSchema, PasswordChangedSchema, SessionSchema, SystemMetricsSchema, SystemStatusSchema, UserSchema, UsersSchema,
 } from "./schemas";
 import { trackBatch } from "./batches";
@@ -65,6 +65,9 @@ export function useRetryAll() {
     onSettled: () => void qc.invalidateQueries(),
   });
 }
+export const useProcessing = (query: string) => useQuery({
+  queryKey: ["dashboard-processing", query], queryFn: () => request("GET", `/dashboard/processing?${query}`, ProcessingSchema), refetchInterval: 20_000, placeholderData: (previous) => previous,
+});
 export const useRecentBatches = () => useQuery({ queryKey: ["batches"], queryFn: () => request("GET", "/batches?limit=20", RecentBatchesSchema), refetchInterval: 15_000 });
 export const useBatchItems = (id: string, enabled = true) => useQuery({
   queryKey: keys.batchItems(id), enabled, queryFn: () => request("GET", `/batches/${id}/items?offset=0&limit=100`, BatchItemsSchema),

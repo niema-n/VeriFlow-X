@@ -247,3 +247,19 @@ export const ReextractSchema = z.looseObject({ run_id: z.number(), status: z.str
 export const InspectionSchema = z.object({ files: z.array(z.looseObject({ name: z.string(), error: z.string().nullable(), duplicate_of: z.array(z.number()), suggested_type: z.string().nullable().optional(), suggested_supplier: z.string().nullable().optional() })) });
 export type Inspection = z.infer<typeof InspectionSchema>["files"][number];
 export const RecentBatchesSchema = z.object({ batches: z.array(z.object({ id: z.string(), created_at: z.string(), total: z.number(), label: z.string() })) });
+
+const Durations = z.object({ count: z.number(), mean_ms: z.number().nullable(), median_ms: z.number().nullable(), p95_ms: z.number().nullable() });
+const EngineStats = z.object({ documents: z.number(), median_ms: z.number().nullable(), mean_score: z.number().nullable() });
+export const ProcessingSchema = z.looseObject({
+  generated_at: z.string(), documents_in_scope: z.number(),
+  jobs: z.object({ pending: z.number(), running: z.number(), succeeded: z.number(), failed: z.number() }),
+  rejected_at_intake: z.number().nullable(), success_rate: z.number().nullable(), finished: z.number(),
+  batches: z.array(z.object({ id: z.string(), created_at: z.string(), total: z.number(), label: z.string(), succeeded: z.number(), failed: z.number(), in_progress: z.number() })),
+  durations: Durations,
+  engines: z.array(EngineStats.extend({ engine: z.string(), comparable: EngineStats })), comparable_documents: z.number(),
+  completeness: z.object({ invoices: z.number(), complete: z.number(), partial: z.number(), empty: z.number(), mean_ratio: z.number().nullable() }),
+  confidence: z.object({ pages: z.number(), mean_score: z.number().nullable() }),
+  lines_validated: z.number(),
+  events: z.array(z.object({ at: z.string(), kind: z.string(), document_id: z.number(), detail: z.string().nullable() })),
+});
+export type Processing = z.infer<typeof ProcessingSchema>;
