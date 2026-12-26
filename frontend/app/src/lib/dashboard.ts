@@ -28,3 +28,5 @@ export const SEVERITIES: Record<string, string> = { high: "Élevée", medium: "M
 /** Écart avec la période précédente ; nul si aucune comparaison n'est disponible. */
 export const delta = (current: number, previous: number | undefined) => (previous === undefined ? null : current - previous);
 export const signed = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : "±"}${Math.abs(value)}`;
+
+export const EVENTS: Record<string, string> = { import: "Document importé", approved: "Facture approuvée", rejected: "Facture rejetée", correction: "Champ corrigé", lines_corrected: "Ligne corrigée", lines_added: "Ligne ajoutée", lines_validated: "Lignes validées" };

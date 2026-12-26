@@ -20,6 +20,7 @@ from backend.app.models.document import Document
 from backend.app.models.extraction_result import ExtractionResult
 from backend.app.models.invoice import Invoice
 from backend.app.models.invoice_correction import InvoiceCorrection
+from backend.app.services import dashboard_sql
 from backend.app.services.export_service import _money, _open_anomalies, _provenance
 
 FINANCIAL = re.compile(r"montant|total|tva|incoh", re.IGNORECASE)
@@ -190,22 +191,92 @@ def timeline(records: list[dict], filters: Filters, today: date) -> dict:
         for bucket, point in points.items()]}
 
 
-def summary(db: Session, filters: Filters) -> dict:
+def previous_period(filters: Filters) -> tuple[date | None, date | None]:
+    """Période précédente de même durée ; nulle si la période courante n'est pas bornée."""
+    if not (filters.date_from and filters.date_to and filters.date_from <= filters.date_to):
+        return None, None
+    length = (filters.date_to - filters.date_from).days + 1
+    before_to = filters.date_from - timedelta(days=1)
+    return before_to - timedelta(days=length - 1), before_to
+
+
+def _comparison(before_from: date, before_to: date, older: dict) -> dict:
+    return {"date_from": before_from, "date_to": before_to, "documents": older["documents"],
+            "invoices": older["invoices"], "anomalies": older["anomalies"]["total"],
+            "billed": older["amounts"]["billed"], "approved_amount": older["amounts"]["approved"],
+            "pending_amount": older["amounts"]["pending"]}
+
+
+def _ranked(counts: dict) -> list[dict]:
+    return [{"name": name, "value": value}
+            for name, value in sorted(counts.items(), key=lambda item: (-item[1], str(item[0]))) if value]
+
+
+def _shape(raw: dict) -> dict:
+    """Résultat SQL -> même forme que `aggregate`."""
+    kinds = raw["kinds"]
+    severities = {"high": kinds["financial"] + kinds["duplicate"], "medium": kinds["field"], "low": kinds["unanalysed"]}
+    return {
+        "documents": raw["documents"], "by_type": _ranked(raw["by_type"]), "invoices": raw["invoices"],
+        "approved": raw["statuses"].get("approved", 0), "rejected": raw["statuses"].get("rejected", 0),
+        "pending": raw["statuses"].get("pending", 0), "needs_correction": raw["needs_correction"],
+        "awaiting_approval": raw["awaiting_approval"],
+        "anomalies": {"total": sum(kinds.values()), "high": severities["high"], "duplicates": kinds["duplicate"],
+                      "financial": kinds["financial"], "by_kind": _ranked(kinds), "by_severity": _ranked(severities),
+                      "top_suppliers": raw["top_suppliers"]},
+        "amounts": {name: dict(sorted(raw[name].items())) for name in ("billed", "approved", "pending")},
+        "without_amount": raw["without_amount"], "text_sources": _ranked(raw["text_sources"]),
+        "ocr_engines": _ranked(raw["ocr_engines"]),
+    }
+
+
+def timeline_of(daily: dict, filters: Filters, today: date) -> dict:
+    """Comme `timeline`, à partir d'agrégats journaliers : {jour: (documents, {devise: centimes})}."""
+    end = filters.date_to or today
+    start = filters.date_from or min(daily, default=end - timedelta(days=13))
+    monthly = (end - start).days >= 62
+    key = (lambda day: day.strftime("%Y-%m")) if monthly else (lambda day: day.isoformat())
+    points: dict = {}
+    for index in range(max(0, (end - start).days) + 1):
+        points.setdefault(key(start + timedelta(days=index)), [0, Counter()])
+    for day, (documents, amounts) in daily.items():
+        point = points.get(key(day))
+        if point is not None:
+            point[0] += documents
+            point[1].update(amounts)
+    return {"monthly": monthly, "points": [{"bucket": bucket, "documents": documents, "amounts": dict(amounts)}
+                                           for bucket, (documents, amounts) in points.items()]}
+
+
+def summary_sql(db: Session, filters: Filters) -> dict:
+    now = datetime.now(timezone.utc)
+    before_from, before_to = previous_period(filters)
+    db.execute(dashboard_sql.SETTINGS)
+    raw = db.execute(dashboard_sql.SUMMARY, {
+        **dashboard_sql.SUMMARY_PARAMETERS, "offset": filters.offset_minutes, "supplier": filters.supplier,
+        "document_type": filters.document_type, "currency": filters.currency, "status": filters.status,
+        "source": filters.source, "date_from": filters.date_from, "date_to": filters.date_to,
+        "previous_from": before_from, "previous_to": before_to}).scalar_one()
+    daily = {date.fromisoformat(item["day"]): (item["documents"], item["amounts"]) for item in raw["daily"]}
+    return {
+        "generated_at": now, "options": {"suppliers": raw["suppliers"], "currencies": raw["currencies"]},
+        **_shape(raw["current"]),
+        "timeline": timeline_of(daily, filters, local_day(now, filters.offset_minutes)),
+        "previous": _comparison(before_from, before_to, _shape(raw["previous"])) if raw["previous"] else None,
+    }
+
+
+def summary_python(db: Session, filters: Filters) -> dict:
+    """Référence (et moteur sous SQLite) : lit les factures et applique les règles en Python."""
     records = load(db)
     now = datetime.now(timezone.utc)
     scoped = select_records(records, filters, filters.date_from, filters.date_to)
     previous = None
-    if filters.date_from and filters.date_to and filters.date_from <= filters.date_to:
-        length = (filters.date_to - filters.date_from).days + 1
-        before_to = filters.date_from - timedelta(days=1)
-        before_from = before_to - timedelta(days=length - 1)
+    before_from, before_to = previous_period(filters)
+    if before_from:
         before = select_records(records, filters, before_from, before_to)
         if before:  # sans donnée sur la période précédente, aucune comparaison n'est affichée
-            older = aggregate(before)
-            previous = {"date_from": before_from, "date_to": before_to, "documents": older["documents"],
-                        "invoices": older["invoices"], "anomalies": older["anomalies"]["total"],
-                        "billed": older["amounts"]["billed"], "approved_amount": older["amounts"]["approved"],
-                        "pending_amount": older["amounts"]["pending"]}
+            previous = _comparison(before_from, before_to, aggregate(before))
     return {
         "generated_at": now,
         "options": {"suppliers": sorted({record["supplier"] for record in records}),
@@ -215,3 +286,7 @@ def summary(db: Session, filters: Filters) -> dict:
         "timeline": timeline(scoped, filters, local_day(now, filters.offset_minutes)),
         "previous": previous,
     }
+
+
+def summary(db: Session, filters: Filters) -> dict:
+    return (summary_sql if db.get_bind().dialect.name == "postgresql" else summary_python)(db, filters)

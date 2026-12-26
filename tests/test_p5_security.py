@@ -667,3 +667,20 @@ def test_oauth_scopes_stay_read_only_and_pkce_s256_is_used():
     query = parse_qs(urlsplit(oauth.start_authorization(Store(), "google_drive", "a" * 32, pending=pending, bind=1)["authorization_url"]).query)
     assert query["code_challenge_method"] == ["S256"] and len(query["code_challenge"][0]) == 43 and len(query["state"][0]) >= 40
     assert "code_verifier" not in query  # le vérificateur reste côté serveur
+
+
+@pytest.mark.parametrize("path", ["/system/status", "/system/info", "/system/metrics"])
+def test_service_health_is_reserved_to_admin_and_auditor(secured, path):
+    """DASH.41 : la matrice complète, par rôle, des indicateurs de santé des services."""
+    application, _ = secured
+    assert new_client(application).get("/api/v1" + path).status_code == 401
+    for role, expected in {"admin": 200, "auditor": 200, "operator": 403, "validator": 403}.items():
+        response = login(application, role).get("/api/v1" + path)
+        assert response.status_code == expected, (role, path)
+        if expected == 403:
+            assert not ({"database", "worker", "migrations", "scheduler", "routes", "modules"} & set(response.json()))
+
+
+def test_anonymous_readiness_gives_no_detail(secured):
+    application, _ = secured
+    assert new_client(application).get("/api/v1/health/ready").json() == {"status": "ready"}

@@ -1,25 +1,62 @@
 # Tableau de bord — refonte et qualification (2026-12-26)
 
-Parti du commit `f42f5db` ; réserves traitées à partir de `0fcbe29`. Seul le tableau de bord a changé, avec deux routes de lecture `GET /api/v1/dashboard/summary` (droit `invoices:read`) et `/processing` (`documents:read`), autorisées au relais. Livré sur 18091 ; la démonstration stable (18084) n'est pas modifiée. Commité localement sur `sauvegarde/soutenance-2026-12-26`, sans push. **En attente de la validation visuelle de l'auteur.**
+Parti du commit `f42f5db` ; réserves traitées à partir de `0fcbe29`, puis dernières corrections (santé des services, agrégations SQL, impression, CSV) à partir de `87551bc`. Seul le tableau de bord a changé, avec deux routes de lecture `GET /api/v1/dashboard/summary` (droit `invoices:read`) et `/processing` (`documents:read`), autorisées au relais. Livré sur 18091 ; la démonstration stable (18084) n'est pas modifiée. Commité localement sur `sauvegarde/soutenance-2026-12-26`, sans push. **En attente de la validation visuelle de l'auteur.**
 
-**Bilan : 47 GO, 5 GO avec réserve, 2 NO-GO.**
+**Bilan : 49 GO, 3 GO avec réserve, 2 NO-GO.** Les 5 exigences non closes sont rattachées à un lot (voir plus bas) ; aucune n'est abandonnée.
 
 ## Preuves
 
 | Contrôle | Résultat |
 |---|---|
-| Parcours du tableau de bord (lecture seule, données de la démo) | **6/6** |
+| Parcours du tableau de bord sur 18091, navigateur neuf (lecture seule) | **9/9** |
 | Parcours P4 et P5 sur pile vierge | **28/28** |
-| Suite backend, dans l'image du projet | **1109 passés, 18 ignorés, 0 échec** |
-| Ignorés | 14 exigent un PostgreSQL de test ; 4 exigent une police TrueType absente de l'image (`test_line_item_extraction.py`, module non modifié) |
-| Frontend : types, lint, tests unitaires, build | OK, 39/39 |
-| Recoupement SQL indépendant | anomalies par type (19), doublons (7), montants par devise : identiques, 2 factures corrigées comprises |
-| Données chargées par la page | 1,5 Ko d'indicateurs au lieu des listes complètes des factures et documents (17 Ko sur la démo) |
-| Captures | `docs/v3/captures-dashboard/` (`avant-*`, `apres-*`, `servi-*`, `final-*`) |
+| Suite backend, dans l'image du projet | **1113 passés, 19 ignorés, 0 échec** |
+| Tests PostgreSQL (base jetable), dont les 15 ignorés ci-dessus qui l'exigent | **110 passés** |
+| Restent ignorés | 4 tests exigent une police TrueType absente de l'image (`test_line_item_extraction.py`, module non modifié) |
+| Frontend : types, lint, tests unitaires, build | OK, 41/41 |
+| Parité SQL / référence Python | 0 écart : jeu synthétique varié (test) et 17 combinaisons de filtres sur les données de la démo |
+| Recoupement SQL indépendant | anomalies par type (19), doublons (7), montants par devise : identiques |
+| Impression et CSV | `captures-dashboard/final-impression.pdf` et `final-export.csv` |
 
-Code : `frontend/app/src/pages/Dashboard.tsx`, `lib/dashboard.ts`, `backend/app/services/dashboard_summary.py` et `dashboard_service.py`. Tests : `tests/test_dashboard.py`, `lib/dashboard.test.ts`, `e2e/dashboard.spec.ts`.
+Code : `frontend/app/src/pages/Dashboard.tsx`, `lib/dashboard.ts`, `lib/dashboard-export.ts`, `backend/app/services/dashboard_sql.py`, `dashboard_summary.py` et `dashboard_service.py`. Tests : `tests/test_dashboard.py`, `tests/test_dashboard_pg.py`, `tests/test_p5_security.py`, `lib/dashboard*.test.ts`, `e2e/dashboard.spec.ts`.
 
 Au 26/12, le Python du poste ne charge plus SQLAlchemy (contrôle d'application Windows) ; la suite backend est exécutée dans l'image. La protection n'a pas été modifiée.
+
+## DASH.47 : agrégations SQL et mesures
+
+Sous PostgreSQL, chaque point d'accès exécute **une requête d'agrégation** : aucune facture n'est rapatriée dans l'application. L'ancienne implémentation Python reste la référence des tests et sert sous SQLite (tests).
+
+Volumes synthétiques isolés (PostgreSQL 16 jetable, jamais la base de démonstration), médiane de 3 mesures sur ce portable :
+
+| Documents | Synthèse SQL | Synthèse Python (avant) | Traitements SQL | Traitements Python (avant) |
+|---|---|---|---|---|
+| 100 | 19 ms | 57 ms | 22 ms | 34 ms |
+| 1 000 | 66 ms | 206 ms | 36 ms | 50 ms |
+| 10 000 | 0,54 s | 2,50 s | 0,32 s | 0,63 s |
+| 50 000 | 2,78 s | 10,82 s | 1,48 s | 3,17 s |
+
+- **Plans (`EXPLAIN ANALYZE`) :** les indicateurs portent sur tout le périmètre, donc les tables sont lues en entier ; la recherche de la dernière analyse utilise `ix_extraction_results_document_id`. **Aucun index ajouté** : aucun gain attendu.
+- **Deux réglages nécessaires :** compilation à la volée désactivée pour ces requêtes (plusieurs secondes perdues), et normalisation des fournisseurs calculée une fois par nom distinct.
+- **Pagination :** les résultats sont bornés (5 fournisseurs, 5 lots, 12 événements). La liste des fournisseurs du filtre ne l'est pas.
+- **Limite :** tout est recalculé à chaque actualisation (20 s). Au-delà de quelques dizaines de milliers de documents, prévoir un cache ou des agrégats précalculés.
+- **Différence voulue :** l'activité récente SQL prend tous les imports du périmètre ; l'ancienne version filtrait les 200 plus récents seulement et pouvait en oublier.
+
+Rejouer : `python -m scripts.p7.bench_dashboard 100 1000 10000 50000`, contre un PostgreSQL temporaire nommé `veriflow_p11_test`.
+
+## DASH.41 : droits sur la santé des services
+
+| Rôle | `/system/status`, `/info`, `/metrics` | Panneau « État des services » |
+|---|---|---|
+| Administrateur, auditeur | 200 | détail complet |
+| Opérateur, validateur | 403 | API en ligne seulement ; aucun appel aux routes système |
+| Anonyme | 401 | écran de connexion ; `/health/ready` sans détail |
+
+Testé côté API (`test_p5_security.py`) et dans le navigateur avec les quatre comptes. RBAC inchangé.
+
+## Impression et CSV
+
+- **Impression :** thème clair même si l'écran est sombre, filtres rappelés en tête, panneaux empilés et jamais coupés, graphiques redessinés à la largeur de la page (8 pages A4 avec les données actuelles). Vérifié par le bouton « Imprimer » ; l'impression par le menu du navigateur (Ctrl+P) n'a pas été vérifiée.
+- **CSV :** toutes les valeurs de la page, filtres appliqués en tête, colonnes `section ; indicateur ; valeur ; unité`, montants et ratios à virgule sans séparateur de milliers. Ouvert dans Excel 16 (paramètres français) : 77 valeurs lues comme nombres, aucune en texte.
 
 ## Matrice
 
@@ -51,27 +88,27 @@ Au 26/12, le Python du poste ne charge plus SQLAlchemy (contrôle d'application 
 | DASH.24 | Comparaison entre périodes | **GO** | Documents, factures, anomalies et montants par devise, contre la période précédente de même durée ; rien si elle est vide |
 | DASH.25 | Réussite et échec | **GO** | Les fichiers refusés comptent comme échecs, et sont affichés à part |
 | DASH.26 | Moyenne, médiane, P95 | **GO** | Dernière analyse de chaque facture |
-| DASH.27 | Tesseract / EasyOCR | **GO avec réserve** | Reporté à la qualification OCR finale : un seul document commun |
+| DASH.27 | Tesseract / EasyOCR | **GO avec réserve** | Lot Documents : un seul document commun |
 | DASH.28 | En cours, terminés, échoués | **GO** |  |
 | DASH.29 | Lots côté serveur | **GO** |  |
 | DASH.30 | Complétude | **GO** |  |
 | DASH.31 | Confiance, complétude, exactitude | **GO** | Exactitude déclarée non mesurée |
 | DASH.32 | Filtres globaux | **GO** | Devise, statut et source appliqués côté serveur ; travaux, refus et lots masqués, faute de sens |
 | DASH.33 | Périodes | **GO** |  |
-| DASH.34 | Cartes cliquables | **GO avec réserve** | Reporté au module Documents |
-| DASH.35 | Graphiques interactifs | **GO avec réserve** | Montants et sources filtrent le tableau de bord ; navigation vers les anomalies reportée au module Anomalies |
+| DASH.34 | Cartes cliquables | **GO avec réserve** | Lot Documents |
+| DASH.35 | Graphiques interactifs | **GO avec réserve** | Montants et sources filtrent le tableau de bord ; navigation vers les anomalies au lot Anomalies |
 | DASH.36 | Actualisation | **GO** | 20 s et manuelle |
 | DASH.37 | Date d'actualisation | **GO** |  |
 | DASH.38 | Événements cliquables | **GO** |  |
 | DASH.39 | Raccourcis | **GO** |  |
-| DASH.40 | Export du tableau de bord | **GO** | CSV et impression ; module Exports inchangé |
-| DASH.41 | État des services et connecteurs | **GO avec réserve** | Permissions conservées à dessein : détail des services réservé à `system:read` |
+| DASH.40 | Export du tableau de bord | **GO** | CSV complet et impression ; module Exports inchangé |
+| DASH.41 | État des services et connecteurs | **GO** | Quatre rôles et anonyme testés ; détail réservé à `system:read` |
 | DASH.42 | Alertes prioritaires | **GO** |  |
 | DASH.43 | Activité en français | **GO** | Sans nom d'auteur (réservé à l'audit) |
 | DASH.44 | Messages obsolètes | **GO** |  |
 | DASH.45 | Vides, erreurs, indisponible | **GO** |  |
 | DASH.46 | Cohérence avec PostgreSQL | **GO** | Anomalies, doublons et montants recalculés en SQL par PostgreSQL (`scripts/p7/verifier_dashboard_pg.py`) : identiques |
-| DASH.47 | Requêtes | **GO avec réserve** | Agrégation côté serveur ; le serveur lit encore toutes les factures en mémoire, et interroge la base par facture corrigée |
+| DASH.47 | Requêtes | **GO** | Agrégations SQL, mesurées jusqu'à 50 000 documents |
 | DASH.48 | RBAC et confidentialité | **GO** | Route classée documents:read, testée |
 | DASH.49 | Tests | **GO** |  |
 | DASH.50 | Filtres, compteurs, liens | **GO** |  |
@@ -80,17 +117,13 @@ Au 26/12, le Python du poste ne charge plus SQLAlchemy (contrôle d'application 
 | DASH.53 | Documentation | **GO** |  |
 | DASH.54 | Livraison sur 18091 | **GO** |  |
 
-## Réserves restantes
+## Exigences restantes, par lot
 
-| Id | Réserve | Où la traiter |
-|---|---|---|
-| DASH.27 | Comparaison Tesseract / EasyOCR sur un seul document commun | Qualification OCR finale |
-| DASH.34 | La période et la devise ne sont pas transmises aux listes | Module Documents |
-| DASH.35 | Le graphique des anomalies ne mène pas à une liste filtrée | Module Anomalies |
-| DASH.41 | Détail des services réservé aux rôles administrateur et auditeur | Aucune : protection voulue |
-| DASH.47 | Agrégation en Python sur toutes les factures (une requête de plus par facture corrigée) | À revoir si le volume atteint des milliers de factures |
+Aucune n'est abandonnée.
 
-## Reporté au futur lot Smart Matching
-
-**DASH.16 et DASH.23** (statistiques de rapprochement, conforme / partiel / écart). Préalable dans ce lot : enregistrer le résultat d'un rapprochement (table, migration, droits, historique), puis alimenter le tableau de bord. Verdict actuel inchangé : NO-GO.
-
+| Lot | Id | Ce qui reste | Verdict actuel |
+|---|---|---|---|
+| Documents | DASH.27 | Comparer Tesseract et EasyOCR sur un ensemble commun de documents (aucun benchmark lancé ici) | GO avec réserve |
+| Documents | DASH.34 | Transmettre la période et la devise aux listes | GO avec réserve |
+| Anomalies | DASH.35 | Ouvrir une liste filtrée depuis le graphique des anomalies | GO avec réserve |
+| Smart Matching | DASH.16, DASH.23 | Enregistrer les résultats de rapprochement (table, migration, droits, historique), puis les afficher | NO-GO |

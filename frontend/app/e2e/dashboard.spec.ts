@@ -68,7 +68,7 @@ test("filtres globaux, périodes, actualisation et export", async ({ page }) => 
   await page.getByRole("button", { name: "Actualiser" }).click();
   expect((await refreshed).status()).toBe(200);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Exporter (CSV)" }).click()]);
-  expect(readFileSync(await download.path(), "utf-8")).toContain(`"documents";"${docs.length}"`);
+  expect(readFileSync(await download.path(), "utf-8")).toContain(`"Indicateurs";"Documents";"${docs.length}";""`);
   expect(errors).toEqual([]);
 });
 
@@ -154,4 +154,85 @@ test("comparaison de périodes et graphiques interactifs, sans graphique vide ap
   await page.goto("/?currency=EUR&status=pending");
   await expect(page.locator("section[aria-label='Indicateurs clés']")).toContainText("Sans objet avec ce filtre");
   expect(errors).toEqual([]);
+});
+
+test("santé des services : détail pour l'administrateur et l'auditeur seulement", async ({ browser }) => {
+  for (const [name, allowed] of [["demo.administrateur", true], ["demo.auditeur", true], ["demo.operateur", false], ["demo.validateur", false]] as const) {
+    const context = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+    const page = await context.newPage();
+    const calls: string[] = [];
+    page.on("request", (r) => { if (r.url().includes("/api/v1/system/")) calls.push(r.url()); });
+    await login(page, name);
+    await expect(page.getByRole("heading", { name: "État des services" })).toBeVisible();
+    for (const path of ["status", "info", "metrics"])
+      expect((await context.request.get(`/api/v1/system/${path}`)).status(), `${name} ${path}`).toBe(allowed ? 200 : 403);
+    if (allowed) await expect(page.getByText("Base de données")).toBeVisible();
+    else {
+      await expect(page.getByText("réservé aux rôles ayant accès à la page Système")).toBeVisible();
+      await expect(page.getByText("Base de données")).toHaveCount(0);
+      expect(calls, name).toEqual([]);
+    }
+    await context.close();
+  }
+  const anonymous = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+  expect((await anonymous.request.get("/api/v1/system/status")).status()).toBe(401);
+  await anonymous.close();
+});
+
+type Sum = { documents: number; needs_correction: number; awaiting_approval: number; anomalies: { total: number; by_kind: { value: number }[] };
+  amounts: { billed: Record<string, number> }; timeline: { points: { documents: number }[] } };
+
+test("export CSV complet, égal à l'API avec les filtres appliqués", async ({ page }) => {
+  await login(page);
+  for (const [address, parameters] of [["/", ""], ["/?currency=MAD&status=pending", "&currency=MAD&status=pending"]] as const) {
+    await page.goto(address);
+    const data = await api<Sum>(page, `/api/v1/dashboard/summary?offset_minutes=${await page.evaluate(() => new Date().getTimezoneOffset())}${parameters}`);
+    await expect(kpi(page, "Documents")).toHaveText(String(data.documents));
+    await expect(page.getByRole("heading", { name: "Performance des traitements" })).toBeVisible();
+    await expect(page.getByText("Complétude", { exact: false }).first()).toBeVisible();
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Exporter (CSV)" }).click()]);
+    const file = await download.path();
+    if (process.env.VERIFLOW_DASH_SHOTS) await download.saveAs(`${process.env.VERIFLOW_DASH_SHOTS}/export${parameters ? "-filtre" : ""}.csv`);
+    const text = readFileSync(file, "utf-8");
+    expect(text.charCodeAt(0)).toBe(0xfeff);
+    const rows = text.slice(1).split("\r\n").map((line) => line.slice(1, -1).split('";"'));
+    expect(rows.every((row) => row.length === 4)).toBe(true);
+    const value = (section: string, indicator: string) => rows.find((r) => r[0] === section && r[1] === indicator)?.[2];
+    expect(value("Indicateurs", "Documents")).toBe(String(data.documents));
+    expect(value("Indicateurs", "Factures à corriger")).toBe(String(data.needs_correction));
+    expect(value("Indicateurs", "Factures à approuver")).toBe(String(data.awaiting_approval));
+    expect(value("Anomalies", "Total actives")).toBe(String(data.anomalies.total));
+    expect(rows.filter((r) => r[0] === "Anomalies par type").reduce((sum, r) => sum + Number(r[2]), 0)).toBe(data.anomalies.total);
+    expect(rows.filter((r) => r[0] === "Par jour" && r[1]!.endsWith("documents")).reduce((sum, r) => sum + Number(r[2]), 0)).toBe(data.documents);
+    for (const [currency, cents] of Object.entries(data.amounts.billed))
+      expect(value("Montants TTC", `Facturé ${currency}`)).toBe((cents / 100).toFixed(2).replace(".", ","));
+    if (parameters) expect(value("Filtres", "Devise")).toBe("MAD");
+    for (const section of ["Filtres", "Statuts de validation", "Types de documents", "Source du texte", "Traitements", "Durées d'analyse", "Complétude", "Confiance OCR"])
+      expect(rows.some((r) => r[0] === section), section).toBe(true);
+  }
+});
+
+test("impression : thème clair, panneaux entiers, rien ne dépasse de la page", async ({ page }) => {
+  await login(page);
+  await page.evaluate(() => { document.documentElement.classList.add("dark"); window.print = () => { document.body.dataset.printed = "1"; }; });
+  await expect(page.getByRole("heading", { name: "Performance des traitements" })).toBeVisible();
+  await page.getByRole("button", { name: "Imprimer" }).click();
+  await expect(page.locator("body[data-printed='1']")).toBeAttached();
+  await page.emulateMedia({ media: "print" });
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(246, 247, 251)");
+  await expect(page.getByTestId("print-filters")).toBeVisible();
+  const overflow = () => page.locator("main").evaluate((main) => {
+    const limit = main.getBoundingClientRect().right + 1;
+    return [...main.querySelectorAll(".recharts-wrapper, svg.recharts-surface, .recharts-legend-wrapper, .rise")].filter((e) => e.getBoundingClientRect().right > limit).length;
+  });
+  await expect.poll(overflow).toBe(0);
+  // chaque graphique reste dessiné : largeur réelle de la surface principale et de ses formes
+  const drawn = () => page.locator(".chart-anim").evaluateAll((charts) => charts.map((chart) =>
+    Math.min(...[".recharts-wrapper > svg", ".recharts-bar-rectangle path, .recharts-pie-sector path"].map((selector) =>
+      chart.querySelector(selector)?.getBoundingClientRect().width ?? 0))));
+  await expect.poll(async () => (await drawn()).length).toBeGreaterThanOrEqual(5);
+  await expect.poll(async () => Math.min(...(await drawn()))).toBeGreaterThan(5);
+  if (process.env.VERIFLOW_DASH_SHOTS) await page.pdf({ path: `${process.env.VERIFLOW_DASH_SHOTS}/impression.pdf`, format: "A4", printBackground: false, preferCSSPageSize: true });
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  expect(await page.evaluate(() => document.documentElement.classList.contains("printing"))).toBe(false);
 });

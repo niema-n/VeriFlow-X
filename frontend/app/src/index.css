@@ -1,8 +1,9 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* « html.printing » : à l'impression, les couleurs claires remplacent le thème sombre. */
 /* Identité VeriFlow X : indigo profond (confiance, sérieux financier) + turquoise (flux, vérification). Contrastes AA vérifiés pour le texte. */
-:root {
+:root, html.printing.dark {
   --background: #f6f7fb;
   --foreground: #14172b;
   --card: #ffffff;
@@ -96,6 +97,19 @@ body { background: var(--background); color: var(--foreground); font-family: var
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) { .rise { animation: rise 0.35s ease-out both; } }
 @media print { aside, header, nav, .no-print { display: none !important; } }
+
+/* Impression du tableau de bord : largeur d'une page A4, panneaux empilés et jamais coupés, couleurs conservées. */
+@page { margin: 12mm; }
+html.printing { color-scheme: light; }
+html.printing main { width: 700px !important; max-width: 700px !important; margin: 0 !important; padding: 0 !important; }
+html.printing main * { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; transition: none !important; }
+html.printing main .print-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+html.printing main .print-stack { display: block; }
+html.printing main .print-stack > * { margin-bottom: 12px; }
+html.printing main .rise, html.printing main li { break-inside: avoid; }
+html.printing main h2 { break-after: avoid; }
+html.printing main .truncate { overflow: visible; white-space: normal; }
+html.printing main .shadow-sm { box-shadow: none; }
 
 /* Graphiques : animation jouée à la création des éléments seulement. L'état final est l'état normal : même interrompue,
    elle ne peut pas laisser un graphique vide (contrairement à l'animation interne de la bibliothèque, désactivée). */

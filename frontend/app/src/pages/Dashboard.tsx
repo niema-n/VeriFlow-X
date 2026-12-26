@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Activity, AlertTriangle, Camera, CheckCircle2, ClipboardCheck, Download, FileText, GitCompare, PenLine, Plug, Printer, RefreshCw, Upload } from "lucide-react";
@@ -10,7 +10,8 @@ import { Input, Select } from "@/components/ui/form";
 import { ConnectionBadge } from "@/components/status";
 import { useAuth } from "@/lib/auth";
 import { toCsv } from "@/lib/csv";
-import { ANOMALY_KINDS, bucketRange, delta, localDay, PERIODS, periodRange, SEVERITIES, signed, type Period } from "@/lib/dashboard";
+import { dashboardRows } from "@/lib/dashboard-export";
+import { ANOMALY_KINDS, bucketRange, delta, EVENTS, localDay, PERIODS, periodRange, SEVERITIES, signed, type Period } from "@/lib/dashboard";
 import { documentTypeLabel, durationLabel, fieldLabel, providerLabel, scoreLabel, textSourceLabel, validationLabel } from "@/lib/labels";
 import { formatCents } from "@/lib/money";
 import { useConnectors, useHealth, useProcessing, useSummary, useSystemStatus } from "@/lib/queries";
@@ -23,7 +24,6 @@ const TIP = { contentStyle: { background: "var(--card)", border: "1px solid var(
 const AXIS = { stroke: "var(--muted-foreground)", fontSize: 12, tickLine: false };
 const percent = (v: number | null) => (v === null ? "—" : `${(v * 100).toFixed(1).replace(".", ",")} %`);
 const bucketLabel = (b: string) => (b.length === 7 ? `${b.slice(5)}/${b.slice(0, 4)}` : `${b.slice(8)}/${b.slice(5, 7)}`);
-const EVENTS: Record<string, string> = { import: "Document importé", approved: "Facture approuvée", rejected: "Facture rejetée", correction: "Champ corrigé", lines_corrected: "Ligne corrigée", lines_added: "Ligne ajoutée", lines_validated: "Lignes validées" };
 
 function Kpi({ label, value, hint, to, icon, tone = "primary", title }: { label: string; value: ReactNode; hint: string; to: string; icon: ReactNode; tone?: "primary" | "accent" | "warning" | "danger" | "success" | "info"; title: string }) {
   const chip = { primary: "bg-primary/10 text-primary", accent: "bg-accent/10 text-accent", warning: "bg-warning-soft text-warning", danger: "bg-danger-soft text-danger", success: "bg-success-soft text-success", info: "bg-info-soft text-info" }[tone];
@@ -151,15 +151,25 @@ export function Dashboard() {
   const trend = (current: number, before: number | undefined) => { const d = delta(current, before); return d === null ? "" : ` · ${signed(d)} vs période précédente`; };
   const zoom = (bar: unknown) => { const { from, to } = bucketRange((bar as { payload: { bucket: string } }).payload.bucket); set({ period: "custom", from, to }); };
 
-  const exportCsv = () => data && downloadBlob(toCsv([
-    ["indicateur", "valeur"], ["periode", PERIODS[period]], ["debut", range.from], ["fin", range.to], ["fournisseur", filters.supplier], ["type", filters.type], ["devise", filters.currency], ["statut", filters.status], ["source du texte", filters.source],
-    ["documents", data.documents], ...data.by_type.map((t) => [`documents ${documentTypeLabel(t.name)}`, t.value]),
-    ["factures", data.invoices], ["approuvees", data.approved], ["rejetees", data.rejected], ["en attente", data.pending], ["a corriger", data.needs_correction], ["a approuver", data.awaiting_approval],
-    ["anomalies actives", data.anomalies.total], ["anomalies elevees", data.anomalies.high], ["doublons probables", data.anomalies.duplicates], ["anomalies financieres", data.anomalies.financial],
-    ...(["billed", "approved", "pending"] as const).flatMap((kind) => Object.entries(data.amounts[kind]).map(([c, v]) => [`montant ${{ billed: "facture", approved: "approuve", pending: "en attente" }[kind]} ${c}`, formatCents(BigInt(v))])),
-    ...(previous ? [["periode precedente", `${previous.date_from} - ${previous.date_to}`], ["documents precedents", previous.documents], ["factures precedentes", previous.invoices], ["anomalies precedentes", previous.anomalies]] : []),
-    ...(p ? [["travaux reussis", p.jobs?.succeeded], ["travaux en echec", p.jobs?.failed], ["refuses a la reception", p.rejected_at_intake], ["duree mediane ms", p.durations.median_ms], ["duree p95 ms", p.durations.p95_ms]] : []),
-  ]), `tableau-de-bord-${localDay(new Date())}.csv`);
+  const applied: [string, string][] = [
+    ["Période", PERIODS[period]], ["Début", range.from ?? ""], ["Fin", range.to ?? ""], ["Fournisseur", filters.supplier || "Tous"],
+    ["Type", filters.type ? documentTypeLabel(filters.type) : "Tous"], ["Devise", filters.currency || "Toutes"],
+    ["Statut", filters.status ? validationLabel(filters.status) : "Tous"], ["Source du texte", filters.source ? textSourceLabel(filters.source) : "Toutes"],
+  ];
+  const exportCsv = () => data && downloadBlob(toCsv([["section", "indicateur", "valeur", "unité"], ...dashboardRows(data, p, applied)]), `tableau-de-bord-${localDay(new Date())}.csv`);
+
+  // Impression : thème clair et largeur de page avant le rendu ; les graphiques sont redimensionnés puis on imprime.
+  useEffect(() => {
+    const on = () => document.documentElement.classList.add("printing");
+    const off = () => document.documentElement.classList.remove("printing");
+    window.addEventListener("beforeprint", on);
+    window.addEventListener("afterprint", off);
+    return () => { window.removeEventListener("beforeprint", on); window.removeEventListener("afterprint", off); off(); };
+  }, []);
+  const print = () => {
+    document.documentElement.classList.add("printing");
+    window.setTimeout(() => window.print(), 500);
+  };
 
   const alerts: { tone: "danger" | "warning" | "info"; text: string; to: string }[] = [];
   if (p?.jobs && p.jobs.failed > 0) alerts.push({ tone: "danger", text: `${p.jobs.failed} traitement(s) en échec`, to: "/exports" });
@@ -179,7 +189,7 @@ export function Dashboard() {
         <div className="no-print flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={refresh}><RefreshCw className={cn("h-4 w-4", refreshing && "motion-safe:animate-spin")} /> Actualiser</Button>
           <Button variant="outline" size="sm" onClick={exportCsv} disabled={!data}><Download className="h-4 w-4" /> Exporter (CSV)</Button>
-          <Button variant="outline" size="sm" onClick={() => window.print()}><Printer className="h-4 w-4" /> Imprimer</Button>
+          <Button variant="outline" size="sm" onClick={print}><Printer className="h-4 w-4" /> Imprimer</Button>
         </div>
       </div>
 
@@ -204,13 +214,15 @@ export function Dashboard() {
         <p className="w-full text-xs text-muted-foreground">La période porte sur la date d'import. Avec un filtre de devise, de statut ou de source, les travaux, refus et lots ne sont pas affichés : un traitement non abouti n'a ni devise ni statut.</p>
       </section>
 
+      <p className="mb-3 hidden text-xs print:block" data-testid="print-filters">{applied.filter(([, value]) => value).map(([name, value]) => `${name} : ${value}`).join(" · ")}</p>
+
       {badRange && <Alert tone="warning" className="mb-4" title="Période invalide">La date de début dépasse la date de fin : la période n'est pas appliquée.</Alert>}
       {error && !loading && <div className="mb-4"><ErrorState error={error} onRetry={refresh} /></div>}
       {loading || !data ? (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 2xl:grid-cols-6">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}</div>
       ) : (
         <>
-          <section aria-label="Indicateurs clés" className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+          <section aria-label="Indicateurs clés" className="print-kpis grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
             <Kpi label="Documents" value={data.documents} to={listLink({})} icon={<FileText className="h-5 w-5" />} title="Ouvrir la liste des documents"
               hint={`${data.by_type.map((t) => `${t.value} × ${documentTypeLabel(t.name).toLowerCase()}`).join(" · ") || "Aucun document"}${trend(data.documents, previous?.documents)}`} />
             <Kpi label="Factures structurées" value={data.invoices} to={listLink({ type: "invoice" })} tone="info" icon={<ClipboardCheck className="h-5 w-5" />} title="Ouvrir les factures" hint={`${data.approved} approuvée(s) · ${data.rejected} rejetée(s) · ${data.pending} en attente${trend(data.invoices, previous?.invoices)}`} />
@@ -226,7 +238,7 @@ export function Dashboard() {
             </section>
           )}
 
-          <div className="mt-4 grid gap-4 xl:grid-cols-3">
+          <div className="print-stack mt-4 grid gap-4 xl:grid-cols-3">
             <Panel className="xl:col-span-2" title="Documents importés par jour" description={data.timeline.monthly ? "Période longue : regroupement par mois. Cliquez sur une barre pour filtrer." : "Selon la date d'import. Cliquez sur une barre pour filtrer."}>
               {data.documents === 0 ? <EmptyState icon={<FileText className="h-8 w-8" />} title="Aucun document sur cette sélection">Modifiez les filtres ou importez des documents.</EmptyState> : (
                 <div className="chart-anim h-56" role="img" aria-label={`Documents importés : ${points.filter((d) => d.documents).map((d) => `${bucketLabel(d.bucket)} ${d.documents}`).join(", ")}`}>
@@ -248,7 +260,7 @@ export function Dashboard() {
             </Panel>
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          <div className="print-stack mt-4 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
             <Panel title="Types de documents" description="Cliquez sur une part pour filtrer.">
               <Donut label="Types de documents" onPick={(key) => set({ type: key })} data={data.by_type.map((t, i) => ({ key: t.name, name: documentTypeLabel(t.name), value: t.value, color: PALETTE[i % PALETTE.length]! }))} />
             </Panel>
@@ -270,7 +282,7 @@ export function Dashboard() {
             </Panel>
           </div>
 
-          <div className="mt-4 grid gap-4 xl:grid-cols-3">
+          <div className="print-stack mt-4 grid gap-4 xl:grid-cols-3">
             <Panel className="xl:col-span-2" title="Montants par période et devise" description="Totaux TTC enregistrés, par date d'import, jamais additionnés entre devises. Cliquez sur une barre pour filtrer la période."
               actions={currencies.length > 1 ? <Select aria-label="Devise du graphique" className="h-8 w-24" value={currency} onChange={(e) => setChosenCurrency(e.target.value)}>{currencies.map((c) => <option key={c} value={c}>{c}</option>)}</Select> : undefined}>
               <div className="grid gap-3 sm:grid-cols-3">
@@ -299,7 +311,7 @@ export function Dashboard() {
 
           <h2 className="mt-6 mb-2 text-lg font-semibold">Performance des traitements</h2>
           {processing.isError ? <ErrorState error={processing.error} onRetry={() => void processing.refetch()} title="Statistiques de traitement indisponibles" /> : !p ? <Skeleton className="h-48 rounded-2xl" /> : (
-            <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+            <div className="print-stack grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
               <Panel title="Travaux et durées" description="Durée mesurée de la dernière analyse de chaque facture.">
                 <div className="grid grid-cols-2 gap-2">
                   <Fact label="En cours" value={p.jobs ? p.jobs.pending + p.jobs.running : "—"} /><Fact label="Terminés" value={p.jobs?.succeeded ?? "—"} />

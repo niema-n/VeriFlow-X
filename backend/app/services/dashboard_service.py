@@ -19,6 +19,7 @@ from backend.app.models.invoice import Invoice
 from backend.app.models.invoice_correction import InvoiceCorrection
 from backend.app.models.invoice_validation_event import InvoiceValidationEvent
 from backend.app.models.line_review import LineReview, LineReviewEvent
+from backend.app.services import dashboard_sql
 from backend.app.services.export_service import _provenance
 
 FIELDS = ("invoice_number", "invoice_date", "supplier", "customer", "subtotal_ht", "vat_amount", "total_ttc",
@@ -43,7 +44,7 @@ def _engine_of(run: dict) -> str | None:
     return next(iter(engines)) if len(engines) == 1 and engines <= set(ENGINES) else None
 
 
-def processing(db: Session, *, date_from: date | None = None, date_to: date | None = None,
+def processing_python(db: Session, *, date_from: date | None = None, date_to: date | None = None,
                supplier: str | None = None, document_type: str | None = None, offset_minutes: int = 0,
                currency: str | None = None, status: str | None = None, source: str | None = None) -> dict:
     """Période appliquée à la date d'import, dans le fuseau du navigateur (offset_minutes = UTC - local).
@@ -182,3 +183,56 @@ def processing(db: Session, *, date_from: date | None = None, date_to: date | No
             LineReview.status == "validated")) if document in ids),
         "events": events[:12],
     }
+
+
+def processing_sql(db: Session, *, date_from: date | None = None, date_to: date | None = None,
+                   supplier: str | None = None, document_type: str | None = None, offset_minutes: int = 0,
+                   currency: str | None = None, status: str | None = None, source: str | None = None) -> dict:
+    """Mêmes chiffres que `processing_python`, agrégés par PostgreSQL."""
+    shift = timedelta(minutes=offset_minutes)
+    start = None if date_from is None else datetime.combine(date_from, time.min, timezone.utc) + shift
+    end = None if date_to is None else datetime.combine(date_to, time.min, timezone.utc) + timedelta(days=1) + shift
+    db.execute(dashboard_sql.SETTINGS)
+    raw = db.execute(dashboard_sql.PROCESSING, {
+        "start": start, "end": end, "supplier": supplier, "document_type": document_type, "currency": currency,
+        "status": status, "source": source}).scalar_one()
+    by_invoice = bool(currency or status or source)
+    scoped = bool(supplier or document_type) or by_invoice
+    jobs = {**dict.fromkeys(("pending", "running", "succeeded", "failed"), 0), **raw["jobs"]}
+    finished = jobs["succeeded"] + jobs["failed"] + (0 if scoped else raw["rejected"])
+    if by_invoice:
+        jobs, finished = None, 0
+    rounded = lambda value, digits=None: None if value is None else round(float(value), digits)
+    found = {item["engine"]: item for item in raw["engines"]}
+
+    def engine_stats(engine, prefix=""):
+        item = found.get(engine, {})
+        return {"documents": item.get(f"{prefix}documents", 0), "median_ms": rounded(item.get(f"{prefix}median")),
+                "mean_score": rounded(item.get(f"{prefix}score"), 3)}
+
+    durations, complete, confidence = raw["durations"], raw["completeness"], raw["confidence"]
+    moment = lambda value: datetime.fromisoformat(value)
+    return {
+        "generated_at": datetime.now(timezone.utc),
+        "documents_in_scope": raw["documents_in_scope"],
+        "jobs": jobs,
+        "rejected_at_intake": None if scoped else raw["rejected"],
+        "success_rate": round(jobs["succeeded"] / finished, 4) if jobs and finished else None,
+        "finished": finished,
+        "batches": [] if by_invoice else [{**item, "created_at": moment(item["created_at"])} for item in raw["batches"]],
+        "durations": {"count": durations["count"], "mean_ms": rounded(durations["mean"]),
+                      "median_ms": rounded(durations["median"]), "p95_ms": rounded(durations["p95"])},
+        "engines": [{"engine": engine, **engine_stats(engine), "comparable": engine_stats(engine, "common_")}
+                    for engine in ENGINES],
+        "comparable_documents": raw["comparable"],
+        "completeness": {**{key: complete[key] for key in ("invoices", "complete", "partial", "empty")},
+                         "mean_ratio": None if complete["mean"] is None else round(float(complete["mean"]) / len(FIELDS), 4)},
+        "confidence": {"pages": confidence["pages"], "mean_score": rounded(confidence["mean"], 3)},
+        "lines_validated": raw["lines_validated"],
+        "events": [{**item, "at": moment(item["at"])} for item in raw["events"]],
+    }
+
+
+def processing(db: Session, **filters) -> dict:
+    return (processing_sql if db.get_bind().dialect.name == "postgresql" else processing_python)(db, **filters)
+
