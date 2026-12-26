@@ -25,7 +25,7 @@ RULES = {
     ("POST", "/users/{user_id}/reset-password"): "users:manage", ("POST", "/users/{user_id}/revoke-sessions"): "users:manage",
     ("GET", "/documents/"): "documents:read", ("GET", "/documents/{document_id}"): "documents:read",
     ("POST", "/documents/"): "documents:write", ("POST", "/documents/upload"): "documents:write",
-    ("GET", "/dashboard/processing"): "documents:read",
+    ("GET", "/dashboard/processing"): "documents:read", ("GET", "/dashboard/summary"): "invoices:read",
     ("POST", "/batches"): "documents:write", ("GET", "/batches"): "documents:read",
     ("POST", "/batches/inspect"): "documents:write", ("POST", "/batches/{batch_id}/retry"): "documents:write", ("GET", "/batches/{batch_id}"): "documents:read",
     ("GET", "/batches/{batch_id}/items"): "documents:read", ("GET", "/stream/recent"): "documents:read",

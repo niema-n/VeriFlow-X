@@ -102,3 +102,56 @@ test("erreur API, rôle auditeur et largeurs d'écran", async ({ page }) => {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(2);
   }
 });
+
+test("agrégats côté serveur : aucune liste complète chargée, mêmes anomalies que le centre des anomalies", async ({ page }) => {
+  await login(page);
+  const calls: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("/api/v1/")) calls.push(new URL(r.url()).pathname); });
+  await page.reload();
+  await expect(kpi(page, "Documents")).toBeVisible();
+  const anomalies = Number(await kpi(page, "Anomalies actives").innerText());
+  expect(calls).toContain("/api/v1/dashboard/summary");
+  expect(calls.filter((c) => c === "/api/v1/invoices" || c === "/api/v1/documents/")).toEqual([]);
+  await page.goto("/anomalies");
+  await expect(page.getByText(`${anomalies} anomalie(s) affichée(s) sur ${anomalies}.`)).toBeVisible();
+});
+
+test("comparaison de périodes et graphiques interactifs, sans graphique vide après actualisation", async ({ page }) => {
+  const errors = await login(page);
+  const heights = () => page.locator(".chart-anim .recharts-bar-rectangle path").evaluateAll((bars) => bars.map((b) => b.getBoundingClientRect().height));
+  await expect.poll(async () => (await heights()).filter((h) => h > 2).length).toBeGreaterThan(1);
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole("button", { name: "Actualiser" }).click();
+    await page.setViewportSize({ width: 1440 - i * 100, height: 900 });
+  }
+  await expect.poll(async () => (await heights()).filter((h) => h > 2).length).toBeGreaterThan(1);
+  await expect(page.locator(".recharts-pie-sector path").first()).toBeVisible();
+
+  // période bornée dont la précédente contient des documents (dates de la base, lues par l'API)
+  const days = (await api<{ created_at: string }[]>(page, "/api/v1/documents/")).map((d) => d.created_at.slice(0, 10)).sort();
+  const last = days.at(-1)!;
+  const shift = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+  const span = Math.round((Date.parse(last) - Date.parse(days[0]!)) / 86_400_000);
+  if (span >= 1) {
+    const length = Math.floor((span + 1) / 2);
+    await page.goto(`/?period=custom&from=${shift(last, 1 - length)}&to=${last}`);
+    await expect(page.locator("section[aria-label='Indicateurs clés']")).toContainText("vs période précédente");
+    await expect(page.getByText(/vs période précédente/).first()).toBeVisible();
+    await shot(page, "dash-comparaison");
+  }
+
+  await page.goto("/");
+  await page.getByRole("img", { name: /^Montants / }).locator(".recharts-bar-rectangle path").last().click();
+  await expect(page).toHaveURL(/period=custom&from=\d{4}-\d\d-\d\d&to=\d{4}-\d\d-\d\d/);
+  await page.goto("/");
+  const total = Number(await kpi(page, "Factures structurées").innerText());
+  await page.getByLabel("Filtre source du texte").selectOption("ocr");
+  await expect.poll(async () => Number(await kpi(page, "Factures structurées").innerText())).toBeLessThan(total);
+  await page.goto("/");
+  await page.getByRole("img", { name: /^Sources du texte/ }).locator(".recharts-pie-sector path").first().dispatchEvent("click"); // le centre du cadre tombe dans le trou de l'anneau
+  await expect(page).toHaveURL(/source=(native|ocr)/);
+  await expect(page.getByText("Les lots ne sont pas filtrables")).toBeVisible();
+  await page.goto("/?currency=EUR&status=pending");
+  await expect(page.locator("section[aria-label='Indicateurs clés']")).toContainText("Sans objet avec ce filtre");
+  expect(errors).toEqual([]);
+});

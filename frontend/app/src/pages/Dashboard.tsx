@@ -10,11 +10,11 @@ import { Input, Select } from "@/components/ui/form";
 import { ConnectionBadge } from "@/components/status";
 import { useAuth } from "@/lib/auth";
 import { toCsv } from "@/lib/csv";
-import { amountSeries, ANOMALY_KINDS, applyFilters, localDay, PERIODS, periodRange, previousRange, SEVERITIES, summarise, timeline, type Filters, type Period } from "@/lib/dashboard";
+import { ANOMALY_KINDS, bucketRange, delta, localDay, PERIODS, periodRange, SEVERITIES, signed, type Period } from "@/lib/dashboard";
 import { documentTypeLabel, durationLabel, fieldLabel, providerLabel, scoreLabel, textSourceLabel, validationLabel } from "@/lib/labels";
 import { formatCents } from "@/lib/money";
-import { useConnectors, useDocuments, useExport, useHealth, useProcessing, useSystemStatus } from "@/lib/queries";
-import type { Processing } from "@/lib/schemas";
+import { useConnectors, useHealth, useProcessing, useSummary, useSystemStatus } from "@/lib/queries";
+import type { Processing, Summary } from "@/lib/schemas";
 import { cn, downloadBlob, formatDate, formatDateTime, relativeTime } from "@/lib/utils";
 
 const PALETTE = ["var(--primary)", "var(--accent)", "var(--warning)", "var(--info)", "var(--danger)", "var(--success)"];
@@ -53,7 +53,7 @@ const Fact = ({ label, value, title }: { label: string; value: ReactNode; title?
 function Donut({ data, label, onPick }: { data: { key: string; name: string; value: number; color: string }[]; label: string; onPick?: (key: string) => void }) {
   if (data.length === 0) return <Nothing>Aucune donnée sur cette sélection.</Nothing>;
   return (
-    <div className="h-56" role="img" aria-label={`${label} : ${data.map((d) => `${d.name} ${d.value}`).join(", ")}`}>
+    <div className="chart-anim h-56" role="img" aria-label={`${label} : ${data.map((d) => `${d.name} ${d.value}`).join(", ")}`}>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <Pie data={data} dataKey="value" nameKey="name" innerRadius={48} outerRadius={76} paddingAngle={2} stroke="var(--card)" isAnimationActive={false}
@@ -68,11 +68,19 @@ function Donut({ data, label, onPick }: { data: { key: string; name: string; val
   );
 }
 
-function Amounts({ title, totals }: { title: string; totals: Record<string, bigint> }) {
+function Amounts({ title, totals, before }: { title: string; totals: Record<string, number>; before?: Record<string, number> }) {
+  const currencies = [...new Set([...Object.keys(totals), ...Object.keys(before ?? {})])].sort();
   return (
     <div className="rounded-xl bg-muted p-3">
       <p className="text-xs text-muted-foreground">{title}</p>
-      {Object.keys(totals).length === 0 ? <p className="text-lg font-semibold">—</p> : Object.entries(totals).map(([currency, cents]) => <p key={currency} className="tabular text-lg font-semibold">{formatCents(cents, currency)}</p>)}
+      {currencies.length === 0 ? <p className="text-lg font-semibold">—</p> : currencies.map((currency) => {
+        const change = before ? (totals[currency] ?? 0) - (before[currency] ?? 0) : null;
+        return (
+          <p key={currency} className="tabular text-lg font-semibold">{formatCents(BigInt(totals[currency] ?? 0), currency)}
+            {change !== null && <span className="block text-xs font-normal text-muted-foreground">{change > 0 ? "+" : ""}{formatCents(BigInt(change), currency)} vs période précédente</span>}
+          </p>
+        );
+      })}
     </div>
   );
 }
@@ -97,7 +105,7 @@ function ServiceDetails() {
   return <ul className="flex flex-col gap-2 text-sm">{rows.map(([name, state]) => <li key={name} className="flex justify-between">{name}<Badge tone={state === "ok" ? "success" : state === "disabled" ? "neutral" : "danger"}>{state === "ok" ? "Opérationnel" : state === "disabled" ? "Désactivé" : state === "never_seen" ? "Jamais vu" : "En défaut"}</Badge></li>)}</ul>;
 }
 
-const FILTER_KEYS = ["period", "from", "to", "supplier", "type", "currency", "status"] as const;
+const FILTER_KEYS = ["period", "from", "to", "supplier", "type", "currency", "status", "source"] as const;
 
 export function Dashboard() {
   const [params, setParams] = useSearchParams();
@@ -105,64 +113,60 @@ export function Dashboard() {
   const [chosenCurrency, setChosenCurrency] = useState("");
   const get = (k: string) => params.get(k) ?? "";
   const period = (get("period") in PERIODS ? get("period") : "all") as Period;
-  const filters: Filters = { period, from: get("from"), to: get("to"), supplier: get("supplier"), type: get("type"), currency: get("currency"), status: get("status") };
+  const filters = { period, from: get("from"), to: get("to"), supplier: get("supplier"), type: get("type"), currency: get("currency"), status: get("status"), source: get("source") };
   const set = (patch: Record<string, string>) => {
-    const next = new URLSearchParams(params);
+    // l'adresse courante, et non « params » : deux changements rapprochés ne doivent pas ressusciter un filtre effacé
+    const next = new URLSearchParams(window.location.search);
     for (const [k, v] of Object.entries(patch)) { if (v && v !== "all") next.set(k, v); else next.delete(k); }
     setParams(next, { replace: true });
   };
   const range = periodRange(filters);
   const badRange = !!(range.from && range.to && range.from > range.to);
 
-  const docs = useDocuments();
-  const exp = useExport();
   const connectors = useConnectors();
   const query = new URLSearchParams({ offset_minutes: String(new Date().getTimezoneOffset()) });
   if (!badRange && range.from) query.set("date_from", range.from);
   if (!badRange && range.to) query.set("date_to", range.to);
-  if (filters.supplier) query.set("supplier", filters.supplier);
-  if (filters.type) query.set("document_type", filters.type);
+  for (const [key, value] of [["supplier", filters.supplier], ["document_type", filters.type], ["currency", filters.currency], ["status", filters.status], ["source", filters.source]] as const) if (value) query.set(key, value);
+  const summary = useSummary(query.toString());
   const processing = useProcessing(query.toString());
 
-  const allDocuments = docs.data ?? [];
-  const allInvoices = exp.data?.invoices ?? [];
-  const { documents, invoices } = applyFilters(allDocuments, allInvoices, filters, badRange ? { from: null, to: null } : range);
-  const s = summarise(documents, invoices);
-  const previous = previousRange(range);
-  const before = previous ? applyFilters(allDocuments, allInvoices, filters, previous).documents.length : 0;
-  const series = timeline(documents, badRange ? { from: null, to: null } : range);
-  const currencies = Object.keys(s.billed);
-  const currency = currencies.includes(chosenCurrency) ? chosenCurrency : (currencies[0] ?? "");
-  const amounts = amountSeries(documents, invoices, currency, series.monthly);
-  const suppliers = [...new Set(allDocuments.map((d) => d.supplier))].sort((a, b) => a.localeCompare(b, "fr"));
-  const allCurrencies = [...new Set(allInvoices.map((i) => i.fields.currency).filter((c): c is string => !!c))].sort();
+  const data: Summary | undefined = summary.data;
   const p: Processing | undefined = processing.data;
-  const loading = docs.isLoading || exp.isLoading;
-  const error = docs.error ?? exp.error;
-  const updated = Math.max(docs.dataUpdatedAt, exp.dataUpdatedAt, processing.dataUpdatedAt);
-  const refreshing = docs.isFetching || exp.isFetching || processing.isFetching;
-  const refresh = () => { void docs.refetch(); void exp.refetch(); void processing.refetch(); void connectors.refetch(); };
+  const previous = data?.previous ?? undefined;
+  const currencies = Object.keys(data?.amounts.billed ?? {});
+  const currency = currencies.includes(chosenCurrency) ? chosenCurrency : (currencies[0] ?? "");
+  const points = data?.timeline.points ?? [];
+  const amounts = points.filter((point) => point.amounts[currency] !== undefined).map((point) => ({ bucket: point.bucket, cents: point.amounts[currency]!, amount: point.amounts[currency]! / 100 }));
+  const loading = summary.isLoading;
+  const error = summary.error;
+  const updated = Math.max(summary.dataUpdatedAt, processing.dataUpdatedAt);
+  const refreshing = summary.isFetching || processing.isFetching;
+  const refresh = () => { void summary.refetch(); void processing.refetch(); void connectors.refetch(); };
   const listLink = (extra: Record<string, string>) => {
     const q = new URLSearchParams({ ...(filters.supplier ? { q: filters.supplier } : {}), ...(filters.type ? { type: filters.type } : {}), ...(filters.status ? { status: filters.status } : {}), ...extra });
     return `/documents${q.size ? `?${q}` : ""}`;
   };
   const filtered = FILTER_KEYS.some((k) => params.has(k));
+  const trend = (current: number, before: number | undefined) => { const d = delta(current, before); return d === null ? "" : ` · ${signed(d)} vs période précédente`; };
+  const zoom = (bar: unknown) => { const { from, to } = bucketRange((bar as { payload: { bucket: string } }).payload.bucket); set({ period: "custom", from, to }); };
 
-  const exportCsv = () => downloadBlob(toCsv([
-    ["indicateur", "valeur"], ["periode", PERIODS[period]], ["debut", range.from], ["fin", range.to], ["fournisseur", filters.supplier], ["type", filters.type], ["devise", filters.currency], ["statut", filters.status],
-    ["documents", s.documents], ...s.byType.map((t) => [`documents ${documentTypeLabel(t.name)}`, t.value]),
-    ["factures", s.invoices], ["approuvees", s.approved], ["rejetees", s.rejected], ["en attente", s.pending], ["a corriger", s.needsCorrection], ["a approuver", s.awaitingApproval],
-    ["anomalies actives", s.anomalies.length], ["anomalies elevees", s.highAnomalies], ["doublons probables", s.duplicates], ["anomalies financieres", s.financial],
-    ...Object.entries(s.billed).map(([c, v]) => [`montant facture ${c}`, formatCents(v)]), ...Object.entries(s.approvedAmount).map(([c, v]) => [`montant approuve ${c}`, formatCents(v)]), ...Object.entries(s.pendingAmount).map(([c, v]) => [`montant en attente ${c}`, formatCents(v)]),
-    ...(p ? [["travaux reussis", p.jobs.succeeded], ["travaux en echec", p.jobs.failed], ["refuses a la reception", p.rejected_at_intake], ["duree mediane ms", p.durations.median_ms], ["duree p95 ms", p.durations.p95_ms]] : []),
+  const exportCsv = () => data && downloadBlob(toCsv([
+    ["indicateur", "valeur"], ["periode", PERIODS[period]], ["debut", range.from], ["fin", range.to], ["fournisseur", filters.supplier], ["type", filters.type], ["devise", filters.currency], ["statut", filters.status], ["source du texte", filters.source],
+    ["documents", data.documents], ...data.by_type.map((t) => [`documents ${documentTypeLabel(t.name)}`, t.value]),
+    ["factures", data.invoices], ["approuvees", data.approved], ["rejetees", data.rejected], ["en attente", data.pending], ["a corriger", data.needs_correction], ["a approuver", data.awaiting_approval],
+    ["anomalies actives", data.anomalies.total], ["anomalies elevees", data.anomalies.high], ["doublons probables", data.anomalies.duplicates], ["anomalies financieres", data.anomalies.financial],
+    ...(["billed", "approved", "pending"] as const).flatMap((kind) => Object.entries(data.amounts[kind]).map(([c, v]) => [`montant ${{ billed: "facture", approved: "approuve", pending: "en attente" }[kind]} ${c}`, formatCents(BigInt(v))])),
+    ...(previous ? [["periode precedente", `${previous.date_from} - ${previous.date_to}`], ["documents precedents", previous.documents], ["factures precedentes", previous.invoices], ["anomalies precedentes", previous.anomalies]] : []),
+    ...(p ? [["travaux reussis", p.jobs?.succeeded], ["travaux en echec", p.jobs?.failed], ["refuses a la reception", p.rejected_at_intake], ["duree mediane ms", p.durations.median_ms], ["duree p95 ms", p.durations.p95_ms]] : []),
   ]), `tableau-de-bord-${localDay(new Date())}.csv`);
 
   const alerts: { tone: "danger" | "warning" | "info"; text: string; to: string }[] = [];
-  if (p && p.jobs.failed > 0) alerts.push({ tone: "danger", text: `${p.jobs.failed} traitement(s) en échec`, to: "/exports" });
-  if (s.highAnomalies > 0) alerts.push({ tone: "danger", text: `${s.highAnomalies} anomalie(s) de gravité élevée`, to: "/anomalies" });
-  if (s.needsCorrection > 0) alerts.push({ tone: "warning", text: `${s.needsCorrection} facture(s) à corriger avant décision`, to: listLink({ status: "pending", review: "1" }) });
+  if (p?.jobs && p.jobs.failed > 0) alerts.push({ tone: "danger", text: `${p.jobs.failed} traitement(s) en échec`, to: "/exports" });
+  if (data && data.anomalies.high > 0) alerts.push({ tone: "danger", text: `${data.anomalies.high} anomalie(s) de gravité élevée`, to: "/anomalies" });
+  if (data && data.needs_correction > 0) alerts.push({ tone: "warning", text: `${data.needs_correction} facture(s) à corriger avant décision`, to: listLink({ status: "pending", review: "1" }) });
   if (p && (p.rejected_at_intake ?? 0) > 0) alerts.push({ tone: "warning", text: `${p.rejected_at_intake} fichier(s) refusé(s) à la réception`, to: "/exports" });
-  if (p && p.jobs.pending + p.jobs.running > 0) alerts.push({ tone: "info", text: `${p.jobs.pending + p.jobs.running} traitement(s) en cours`, to: "/exports" });
+  if (p?.jobs && p.jobs.pending + p.jobs.running > 0) alerts.push({ tone: "info", text: `${p.jobs.pending + p.jobs.running} traitement(s) en cours`, to: "/exports" });
 
   return (
     <>
@@ -174,7 +178,7 @@ export function Dashboard() {
         </div>
         <div className="no-print flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={refresh}><RefreshCw className={cn("h-4 w-4", refreshing && "motion-safe:animate-spin")} /> Actualiser</Button>
-          <Button variant="outline" size="sm" onClick={exportCsv} disabled={loading}><Download className="h-4 w-4" /> Exporter (CSV)</Button>
+          <Button variant="outline" size="sm" onClick={exportCsv} disabled={!data}><Download className="h-4 w-4" /> Exporter (CSV)</Button>
           <Button variant="outline" size="sm" onClick={() => window.print()}><Printer className="h-4 w-4" /> Imprimer</Button>
         </div>
       </div>
@@ -191,28 +195,29 @@ export function Dashboard() {
           <label className="text-xs font-medium">Du<Input type="date" aria-label="Date de début" value={filters.from} onChange={(e) => set({ from: e.target.value })} /></label>
           <label className="text-xs font-medium">Au<Input type="date" aria-label="Date de fin" value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
         </>}
-        <label className="text-xs font-medium">Fournisseur<Select aria-label="Filtre fournisseur" value={filters.supplier} onChange={(e) => set({ supplier: e.target.value })}><option value="">Tous</option>{suppliers.map((v) => <option key={v} value={v}>{v}</option>)}</Select></label>
+        <label className="text-xs font-medium">Fournisseur<Select aria-label="Filtre fournisseur" value={filters.supplier} onChange={(e) => set({ supplier: e.target.value })}><option value="">Tous</option>{(data?.options.suppliers ?? []).map((v) => <option key={v} value={v}>{v}</option>)}</Select></label>
         <label className="text-xs font-medium">Type<Select aria-label="Filtre type" value={filters.type} onChange={(e) => set({ type: e.target.value })}><option value="">Tous</option>{["invoice", "purchase_order", "delivery_note"].map((v) => <option key={v} value={v}>{documentTypeLabel(v)}</option>)}</Select></label>
-        <label className="text-xs font-medium">Devise<Select aria-label="Filtre devise" value={filters.currency} onChange={(e) => set({ currency: e.target.value })}><option value="">Toutes</option>{allCurrencies.map((v) => <option key={v} value={v}>{v}</option>)}</Select></label>
+        <label className="text-xs font-medium">Devise<Select aria-label="Filtre devise" value={filters.currency} onChange={(e) => set({ currency: e.target.value })}><option value="">Toutes</option>{(data?.options.currencies ?? []).map((v) => <option key={v} value={v}>{v}</option>)}</Select></label>
         <label className="text-xs font-medium">Statut<Select aria-label="Filtre statut" value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">Tous</option>{["pending", "approved", "rejected"].map((v) => <option key={v} value={v}>{validationLabel(v)}</option>)}</Select></label>
+        <label className="text-xs font-medium">Source du texte<Select aria-label="Filtre source du texte" value={filters.source} onChange={(e) => set({ source: e.target.value })}><option value="">Toutes</option>{["native", "ocr"].map((v) => <option key={v} value={v}>{textSourceLabel(v)}</option>)}</Select></label>
         {filtered && <Button variant="ghost" size="sm" onClick={() => setParams({}, { replace: true })}>Réinitialiser</Button>}
-        <p className="w-full text-xs text-muted-foreground">La période porte sur la date d'import. La devise et le statut ne s'appliquent pas aux traitements.</p>
+        <p className="w-full text-xs text-muted-foreground">La période porte sur la date d'import. Avec un filtre de devise, de statut ou de source, les travaux, refus et lots ne sont pas affichés : un traitement non abouti n'a ni devise ni statut.</p>
       </section>
 
       {badRange && <Alert tone="warning" className="mb-4" title="Période invalide">La date de début dépasse la date de fin : la période n'est pas appliquée.</Alert>}
       {error && !loading && <div className="mb-4"><ErrorState error={error} onRetry={refresh} /></div>}
-      {loading ? (
+      {loading || !data ? (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 2xl:grid-cols-6">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}</div>
       ) : (
         <>
           <section aria-label="Indicateurs clés" className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-            <Kpi label="Documents" value={s.documents} to={listLink({})} icon={<FileText className="h-5 w-5" />} title="Ouvrir la liste des documents"
-              hint={`${s.byType.map((t) => `${t.value} × ${documentTypeLabel(t.name).toLowerCase()}`).join(" · ") || "Aucun document"}${previous && before > 0 ? ` · ${s.documents - before >= 0 ? "+" : ""}${s.documents - before} vs période précédente` : ""}`} />
-            <Kpi label="Factures structurées" value={s.invoices} to={listLink({ type: "invoice" })} tone="info" icon={<ClipboardCheck className="h-5 w-5" />} title="Ouvrir les factures" hint={`${s.approved} approuvée(s) · ${s.rejected} rejetée(s) · ${s.pending} en attente`} />
-            <Kpi label="À corriger" value={s.needsCorrection} to={listLink({ status: "pending", review: "1" })} tone="warning" icon={<PenLine className="h-5 w-5" />} title="Factures dont l'extraction demande une correction humaine" hint="Correction humaine requise" />
-            <Kpi label="À approuver" value={s.awaitingApproval} to={listLink({ status: "pending" })} tone="accent" icon={<CheckCircle2 className="h-5 w-5" />} title="Factures sans alerte, en attente d'une décision" hint="Sans alerte, décision attendue" />
-            <Kpi label="Anomalies actives" value={s.anomalies.length} to="/anomalies" tone="danger" icon={<AlertTriangle className="h-5 w-5" />} title="Ouvrir le centre des anomalies" hint={`${s.highAnomalies} élevée(s) · ${s.duplicates} doublon(s) · ${s.financial} financière(s)`} />
-            <Kpi label="Réussite des traitements" value={percent(p?.success_rate ?? null)} to="/exports" tone="success" icon={<Activity className="h-5 w-5" />} title="Travaux réussis sur travaux terminés ou fichiers refusés" hint={p ? `${p.jobs.succeeded} réussi(s) · ${p.jobs.failed} échec(s)${p.rejected_at_intake === null ? "" : ` · ${p.rejected_at_intake} refusé(s)`}` : "Chargement…"} />
+            <Kpi label="Documents" value={data.documents} to={listLink({})} icon={<FileText className="h-5 w-5" />} title="Ouvrir la liste des documents"
+              hint={`${data.by_type.map((t) => `${t.value} × ${documentTypeLabel(t.name).toLowerCase()}`).join(" · ") || "Aucun document"}${trend(data.documents, previous?.documents)}`} />
+            <Kpi label="Factures structurées" value={data.invoices} to={listLink({ type: "invoice" })} tone="info" icon={<ClipboardCheck className="h-5 w-5" />} title="Ouvrir les factures" hint={`${data.approved} approuvée(s) · ${data.rejected} rejetée(s) · ${data.pending} en attente${trend(data.invoices, previous?.invoices)}`} />
+            <Kpi label="À corriger" value={data.needs_correction} to={listLink({ status: "pending", review: "1" })} tone="warning" icon={<PenLine className="h-5 w-5" />} title="Factures dont l'extraction demande une correction humaine" hint="Correction humaine requise" />
+            <Kpi label="À approuver" value={data.awaiting_approval} to={listLink({ status: "pending" })} tone="accent" icon={<CheckCircle2 className="h-5 w-5" />} title="Factures sans alerte, en attente d'une décision" hint="Sans alerte, décision attendue" />
+            <Kpi label="Anomalies actives" value={data.anomalies.total} to="/anomalies" tone="danger" icon={<AlertTriangle className="h-5 w-5" />} title="Ouvrir le centre des anomalies" hint={`${data.anomalies.high} élevée(s) · ${data.anomalies.duplicates} doublon(s) · ${data.anomalies.financial} financière(s)${trend(data.anomalies.total, previous?.anomalies)}`} />
+            <Kpi label="Réussite des traitements" value={percent(p?.success_rate ?? null)} to="/exports" tone="success" icon={<Activity className="h-5 w-5" />} title="Travaux réussis sur travaux terminés ou fichiers refusés" hint={p && !p.jobs ? "Sans objet avec ce filtre" : p?.jobs ? `${p.jobs.succeeded} réussi(s) · ${p.jobs.failed} échec(s)${p.rejected_at_intake === null ? "" : ` · ${p.rejected_at_intake} refusé(s)`}` : "Chargement…"} />
           </section>
 
           {alerts.length > 0 && (
@@ -222,42 +227,42 @@ export function Dashboard() {
           )}
 
           <div className="mt-4 grid gap-4 xl:grid-cols-3">
-            <Panel className="xl:col-span-2" title="Documents importés par jour" description={series.monthly ? "Période longue : regroupement par mois. Cliquez sur une barre pour filtrer." : "Selon la date d'import. Cliquez sur une barre pour filtrer."}>
-              {documents.length === 0 ? <EmptyState icon={<FileText className="h-8 w-8" />} title="Aucun document sur cette sélection">Modifiez les filtres ou importez des documents.</EmptyState> : (
-                <div className="h-56" role="img" aria-label={`Documents importés : ${series.points.filter((d) => d.documents).map((d) => `${bucketLabel(d.bucket)} ${d.documents}`).join(", ")}`}>
+            <Panel className="xl:col-span-2" title="Documents importés par jour" description={data.timeline.monthly ? "Période longue : regroupement par mois. Cliquez sur une barre pour filtrer." : "Selon la date d'import. Cliquez sur une barre pour filtrer."}>
+              {data.documents === 0 ? <EmptyState icon={<FileText className="h-8 w-8" />} title="Aucun document sur cette sélection">Modifiez les filtres ou importez des documents.</EmptyState> : (
+                <div className="chart-anim h-56" role="img" aria-label={`Documents importés : ${points.filter((d) => d.documents).map((d) => `${bucketLabel(d.bucket)} ${d.documents}`).join(", ")}`}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={series.points}>
+                    <BarChart data={points}>
                       <CartesianGrid vertical={false} stroke="var(--border)" />
                       <XAxis dataKey="bucket" tickFormatter={bucketLabel} {...AXIS} />
                       <YAxis allowDecimals={false} width={32} {...AXIS} />
                       <Tooltip {...TIP} cursor={{ fill: "var(--muted)" }} formatter={(v) => [String(v), "Documents"]} labelFormatter={(l) => bucketLabel(String(l))} />
                       <Bar dataKey="documents" fill="var(--primary)" radius={[6, 6, 0, 0]} isAnimationActive={false} className="cursor-pointer"
-                        onClick={(bar) => { const b = (bar as unknown as { payload: { bucket: string } }).payload.bucket; if (b.length === 10) set({ period: "custom", from: b, to: b }); }} />
+                        onClick={zoom} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               )}
             </Panel>
             <Panel title="Statuts de validation" description="Factures. Cliquez sur une part pour filtrer.">
-              <Donut label="Statuts de validation" onPick={(key) => set({ status: key })} data={(["approved", "pending", "rejected"] as const).map((k) => ({ key: k, name: validationLabel(k), value: s[k], color: STATUS_COLOR[k]! })).filter((d) => d.value > 0)} />
+              <Donut label="Statuts de validation" onPick={(key) => set({ status: key })} data={(["approved", "pending", "rejected"] as const).map((k) => ({ key: k, name: validationLabel(k), value: data[k], color: STATUS_COLOR[k]! })).filter((d) => d.value > 0)} />
             </Panel>
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
             <Panel title="Types de documents" description="Cliquez sur une part pour filtrer.">
-              <Donut label="Types de documents" onPick={(key) => set({ type: key })} data={s.byType.map((t, i) => ({ key: t.name, name: documentTypeLabel(t.name), value: t.value, color: PALETTE[i % PALETTE.length]! }))} />
+              <Donut label="Types de documents" onPick={(key) => set({ type: key })} data={data.by_type.map((t, i) => ({ key: t.name, name: documentTypeLabel(t.name), value: t.value, color: PALETTE[i % PALETTE.length]! }))} />
             </Panel>
             <Panel title="Répartition des anomalies" description="Par type, avec la gravité ci-dessous.">
-              <Donut label="Anomalies par type" data={s.byKind.map((t, i) => ({ key: t.name, name: ANOMALY_KINDS[t.name as keyof typeof ANOMALY_KINDS], value: t.value, color: PALETTE[(i + 2) % PALETTE.length]! }))} />
-              <ul className="mt-2 flex flex-wrap justify-center gap-2">{s.bySeverity.map((v) => <li key={v.name}><Badge tone={v.name === "high" ? "danger" : v.name === "medium" ? "warning" : "info"}>{SEVERITIES[v.name as keyof typeof SEVERITIES]} : {v.value}</Badge></li>)}</ul>
+              <Donut label="Anomalies par type" data={data.anomalies.by_kind.map((t, i) => ({ key: t.name, name: ANOMALY_KINDS[t.name] ?? t.name, value: t.value, color: PALETTE[(i + 2) % PALETTE.length]! }))} />
+              <ul className="mt-2 flex flex-wrap justify-center gap-2">{data.anomalies.by_severity.map((v) => <li key={v.name}><Badge tone={v.name === "high" ? "danger" : v.name === "medium" ? "warning" : "info"}>{SEVERITIES[v.name] ?? v.name} : {v.value}</Badge></li>)}</ul>
             </Panel>
             <Panel title="Fournisseurs les plus signalés" description="Nombre d'anomalies actives, fournisseur saisi à l'import.">
-              {s.topSuppliers.length === 0 ? <Nothing>Aucune anomalie sur cette sélection.</Nothing> : (
-                <ol className="flex flex-col gap-3">{s.topSuppliers.map((t) => (
+              {data.anomalies.top_suppliers.length === 0 ? <Nothing>Aucune anomalie sur cette sélection.</Nothing> : (
+                <ol className="flex flex-col gap-3">{data.anomalies.top_suppliers.map((t) => (
                   <li key={t.name}>
                     <button type="button" className="w-full cursor-pointer text-left" onClick={() => set({ supplier: t.name === "Inconnu" ? "" : t.name })} title={`Filtrer sur ${t.name}`}>
                       <span className="flex justify-between gap-2 text-sm"><span className="truncate">{t.name}</span><strong className="tabular">{t.value}</strong></span>
-                      <span className="mt-1 block h-2 rounded-full bg-muted"><span className="block h-2 rounded-full bg-danger" style={{ width: `${(t.value / s.topSuppliers[0]!.value) * 100}%` }} /></span>
+                      <span className="mt-1 block h-2 rounded-full bg-muted"><span className="block h-2 rounded-full bg-danger" style={{ width: `${(t.value / data.anomalies.top_suppliers[0]!.value) * 100}%` }} /></span>
                     </button>
                   </li>
                 ))}</ol>
@@ -266,29 +271,29 @@ export function Dashboard() {
           </div>
 
           <div className="mt-4 grid gap-4 xl:grid-cols-3">
-            <Panel className="xl:col-span-2" title="Montants par période et devise" description="Totaux TTC enregistrés (calcul décimal), par date d'import. Les devises ne sont jamais additionnées."
+            <Panel className="xl:col-span-2" title="Montants par période et devise" description="Totaux TTC enregistrés, par date d'import, jamais additionnés entre devises. Cliquez sur une barre pour filtrer la période."
               actions={currencies.length > 1 ? <Select aria-label="Devise du graphique" className="h-8 w-24" value={currency} onChange={(e) => setChosenCurrency(e.target.value)}>{currencies.map((c) => <option key={c} value={c}>{c}</option>)}</Select> : undefined}>
               <div className="grid gap-3 sm:grid-cols-3">
-                <Amounts title="Facturé" totals={s.billed} /><Amounts title="Approuvé" totals={s.approvedAmount} /><Amounts title="En attente de décision" totals={s.pendingAmount} />
+                <Amounts title="Facturé" totals={data.amounts.billed} before={previous?.billed} /><Amounts title="Approuvé" totals={data.amounts.approved} before={previous?.approved_amount} /><Amounts title="En attente de décision" totals={data.amounts.pending} before={previous?.pending_amount} />
               </div>
-              {s.withoutAmount > 0 && <p className="mt-2 text-xs text-muted-foreground">{s.withoutAmount} facture(s) sans total ou sans devise : non comptée(s).</p>}
+              {data.without_amount > 0 && <p className="mt-2 text-xs text-muted-foreground">{data.without_amount} facture(s) sans total ou sans devise : non comptée(s).</p>}
               {amounts.length === 0 ? <div className="mt-3"><Nothing>Aucun montant sur cette sélection.</Nothing></div> : (
-                <div className="mt-3 h-48" role="img" aria-label={`Montants ${currency} : ${amounts.map((a) => `${bucketLabel(a.bucket)} ${formatCents(BigInt(a.cents), currency)}`).join(", ")}`}>
+                <div className="chart-anim mt-3 h-48" role="img" aria-label={`Montants ${currency} : ${amounts.map((a) => `${bucketLabel(a.bucket)} ${formatCents(BigInt(a.cents), currency)}`).join(", ")}`}>
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={amounts}>
                       <CartesianGrid vertical={false} stroke="var(--border)" />
                       <XAxis dataKey="bucket" tickFormatter={bucketLabel} {...AXIS} />
                       <YAxis width={56} {...AXIS} />
-                      <Tooltip {...TIP} cursor={{ fill: "var(--muted)" }} formatter={(_v, _n, item) => [formatCents(BigInt((item.payload as { cents: string }).cents), currency), "Total TTC"]} labelFormatter={(l) => bucketLabel(String(l))} />
-                      <Bar dataKey="amount" fill="var(--accent)" radius={[6, 6, 0, 0]} isAnimationActive={false} />
+                      <Tooltip {...TIP} cursor={{ fill: "var(--muted)" }} formatter={(_v, _n, item) => [formatCents(BigInt((item.payload as { cents: number }).cents), currency), "Total TTC"]} labelFormatter={(l) => bucketLabel(String(l))} />
+                      <Bar dataKey="amount" fill="var(--accent)" radius={[6, 6, 0, 0]} isAnimationActive={false} className="cursor-pointer" onClick={zoom} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               )}
             </Panel>
-            <Panel title="Source du texte" description="Texte natif du PDF ou OCR, par facture.">
-              <Donut label="Sources du texte" data={s.textSources.map((t, i) => ({ key: t.name, name: textSourceLabel(t.name), value: t.value, color: PALETTE[i % PALETTE.length]! }))} />
-              <p className="mt-2 text-xs text-muted-foreground">Moteurs OCR : {s.ocrEngines.length ? s.ocrEngines.map((o) => `${o.name} (${o.value})`).join(", ") : "aucune facture traitée par OCR"}.</p>
+            <Panel title="Source du texte" description="Texte natif du PDF ou OCR, par facture. Cliquez sur une part pour filtrer.">
+              <Donut label="Sources du texte" onPick={(key) => set({ source: key })} data={data.text_sources.map((t, i) => ({ key: t.name, name: textSourceLabel(t.name), value: t.value, color: PALETTE[i % PALETTE.length]! }))} />
+              <p className="mt-2 text-xs text-muted-foreground">Moteurs OCR : {data.ocr_engines.length ? data.ocr_engines.map((o) => `${o.name} (${o.value})`).join(", ") : "aucune facture traitée par OCR"}.</p>
             </Panel>
           </div>
 
@@ -297,8 +302,8 @@ export function Dashboard() {
             <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
               <Panel title="Travaux et durées" description="Durée mesurée de la dernière analyse de chaque facture.">
                 <div className="grid grid-cols-2 gap-2">
-                  <Fact label="En cours" value={p.jobs.pending + p.jobs.running} /><Fact label="Terminés" value={p.jobs.succeeded} />
-                  <Fact label="Échoués" value={p.jobs.failed} /><Fact label="Refusés à la réception" value={p.rejected_at_intake ?? "—"} title="Non attribuables à un fournisseur ou à un type : masqués quand ces filtres sont actifs" />
+                  <Fact label="En cours" value={p.jobs ? p.jobs.pending + p.jobs.running : "—"} /><Fact label="Terminés" value={p.jobs?.succeeded ?? "—"} />
+                  <Fact label="Échoués" value={p.jobs?.failed ?? "—"} /><Fact label="Refusés à la réception" value={p.rejected_at_intake ?? "—"} title="Non attribuables à un fournisseur, un type, une devise ou un statut : masqués quand ces filtres sont actifs" />
                   <Fact label="Échecs et refus" value={percent(p.success_rate === null ? null : 1 - p.success_rate)} title="Part des fichiers soumis qui n'ont pas abouti" />
                   <Fact label="Durée moyenne" value={p.durations.count ? durationLabel(p.durations.mean_ms) : "—"} /><Fact label="Médiane" value={p.durations.count ? durationLabel(p.durations.median_ms) : "—"} />
                   <Fact label="P95" value={p.durations.count ? durationLabel(p.durations.p95_ms) : "—"} /><Fact label="Mesures" value={p.durations.count} title="Factures dont la durée a été enregistrée" />
@@ -322,7 +327,7 @@ export function Dashboard() {
                 </div>
               </Panel>
               <Panel title="Derniers lots reçus" description="Enregistrés par le serveur, tous navigateurs confondus.">
-                {p.batches.length === 0 ? <Nothing>Aucun lot sur cette période. <Link className="text-primary underline" to="/documents">Importer des documents</Link></Nothing> : (
+                {!p.jobs ? <Nothing>Les lots ne sont pas filtrables par devise, statut ou source.</Nothing> : p.batches.length === 0 ? <Nothing>Aucun lot sur cette période. <Link className="text-primary underline" to="/documents">Importer des documents</Link></Nothing> : (
                   <ul className="flex flex-col gap-2 text-sm">{p.batches.map((b) => (
                     <li key={b.id}><Link to="/exports" className="flex items-center justify-between gap-2 rounded-lg p-2 hover:bg-muted">
                       <span className="min-w-0"><span className="block truncate font-medium">{b.label || "Lot"}{b.total > 1 ? ` + ${b.total - 1}` : ""}</span><span className="text-xs text-muted-foreground">{relativeTime(b.created_at)}</span></span>

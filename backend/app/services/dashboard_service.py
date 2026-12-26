@@ -9,7 +9,7 @@ Les requêtes sont en nombre fixe, quel que soit le nombre de documents.
 from datetime import date, datetime, time, timedelta, timezone
 from statistics import mean, median
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.app.models.document import Document
@@ -19,6 +19,7 @@ from backend.app.models.invoice import Invoice
 from backend.app.models.invoice_correction import InvoiceCorrection
 from backend.app.models.invoice_validation_event import InvoiceValidationEvent
 from backend.app.models.line_review import LineReview, LineReviewEvent
+from backend.app.services.export_service import _provenance
 
 FIELDS = ("invoice_number", "invoice_date", "supplier", "customer", "subtotal_ht", "vat_amount", "total_ttc",
           "currency")
@@ -43,8 +44,13 @@ def _engine_of(run: dict) -> str | None:
 
 
 def processing(db: Session, *, date_from: date | None = None, date_to: date | None = None,
-               supplier: str | None = None, document_type: str | None = None, offset_minutes: int = 0) -> dict:
-    """Période appliquée à la date d'import, dans le fuseau du navigateur (offset_minutes = UTC - local)."""
+               supplier: str | None = None, document_type: str | None = None, offset_minutes: int = 0,
+               currency: str | None = None, status: str | None = None, source: str | None = None) -> dict:
+    """Période appliquée à la date d'import, dans le fuseau du navigateur (offset_minutes = UTC - local).
+
+    Devise, statut et source du texte sont des propriétés d'une FACTURE ENREGISTRÉE : durées, moteurs, complétude,
+    confiance et événements sont restreints aux factures concernées. Les travaux, refus, taux de réussite et lots
+    n'ont alors pas de sens (un traitement en échec ne produit ni devise ni statut) : ils sont renvoyés nuls."""
     shift = timedelta(minutes=offset_minutes)
     start = None if date_from is None else datetime.combine(date_from, time.min, timezone.utc) + shift
     end = None if date_to is None else datetime.combine(date_to, time.min, timezone.utc) + timedelta(days=1) + shift
@@ -58,8 +64,22 @@ def processing(db: Session, *, date_from: date | None = None, date_to: date | No
         documents = documents.where(Document.supplier == supplier)
     if document_type:
         documents = documents.where(Document.document_type == document_type)
+    by_invoice = bool(currency or status or source)
+    if currency or status:
+        wanted = select(Invoice.document_id)
+        if currency:
+            wanted = wanted.where(Invoice.currency == currency)
+        if status:
+            wanted = wanted.where(Invoice.validation_status == status)
+        documents = documents.where(Document.id.in_(wanted))
     ids = set(db.scalars(documents))
-    scoped = bool(supplier or document_type)
+    latest_ids = select(func.max(ExtractionResult.id)).where(ExtractionResult.run_kind == "analysis") \
+        .group_by(ExtractionResult.document_id)
+    if source:  # même définition que les indicateurs métier : source de la dernière analyse enregistrée
+        stored = db.execute(select(ExtractionResult.document_id, ExtractionResult.extracted_fields)
+                            .where(ExtractionResult.id.in_(latest_ids)))
+        ids &= {row.document_id for row in stored if _provenance(row.extracted_fields)["text_source"] == source}
+    scoped = bool(supplier or document_type) or by_invoice
 
     # Travaux et fichiers refusés à la réception
     jobs = dict.fromkeys(("pending", "running", "succeeded", "failed"), 0)
@@ -81,8 +101,10 @@ def processing(db: Session, *, date_from: date | None = None, date_to: date | No
                             "in_progress": states.count("pending") + states.count("running")})
 
     # Exécutions OCR, de la plus récente à la plus ancienne
+    # Seules la dernière analyse de chaque document et les réextractions sont lues (les anciennes restent en base).
     rows = db.execute(select(ExtractionResult.document_id, ExtractionResult.run_kind, ExtractionResult.ocr_run,
                              ExtractionResult.extracted_fields, ExtractionResult.extraction_method)
+                      .where(ExtractionResult.id.in_(latest_ids) | (ExtractionResult.run_kind == "reextraction"))
                       .order_by(ExtractionResult.id.desc())).all()
     invoices = set(db.scalars(select(Invoice.document_id)))
     latest, pure = {}, {}
@@ -137,12 +159,14 @@ def processing(db: Session, *, date_from: date | None = None, date_to: date | No
     events.sort(key=lambda event: event["at"], reverse=True)
 
     finished = jobs["succeeded"] + jobs["failed"] + (0 if scoped else rejected)
+    if by_invoice:
+        jobs, batches, finished = None, [], 0
     return {
         "generated_at": datetime.now(timezone.utc),
         "documents_in_scope": len(ids),
         "jobs": jobs,
         "rejected_at_intake": None if scoped else rejected,
-        "success_rate": round(jobs["succeeded"] / finished, 4) if finished else None,
+        "success_rate": round(jobs["succeeded"] / finished, 4) if jobs and finished else None,
         "finished": finished,
         "batches": batches,
         "durations": _durations(durations),

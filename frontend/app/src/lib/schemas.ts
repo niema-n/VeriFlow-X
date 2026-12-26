@@ -252,7 +252,7 @@ const Durations = z.object({ count: z.number(), mean_ms: z.number().nullable(), 
 const EngineStats = z.object({ documents: z.number(), median_ms: z.number().nullable(), mean_score: z.number().nullable() });
 export const ProcessingSchema = z.looseObject({
   generated_at: z.string(), documents_in_scope: z.number(),
-  jobs: z.object({ pending: z.number(), running: z.number(), succeeded: z.number(), failed: z.number() }),
+  jobs: z.object({ pending: z.number(), running: z.number(), succeeded: z.number(), failed: z.number() }).nullable(),
   rejected_at_intake: z.number().nullable(), success_rate: z.number().nullable(), finished: z.number(),
   batches: z.array(z.object({ id: z.string(), created_at: z.string(), total: z.number(), label: z.string(), succeeded: z.number(), failed: z.number(), in_progress: z.number() })),
   durations: Durations,
@@ -263,3 +263,15 @@ export const ProcessingSchema = z.looseObject({
   events: z.array(z.object({ at: z.string(), kind: z.string(), document_id: z.number(), detail: z.string().nullable() })),
 });
 export type Processing = z.infer<typeof ProcessingSchema>;
+
+const Tally = z.array(z.object({ name: z.string(), value: z.number() }));
+const Cents = z.record(z.string(), z.number());
+export const SummarySchema = z.looseObject({
+  generated_at: z.string(), options: z.object({ suppliers: z.array(z.string()), currencies: z.array(z.string()) }),
+  documents: z.number(), by_type: Tally, invoices: z.number(), approved: z.number(), rejected: z.number(), pending: z.number(), needs_correction: z.number(), awaiting_approval: z.number(),
+  anomalies: z.object({ total: z.number(), high: z.number(), duplicates: z.number(), financial: z.number(), by_kind: Tally, by_severity: Tally, top_suppliers: Tally }),
+  amounts: z.object({ billed: Cents, approved: Cents, pending: Cents }), without_amount: z.number(), text_sources: Tally, ocr_engines: Tally,
+  timeline: z.object({ monthly: z.boolean(), points: z.array(z.object({ bucket: z.string(), documents: z.number(), amounts: Cents })) }),
+  previous: z.object({ date_from: z.string(), date_to: z.string(), documents: z.number(), invoices: z.number(), anomalies: z.number(), billed: Cents, approved_amount: Cents, pending_amount: Cents }).nullable(),
+});
+export type Summary = z.infer<typeof SummarySchema>;

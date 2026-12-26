@@ -50,7 +50,7 @@ ROUTES = {  # liste fermée : toute autre route renvoie 404 sans être relayée
         DOC + r"/procurement-lines", DOC + r"/download", DOC + r"/extract",
         DOC + r"/text-provenance", DOC + r"/text-provenance/export", DOC + r"/line-review", BATCH, BATCH + r"/items", r"/api/v1/stream/recent",
         r"/api/v1/exports/invoices\.json", r"/api/v1/exports/invoices\.csv",
-        r"/api/v1/connectors", CONNECTOR, CONNECTOR + r"/runs", CONNECTOR + r"/stats", r"/api/v1/batches", r"/api/v1/dashboard/processing",
+        r"/api/v1/connectors", CONNECTOR, CONNECTOR + r"/runs", CONNECTOR + r"/stats", r"/api/v1/batches", r"/api/v1/dashboard/processing", r"/api/v1/dashboard/summary",
         r"/api/v1/invoices", r"/api/v1/auth/me", r"/api/v1/health/ready", r"/api/v1/system/status", r"/api/v1/system/metrics",   # P5
         r"/api/v1/audit/events", r"/api/v1/audit/verify", r"/api/v1/users")],
     "POST": [re.compile(p + r"\Z") for p in (

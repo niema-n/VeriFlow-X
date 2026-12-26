@@ -5,7 +5,7 @@ import {
   BatchItemsSchema, BatchSchema, CaptureAnalysisSchema, CaptureVideoSchema, ConnectorSchema, ConnectorsSchema, ConnectStartSchema, CorrectionResponseSchema, DisconnectSchema,
   DocumentSchema, DocumentsSchema, ExportSchema, FieldsSchema, HealthSchema, LineItemsSchema, MatchingSchema, RectifyInfoSchema, RunsSchema, SavedFieldsSchema, StatsSchema,
   ProcurementSchema, StreamSchema, SyncStartSchema, type RectifyInfo,
-  TextProvenanceSchema, ReextractSchema, RecentBatchesSchema, ProcessingSchema,
+  TextProvenanceSchema, ReextractSchema, RecentBatchesSchema, ProcessingSchema, SummarySchema,
   AuditPageSchema, AuditVerificationSchema, DecisionSchema, PasswordChangedSchema, SessionSchema, SystemMetricsSchema, SystemStatusSchema, UserSchema, UsersSchema,
 } from "./schemas";
 import { trackBatch } from "./batches";
@@ -65,6 +65,9 @@ export function useRetryAll() {
     onSettled: () => void qc.invalidateQueries(),
   });
 }
+export const useSummary = (query: string) => useQuery({
+  queryKey: ["dashboard-summary", query], queryFn: () => request("GET", `/dashboard/summary?${query}`, SummarySchema), refetchInterval: 20_000, placeholderData: (previous) => previous,
+});
 export const useProcessing = (query: string) => useQuery({
   queryKey: ["dashboard-processing", query], queryFn: () => request("GET", `/dashboard/processing?${query}`, ProcessingSchema), refetchInterval: 20_000, placeholderData: (previous) => previous,
 });
