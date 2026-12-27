@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Download, FileSearch } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -12,15 +12,17 @@ import { ValidationBadge } from "@/components/status";
 import { BulkBar } from "@/features/BulkBar";
 import { UploadPanel } from "@/features/UploadPanel";
 import { supplierDiverges } from "@/lib/supplier";
-import { FILTER_NAMES, matchesFilters, openAnomalies, type DocumentFilters } from "@/lib/documentFilters";
+import { FILTER_NAMES, openAnomalies, type DocumentFilters } from "@/lib/documentFilters";
+import type { DocumentSearch } from "@/lib/schemas";
 import { useAuth } from "@/lib/auth";
 import { BatchRow, ServerBatches, useTrackedBatches } from "@/features/batches";
 import { documentTypeLabel } from "@/lib/labels";
-import { downloadDocument, useDocuments, useExport } from "@/lib/queries";
+import { downloadDocument, useDocumentFacets, useDocumentSearch } from "@/lib/queries";
 import { formatAmount } from "@/lib/money";
 import { downloadBlob, formatDateTime } from "@/lib/utils";
 
 const PAGE_SIZES = [10, 25, 50];
+type Row = { doc: DocumentSearch["items"][number]["document"]; inv?: NonNullable<DocumentSearch["items"][number]["invoice"]> };
 
 function filenameFrom(headers: Headers, fallback: string) {
   const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(headers.get("Content-Disposition") ?? "");
@@ -29,8 +31,6 @@ function filenameFrom(headers: Headers, fallback: string) {
 
 export function Documents() {
   const { can } = useAuth();
-  const docs = useDocuments();
-  const exp = useExport();
   const tracked = useTrackedBatches();
   const { notify } = useToast();
   const [params, setParams] = useSearchParams();
@@ -50,44 +50,33 @@ export function Documents() {
     setParams(next, { replace: true });
   };
 
-  const rows = useMemo(() => {
-    const invoices = new Map((exp.data?.invoices ?? []).map((i) => [i.document_id, i]));
-    return (docs.data ?? []).map((d) => ({ doc: d, inv: invoices.get(d.id) }));
-  }, [docs.data, exp.data]);
-  const key = JSON.stringify(filters);
-  const filtered = useMemo(() => {
-    const chosen = JSON.parse(key) as DocumentFilters;
-    return rows
-      .filter((row) => matchesFilters(row, chosen))
-      .sort((a, b) => {
-        const recent = b.doc.created_at.localeCompare(a.doc.created_at) || b.doc.id - a.doc.id;
-        if (sort === "oldest") return -recent;
-        if (sort === "supplier") return a.doc.supplier.localeCompare(b.doc.supplier, "fr") || recent;
-        if (sort === "total") return Number(b.inv?.fields.total_ttc ?? -1) - Number(a.inv?.fields.total_ttc ?? -1) || recent;
-        if (sort === "anomalies") return openAnomalies(b.inv).length - openAnomalies(a.inv).length || recent;
-        return recent;
-      });
-  }, [rows, key, sort]);
-  const distinct = (values: (string | null | undefined)[]) => [...new Set(values.filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b, "fr"));
-  const suppliers = distinct(rows.map((r) => r.doc.supplier));
-  const currencies = distinct(rows.map((r) => r.inv?.fields.currency));
-  const engines = distinct(rows.flatMap((r) => r.inv?.provenance.ocr_engines ?? []));
-  const invoiceRows = rows.filter((r) => r.inv);
+  // Filtres, tri et pagination sont exécutés par la base : seule la page demandée arrive dans le navigateur.
+  const query = new URLSearchParams({ sort, page: String(page), size: String(size), offset_minutes: String(new Date().getTimezoneOffset()) });
+  for (const name of FILTER_NAMES) if (filters[name]) query.set(name, filters[name]);
+  query.set("facets", "false");
+  const list = useDocumentSearch(query.toString());
+  const facets = useDocumentFacets().data;
+  const data = list.data;
+  const visible = (data?.items ?? []).map((item) => ({ doc: item.document, inv: item.invoice ?? undefined }));
+  const total = data?.total ?? 0;
+  const current = data?.page ?? page;
+  const pages = Math.max(1, Math.ceil(total / size));
+  const suppliers = facets?.options?.suppliers ?? [];
+  const currencies = facets?.options?.currencies ?? [];
+  const engines = facets?.options?.engines ?? [];
   const summary: [string, number, Record<string, string>][] = [
-    ["documents", rows.length, {}],
-    ["à corriger", invoiceRows.filter((r) => r.inv!.validation.status === "pending" && r.inv!.validation.requires_review).length, { status: "pending", review: "1" }],
-    ["à approuver", invoiceRows.filter((r) => r.inv!.validation.status === "pending" && !r.inv!.validation.requires_review).length, { status: "pending", review: "0" }],
-    ["avec anomalie", invoiceRows.filter((r) => openAnomalies(r.inv).length > 0).length, { anomalies: "1" }],
+    ["documents", facets?.summary?.documents ?? 0, {}],
+    ["à corriger", facets?.summary?.to_correct ?? 0, { status: "pending", review: "1" }],
+    ["à approuver", facets?.summary?.to_approve ?? 0, { status: "pending", review: "0" }],
+    ["avec anomalie", facets?.summary?.with_anomaly ?? 0, { anomalies: "1" }],
   ];
-  const pages = Math.max(1, Math.ceil(filtered.length / size));
-  const current = Math.min(page, pages);
-  const visible = filtered.slice((current - 1) * size, current * size);
-  const [picked, setPicked] = useState<Set<number>>(new Set());
-  const selected = rows.filter((r) => picked.has(r.doc.id));
+  // la sélection survit au changement de page : les lignes choisies sont mémorisées
+  const [picked, setPicked] = useState<Map<number, Row>>(new Map());
+  const selected = [...picked.values()].map((row) => visible.find((v) => v.doc.id === row.doc.id) ?? row);
   const allVisible = visible.length > 0 && visible.every((r) => picked.has(r.doc.id));
-  const toggle = (ids: number[], on: boolean) => setPicked((previous) => {
-    const next = new Set(previous);
-    for (const id of ids) { if (on) next.add(id); else next.delete(id); }
+  const toggle = (rows: Row[], on: boolean) => setPicked((previous) => {
+    const next = new Map(previous);
+    for (const row of rows) { if (on) next.set(row.doc.id, row); else next.delete(row.doc.id); }
     return next;
   });
 
@@ -106,7 +95,7 @@ export function Documents() {
         <h1 className="text-2xl font-bold tracking-tight">Documents</h1>
         <p className="mt-1 text-sm text-muted-foreground">Importez, retrouvez et ouvrez vos documents. « En attente de revue » signifie qu'aucun humain n'a encore décidé.</p>
         <ul className="mt-3 flex flex-wrap gap-2" aria-label="Résumé">{summary.map(([label, count, patch]) => (
-          <li key={label}><button type="button" className="cursor-pointer rounded-full border border-border bg-card px-3 py-1 text-sm hover:border-primary/60" onClick={() => setParams(patch, { replace: true })}><strong className="tabular">{count}</strong> {label}</button></li>
+          <li key={label}><button type="button" className="cursor-pointer rounded-full border border-border bg-card px-3 py-1 text-sm hover:border-primary/60" onClick={() => setParams(patch, { replace: true })}><strong className="tabular">{facets ? count : "…"}</strong> {label}</button></li>
         ))}</ul>
       </div>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -135,17 +124,17 @@ export function Documents() {
           <label className="flex h-10 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={review === "1"} onChange={(e) => set({ review: e.target.checked ? "1" : null })} /> À revoir uniquement</label>
           {active && <Button variant="ghost" onClick={() => setParams({}, { replace: true })}>Réinitialiser</Button>}
         </div>
-        <BulkBar selected={selected} onClear={() => setPicked(new Set())} />
-        {docs.isError ? <ErrorState error={docs.error} onRetry={() => void docs.refetch()} /> : docs.isLoading ? <Skeleton className="h-48" /> : filtered.length === 0 ? (
-          <EmptyState icon={<FileSearch className="h-8 w-8" />} title={rows.length === 0 ? "Aucun document" : "Aucun résultat"}>{rows.length === 0 ? "Importez un premier document avec le panneau ci-dessus." : "Aucun document ne correspond aux filtres."}</EmptyState>
+        <BulkBar selected={selected} onClear={() => setPicked(new Map())} />
+        {list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : !data ? <Skeleton className="h-48" /> : total === 0 ? (
+          <EmptyState icon={<FileSearch className="h-8 w-8" />} title={!active ? "Aucun document" : "Aucun résultat"}>{!active ? "Importez un premier document avec le panneau ci-dessus." : "Aucun document ne correspond aux filtres."}</EmptyState>
         ) : (
           <Card>
             <Table aria-label="Documents">
-              <THead><TR><TH><input type="checkbox" aria-label="Sélectionner la page" checked={allVisible} onChange={(e) => toggle(visible.map((r) => r.doc.id), e.target.checked)} /></TH><TH>N°</TH><TH>Type</TH><TH>Fournisseur</TH><TH>N° de facture</TH><TH className="text-right">Total TTC</TH><TH>Validation</TH><TH>Importé</TH><TH><span className="sr-only">Actions</span></TH></TR></THead>
+              <THead><TR><TH><input type="checkbox" aria-label="Sélectionner la page" checked={allVisible} onChange={(e) => toggle(visible, e.target.checked)} /></TH><TH>N°</TH><TH>Type</TH><TH>Fournisseur</TH><TH>N° de facture</TH><TH className="text-right">Total TTC</TH><TH>Validation</TH><TH>Importé</TH><TH><span className="sr-only">Actions</span></TH></TR></THead>
               <TBody>
                 {visible.map(({ doc, inv }) => (
                   <TR key={doc.id} data-testid="document-row">
-                    <TD><input type="checkbox" aria-label={`Sélectionner le document ${doc.id}`} checked={picked.has(doc.id)} onChange={(e) => toggle([doc.id], e.target.checked)} /></TD>
+                    <TD><input type="checkbox" aria-label={`Sélectionner le document ${doc.id}`} checked={picked.has(doc.id)} onChange={(e) => toggle([{ doc, inv }], e.target.checked)} /></TD>
                     <TD className="tabular font-medium"><Link className="text-primary hover:underline" to={`/documents/${doc.id}`}>#{doc.id}</Link></TD>
                     <TD>{documentTypeLabel(doc.document_type)}</TD>
                     <TD>{doc.supplier}{!inv?.validation.supplier_confirmed && supplierDiverges(doc.supplier, inv?.fields.supplier) && <Badge tone="warning">Lu : {inv?.fields.supplier}</Badge>}</TD>
@@ -159,7 +148,7 @@ export function Documents() {
               </TBody>
             </Table>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-3 text-sm">
-              <span className="text-muted-foreground" aria-live="polite">{filtered.length} document(s) · page {current}/{pages}</span>
+              <span className="text-muted-foreground" aria-live="polite">{total} document(s) · page {current}/{pages}</span>
               <div className="flex items-center gap-2">
                 <label htmlFor="size" className="text-muted-foreground">Par page</label>
                 <Select id="size" className="h-8 w-20" value={size} onChange={(e) => set({ size: e.target.value })}>{PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}</Select>

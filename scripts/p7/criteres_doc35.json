@@ -1,0 +1,16 @@
+{
+  "version": "DOC35-criteres-1",
+  "fixes_le": "2026-12-27",
+  "regle": "Écrits avant toute exécution sur le corpus gelé. Aucun ajustement du moteur, des paramètres ou des références après mesure.",
+  "corpus": "30 documents synthétiques neufs (5 mises en page, 7 conditions), graine DOC35-2026-12-27",
+  "systemes": {"tesseract": "moteur imposé", "easyocr": "moteur imposé", "hybride": "chaîne livrée", "hybride_sans_critere": "chaîne sans les deux raccourcis (contrôle de non-régression)"},
+  "criteres": {
+    "C1_faux_critiques": "chaîne livrée : 0 date, montant ou devise faux affirmé",
+    "C2_taux_de_faux": "chaîne livrée : valeurs fausses <= 1 % des valeurs affirmées",
+    "C3_latence": "chaîne livrée : P95 <= 120 s",
+    "C4_memoire": "pic mémoire <= 6 Go par exécution",
+    "C5_robustesse": ">= 95 % des documents sans exception",
+    "C6_raccourcis": "la chaîne livrée donne les mêmes champs que la chaîne sans raccourcis",
+    "C7_moteur_principal": "Tesseract confirmé si exacts >= EasyOCR, faux <= EasyOCR + 1 et médiane inférieure"
+  }
+}

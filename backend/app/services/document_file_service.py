@@ -34,6 +34,10 @@ class UploadTooLarge(InvalidDocument):
     """Le fichier dépasse la limite fixée pour un import."""
 
 
+ACTIVE_CONTENT = re.compile(r"/S\s*/(?:JavaScript|Launch|SubmitForm|ImportData)(?![A-Za-z])|/JS(?![A-Za-z])")
+PDF_STRINGS = re.compile(r"\((?:\\.|[^\\()])*\)")  # le texte entre parenthèses n'est pas de la structure
+
+
 def resolve_stored_file(upload_dir: Path, filename: str) -> Path:
     if not STORED_FILENAME.fullmatch(filename):
         raise FileNotFoundError("Aucun fichier importé associé.")
@@ -113,6 +117,9 @@ def validate_pdf(file_path: Path) -> None:
                 if document.xref_get_key(xref, "S")[1] in {
                     "/JavaScript", "/Launch", "/SubmitForm", "/ImportData",
                 } or document.xref_get_key(xref, "JS")[0] != "null":
+                    raise InvalidDocument("Contenu actif PDF non autorisé.")
+                # une action écrite en ligne (dans le catalogue, une page…) n'a pas d'objet propre
+                if ACTIVE_CONTENT.search(PDF_STRINGS.sub("()", document.xref_object(xref, compressed=True))):
                     raise InvalidDocument("Contenu actif PDF non autorisé.")
             for page in document:
                 if not all(math.isfinite(v) and v > 0 for v in (page.rect.width, page.rect.height)):

@@ -34,6 +34,16 @@ export const ExportedInvoiceSchema = z.looseObject({
 });
 export const ExportSchema = z.looseObject({ schema_version: z.string(), generated_at: z.string(), count: z.number(), invoices: z.array(ExportedInvoiceSchema) });
 export type ExportedInvoiceRecord = z.infer<typeof ExportedInvoiceSchema>;
+export const DocumentSearchSchema = z.object({
+  total: z.number(), page: z.number(), size: z.number(),
+  summary: z.object({ documents: z.number(), to_correct: z.number(), to_approve: z.number(), with_anomaly: z.number() }).nullable(),
+  options: z.object({ suppliers: z.array(z.string()), currencies: z.array(z.string()), engines: z.array(z.string()) }).nullable(),
+  items: z.array(z.object({
+    document: z.looseObject({ id: z.number(), filename: z.string(), supplier: z.string(), document_type: z.enum(["invoice", "purchase_order", "delivery_note"]), status: z.string(), created_at: z.string() }),
+    invoice: ExportedInvoiceSchema.nullable(),
+  })),
+});
+export type DocumentSearch = z.infer<typeof DocumentSearchSchema>;
 
 const FieldVerification = z.looseObject({ status: z.string(), extracted: z.unknown().optional(), reasons: z.array(z.string()), evidence: z.unknown().optional() });
 export const FieldsSchema = z.looseObject({
@@ -231,6 +241,12 @@ export const TextProvenanceSchema = z.looseObject({
   history: z.array(z.looseObject({ id: z.number(), kind: z.string(), created_at: z.string(), method: z.string(), status: z.string().nullable(), duration_ms: z.number().nullable() })),
   fields: z.array(ProvenanceFieldSchema),
   checks: z.object({ subtotal_ht: z.string(), vat_amount: z.string(), total_ttc: z.string(), expected_total_ttc: z.string(), gap: z.string(), consistent: z.boolean(), currency: z.string().nullable() }).nullable().optional(),
+  vat: z.object({
+    rates: z.array(z.object({ rate: z.string(), base: z.string().nullable(), base_source: z.string(), vat: z.string().nullable(), expected_vat: z.string().nullable(), gap: z.string().nullable(), status: z.enum(["ok", "mismatch", "incomplete"]) })),
+    exempt_base: z.string().nullable(), discount: z.string().nullable(), fees: z.string().nullable(), computed_vat_total: z.string().nullable(),
+    checks: z.array(z.object({ label: z.string(), printed: z.string(), computed: z.string(), gap: z.string(), ok: z.boolean() })),
+    status: z.enum(["ok", "mismatch", "partial"]),
+  }).nullable().optional(),
   run: z.looseObject({
     id: z.number(), kind: z.string(), created_at: z.string(), method: z.string(), metadata_available: z.boolean(),
     run_id: z.string().nullable(), document_sha256: z.string().nullable(), processed_at: z.string().nullable(), status: z.string().nullable(), error: z.string().nullable(),

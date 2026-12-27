@@ -88,12 +88,15 @@ def _open_anomalies(db: Session, invoice: Invoice, extraction, corrected: bool) 
     return merge_root_causes(list(dict.fromkeys(remaining)))
 
 
-def build_records(db: Session, *, status: str | None = None, limit: int = 1000) -> list[dict]:
+def build_records(db: Session, *, status: str | None = None, limit: int = 1000,
+                  document_ids: list[int] | None = None) -> list[dict]:
     if status is not None and status not in STATUSES:
         raise ValueError(f"statut inconnu : {status}")
     if not 1 <= limit <= 5000:
         raise ValueError("limit hors bornes")
     query = select(Invoice).order_by(Invoice.id).limit(limit)
+    if document_ids is not None:  # une page de la liste : seules ses factures
+        query = query.where(Invoice.document_id.in_(document_ids))
     if status:
         query = query.where(Invoice.validation_status == status)
     records = []

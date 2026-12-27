@@ -1,9 +1,9 @@
-import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { ApiError, optional, request, requestBlob, requestText } from "./api";
 import {
   BatchItemsSchema, BatchSchema, CaptureAnalysisSchema, CaptureVideoSchema, ConnectorSchema, ConnectorsSchema, ConnectStartSchema, CorrectionResponseSchema, DisconnectSchema,
-  DocumentSchema, DocumentsSchema, ExportSchema, FieldsSchema, HealthSchema, LineItemsSchema, MatchingSchema, RectifyInfoSchema, RunsSchema, SavedFieldsSchema, StatsSchema,
+  DocumentSchema, DocumentsSchema, DocumentSearchSchema, ExportSchema, FieldsSchema, HealthSchema, LineItemsSchema, MatchingSchema, RectifyInfoSchema, RunsSchema, SavedFieldsSchema, StatsSchema,
   ProcurementSchema, StreamSchema, SyncStartSchema, type RectifyInfo,
   TextProvenanceSchema, ReextractSchema, RecentBatchesSchema, ProcessingSchema, SummarySchema,
   AuditPageSchema, AuditVerificationSchema, DecisionSchema, PasswordChangedSchema, SessionSchema, SystemMetricsSchema, SystemStatusSchema, UserSchema, UsersSchema,
@@ -19,6 +19,10 @@ export const keys = {
 
 export const useHealth = () => useQuery({ queryKey: keys.health, queryFn: () => request("GET", "/health", HealthSchema), refetchInterval: 15_000, retry: false });
 export const useDocuments = (poll: number | false = 20_000) => useQuery({ queryKey: keys.documents, queryFn: () => request("GET", "/documents/", DocumentsSchema), refetchInterval: poll });
+// Liste paginée côté serveur ; préfixe « documents » : toute invalidation des documents la rafraîchit.
+export const useDocumentSearch = (query: string) => useQuery({ queryKey: [...keys.documents, "search", query], queryFn: () => request("GET", `/documents/search?${query}`, DocumentSearchSchema), refetchInterval: 20_000, placeholderData: keepPreviousData });
+// Compteurs et listes de choix : indépendants de la page, rafraîchis moins souvent pour ne pas la retarder.
+export const useDocumentFacets = () => useQuery({ queryKey: [...keys.documents, "facets"], queryFn: () => request("GET", "/documents/search?size=1", DocumentSearchSchema), refetchInterval: 60_000 });
 export const useDocument = (id: number) => useQuery({ queryKey: keys.document(id), queryFn: () => request("GET", `/documents/${id}`, DocumentSchema) });
 export const useExport = (poll: number | false = 20_000) => useQuery({ queryKey: keys.export, queryFn: () => request("GET", "/invoices?limit=5000", ExportSchema), refetchInterval: poll });
 export const useFields = (id: number, enabled = true) => useQuery({ queryKey: keys.fields(id), queryFn: () => request("GET", `/documents/${id}/fields`, FieldsSchema), enabled });

@@ -127,3 +127,5 @@ Aucune n'est abandonnée.
 | Smart Matching | DASH.16, DASH.23 | Enregistrer les résultats de rapprochement (table, migration, droits, historique), puis les afficher | NO-GO |
 
 Depuis le 27/12, les anomalies dues à un même écart de total ne sont comptées qu'une fois (voir `P7-documents.md`).
+
+Le 27/12, la liste des documents liée aux cartes est passée à une pagination côté serveur ; les filtres transmis sont inchangés (parcours P7 et tableau de bord rejoués : 21/21 et 9/9).

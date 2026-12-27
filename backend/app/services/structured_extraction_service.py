@@ -329,6 +329,8 @@ def observe(pages):
                 continue
             next_start = labels[number + 1][0] if number + 1 < len(labels) else len(line.text)
             rate = re.search(r"(\d{1,2}(?:[.,]\d+)?)\s*%", line.text[start:next_start])
+            if field == "subtotal_ht" and rate and fold(line.text[start:stop]).lstrip().lower().startswith("base"):
+                continue  # « Base HT 20 % » est la base d'un taux, pas le total HT du document
             if field == "vat_amount" and rate:
                 rates.add(Decimal(rate.group(1).replace(",", ".")))
             found = _inline(line, field, label, next_start)

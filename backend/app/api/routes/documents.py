@@ -2,9 +2,10 @@
 import logging
 import time
 from typing import Literal
+from datetime import date
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, PlainTextResponse
 from sqlalchemy.orm import Session
@@ -15,7 +16,7 @@ from backend.app.models.invoice import Invoice
 from backend.app.services.invoice_persistence_service import save_invoice_extraction
 from backend.app.db.database import get_db
 from backend.app.schemas.document import DocumentCreate, DocumentResponse, DocumentType
-from backend.app.services import document_analysis_service, document_service, extraction_run_service
+from backend.app.services import document_analysis_service, document_search_service, document_service, extraction_run_service
 from backend.app.services.document_file_service import (
     DEFAULT_UPLOAD_DIR,
     MAX_FILE_SIZE,
@@ -125,6 +126,24 @@ def create_document(document: DocumentCreate, db: Session = Depends(get_db)):
 @router.get("/", response_model=list[DocumentResponse])
 def list_documents(db: Session = Depends(get_db)):
     return document_service.list_documents(db)
+
+
+@router.get("/search", summary="Liste paginée : recherche, filtres et tri exécutés par la base")
+def search_documents(
+    q: str = Query("", max_length=200), type: str = Query("", pattern="^(|invoice|purchase_order|delivery_note)$"),
+    supplier: str = Query("", max_length=200), currency: str = Query("", pattern="^(|[A-Z]{3})$"),
+    status: str = Query("", pattern="^(|pending|approved|rejected)$"), review: str = Query("", pattern="^(|0|1)$"),
+    source: str = Query("", pattern="^(|native|ocr|mixed|unknown)$"), engine: str = Query("", max_length=40),
+    anomalies: str = Query("", pattern="^(|0|1)$"), date_from: date | None = Query(None, alias="from"),
+    date_to: date | None = Query(None, alias="to"), offset_minutes: int = Query(0, ge=-900, le=900),
+    sort: str = Query("recent", pattern="^(recent|oldest|supplier|total|anomalies)$"),
+    page: int = Query(1, ge=1, le=1_000_000), size: int = Query(10, ge=1, le=50), facets: bool = Query(True),
+    db: Session = Depends(get_db),
+):
+    filters = {"q": q.strip(), "type": type, "supplier": supplier, "currency": currency, "status": status,
+               "review": review, "source": source, "engine": engine, "anomalies": anomalies, "date_from": date_from,
+               "date_to": date_to, "offset_minutes": offset_minutes}
+    return document_search_service.search(db, filters, sort, page, size, facets)
 
 
 @router.get("/{document_id}", response_model=DocumentResponse)

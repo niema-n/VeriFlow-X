@@ -2,9 +2,76 @@
 
 Parti du commit `330cbb6`. Livré sur 18091 ; la démonstration stable (18084) n'est pas modifiée. Commité localement, sans push. **En attente de la validation visuelle de l'auteur.**
 
-**Bilan : 35 GO, 8 GO avec réserve, 0 NO-GO** sur 43 tâches. Le moteur P7 reste **expérimental**.
+**Bilan : 42 GO, 1 GO avec réserve (DOC.38, photos réelles), 0 NO-GO** sur 43 tâches. Le moteur P7 reste **expérimental**.
 
-## Preuves
+## Résolution des réserves (2026-12-27)
+
+Partie de `065c213`. **Exigence de généralisation :** toutes les règles ajoutées portent sur la structure ou la qualité d'un document, jamais sur un fournisseur, un numéro, un montant ou un modèle. Contrôle : aucune des 202 valeurs connues (base de démonstration et corpus gelé) ne figure dans le code livré, hors l'exemple de saisie « ex. 45.60 ».
+
+| Contrôle | Résultat |
+|---|---|
+| Suite backend **sans aucun test ignoré** (PostgreSQL jetable, police Arial) | **1158 passés, 0 échec, 0 ignoré** |
+| Parcours P7 (pile d'essai) | **21/21** |
+| Parcours P4 et P5 (pile vierge) | **28/28** |
+| Parcours du tableau de bord sur 18091 | **9/9** |
+| Frontend : types, lint, tests unitaires, build | OK, 41/41 |
+| Documents #17 et #19, corrections humaines (3), facture de soutenance | inchangés ; facture toujours non importée |
+
+Les 19 tests auparavant ignorés exigeaient un PostgreSQL de test (15) ou la police `arial.ttf` (4) ; les deux sont fournis au conteneur et tous passent.
+
+### DOC.03 : liste paginée côté serveur
+
+`GET /api/v1/documents/search` : recherche, filtres, tri et pagination exécutés par PostgreSQL ; seule la page demandée est construite. Parité avec une référence Python sur 14 combinaisons de filtres. Volumes synthétiques isolés, médiane de 5 mesures :
+
+| Documents | Page 1 | Page 100 | Recherche | Filtres du tableau de bord | Avec anomalie | Compteurs d'en-tête |
+|---|---|---|---|---|---|---|
+| 1 000 | 68 ms | 97 ms | 41 ms | 105 ms | 87 ms | 42 ms |
+| 10 000 | 59 ms | 100 ms | 110 ms | 80 ms | 210 ms | 277 ms |
+| 50 000 | 107 ms | 143 ms | 224 ms | 141 ms | 1,3 s | 3,7 s |
+
+Les compteurs d'en-tête sont demandés à part (toutes les 60 s) et ne retardent pas la liste.
+
+### DOC.11 : refus, échecs, relances
+
+`tests/test_document_refusals.py` (13 cas) : pièce jointe, contenu actif, mot de passe, fichiers corrompus, extension déguisée, formats interdits, fichier vide, taille et dimensions, échec OCR, délai dépassé, relance sans duplication.
+
+**Faille corrigée (antérieure à ce lot) :** un PDF dont le JavaScript était écrit directement dans le catalogue passait le contrôle, qui n'inspectait que les actions rangées dans un objet séparé. Le contrôle est renforcé ; 123 PDF légitimes et les 21 fichiers de la base de démonstration passent toujours.
+
+### DOC.15 : TVA par taux
+
+`vat_breakdown_service.py`, en `Decimal` : base et TVA par taux, exonération, remise, frais, arrondis (tolérance 0,05), totaux et écarts. Les valeurs imprimées ne sont jamais modifiées ; les valeurs calculées sont étiquetées ; une ligne ambiguë ne donne aucune conclusion. Deux défauts corrigés au passage : « Base HT 20 % » était prise pour le total HT, et une part exonérée déclenchait une fausse alerte de taux.
+
+**Défaut découvert sur le corpus gelé :** base et TVA côte à côte sur une même ligne n'étaient pas contrôlées (les champs restaient justes). Corrigé ensuite, de façon générique : ce corpus ne constitue donc pas une validation indépendante de la ventilation. Validation sur 6 images neuves (autre graine) : 3 cohérentes, 3 écarts détectés, 0 valeur fausse.
+
+### DOC.33 : profil et recours à EasyOCR
+
+Médianes sur images : Tesseract 0,83 s (préparation 0,12 s, lecture 0,65 s) ; EasyOCR 13,5 s, presque entièrement en lecture. Extraction et contrôles : quelques millisecondes.
+
+Sur 84 images DEV, la seconde lecture se déclenchait 48 fois (21 champs gagnés, 1 perdu, 3 valeurs fausses ajoutées, 1 retirée). Elle est désormais évitée dans deux cas génériques : écart de total prouvé imprimé ; ou première lecture nette (≥ 0,90), champs manquants pour des motifs propres au document (libellé absent, plusieurs dates, devise non prise en charge…) et champs lus localisés avec une confiance ≥ 0,85. **8 secondes lectures évitées sur 48, 84 s gagnées, aucun champ différent.** Sur le corpus gelé : champs identiques avec et sans ces raccourcis.
+
+Limite : les 40 autres cas relancent toujours EasyOCR, car un champ simplement « non détecté » peut y être retrouvé.
+
+### DOC.35 et DOC.36 : évaluation sur corpus neuf
+
+30 documents synthétiques nouveaux (5 mises en page, 8 fournisseurs, taux multiples, remises ; net, bruit, flou, rotation, perspective, basse résolution, scan). **Code, références et critères figés avant mesure** (empreintes dans `gel-doc35.json`, critères dans `scripts/p7/criteres_doc35.json`). Un moteur à la fois.
+
+| Mesure (237 champs présents) | Tesseract | EasyOCR | Chaîne livrée |
+|---|---|---|---|
+| Champs exacts | 190 | 114 | **190** |
+| Abstentions | 47 | 123 | 47 |
+| Valeurs fausses (dont critiques) | 0 (0) | 0 (0) | **0 (0)** |
+| Documents entièrement exacts | 10 / 30 | 2 / 30 | 10 / 30 |
+| CER / WER moyens | 0,041 / 0,047 | 0,089 / 0,172 | 0,045 / 0,053 |
+| Durée médiane / P95 | 0,8 / 1,8 s | 13,6 / 26,0 s | 1,4 / 15,1 s |
+| Pic mémoire | 481 Mo | 2,7 Go | 5,0 Go |
+
+Les 7 critères fixés sont atteints. **Limites :** documents fictifs, écrits par le même auteur que le moteur (jamais lus, mais pas un corpus tiers) ; 20 % des champs présents sont laissés à la revue humaine ; le pic mémoire de la chaîne (5,0 Go) est proche du plafond de 6 Go. La confiance native du moteur n'est pas une probabilité d'exactitude ; la complétude (champs remplis) n'est pas l'exactitude. La version livrée diffère de la version figée par la seule correction de ventilation décrite en DOC.15 (30 documents rejoués avec Tesseract : champs identiques).
+
+### DOC.38 : photos réelles — **en attente**
+
+Aucune photo réelle n'a été testée. Kit prêt : `%LOCALAPPDATA%\VeriFlowX-P7\photos\a-imprimer.pdf` (6 factures fictives) avec ses références ; photos à déposer dans `photos\recues\`. Aucune image synthétique n'est présentée comme une photo.
+
+## Preuves du premier passage (26-27/12)
 
 | Contrôle | Résultat |
 |---|---|
@@ -61,9 +128,9 @@ La durée enregistrée de #19 n'est pas réécrite : elle reflète le traitement
 
 | Id | Tâche | Verdict | Preuve ou réserve |
 |---|---|---|---|
-| DOC.01 | Interface modernisée | **GO avec réserve** | En-tête, résumé cliquable et filtres refaits ; le panneau d'import est inchangé. Validation visuelle à faire |
+| DOC.01 | Interface modernisée | **GO** | Panneau d'import redessiné (étapes, aperçus, état par fichier) ; thèmes et 4 largeurs sans débordement ; validation visuelle de l'auteur attendue |
 | DOC.02 | Organisation import / traitements / liste | **GO** | Lots du navigateur et du serveur réunis |
-| DOC.03 | Recherche, tri, pagination, filtres | **GO avec réserve** | Pagination faite dans le navigateur : toute la liste est chargée |
+| DOC.03 | Recherche, tri, pagination, filtres | **GO** | Exécutés par PostgreSQL ; mesurés jusqu'à 50 000 documents |
 | DOC.04 | Filtres reçus du tableau de bord (DASH.34) | **GO** | Parcours P7 n° 18 : nombre affiché égal à la carte |
 | DOC.05 | Filtres source, moteur, anomalies | **GO** | Tests unitaires et parcours n° 18 |
 | DOC.06 | Responsive et thèmes | **GO** | 1440, 820, 390 px en sombre : aucun débordement |
@@ -71,11 +138,11 @@ La durée enregistrée de #19 n'est pas réécrite : elle reflète le traitement
 | DOC.08 | Propositions sans invention | **GO** | Parcours n° 12 |
 | DOC.09 | Progression persistante | **GO** | Lots lus sur le serveur |
 | DOC.10 | Compteurs, erreurs, relances | **GO** | Parcours n° 15, tests backend |
-| DOC.11 | Refus, échec technique, anomalie | **GO avec réserve** | Refus et échec libellés distinctement ; libellés non couverts par un test. Sécurité PDF inchangée |
+| DOC.11 | Refus, échec technique, anomalie | **GO** | 13 tests et parcours navigateur ; faille PDF corrigée |
 | DOC.12 | Valeurs lues, rejetées, retenues, calculées | **GO** | Document #19, parcours n° 16 |
 | DOC.13 | Non détecté / invalide / ambigu | **GO** | Trois états distincts |
 | DOC.14 | HT, TVA, TTC lu et attendu, écart | **GO** | Mécanisme général, sans règle propre au document |
-| DOC.15 | Lignes, remises, TVA multiples, devises, arrondis | **GO avec réserve** | Plusieurs taux de TVA : pas de recoupement par taux ; remise ou frais : contrôle du taux suspendu |
+| DOC.15 | Lignes, remises, TVA multiples, devises, arrondis | **GO** | TVA par taux ; tests, parcours, images neuves (voir la limite d'indépendance) |
 | DOC.16 | Alertes redondantes | **GO** | #19 : 5 messages, 1 anomalie. Base de démonstration : 19 → 14 |
 | DOC.17 | Valeurs lues préservées | **GO** | Aucune correction automatique |
 | DOC.18 | Fournisseur saisi, lu, retenu | **GO** | Document #17 et parcours n° 17 |
@@ -93,12 +160,12 @@ La durée enregistrée de #19 n'est pas réécrite : elle reflète le traitement
 | DOC.30 | Métadonnées d'exécution | **GO** | Parcours n° 1 |
 | DOC.31 | Onglet Lignes | **GO** | Parcours n° 9 et 14 |
 | DOC.32 | Latence de #19 diagnostiquée | **GO** | Seconde lecture EasyOCR complète déclenchée par un écart imprimé |
-| DOC.33 | Traitements redondants | **GO avec réserve** | Évitée seulement quand l'écart est prouvé imprimé ; les autres lectures insuffisantes relancent toujours EasyOCR |
+| DOC.33 | Traitements redondants | **GO** | 8 secondes lectures évitées sur 48 sans aucun écart ; les autres restent nécessaires |
 | DOC.34 | Réextraction sans écrasement | **GO** | Parcours n° 6 |
-| DOC.35 | Comparaison Tesseract / EasyOCR (DASH.27) | **GO avec réserve** | 24 images synthétiques DEV, partition ayant servi à développer le moteur avec Tesseract |
-| DOC.36 | Exactitude, CER/WER, abstentions, durées | **GO avec réserve** | Mesurés ci-dessous, sur données synthétiques seulement |
+| DOC.35 | Comparaison Tesseract / EasyOCR | **GO** | 30 documents neufs, moteur et critères figés ; données synthétiques |
+| DOC.36 | Exactitude, CER/WER, abstentions, durées, mémoire | **GO** | Toutes mesurées ci-dessus ; limites documentées |
 | DOC.37 | Erreurs, délais, ressources ; un seul EasyOCR | **GO** | Verrou partagé entre API et worker (test) |
-| DOC.38 | Formats et dégradations | **GO avec réserve** | Natif, scan, image floue, bruitée, basse résolution, perspective, inclinée, multipage ; aucune vraie photo |
+| DOC.38 | Formats et dégradations | **GO avec réserve** | Photos réelles attendues ; dégradations synthétiques seulement |
 | DOC.39 | Parcours complet | **GO** | 18/18 sur pile d'essai |
 | DOC.40 | Non-régression du tableau de bord | **GO** | 9/9 sur 18091 ; DASH.27 et 34 clos |
 | DOC.41 | Facture de démonstration remplacée | **GO** | `FA-2026/82180`, jamais importée ; `recette-04` conservée à part |

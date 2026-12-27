@@ -34,6 +34,7 @@ export function BulkBar({ selected, onClear }: { selected: Row[]; onClear: () =>
       setReport([...lines]);
     }
     await client.invalidateQueries({ queryKey: keys.export });
+    await client.invalidateQueries({ queryKey: keys.documents });
     setBusy(false);
   };
   const exportCsv = () => downloadBlob(toCsv([

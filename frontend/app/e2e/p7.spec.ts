@@ -448,3 +448,65 @@ test("liste : filtres combinés et filtres reçus du tableau de bord", async ({ 
   await expect(page.getByText(`${count} document(s) · page`)).toBeVisible();
 });
 
+test("panneau d'import : aperçu, état par fichier, refus de sécurité expliqué puis suivi", async ({ page }) => {
+  await login(page, "operator");
+  await page.goto(`${setup().base_url}/documents`);
+  const stamp = Date.now();
+  const good = `apercu-${stamp}.pdf`, bad = `corrompu-${stamp}.pdf`;
+  await page.getByTestId("file-input").setInputFiles([
+    { name: good, mimeType: "application/pdf", buffer: textPdf(["FACTURE", "Fournisseur : Apercu Parcours", `Reference AP-${stamp}`]) },
+    { name: bad, mimeType: "application/pdf", buffer: Buffer.from(`%PDF-1.7 corrompu ${stamp}`) },
+  ]);
+  const list = page.getByRole("list", { name: "Fichiers sélectionnés" });
+  const card = (name: string) => list.getByRole("listitem").filter({ hasText: name });
+  await expect(card(good)).toContainText("Prêt");
+  await expect(card(bad)).toContainText("Sera refusé");
+  await expect.poll(() => card(good).locator("canvas").evaluate((c: HTMLCanvasElement) => c.width)).toBeGreaterThan(50);
+  await page.getByLabel("Fournisseur", { exact: true }).fill("Apercu Parcours");
+  await shot(page, "p7-19-import-apercus");
+  await page.getByRole("button", { name: /Importer 2/ }).click();
+  await expect(page.getByText("Fichiers écartés ou refusés")).toBeVisible();
+  await expect(page.getByTestId("import-progress")).toContainText("1 refusé(s)", { timeout: 90_000 });
+  await page.goto(`${setup().base_url}/exports`);
+  await page.getByRole("button", { name: "Afficher le détail du lot" }).first().click();
+  await expect(page.getByText("Refusé à la réception (sécurité ou format)").first()).toBeVisible();
+  await shot(page, "p7-20-refus");
+});
+
+test("TVA par taux : bases, TVA imprimée et calculée, écart signalé sans correction", async ({ page }) => {
+  await login(page, "operator");
+  await page.goto(`${setup().base_url}/documents`);
+  const stamp = Date.now();
+  await page.getByTestId("file-input").setInputFiles([{ name: `tva-${stamp}.pdf`, mimeType: "application/pdf", buffer: textPdf([
+    "FACTURE", "Fournisseur : Comptoir Taux", `Numero de facture : TV-${stamp}`, "Date de facture : 14/03/2026", "Total HT : 1 500.00 EUR",
+    "Base HT 20 % : 1 000.00 EUR", "TVA 20 % : 200.00 EUR", "Base HT 10 % : 500.00 EUR", "TVA 10 % : 60.00 EUR", "Total TVA : 260.00 EUR", "Total TTC : 1 760.00 EUR"]) }]);
+  await page.getByLabel("Fournisseur", { exact: true }).fill("Comptoir Taux");
+  await page.getByRole("button", { name: /Importer 1/ }).click();
+  await expect(page.getByTestId("import-progress")).toContainText("1/1", { timeout: 90_000 });
+  await page.goto(`${setup().base_url}/documents?q=TV-${stamp}`);
+  await page.getByTestId("document-row").getByRole("link", { name: "Ouvrir" }).click();
+  const table = page.getByRole("region", { name: "Ventilation de la TVA" });
+  await expect(table.getByRole("row").filter({ hasText: "10 %" })).toContainText("Écart");
+  await expect(table.getByRole("row").filter({ hasText: "10 %" })).toContainText("60,00");
+  await expect(table.getByRole("row").filter({ hasText: "10 %" })).toContainText("50,00");
+  await expect(table.getByRole("row").filter({ hasText: "20 %" })).toContainText("Conforme");
+  await expect(page.getByTestId("field-vat_amount")).toContainText("260,00");
+  await shot(page, "p7-21-tva");
+});
+
+test("liste : pagination, recherche et tri exécutés par le serveur ; sélection conservée d'une page à l'autre", async ({ page }) => {
+  await login(page, "operator");
+  const calls: URL[] = [];
+  page.on("request", (r) => { const u = new URL(r.url()); if (u.pathname.startsWith("/api/v1/")) calls.push(u); });
+  await page.goto(`${setup().base_url}/documents?size=10`);
+  await expect(page.getByTestId("document-row")).toHaveCount(10);
+  const first = await page.getByTestId("document-row").first().locator("td:nth-child(2)").innerText();
+  await page.getByRole("checkbox", { name: /Sélectionner le document/ }).first().check();
+  await page.getByRole("button", { name: "Suivant" }).click();
+  await expect(page.getByTestId("document-row").first().locator("td:nth-child(2)")).not.toHaveText(first);
+  await page.getByRole("checkbox", { name: /Sélectionner le document/ }).first().check();
+  await expect(page.getByText("2 sélectionné(s)")).toBeVisible();
+  expect(calls.some((u) => u.pathname === "/api/v1/documents/search" && u.searchParams.get("page") === "2")).toBe(true);
+  expect(calls.filter((u) => u.pathname === "/api/v1/invoices" || u.pathname === "/api/v1/documents/")).toEqual([]);
+});
+

@@ -1,0 +1,572 @@
+[
+ {
+  "id": "gele-00",
+  "file": "gele-00.png",
+  "template": "colonne_droite",
+  "condition": "clean",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "NF26-68434",
+   "invoice_date": "2026-10-21",
+   "supplier": "Verrerie Tamelloult",
+   "customer": "Atlas Robotics Lab",
+   "subtotal_ht": "2643.18",
+   "vat_amount": "528.64",
+   "total_ttc": "3171.82",
+   "currency": "EUR"
+  },
+  "text": "Verrerie Tamelloult               FACTURE\nRoute de Safi, km 7\n                                                       N° de facture : NF26-68434\n                                                          Date : 21/10/2026\n\nAdressée à : Atlas Robotics Lab\n\n\n\nProduit                                           Qté               P.U. HT               Total HT\n\nRaccord laiton 3/4                                   3                482,51            1 447,53\n\nÉtagère pin                                        5                239,13            1 195,65\n\n                                                         Total HT                 2 643,18 EUR\n                                       TVA 20 %                   528,64 EUR\n                                                         Total TTC                3 171,82 EUR",
+  "sha256": "cfb21c6c78051e567a1b8539ef125fac5709aa0b7ed2b568f744887def620944"
+ },
+ {
+  "id": "gele-01",
+  "file": "gele-01.jpg",
+  "template": "ticket",
+  "condition": "noise",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "NF26-53542",
+   "invoice_date": "2026-07-27",
+   "supplier": "Cordage & Fils Ouazzani",
+   "customer": "Maison Rurale Imlil",
+   "subtotal_ht": "5364.88",
+   "vat_amount": "1072.98",
+   "total_ttc": "6437.86",
+   "currency": "MAD"
+  },
+  "text": "        Cordage & Fils Ouazzani\n           Facture n° NF26-53542\n          Émise le 27/07/2026\n             Client : Maison Rurale Imlil\n\n\nArticle                                 Qté            Prix        Montant\n\nBécher gradué                           9        184,30       1 658,70\n\nRaccord laiton 3/4                        2        256,28          512,56\n\nJoint torique                             2        159,92          319,84\n\nBocal verre 1 L                          7        410,54       2 873,78\n\n                          Montant HT                          5 364,88 MAD\n                          Montant TVA (20 %)                   1 072,98 MAD\n                          Net à payer                          6 437,86 MAD",
+  "sha256": "d4fc8a48adc5d10df41f334a4444dc8d80c0a741e45f43de0eb5562c0750842a"
+ },
+ {
+  "id": "gele-02",
+  "file": "gele-02.jpg",
+  "template": "ventile",
+  "condition": "blur_contrast",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "SI26-29048",
+   "invoice_date": "2026-04-20",
+   "supplier": "Meridian Bearings Ltd",
+   "customer": "Atlas Robotics Lab",
+   "subtotal_ht": "8911.64",
+   "vat_amount": "1127.02",
+   "total_ttc": "10038.66",
+   "currency": "EUR"
+  },
+  "text": "FACTURE\n\nFournisseur : Meridian Bearings Ltd\nNuméro de facture : SI26-29048\nDate de facture : 20/04/2026\nClient : Atlas Robotics Lab\n\n\nDésignation                                      Qté            PU HT         Montant HT\n\nÉtagère pin                                       4                589,65           2 358,60\n\nPanneau MDF                                    13                504,08           6 553,04\n\n                                                       Total HT                 8 911,64 EUR\n\nBase HT 20 % : 2 358,60 EUR                 TVA 20 % : 471,72 EUR\nBase HT 10 % : 6 553,04 EUR                 TVA 10 % : 655,30 EUR\n\n                                                       Total TVA                1 127,02 EUR\n                                                       Total TTC               10 038,66 EUR",
+  "sha256": "d57d019f3c236458155f4120c75a9c3f06ce903c39710122159e3b346d48918d"
+ },
+ {
+  "id": "gele-03",
+  "file": "gele-03.jpg",
+  "template": "anglais_deux",
+  "condition": "rotation",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "FC26-45655",
+   "invoice_date": "2026-07-16",
+   "supplier": "Orchard Labware Inc",
+   "customer": "Harbour View Clinic",
+   "subtotal_ht": "14826.85",
+   "vat_amount": "2965.37",
+   "total_ttc": "17792.22",
+   "currency": "USD"
+  },
+  "text": "TAX INVOICE\n\nSupplier                                                 Invoice No: FC26-45655\nOrchard Labware Inc                                 Issue date: 16 July 2026\n\nBill To: Harbour View Clinic\n\n\n\nDescription                                        Qty               Unit Price             Line Total\n\nBécher gradué                                     9                596.20              5,365.80\n\nBocal verre 1 L                                    3                167.65               502.95\n\nRaccord laiton 3/4                                 10                535.86              5,358.60\n\nJoint torique                                      10                359.95              3,599.50\n\n                                                Net total                  14,826.85 USD\n                                       VAT 20%                   2,965.37 USD\n                                            Amount due               17,792.22 USD",
+  "sha256": "bf1a3f65d0057553d28bf31fe473f8f7aa2daa556fc2dbdca7bf7f574b39ce45"
+ },
+ {
+  "id": "gele-04",
+  "file": "gele-04.jpg",
+  "template": "bordereau",
+  "condition": "perspective",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "DOC26-90302",
+   "invoice_date": "2026-07-26",
+   "supplier": "Faience Ziz SARL",
+   "customer": "Harbour View Clinic",
+   "subtotal_ht": "6828.25",
+   "vat_amount": "1297.37",
+   "total_ttc": "7784.21",
+   "currency": "EUR"
+  },
+  "text": "FACTURE\n\nÉmetteur : Faience Ziz SARL                         Réf. facture : DOC26-90302\nDestinataire : Harbour View Clinic                  Date de facturation : 26/07/2026\n\n\n\nLibellé                                              Quantité            Prix unitaire           Montant\n\nRoulement 6204                                     8               494,56          3 956,48\n\nÉtagère pin                                        11               261,07          2 871,77\n\n                                                       Total HT                 6 828,25 EUR\n                                           Remise 5 %                 -341,41 EUR\n                                      TVA 20 %                1 297,37 EUR\n                                                       Total TTC                7 784,21 EUR",
+  "sha256": "bf42c38987e82d8bfad92d5595ea840cbb63a70b6508cbe542a6c226bdbc5909"
+ },
+ {
+  "id": "gele-05",
+  "file": "gele-05.jpg",
+  "template": "colonne_droite",
+  "condition": "lowres",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "NF26-91018",
+   "invoice_date": "2026-02-20",
+   "supplier": "Hydraulique Sebou",
+   "customer": "Harbour View Clinic",
+   "subtotal_ht": "2007.70",
+   "vat_amount": "401.54",
+   "total_ttc": "2409.24",
+   "currency": "MAD"
+  },
+  "text": "Hydraulique Sebou               FACTURE\nRoute de Safi, km 7\n                                                       N° de facture : NF26-91018\n                                                          Date : 20/02/2026\n\nAdressée à : Harbour View Clinic\n\n\n\nProduit                                           Qté               P.U. HT               Total HT\n\nRoulement 6204                                    2                491,66               983,32\n\nPanneau MDF                                     3                341,46            1 024,38\n\n                                                         Total HT                 2 007,70 MAD\n                                       TVA 20 %                   401,54 MAD\n                                                         Total TTC                2 409,24 MAD",
+  "sha256": "cc7c1b60692e8dd1206a290fdbed5d61d7f325a2730c28ea9ae0f543e769baf0"
+ },
+ {
+  "id": "gele-06",
+  "file": "gele-06.pdf",
+  "template": "ticket",
+  "condition": "scan",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "NF26-28353",
+   "invoice_date": "2026-02-15",
+   "supplier": "Brightwater Textiles",
+   "customer": "Harbour View Clinic",
+   "subtotal_ht": "9925.34",
+   "vat_amount": "1985.07",
+   "total_ttc": "11910.41",
+   "currency": "EUR"
+  },
+  "text": "         Brightwater Textiles\n           Facture n° NF26-28353\n          Émise le 15/02/2026\n             Client : Harbour View Clinic\n\n\nArticle                                 Qté            Prix        Montant\n\nCorde chanvre 20 m                     10        159,79       1 597,90\n\nÉtagère pin                             7        556,37       3 894,59\n\nTissu coton écru                        10        312,70       3 127,00\n\nBécher gradué                           5        261,17       1 305,85\n\n                          Montant HT                          9 925,34 EUR\n                          Montant TVA (20 %)                   1 985,07 EUR\n                          Net à payer                         11 910,41 EUR",
+  "sha256": "bebc4606815cdbaea08c946d432c6d86b5aacec69a40183cf3dd297f82bc40fa"
+ },
+ {
+  "id": "gele-07",
+  "file": "gele-07.png",
+  "template": "ventile",
+  "condition": "clean",
+  "case": "inconsistent",
+  "expected": {
+   "invoice_number": "SI26-14183",
+   "invoice_date": "2026-07-09",
+   "supplier": "Menuiserie Aït Baha",
+   "customer": "Atlas Robotics Lab",
+   "subtotal_ht": "8022.14",
+   "vat_amount": "834.20",
+   "total_ttc": "8868.34",
+   "currency": "EUR"
+  },
+  "text": "FACTURE\n\nFournisseur : Menuiserie Aït Baha\nNuméro de facture : SI26-14183\nDate de facture : 09/07/2026\nClient : Atlas Robotics Lab\n\n\nDésignation                                      Qté            PU HT         Montant HT\n\nRaccord laiton 3/4                                  5                 63,98              319,90\n\nBocal verre 1 L                                   14                550,16           7 702,24\n\n                                                       Total HT                 8 022,14 EUR\n\nBase HT 20 % : 319,90 EUR                  TVA 20 % : 63,98 EUR\nBase HT 10 % : 7 702,24 EUR                 TVA 10 % : 770,22 EUR\n\n                                                       Total TVA                   834,20 EUR\n                                                       Total TTC                8 868,34 EUR",
+  "sha256": "92870c82a11081edddb2bb330324ec89f7396f182f921d34d3d48fd94680d35a"
+ },
+ {
+  "id": "gele-08",
+  "file": "gele-08.jpg",
+  "template": "anglais_deux",
+  "condition": "noise",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "SI26-85803",
+   "invoice_date": "2026-02-08",
+   "supplier": "Verrerie Tamelloult",
+   "customer": "Coopérative Tifaouine",
+   "subtotal_ht": "13891.53",
+   "vat_amount": "2778.31",
+   "total_ttc": "16669.84",
+   "currency": "GBP"
+  },
+  "text": "TAX INVOICE\n\nSupplier                                                 Invoice No: SI26-85803\nVerrerie Tamelloult                                   Issue date: 8 February 2026\n\nBill To: Coopérative Tifaouine\n\n\n\nDescription                                        Qty               Unit Price             Line Total\n\nPanneau MDF                                     3                235.01               705.03\n\nBocal verre 1 L                                   14                234.03              3,276.42\n\nBécher gradué                                    12                565.18              6,782.16\n\nÉtagère pin                                      12                260.66              3,127.92\n\n                                                Net total                  13,891.53 GBP\n                                       VAT 20%                   2,778.31 GBP\n                                            Amount due               16,669.84 GBP",
+  "sha256": "eef673f1b81d690bb95401bb2142d4771dabfea2d7a7d8a2bb3480c0aabb42d8"
+ },
+ {
+  "id": "gele-09",
+  "file": "gele-09.jpg",
+  "template": "bordereau",
+  "condition": "blur_contrast",
+  "case": "missing",
+  "expected": {
+   "invoice_number": "DOC26-69883",
+   "invoice_date": "2026-10-18",
+   "supplier": "Cordage & Fils Ouazzani",
+   "customer": null,
+   "subtotal_ht": "7794.12",
+   "vat_amount": "1480.88",
+   "total_ttc": "8885.29",
+   "currency": "MAD"
+  },
+  "text": "FACTURE\n\nÉmetteur : Cordage & Fils Ouazzani                   Réf. facture : DOC26-69883\n                                              Date de facturation : 18/10/2026\n\n\n\nLibellé                                              Quantité            Prix unitaire           Montant\n\nBécher gradué                                     14               476,19          6 666,66\n\nTissu coton écru                                     4                35,85             143,40\n\nÉtagère pin                                        11                89,46             984,06\n\n                                                       Total HT                 7 794,12 MAD\n                                           Remise 5 %                 -389,71 MAD\n                                      TVA 20 %                1 480,88 MAD\n                                                       Total TTC                8 885,29 MAD",
+  "sha256": "70e9ca6227c83923c4475df9c63e0dbbc17a69be013209fc6f586c30f0cf819b"
+ },
+ {
+  "id": "gele-10",
+  "file": "gele-10.jpg",
+  "template": "colonne_droite",
+  "condition": "rotation",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "NF26-41060",
+   "invoice_date": "2026-03-30",
+   "supplier": "Meridian Bearings Ltd",
+   "customer": "Lycée Ibn Tofail",
+   "subtotal_ht": "7117.73",
+   "vat_amount": "1423.55",
+   "total_ttc": "8541.28",
+   "currency": "EUR"
+  },
+  "text": "Meridian Bearings Ltd             FACTURE\nRoute de Safi, km 7\n                                                       N° de facture : NF26-41060\n                                                          Date : 30/03/2026\n\nAdressée à : Lycée Ibn Tofail\n\n\n\nProduit                                           Qté               P.U. HT               Total HT\n\nÉtagère pin                                       13                209,93            2 729,09\n\nBocal verre 1 L                                     8                102,31               818,48\n\nTissu coton écru                                   11                324,56            3 570,16\n\n                                                         Total HT                 7 117,73 EUR\n                                       TVA 20 %                1 423,55 EUR\n                                                         Total TTC                8 541,28 EUR",
+  "sha256": "d4184e29bb17a55ece2e8e4d09c8cd71bde9eec2f06e1004e9a9da80965cc4c0"
+ },
+ {
+  "id": "gele-11",
+  "file": "gele-11.jpg",
+  "template": "ticket",
+  "condition": "perspective",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "FC26-35513",
+   "invoice_date": "2026-10-24",
+   "supplier": "Orchard Labware Inc",
+   "customer": "Coopérative Tifaouine",
+   "subtotal_ht": "7763.57",
+   "vat_amount": "1552.71",
+   "total_ttc": "9316.28",
+   "currency": "MAD"
+  },
+  "text": "        Orchard Labware Inc\n           Facture n° FC26-35513\n          Émise le 24/10/2026\n             Client : Coopérative Tifaouine\n\n\nArticle                                 Qté            Prix        Montant\n\nBocal verre 1 L                         13        253,96       3 301,48\n\nCarrelage émaillé                        4        189,57          758,28\n\nJoint torique                            11        336,71       3 703,81\n\n                          Montant HT                          7 763,57 MAD\n                          Montant TVA (20 %)                   1 552,71 MAD\n                          Net à payer                          9 316,28 MAD",
+  "sha256": "bd03fd58f1cecbed847b25138c1d4e5a8ed314bc36092bcbfbf83801ec6d4071"
+ },
+ {
+  "id": "gele-12",
+  "file": "gele-12.jpg",
+  "template": "ventile",
+  "condition": "lowres",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "SI26-45915",
+   "invoice_date": "2026-11-04",
+   "supplier": "Faience Ziz SARL",
+   "customer": "Harbour View Clinic",
+   "subtotal_ht": "9157.15",
+   "vat_amount": "1052.38",
+   "total_ttc": "10209.53",
+   "currency": "EUR"
+  },
+  "text": "FACTURE\n\nFournisseur : Faience Ziz SARL\nNuméro de facture : SI26-45915\nDate de facture : 04/11/2026\nClient : Harbour View Clinic\n\n\nDésignation                                      Qté            PU HT         Montant HT\n\nÉtagère pin                                       6                198,67           1 192,02\n\nJoint torique                                       5                 34,94              174,70\n\nTissu coton écru                                   7                360,99           2 526,93\n\nRaccord laiton 3/4                                 11                478,50           5 263,50\n\n                                                       Total HT                 9 157,15 EUR\n\nBase HT 20 % : 1 366,72 EUR                 TVA 20 % : 273,34 EUR\nBase HT 10 % : 7 790,43 EUR                 TVA 10 % : 779,04 EUR\n\n                                                       Total TVA                1 052,38 EUR\n                                                       Total TTC               10 209,53 EUR",
+  "sha256": "47519504e5f9864c019ecaba7c80bcbfa23634d32c7b9ae5f57deed42c17fa8c"
+ },
+ {
+  "id": "gele-13",
+  "file": "gele-13.pdf",
+  "template": "anglais_deux",
+  "condition": "scan",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "NF26-13474",
+   "invoice_date": "2026-04-13",
+   "supplier": "Hydraulique Sebou",
+   "customer": "Coopérative Tifaouine",
+   "subtotal_ht": "9257.48",
+   "vat_amount": "1851.50",
+   "total_ttc": "11108.98",
+   "currency": "USD"
+  },
+  "text": "TAX INVOICE\n\nSupplier                                                 Invoice No: NF26-13474\nHydraulique Sebou                                   Issue date: 13 April 2026\n\nBill To: Coopérative Tifaouine\n\n\n\nDescription                                        Qty               Unit Price             Line Total\n\nRoulement 6204                                   6                101.84               611.04\n\nBécher gradué                                     9                553.29              4,979.61\n\nRaccord laiton 3/4                                 11                285.61              3,141.71\n\nCorde chanvre 20 m                                2                262.56               525.12\n\n                                                Net total                    9,257.48 USD\n                                       VAT 20%                   1,851.50 USD\n                                            Amount due               11,108.98 USD",
+  "sha256": "b65e2a588f5fb96e368862ea257f9126deb714451deed96c6a6a888a78cc78c8"
+ },
+ {
+  "id": "gele-14",
+  "file": "gele-14.png",
+  "template": "bordereau",
+  "condition": "clean",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "NF26-39050",
+   "invoice_date": "2026-05-31",
+   "supplier": "Brightwater Textiles",
+   "customer": "Lycée Ibn Tofail",
+   "subtotal_ht": "1417.24",
+   "vat_amount": "269.28",
+   "total_ttc": "1615.66",
+   "currency": "EUR"
+  },
+  "text": "FACTURE\n\nÉmetteur : Brightwater Textiles                        Réf. facture : NF26-39050\nDestinataire : Lycée Ibn Tofail                     Date de facturation : 31/05/2026\n\n\n\nLibellé                                              Quantité            Prix unitaire           Montant\n\nJoint torique                                       13                45,19             587,47\n\nCorde chanvre 20 m                                  3               276,59             829,77\n\n                                                       Total HT                 1 417,24 EUR\n                                           Remise 5 %                   -70,86 EUR\n                                      TVA 20 %                   269,28 EUR\n                                                       Total TTC                1 615,66 EUR",
+  "sha256": "7f25fe1aa0d1f159474fc05421ad3d10fe719bd302271aadbbbd46d2953fd40e"
+ },
+ {
+  "id": "gele-15",
+  "file": "gele-15.jpg",
+  "template": "colonne_droite",
+  "condition": "noise",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "FC26-88591",
+   "invoice_date": "2026-05-09",
+   "supplier": "Menuiserie Aït Baha",
+   "customer": "Harbour View Clinic",
+   "subtotal_ht": "8802.48",
+   "vat_amount": "1760.50",
+   "total_ttc": "10562.98",
+   "currency": "MAD"
+  },
+  "text": "Menuiserie Aït Baha              FACTURE\nRoute de Safi, km 7\n                                                       N° de facture : FC26-88591\n                                                          Date : 09/05/2026\n\nAdressée à : Harbour View Clinic\n\n\n\nProduit                                           Qté               P.U. HT               Total HT\n\nJoint torique                                      10                402,00            4 020,00\n\nBécher gradué                                    12                398,54            4 782,48\n\n                                                         Total HT                 8 802,48 MAD\n                                       TVA 20 %                1 760,50 MAD\n                                                         Total TTC               10 562,98 MAD",
+  "sha256": "2ffdc7b3f59333c15113db4b9a63039c4c9127b691e31523f1775303b80030ac"
+ },
+ {
+  "id": "gele-16",
+  "file": "gele-16.jpg",
+  "template": "ticket",
+  "condition": "blur_contrast",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "DOC26-72195",
+   "invoice_date": "2026-09-03",
+   "supplier": "Verrerie Tamelloult",
+   "customer": "Harbour View Clinic",
+   "subtotal_ht": "4056.41",
+   "vat_amount": "811.28",
+   "total_ttc": "4867.69",
+   "currency": "EUR"
+  },
+  "text": "          Verrerie Tamelloult\n           Facture n° DOC26-72195\n          Émise le 03/09/2026\n             Client : Harbour View Clinic\n\n\nArticle                                 Qté            Prix        Montant\n\nBocal verre 1 L                          9        253,47       2 281,23\n\nBécher gradué                           5         71,01          355,05\n\nRoulement 6204                         4         72,32          289,28\n\nÉtagère pin                             3        376,95       1 130,85\n\n                          Montant HT                          4 056,41 EUR\n                          Montant TVA (20 %)                      811,28 EUR\n                          Net à payer                          4 867,69 EUR",
+  "sha256": "b13a39f068429c631ff2d87b4508f9e9bbceef8a57fe37582e0f24196904506f"
+ },
+ {
+  "id": "gele-17",
+  "file": "gele-17.jpg",
+  "template": "ventile",
+  "condition": "rotation",
+  "case": "inconsistent",
+  "expected": {
+   "invoice_number": "DOC26-8043",
+   "invoice_date": "2026-10-31",
+   "supplier": "Cordage & Fils Ouazzani",
+   "customer": "Atlas Robotics Lab",
+   "subtotal_ht": "5017.78",
+   "vat_amount": "721.11",
+   "total_ttc": "5750.89",
+   "currency": "MAD"
+  },
+  "text": "FACTURE\n\nFournisseur : Cordage & Fils Ouazzani\nNuméro de facture : DOC26-8043\nDate de facture : 31/10/2026\nClient : Atlas Robotics Lab\n\n\nDésignation                                      Qté            PU HT         Montant HT\n\nVanne d'arrêt                                     10                 34,02              340,20\n\nCarrelage émaillé                                  4                463,27           1 853,08\n\nRoulement 6204                                  10                275,70           2 757,00\n\nTissu coton écru                                  10                   6,75               67,50\n\n                                                       Total HT                 5 017,78 MAD\n\nBase HT 20 % : 2 193,28 MAD                 TVA 20 % : 438,66 MAD\nBase HT 10 % : 2 824,50 MAD                 TVA 10 % : 282,45 MAD\n\n                                                       Total TVA                   721,11 MAD\n                                                       Total TTC                5 750,89 MAD",
+  "sha256": "3277f26acb198f4fef46380f5d0ea68881a0051d508688daebac8c4ddc458430"
+ },
+ {
+  "id": "gele-18",
+  "file": "gele-18.jpg",
+  "template": "anglais_deux",
+  "condition": "perspective",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "NF26-17450",
+   "invoice_date": "2026-07-16",
+   "supplier": "Meridian Bearings Ltd",
+   "customer": "Lycée Ibn Tofail",
+   "subtotal_ht": "3781.38",
+   "vat_amount": "756.28",
+   "total_ttc": "4537.66",
+   "currency": "USD"
+  },
+  "text": "TAX INVOICE\n\nSupplier                                                 Invoice No: NF26-17450\nMeridian Bearings Ltd                                Issue date: 16 July 2026\n\nBill To: Lycée Ibn Tofail\n\n\n\nDescription                                        Qty               Unit Price             Line Total\n\nRoulement 6204                                   2                161.61               323.22\n\nJoint torique                                       9                384.24              3,458.16\n\n                                                Net total                    3,781.38 USD\n                                       VAT 20%                   756.28 USD\n                                            Amount due                4,537.66 USD",
+  "sha256": "0f5db77a73fc5ad15596828fae986e771e4d1741e38ca2a5f73be175c1ebefdb"
+ },
+ {
+  "id": "gele-19",
+  "file": "gele-19.jpg",
+  "template": "bordereau",
+  "condition": "lowres",
+  "case": "missing",
+  "expected": {
+   "invoice_number": "DOC26-74908",
+   "invoice_date": "2026-02-23",
+   "supplier": "Orchard Labware Inc",
+   "customer": null,
+   "subtotal_ht": "3761.27",
+   "vat_amount": "714.64",
+   "total_ttc": "4287.85",
+   "currency": "EUR"
+  },
+  "text": "FACTURE\n\nÉmetteur : Orchard Labware Inc                       Réf. facture : DOC26-74908\n                                              Date de facturation : 23/02/2026\n\n\n\nLibellé                                              Quantité            Prix unitaire           Montant\n\nBécher gradué                                      9                24,13             217,17\n\nÉtagère pin                                         7               506,30          3 544,10\n\n                                                       Total HT                 3 761,27 EUR\n                                           Remise 5 %                 -188,06 EUR\n                                      TVA 20 %                   714,64 EUR\n                                                       Total TTC                4 287,85 EUR",
+  "sha256": "1f90f9f0d646363c380ecdff605f36f300eb2aa73a04f3be66057070c598284a"
+ },
+ {
+  "id": "gele-20",
+  "file": "gele-20.pdf",
+  "template": "colonne_droite",
+  "condition": "scan",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "SI26-58742",
+   "invoice_date": "2026-02-02",
+   "supplier": "Faience Ziz SARL",
+   "customer": "Harbour View Clinic",
+   "subtotal_ht": "4788.91",
+   "vat_amount": "957.78",
+   "total_ttc": "5746.69",
+   "currency": "MAD"
+  },
+  "text": "Faience Ziz SARL                FACTURE\nRoute de Safi, km 7\n                                                       N° de facture : SI26-58742\n                                                          Date : 02/02/2026\n\nAdressée à : Harbour View Clinic\n\n\n\nProduit                                           Qté               P.U. HT               Total HT\n\nBécher gradué                                    10                169,33            1 693,30\n\nTissu coton écru                                    7                442,23            3 095,61\n\n                                                         Total HT                 4 788,91 MAD\n                                       TVA 20 %                   957,78 MAD\n                                                         Total TTC                5 746,69 MAD",
+  "sha256": "d5dba4bd3061b117e26855cc34aee257d938308d338933191c5c097f1a828ec0"
+ },
+ {
+  "id": "gele-21",
+  "file": "gele-21.png",
+  "template": "ticket",
+  "condition": "clean",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "NF26-99900",
+   "invoice_date": "2026-02-19",
+   "supplier": "Hydraulique Sebou",
+   "customer": "Maison Rurale Imlil",
+   "subtotal_ht": "3795.05",
+   "vat_amount": "759.01",
+   "total_ttc": "4554.06",
+   "currency": "EUR"
+  },
+  "text": "         Hydraulique Sebou\n           Facture n° NF26-99900\n          Émise le 19/02/2026\n             Client : Maison Rurale Imlil\n\n\nArticle                                 Qté            Prix        Montant\n\nJoint torique                             7        476,02       3 332,14\n\nBocal verre 1 L                          7         66,13          462,91\n\n                          Montant HT                          3 795,05 EUR\n                          Montant TVA (20 %)                      759,01 EUR\n                          Net à payer                          4 554,06 EUR",
+  "sha256": "466eda4b0391f3fb7beaee68e041b6231ab2d5b5038e4c150bd403696424b6f9"
+ },
+ {
+  "id": "gele-22",
+  "file": "gele-22.jpg",
+  "template": "ventile",
+  "condition": "noise",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "FC26-1325",
+   "invoice_date": "2026-09-13",
+   "supplier": "Brightwater Textiles",
+   "customer": "Lycée Ibn Tofail",
+   "subtotal_ht": "7056.74",
+   "vat_amount": "1293.98",
+   "total_ttc": "8350.72",
+   "currency": "MAD"
+  },
+  "text": "FACTURE\n\nFournisseur : Brightwater Textiles\nNuméro de facture : FC26-1325\nDate de facture : 13/09/2026\nClient : Lycée Ibn Tofail\n\n\nDésignation                                      Qté            PU HT         Montant HT\n\nRoulement 6204                                  12                 18,71              224,52\n\nCorde chanvre 20 m                               10                565,86           5 658,60\n\nJoint torique                                       3                182,28              546,84\n\nBocal verre 1 L                                    2                313,39              626,78\n\n                                                       Total HT                 7 056,74 MAD\n\nBase HT 20 % : 5 883,12 MAD                 TVA 20 % : 1 176,62 MAD\nBase HT 10 % : 1 173,62 MAD                 TVA 10 % : 117,36 MAD\n\n                                                       Total TVA                1 293,98 MAD\n                                                       Total TTC                8 350,72 MAD",
+  "sha256": "e213fb18308040bea50f356069eaf2c9988980e85522d334275ac3456e8f8b62"
+ },
+ {
+  "id": "gele-23",
+  "file": "gele-23.jpg",
+  "template": "anglais_deux",
+  "condition": "blur_contrast",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "NF26-64125",
+   "invoice_date": "2026-09-11",
+   "supplier": "Menuiserie Aït Baha",
+   "customer": "Atlas Robotics Lab",
+   "subtotal_ht": "3810.68",
+   "vat_amount": "762.14",
+   "total_ttc": "4572.82",
+   "currency": "GBP"
+  },
+  "text": "TAX INVOICE\n\nSupplier                                                 Invoice No: NF26-64125\nMenuiserie Aït Baha                                 Issue date: 11 September 2026\n\nBill To: Atlas Robotics Lab\n\n\n\nDescription                                        Qty               Unit Price             Line Total\n\nTissu coton écru                                   5                114.52               572.60\n\nCarrelage émaillé                                  8                404.76              3,238.08\n\n                                                Net total                    3,810.68 GBP\n                                       VAT 20%                   762.14 GBP\n                                            Amount due                4,572.82 GBP",
+  "sha256": "1b68741ef61011cf06b2eec938672a8dd3772cfa7e2c1dfc59753c2c60283132"
+ },
+ {
+  "id": "gele-24",
+  "file": "gele-24.jpg",
+  "template": "bordereau",
+  "condition": "rotation",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "NF26-53508",
+   "invoice_date": "2026-02-27",
+   "supplier": "Verrerie Tamelloult",
+   "customer": "Coopérative Tifaouine",
+   "subtotal_ht": "11452.06",
+   "vat_amount": "2175.89",
+   "total_ttc": "13055.35",
+   "currency": "EUR"
+  },
+  "text": "FACTURE\n\nÉmetteur : Verrerie Tamelloult                        Réf. facture : NF26-53508\nDestinataire : Coopérative Tifaouine                Date de facturation : 27/02/2026\n\n\n\nLibellé                                              Quantité            Prix unitaire           Montant\n\nRoulement 6204                                     6               235,79          1 414,74\n\nCorde chanvre 20 m                                  6               238,98          1 433,88\n\nPanneau MDF                                       8               382,08          3 056,64\n\nRaccord laiton 3/4                                   14               396,20          5 546,80\n\n                                                       Total HT                11 452,06 EUR\n                                           Remise 5 %                 -572,60 EUR\n                                      TVA 20 %                2 175,89 EUR\n                                                       Total TTC               13 055,35 EUR",
+  "sha256": "aa13b01b5fa74f7ac13381c43df97b2ac9eb855401585ffa8afad8f02dec1a46"
+ },
+ {
+  "id": "gele-25",
+  "file": "gele-25.jpg",
+  "template": "colonne_droite",
+  "condition": "perspective",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "DOC26-51479",
+   "invoice_date": "2026-03-13",
+   "supplier": "Cordage & Fils Ouazzani",
+   "customer": "Coopérative Tifaouine",
+   "subtotal_ht": "6738.13",
+   "vat_amount": "1347.63",
+   "total_ttc": "8085.76",
+   "currency": "MAD"
+  },
+  "text": "Cordage & Fils Ouazzani           FACTURE\nRoute de Safi, km 7\n                                                       N° de facture : DOC26-51479\n                                                          Date : 13/03/2026\n\nAdressée à : Coopérative Tifaouine\n\n\n\nProduit                                           Qté               P.U. HT               Total HT\n\nJoint torique                                      11                544,81            5 992,91\n\nCarrelage émaillé                                   7                106,46               745,22\n\n                                                         Total HT                 6 738,13 MAD\n                                       TVA 20 %                1 347,63 MAD\n                                                         Total TTC                8 085,76 MAD",
+  "sha256": "975a183e3d9249162c0e4a704c40008471527716c8f4cc50bbd74a2449b836fd"
+ },
+ {
+  "id": "gele-26",
+  "file": "gele-26.jpg",
+  "template": "ticket",
+  "condition": "lowres",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "FC26-15817",
+   "invoice_date": "2026-02-26",
+   "supplier": "Meridian Bearings Ltd",
+   "customer": "Harbour View Clinic",
+   "subtotal_ht": "1980.58",
+   "vat_amount": "396.12",
+   "total_ttc": "2376.70",
+   "currency": "EUR"
+  },
+  "text": "         Meridian Bearings Ltd\n           Facture n° FC26-15817\n          Émise le 26/02/2026\n             Client : Harbour View Clinic\n\n\nArticle                                 Qté            Prix        Montant\n\nTissu coton écru                        11         81,98          901,78\n\nVanne d'arrêt                           12         89,90       1 078,80\n\n                          Montant HT                          1 980,58 EUR\n                          Montant TVA (20 %)                      396,12 EUR\n                          Net à payer                          2 376,70 EUR",
+  "sha256": "f9dae546eb6f65a440f1f8706a0a8d58df055b8945c6d3b5d96aad8135fa9be1"
+ },
+ {
+  "id": "gele-27",
+  "file": "gele-27.pdf",
+  "template": "ventile",
+  "condition": "scan",
+  "case": "inconsistent",
+  "expected": {
+   "invoice_number": "FC26-81283",
+   "invoice_date": "2026-09-19",
+   "supplier": "Orchard Labware Inc",
+   "customer": "Atlas Robotics Lab",
+   "subtotal_ht": "7637.23",
+   "vat_amount": "877.26",
+   "total_ttc": "8526.49",
+   "currency": "EUR"
+  },
+  "text": "FACTURE\n\nFournisseur : Orchard Labware Inc\nNuméro de facture : FC26-81283\nDate de facture : 19/09/2026\nClient : Atlas Robotics Lab\n\n\nDésignation                                      Qté            PU HT         Montant HT\n\nÉtagère pin                                       6                181,41           1 088,46\n\nVanne d'arrêt                                      8                   5,86               46,88\n\nCarrelage émaillé                                 13                439,37           5 711,81\n\nRaccord laiton 3/4                                  6                131,68              790,08\n\n                                                       Total HT                 7 637,23 EUR\n\nBase HT 20 % : 1 135,34 EUR                 TVA 20 % : 227,07 EUR\nBase HT 10 % : 6 501,89 EUR                 TVA 10 % : 650,19 EUR\n\n                                                       Total TVA                   877,26 EUR\n                                                       Total TTC                8 526,49 EUR",
+  "sha256": "ee534c9fb974fc2ea18622752a624da9151a274f52d8144b15cde83c88010959"
+ },
+ {
+  "id": "gele-28",
+  "file": "gele-28.png",
+  "template": "anglais_deux",
+  "condition": "clean",
+  "case": "normal",
+  "expected": {
+   "invoice_number": "NF26-38948",
+   "invoice_date": "2026-08-29",
+   "supplier": "Faience Ziz SARL",
+   "customer": "Atlas Robotics Lab",
+   "subtotal_ht": "10902.53",
+   "vat_amount": "2180.51",
+   "total_ttc": "13083.04",
+   "currency": "GBP"
+  },
+  "text": "TAX INVOICE\n\nSupplier                                                 Invoice No: NF26-38948\nFaience Ziz SARL                                   Issue date: 29 August 2026\n\nBill To: Atlas Robotics Lab\n\n\n\nDescription                                        Qty               Unit Price             Line Total\n\nBocal verre 1 L                                   11                201.46              2,216.06\n\nCarrelage émaillé                                  5                226.89              1,134.45\n\nBécher gradué                                    14                539.43              7,552.02\n\n                                                Net total                  10,902.53 GBP\n                                       VAT 20%                   2,180.51 GBP\n                                            Amount due               13,083.04 GBP",
+  "sha256": "bde1d17a1550d848d4e6465688b7523077f4de8e320250f0f7e101eb1159d0ec"
+ },
+ {
+  "id": "gele-29",
+  "file": "gele-29.jpg",
+  "template": "bordereau",
+  "condition": "noise",
+  "case": "missing",
+  "expected": {
+   "invoice_number": "NF26-59519",
+   "invoice_date": "2026-04-06",
+   "supplier": "Hydraulique Sebou",
+   "customer": null,
+   "subtotal_ht": "4044.84",
+   "vat_amount": "768.52",
+   "total_ttc": "4611.12",
+   "currency": "MAD"
+  },
+  "text": "FACTURE\n\nÉmetteur : Hydraulique Sebou                        Réf. facture : NF26-59519\n                                              Date de facturation : 06/04/2026\n\n\n\nLibellé                                              Quantité            Prix unitaire           Montant\n\nVanne d'arrêt                                        4               477,93          1 911,72\n\nRoulement 6204                                     4               533,28          2 133,12\n\n                                                       Total HT                 4 044,84 MAD\n                                           Remise 5 %                 -202,24 MAD\n                                      TVA 20 %                   768,52 MAD\n                                                       Total TTC                4 611,12 MAD",
+  "sha256": "be9b2596e70c310b23ffc636c7f0e67ad82fe6bee3790dfebfe06e88efc78c93"
+ }
+]

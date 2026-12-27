@@ -243,7 +243,7 @@ def provenance(db: Session, document_id: int, run_id: int | None = None) -> dict
                 "method": row.extraction_method, "status": run_status(row),
                 "duration_ms": (row.ocr_run or {}).get("duration_ms")} for row in texted]
     result = {"document_id": document_id, "state": state, "message": message, "history": history, "run": None,
-              "fields": [], "checks": None}
+              "fields": [], "checks": None, "vat": None}
     if current is None:
         return result
     run = current.ocr_run or {}
@@ -261,6 +261,7 @@ def provenance(db: Session, document_id: int, run_id: int | None = None) -> dict
         elif not (raw or "").strip():
             state, message = "empty", "Aucun texte reconnu sur ce document."
     result["checks"] = totals_check(stored)
+    result["vat"] = (stored.get("controls") or {}).get("vat_breakdown")
     result.update(state=state, message=message, fields=field_views(db, current), run={
         "id": current.id, "kind": current.run_kind, "created_at": current.created_at.isoformat(),
         "method": current.extraction_method, "metadata_available": bool(run),

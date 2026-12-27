@@ -40,6 +40,33 @@ function TotalsCheck({ checks }: { checks: NonNullable<TextProvenance["checks"]>
   );
 }
 
+/** Ventilation par taux : ce qui est imprimé, ce qui est calculé, et les écarts. */
+function VatBreakdown({ vat, currency }: { vat: NonNullable<TextProvenance["vat"]>; currency: string | null }) {
+  const amount = (value: string | null) => (value === null ? "—" : formatAmount(value, currency));
+  const status = { ok: ["success", "Conforme"], mismatch: ["danger", "Écart"], incomplete: ["neutral", "Non vérifiable"] } as const;
+  return (
+    <section aria-label="Ventilation de la TVA" className="rounded-xl border border-border p-3">
+      <h3 className="mb-2 text-sm font-semibold">TVA par taux</h3>
+      <Table aria-label="TVA par taux">
+        <THead><TR><TH>Taux</TH><TH className="text-right">Base</TH><TH className="text-right">TVA imprimée</TH><TH className="text-right">TVA calculée</TH><TH className="text-right">Écart</TH><TH>Contrôle</TH></TR></THead>
+        <TBody>{vat.rates.map((r) => (
+          <TR key={r.rate}><TD className="tabular">{r.rate.replace(".", ",")} %</TD>
+            <TD className="tabular text-right">{amount(r.base)}{r.base !== null && r.base_source === "computed" && <span className="block text-xs text-muted-foreground">calculée</span>}</TD>
+            <TD className="tabular text-right">{amount(r.vat)}</TD><TD className="tabular text-right">{amount(r.expected_vat)}</TD><TD className="tabular text-right">{amount(r.gap)}</TD>
+            <TD><Badge tone={status[r.status][0]}>{status[r.status][1]}</Badge></TD></TR>
+        ))}</TBody>
+      </Table>
+      <ul className="mt-2 flex flex-col gap-1 text-xs">
+        {vat.exempt_base !== null && <li>Part exonérée imprimée : {amount(vat.exempt_base)}</li>}
+        {vat.discount !== null && <li>Remise imprimée : {amount(vat.discount)}</li>}
+        {vat.fees !== null && <li>Frais imprimés : {amount(vat.fees)}</li>}
+        {vat.computed_vat_total !== null && <li>Total TVA calculé : {amount(vat.computed_vat_total)}</li>}
+        {vat.checks.map((c) => <li key={c.label} className={c.ok ? "" : "font-semibold text-danger"}>{c.label} : {c.ok ? "conforme" : `écart de ${amount(c.gap)} (imprimé ${amount(c.printed)}, calculé ${amount(c.computed)})`}</li>)}
+      </ul>
+    </section>
+  );
+}
+
 /** Valeurs lues et retenues, lues en base (aucune réextraction). Aucune zone n'est inventée. */
 export function FieldsPanel({ invoice, provenance, enteredSupplier, onShow }: { invoice: ExportedInvoiceRecord; provenance?: TextProvenance; enteredSupplier?: string; onShow: (highlight: Highlight) => void }) {
   const views = new Map<string, ProvenanceField>((provenance?.fields ?? []).map((f) => [f.name, f]));
@@ -92,6 +119,7 @@ export function FieldsPanel({ invoice, provenance, enteredSupplier, onShow }: { 
           })}
         </TBody>
       </Table>
+      {provenance?.vat && provenance.vat.rates.length > 0 && <VatBreakdown vat={provenance.vat} currency={invoice.fields.currency ?? provenance.checks?.currency ?? null} />}
       {computed && <p className="text-sm" data-testid="computed-value"><Badge tone="info">Calculé</Badge> Somme des lignes : {formatAmount(computed.calculated, invoice.fields.currency ?? provenance?.checks?.currency ?? null)}{computed.differs ? " — diffère du sous-total imprimé" : ""}</p>}
       {open.length > 0 && <Alert tone="warning" title="Anomalies ouvertes"><ul className="list-disc pl-5">{open.map((a) => <li key={a}>{anomalyLabel(a)}</li>)}</ul></Alert>}
       <p className="text-xs text-muted-foreground">Extrait le {formatDateTime(invoice.provenance.extracted_at)}. Les scores sont ceux du moteur OCR : ils mesurent la reconnaissance des caractères, pas la probabilité que la valeur soit exacte.</p>

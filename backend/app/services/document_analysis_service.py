@@ -23,7 +23,7 @@ import pymupdf
 from PIL import Image, ImageOps
 
 from backend.app.services import document_representation as representation
-from backend.app.services import ocr_engine_service, value_location
+from backend.app.services import ocr_engine_service, value_location, vat_breakdown_service
 from backend.app.services import structured_extraction_service as structured
 from backend.app.services.document_file_service import (
     MAX_IMAGE_DIMENSION, MAX_IMAGE_PIXELS, InvalidDocument, check_image_size, load_document_image,
@@ -43,6 +43,12 @@ MAX_PAGES = 50
 RENDER_DPI = 200
 MIN_CONFIDENCE = 0.55          # date, montants, parties : seuil de lecture déjà retenu en P1
 MIN_IDENTIFIER_CONFIDENCE = 0.80
+CLEAN_PAGE = 0.90              # confiance moyenne d'une page « nette »
+ANCHORED_CONFIDENCE = 0.85     # valeur lue et localisée dans la mise en page
+# motifs d'abstention qui décrivent le document : une autre lecture ne les lève pas
+DOCUMENT_REASONS = frozenset({"ocr_amount_amounts_inconsistent", "invoice_label_absent", "ocr_confusable_character_in_number",
+                              "ocr_multiple_dates", "ambiguous_day_month", "unsupported_currency_present",
+                              "ocr_single_currency_symbol"})
 CONFIRM_CONFIDENCE = 0.75      # relecture ciblée d'un montant avant de renoncer à la seconde lecture complète
 AMOUNTS = structured.AMOUNTS
 CONFUSABLE = re.compile(r"[OIl](?=\d)|(?<=\d)[OIl]")  # lettre confondable au contact d'un chiffre
@@ -271,7 +277,14 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
     controls = {"adjustments": adjustments, "vat_rates": [str(rate) for rate in seen["rates"]],
                 "vat_exemption_mentioned": seen["exempt"], "credit_note": seen["credit_note"],
                 "lines_sum": None, "vat_rate_check": "not_checkable"}
-    if len(seen["rates"]) == 1 and guarded["subtotal_ht"] and guarded["vat_amount"] and not adjustments:
+    printed = {name: (report.get(name) or {}).get("extracted") or guarded.get(name) for name in AMOUNTS}
+    detail = vat_breakdown_service.breakdown(text.splitlines(), **printed)
+    controls["vat_breakdown"] = detail
+    # une base imprimée par taux ou une part exonérée : le taux ne s'applique pas à tout le HT
+    partial_base = bool(detail) and (detail["exempt_base"] is not None
+                                     or any(row["base_source"] == "printed" and row["base"] for row in detail["rates"]))
+    if len(seen["rates"]) == 1 and guarded["subtotal_ht"] and guarded["vat_amount"] and not adjustments \
+            and not partial_base:
         expected = (Decimal(guarded["subtotal_ht"]) * seen["rates"][0] / 100).quantize(Decimal("0.01"), ROUND_HALF_UP)
         difference = abs(expected - Decimal(guarded["vat_amount"]))
         controls["vat_rate_check"] = "ok" if difference <= Decimal("0.05") else "mismatch"
@@ -280,6 +293,13 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
             if ocr_used:
                 for field in AMOUNTS:
                     withhold(field, "vat_rate_mismatch")
+    if detail and detail["status"] == "mismatch":
+        wrong_rate = any(row["status"] == "mismatch" for row in detail["rates"])
+        guarded["warnings"].append("Incohérence : TVA différente du taux imprimé." if wrong_rate
+                                   else "Incohérence : la ventilation de TVA ne retrouve pas les totaux.")
+        if ocr_used and wrong_rate:
+            for field in AMOUNTS:
+                withhold(field, "vat_rate_mismatch")
     lines = (table or {}).get("lines") or []
     totals = [line.get("line_total") for line in lines]
     if lines and None not in totals and all(line.get("confidence") == "high" for line in lines):
@@ -421,6 +441,28 @@ def printed_inconsistency(fields, pages, images) -> bool:
     return True
 
 
+def second_reading_useless(fields, pages) -> bool:
+    """Vrai quand la première lecture est nette et que ce qui manque tient au document, pas à sa lecture.
+
+    Mesuré sur DEV : avec ces motifs, la seconde lecture n'a jamais ajouté un champ. Elle reste lancée dès qu'un champ
+    est simplement « non détecté », qu'une page est moins nette, ou qu'une valeur lue n'est pas localisée."""
+    raster = [page for page in pages if page["method"] != "pymupdf"]
+    if not raster or any((page.get("mean_conf") or 0) < CLEAN_PAGE for page in raster):
+        return False
+    report = fields.get("verification", {}).get("fields", {})
+    missing = [name for name in FIELD_NAMES if fields.get(name) is None]
+    for name in missing:
+        reasons = set((report.get(name) or {}).get("reasons") or [])
+        if not reasons or not reasons <= DOCUMENT_REASONS:
+            return False
+    evidence = fields.get("evidence") or {}
+    for name in FIELD_NAMES:  # la devise est déduite des montants : pas de zone propre
+        if name not in missing and name != "currency" \
+                and ((evidence.get(name) or {}).get("confidence") or 0) < ANCHORED_CONFIDENCE:
+            return False
+    return bool(missing)
+
+
 # ------------------------------------------------------------------------------------------------- lecture
 
 def _render(page):
@@ -557,8 +599,11 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
         decisions.append({"engine": engine, "reason": code, "insufficient": insufficient(fields)})
         confirmed_gap = (engine == "tesseract" and active == "hybrid" and insufficient(fields)
                          and printed_inconsistency(fields, pages, images))
-        if confirmed_gap:  # l'écart est sur le document : une relecture complète n'apporterait rien
-            decisions.append({"engine": "tesseract", "reason": "printed_inconsistency_confirmed"})
+        unhelpful = (not confirmed_gap and engine == "tesseract" and active == "hybrid" and insufficient(fields)
+                     and second_reading_useless(fields, pages))
+        if confirmed_gap or unhelpful:  # une relecture complète n'apporterait rien
+            decisions.append({"engine": "tesseract", "reason": "printed_inconsistency_confirmed" if confirmed_gap
+                              else "second_reading_would_not_help"})
         elif engine == "tesseract" and active == "hybrid" and insufficient(fields):
             rotation = {page["number"]: page["transform"].get("rotation_deg", 0)
                         for page in pages if page["method"] == "tesseract"}
