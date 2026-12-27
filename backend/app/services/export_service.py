@@ -8,7 +8,7 @@ une tabulation ou un retour chariot est préfixée d'une apostrophe. Les montant
 import csv
 import io
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -50,6 +50,18 @@ def _provenance(fields: dict | None) -> dict:
 INCONSISTENT_TOTALS = "Incohérence : HT + TVA différent du TTC."
 _AMOUNTS = ("subtotal_ht", "vat_amount", "total_ttc")
 _UNCERTAIN, _MISSING = "Champ ambigu ou invalide : ", "Champs non détectés ou non fiables : "
+
+
+def _unvalidated_total(invoice: Invoice, fields: dict | None, corrections) -> str | None:
+    """Total TTC lu sur le document mais non retenu. Jamais utilisé dans un calcul ni présenté comme validé."""
+    if invoice.total_ttc is not None or any(c.field_name == "total_ttc" for c in corrections):
+        return None
+    read = (((fields or {}).get("verification") or {}).get("fields") or {}).get("total_ttc") or {}
+    try:
+        value = Decimal(str(read.get("extracted")))
+    except InvalidOperation:
+        return None
+    return format(value, ".2f") if value.is_finite() else None
 
 
 def merge_root_causes(messages: list[str]) -> list[str]:
@@ -118,7 +130,9 @@ def build_records(db: Session, *, status: str | None = None, limit: int = 1000,
                            "human_corrections": [{"field": c.field_name, "old": c.old_value, "new": c.new_value, "reason": c.reason,
                                                   "by": c.corrected_by, "at": c.corrected_at.isoformat()} for c in corrections]},
             "provenance": {"extraction_method": extraction.extraction_method if extraction else None,
-                           "extracted_at": extraction.created_at.isoformat() if extraction else None, **provenance},
+                           "extracted_at": extraction.created_at.isoformat() if extraction else None, **provenance,
+                           "unvalidated_total": _unvalidated_total(
+                               invoice, extraction.extracted_fields if extraction else None, corrections)},
             "anomalies": list((extraction.warnings if extraction else None) or []),
             "open_anomalies": _open_anomalies(db, invoice, extraction, bool(corrections)),
         })

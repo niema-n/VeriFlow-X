@@ -17,6 +17,7 @@ export const HealthSchema = z.looseObject({ status: z.string(), application: z.s
 const ProvenanceSchema = z.looseObject({
   extraction_method: nullableString, extracted_at: nullableString, text_source: z.string(),
   withheld_fields: z.array(z.string()), ocr_engines: z.array(z.string()).nullable(), amounts_consistent: z.boolean().nullable(),
+  unvalidated_total: nullableString.optional(),
 });
 export const ExportedInvoiceSchema = z.looseObject({
   invoice_id: z.number(), document_id: z.number(), filename: nullableString,

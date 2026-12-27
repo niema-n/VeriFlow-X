@@ -75,7 +75,7 @@ export const useSummary = (query: string) => useQuery({
 export const useProcessing = (query: string) => useQuery({
   queryKey: ["dashboard-processing", query], queryFn: () => request("GET", `/dashboard/processing?${query}`, ProcessingSchema), refetchInterval: 20_000, placeholderData: (previous) => previous,
 });
-export const useRecentBatches = () => useQuery({ queryKey: ["batches"], queryFn: () => request("GET", "/batches?limit=20", RecentBatchesSchema), refetchInterval: 15_000 });
+export const useRecentBatches = (limit = 20) => useQuery({ queryKey: ["batches", limit], queryFn: () => request("GET", `/batches?limit=${limit}`, RecentBatchesSchema), refetchInterval: 15_000 });
 export const useBatchItems = (id: string, enabled = true) => useQuery({
   queryKey: keys.batchItems(id), enabled, queryFn: () => request("GET", `/batches/${id}/items?offset=0&limit=100`, BatchItemsSchema),
   refetchInterval: (q) => (q.state.data?.items.some((i) => i.status !== "succeeded" && i.status !== "failed") ? 2000 : false),

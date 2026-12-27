@@ -171,3 +171,21 @@ La durée enregistrée de #19 n'est pas réécrite : elle reflète le traitement
 | DOC.41 | Facture de démonstration remplacée | **GO** | `FA-2026/82180`, jamais importée ; `recette-04` conservée à part |
 | DOC.42 | Tests et vérification servie | **GO** | Ci-dessous |
 | DOC.43 | Livraison, commit, sauvegarde | **GO** | 18091 ; commit local sans push |
+
+## Finition ergonomique (DOC.UI.01 à 08, 2026-12-27)
+
+| Id | Modification | Verdict |
+|---|---|---|
+| DOC.UI.01, 02 | Hauteurs de l'import et des traitements indépendantes ; la liste suit directement l'import (écart mesuré < 40 px à 1440 px) | **GO** |
+| DOC.UI.03, 04 | Panneau « Traitements » : compteurs En cours, Terminés, En échec ; dernier lot visible ; historique replié par défaut, filtres par état et par nom, hauteur bornée, relance des échecs | **GO** |
+| DOC.UI.05 | Filtres regroupés dans une grille adaptative (1, 2, 3 puis 5 colonnes), libellés contrastés | **GO** |
+| DOC.UI.06 | Total retenu nul mais total lu : montant affiché à part, « Imprimé, incohérent » ou « Imprimé, non validé ». Aucune valeur enregistrée ni calculée avec lui | **GO** |
+| DOC.UI.07 | Thèmes clair et sombre, 820 et 390 px sans débordement, pagination et filtres rejoués | **GO** |
+| DOC.UI.08 | 18091 déployé, captures dans `captures-documents/finition/`, commit local et sauvegarde | **GO** |
+
+Preuves sur la version finale : suite backend 1171 réussis, 0 échec ; P7 22/22 ; P4 et P5 28/28 ; tableau de bord 10/10 ; frontend 43/43. Le moteur OCR n'est pas modifié.
+
+Limites :
+- Les compteurs de traitements portent sur les lots de ce navigateur et les 50 derniers reçus par le serveur, pas sur toute la base.
+- Le tri « Total TTC » ne classe que les totaux retenus ; un total imprimé non retenu reste en fin de liste.
+- **Constat antérieur, non corrigé :** lorsque les montants n'ont pas été retenus, toute correction de la facture (même du fournisseur) retire l'alerte « HT + TVA différent du TTC ». Les alertes par champ restent, donc la facture reste à revoir, mais l'anomalie change de catégorie (champ au lieu de financière). La liste des documents garde l'indication d'incohérence.

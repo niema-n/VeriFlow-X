@@ -510,3 +510,49 @@ test("liste : pagination, recherche et tri exécutés par le serveur ; sélectio
   expect(calls.filter((u) => u.pathname === "/api/v1/invoices" || u.pathname === "/api/v1/documents/")).toEqual([]);
 });
 
+
+test("finition Documents : aucun vide sous l'import, historique repliable, TTC imprimé non validé, deux thèmes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, "operator");
+  await page.goto(`${setup().base_url}/documents`);
+  const total = page.getByTestId("treatments-done");
+  await expect(page.getByTestId("treatments-failed")).toContainText(/[1-9]/);
+  await expect(total).toContainText(/[1-9]/);
+  await expect(page.getByRole("region", { name: "Historique des traitements" })).toHaveCount(0);
+
+  const gapBelowImport = async () => {
+    const panel = (await page.locator("div.grid.items-start").first().locator(":scope > *").first().boundingBox())!;
+    const list = (await page.getByRole("region", { name: "Liste des documents" }).boundingBox())!;
+    return list.y - (panel.y + panel.height);
+  };
+  expect(await gapBelowImport()).toBeLessThan(40);
+
+  await page.getByRole("button", { name: "Afficher l'historique" }).click();
+  const history = page.getByRole("region", { name: "Historique des traitements" });
+  // les compteurs montent pendant le chargement des lots : on compare les deux valeurs au même instant
+  await expect.poll(async () => (await history.getByTestId("batch-row").count()) - Number(await total.locator("p").first().innerText())).toBe(0);
+  await history.getByLabel("Filtrer l'historique par fichier").fill("aucun-fichier-de-ce-nom");
+  await expect(history).toContainText("Aucun lot dans cette catégorie");
+  await history.getByLabel("Filtrer l'historique par fichier").fill("");
+  await history.getByRole("button", { name: /^En échec/ }).click();
+  await expect(history.getByRole("button", { name: /Relancer tous les échecs/ })).toBeVisible();
+  await page.getByRole("button", { name: "Masquer l'historique" }).click();
+
+  await page.getByLabel("Recherche", { exact: true }).fill(String(setup().documents.gap));
+  const row = page.getByTestId("document-row").filter({ has: page.getByRole("link", { name: `#${setup().documents.gap}`, exact: true }) });
+  await expect(row.getByTestId("unvalidated-total")).toContainText("154,00");
+  await expect(row.getByTestId("unvalidated-total")).toContainText("Imprimé, incohérent");
+  await page.getByRole("button", { name: "Réinitialiser" }).click();
+
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${process.env.VERIFLOW_P7_SHOTS ?? "test-results"}/docui-${scheme}.png`, fullPage: true });
+  }
+  for (const width of [820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  }
+  await page.screenshot({ path: `${process.env.VERIFLOW_P7_SHOTS ?? "test-results"}/docui-mobile.png`, fullPage: true });
+});
