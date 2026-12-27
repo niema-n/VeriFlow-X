@@ -9,7 +9,10 @@
     device = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
     sessionStorage.setItem("vfx-device", device);
   }
-  let stream = null, socket = null, peer = null, facing = "environment", wanted = false, retry = 0;
+  let stream = null, socket = null, peer = null, facing = "environment", wanted = false, retry = 0, lock = null, pending = null;
+
+  // l'écran qui s'éteint coupe la caméra d'iOS : on demande de le garder allumé
+  async function keepAwake() { try { lock = await navigator.wakeLock?.request("screen"); } catch { /* non pris en charge */ } }
 
   const ERRORS = {
     NotAllowedError: "Accès à la caméra refusé. Autorisez-la dans les réglages du navigateur, puis réessayez.",
@@ -23,7 +26,10 @@
     });
     $("preview").srcObject = stream;
     stream.getVideoTracks()[0].contentHint = "detail";   // texte : la netteté prime sur la fluidité
-    stream.getVideoTracks()[0].addEventListener("ended", () => say("La caméra s'est arrêtée. Appuyez sur Démarrer."));
+    const track = stream.getVideoTracks()[0];
+    track.addEventListener("ended", () => { if (wanted) say("La caméra s'est arrêtée : reprise dès le retour sur cette page."); });
+    track.addEventListener("mute", () => say("Caméra suspendue par le téléphone."));
+    track.addEventListener("unmute", () => say("Caméra reprise."));
   }
 
   // Sans ces réglages, WebRTC réduit fortement l'image (480×270 mesuré) : le document devient illisible pour l'OCR.
@@ -42,6 +48,11 @@
     peer.addEventListener("connectionstatechange", () => {
       if (peer.connectionState === "connected") { say("Connecté : la vidéo est affichée sur l'ordinateur."); retry = 0; }
       if (peer.connectionState === "failed") reconnect("Connexion vidéo perdue.");
+      if (peer.connectionState === "disconnected") {
+        const current = peer;
+        clearTimeout(pending);
+        pending = setTimeout(() => { if (wanted && peer === current && current.connectionState !== "connected") reconnect("Connexion vidéo interrompue."); }, 6000);
+      }
     });
     await Promise.all(peer.getSenders().map(keepResolution));
     await peer.setLocalDescription(await peer.createOffer());
@@ -68,19 +79,22 @@
       if (message.type === "error") { wanted = false; say(message.message); stop(false); }
       if (message.type === "closed") { wanted = false; say("Session terminée depuis l'ordinateur."); stop(false); }
     });
-    socket.addEventListener("close", () => { if (wanted) reconnect("Connexion interrompue."); });
+    socket.addEventListener("close", () => { if (wanted) { clearTimeout(pending); pending = setTimeout(connect, 1000 * Math.max(1, retry)); } });
   }
 
   function reconnect(why) {
     if (!wanted || retry > 5) { say(`${why} Générez un nouveau code sur l'ordinateur.`); return; }
     retry += 1;
     say(`${why} Reprise (${retry}/5)…`);
+    // fermer déclenche l'événement « close », qui relance : une seule relance à la fois
     if (socket && socket.readyState === WebSocket.OPEN) { socket.close(); return; }
-    setTimeout(connect, 1000 * retry);
+    clearTimeout(pending);
+    pending = setTimeout(connect, 1000 * retry);
   }
 
   function stop(message = true) {
     wanted = false;
+    clearTimeout(pending); lock?.release?.(); lock = null;
     socket?.close(); peer?.close();
     stream?.getTracks().forEach((t) => t.stop());
     stream = null; $("preview").srcObject = null;
@@ -93,7 +107,7 @@
     if (!navigator.mediaDevices?.getUserMedia) return say("Ce navigateur n'autorise pas la caméra sur cette adresse.");
     try { await camera(); } catch (error) { return say(ERRORS[error.name] || "Impossible de démarrer la caméra."); }
     $("start").disabled = true; $("stop").disabled = false; $("flip").disabled = false;
-    wanted = true; retry = 0; say("Appairage…"); connect();
+    wanted = true; retry = 0; say("Appairage…"); connect(); await keepAwake();
   });
   $("flip").addEventListener("click", async () => {
     facing = facing === "environment" ? "user" : "environment";
@@ -103,5 +117,12 @@
     } catch (error) { say(ERRORS[error.name] || "Changement de caméra impossible."); }
   });
   $("stop").addEventListener("click", () => stop());
-  window.addEventListener("online", () => { if (wanted) reconnect("Réseau retrouvé."); });
+  window.addEventListener("online", () => { if (wanted) { retry = 0; reconnect("Réseau retrouvé."); } });
+  document.addEventListener("visibilitychange", async () => {
+    if (!wanted || document.visibilityState !== "visible") return;
+    await keepAwake();
+    const track = stream?.getVideoTracks()[0];
+    if (track && track.readyState === "live" && !track.muted && peer?.connectionState === "connected") return;
+    try { await camera(); retry = 0; reconnect("Retour sur la page."); } catch (error) { say(ERRORS[error.name] || "Caméra indisponible."); }
+  });
 })();

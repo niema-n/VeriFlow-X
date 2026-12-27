@@ -25,6 +25,25 @@ export function estimatedDpi(corners: Point[]): number {
   return Math.round(Math.min(Math.max(side(0, 1), side(2, 3)), Math.max(side(1, 2), side(3, 0))) / 8.27);
 }
 
+// Ordre de priorité : on règle d'abord ce qui rend les autres mesures fausses. « Coupé » impose de reculer : les consignes
+// « rapprochez-vous » ne sont alors jamais affichées en même temps.
+export const ADVICE_ORDER = ["no_document_detected", "document_cut", "too_dark", "too_bright", "shadows", "too_far", "below_automatic_minimum", "low_sharpness", "tilted", "low_resolution"];
+const CLOSER = ["too_far", "below_automatic_minimum", "low_resolution"];
+
+/** La consigne à afficher : la plus prioritaire seulement. */
+export function mainAdvice(problems: string[]): string | null {
+  const kept = problems.includes("document_cut") ? problems.filter((p) => !CLOSER.includes(p)) : problems;
+  return ADVICE_ORDER.find((p) => kept.includes(p)) ?? null;
+}
+
+/** Une image n'est « en direct » que si une nouvelle image est arrivée récemment. */
+export const FROZEN_AFTER_MS = 2000;
+export const isFrozen = (lastFrameAt: number | null, now: number) => lastFrameAt !== null && now - lastFrameAt > FROZEN_AFTER_MS;
+
+/** Cadence d'analyse : jamais plus vite que 2 fois la durée d'une analyse, et recul croissant quand le serveur refuse. */
+export const nextDelay = (latencyMs: number, refusals: number, minimumMs = 600) =>
+  Math.min(10_000, Math.max(minimumMs, 2 * latencyMs) * 2 ** Math.min(refusals, 4));
+
 /** Défauts qui empêchent la capture automatique, à partir d'une analyse d'aperçu réduit. */
 export function liveProblems(warnings: string[], corners: Point[] | null): string[] {
   const problems = warnings.filter((w) => BLOCKING.includes(w));

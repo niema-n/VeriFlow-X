@@ -142,13 +142,14 @@ class RateLimiter:
         with self.lock:
             self.windows.clear()
 
-    def allow(self, key) -> bool:
+    def allow(self, key, limit: int | None = None) -> bool:
+        limit = limit or settings.HEAVY_REQUESTS_PER_MINUTE
         now = time.monotonic()
         with self.lock:
             window = self.windows[key]
             while window and now - window[0] > 60:
                 window.popleft()
-            if len(window) >= settings.HEAVY_REQUESTS_PER_MINUTE:
+            if len(window) >= limit:
                 return False
             window.append(now)
             return True

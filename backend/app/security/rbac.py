@@ -55,7 +55,7 @@ RULES = {
     ("POST", "/matching/runs"): "matching:use",
     ("POST", "/captures/pairing"): "captures:use", ("GET", "/captures/pairing/{session_id}"): "captures:use",
     ("POST", "/captures/pairing/{session_id}/answer"): "captures:use", ("POST", "/captures/pairing/{session_id}/close"): "captures:use",
-    ("POST", "/captures/analyze"): "captures:use", ("POST", "/captures/rectify"): "captures:use", ("POST", "/captures/video"): "captures:use",
+    ("POST", "/captures/preview"): "captures:use", ("POST", "/captures/analyze"): "captures:use", ("POST", "/captures/rectify"): "captures:use", ("POST", "/captures/video"): "captures:use",
     ("GET", "/connectors"): "connectors:read", ("POST", "/connectors"): "connectors:manage",
     ("GET", "/connectors/{connector_id}"): "connectors:read", ("GET", "/connectors/{connector_id}/runs"): "connectors:read",
     ("GET", "/connectors/{connector_id}/stats"): "connectors:read",

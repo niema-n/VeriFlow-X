@@ -59,7 +59,7 @@ ROUTES = {  # liste fermée : toute autre route renvoie 404 sans être relayée
         DOC + r"/line-review", DOC + r"/line-review/lines", DOC + r"/line-review/validate", DOC + r"/line-review/reopen",
         r"/api/v1/matching/preview", r"/api/v1/matching/runs", r"/api/v1/batches", r"/api/v1/batches/inspect", BATCH + r"/retry",
         r"/api/v1/connectors", CONNECTOR + r"/connect", CONNECTOR + r"/disconnect", CONNECTOR + r"/sync",
-        r"/api/v1/captures/analyze", r"/api/v1/captures/rectify", r"/api/v1/captures/video",
+        r"/api/v1/captures/preview", r"/api/v1/captures/analyze", r"/api/v1/captures/rectify", r"/api/v1/captures/video",
         r"/api/v1/captures/pairing", r"/api/v1/captures/pairing/[0-9a-f]{16}/(?:answer|close)",
         r"/api/v1/auth/login", r"/api/v1/auth/logout", r"/api/v1/auth/password", r"/api/v1/users",   # P5 : sessions et comptes
         USER + r"/reset-password", USER + r"/revoke-sessions",

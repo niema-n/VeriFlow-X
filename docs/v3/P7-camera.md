@@ -53,12 +53,37 @@ Sur batterie, une analyse OCR d'une photo avait pris 278 s (lot précédent) : *
 
 Défaut trouvé et corrigé pendant la qualification : WebRTC réduisait la vidéo du téléphone à 480×270 (24 DPI, illisible). La résolution est maintenant maintenue.
 
-## Test physique à faire (15 minutes)
+## Correctifs après le premier essai iPhone (CAM.BUG.01 à 10, 2026-12-27)
 
-1. PC sur secteur, téléphone et PC sur le même Wi-Fi privé.
-2. **Webcam :** Capture → Webcam → Activer ; présenter une facture ; vérifier contour, consignes (ombre, flou), capture automatique.
-3. **Téléphone :** `.\scripts\p7_demo.ps1 phone` ; si Windows demande d'autoriser Docker sur le réseau **privé**, l'accepter ; Capture → Téléphone → Associer ; scanner ; accepter l'avertissement de certificat ; Démarrer.
-4. Noter : modèle du téléphone, navigateur, connexion réussie ou non, résolution affichée, champs lus.
-5. **Refermer :** `.\scripts\p7_demo.ps1 phone-stop`.
+Essai réel par l'utilisatrice sur iPhone et Safari : « Trop de requêtes coûteuses », écran noir et interruptions, contour parfois posé sur un tableau, consignes contradictoires.
 
-Ne pas utiliser ce mode sur un réseau public (université, salle de soutenance) sans essai préalable.
+**Causes racines.** L'aperçu (environ 120 requêtes par minute) et la signalisation (60 par minute) étaient comptés avec les opérations coûteuses, limitées à 60 par minute et par compte : 333 refus dans les journaux. Quand la réponse WebRTC était refusée, la page détruisait la liaison et recommençait : écran noir. Les parcours simulés étaient trop courts pour atteindre la limite.
+
+| Id | Correction | Verdict |
+|---|---|---|
+| BUG.01 | `/captures/preview` distinct ; limites propres par session (aperçu 180/min, signalisation 90/min, double par compte), deux aperçus simultanés au plus, recul côté client. La limite des opérations lourdes est inchangée | **GO** |
+| BUG.02 | La vidéo ne dépend plus des analyses ; une réponse refusée est retentée sans détruire la liaison ; reprise après veille ou écran verrouillé | **GO avec réserve** (à confirmer sur iPhone) |
+| BUG.03 | « Connecté » exige signalisation, liaison et images ; après 2 s sans image : « Image figée », contour retiré, capture refusée | **GO** (simulé) |
+| BUG.04 | Nouveau détecteur de feuille : zone claire et arêtes, contraste exigé de part et d'autre des bords, sinon abstention. 9 situations synthétiques et tableau interne testés | **GO avec réserve** (images synthétiques) |
+| BUG.05 | Une seule consigne, par priorité ; « document coupé » supprime « rapprochez-vous » | **GO** |
+| BUG.06 | Images/s mesurées sur les trames reçues, analyses/s, latence, paire réseau désignée | **GO** |
+| BUG.07 | Autorité locale conservée, limitée aux adresses privées, certificat serveur de 397 jours, empreinte affichée | **GO avec réserve** (non installée sur iPhone) |
+| BUG.08 | Capture automatique, manuelle, redressement et OCR avec vidéo continue | **GO avec réserve** (simulé) |
+| BUG.09 | Voir ci-dessous | **GO** (simulé) |
+| BUG.10 | 18091 déployé, documentation, sauvegarde, commit local | **GO** |
+
+**Flux continu (11 minutes, « téléphone » simulé).** Second passage : 946 analyses, 0 refus 429 (navigateur et API), 0 échantillon figé ou déconnecté sur 66, mémoire stable (navigateur 9 à 10 Mo, API 228 à 231 Mio, passerelle 53 Mio). Premier passage : 956 analyses, 0 refus, mais 1 échantillon signalé sans détail enregistré ; il ne s'est pas reproduit, sa nature n'est pas établie.
+
+**Non-régression :** backend 1214 réussis, 0 échec ; frontend 48/48 ; capture 10/10 ; P4 et P5 28/28 ; P7 23/23 ; tableau de bord 10/10.
+
+CAM.18 et DOC.38 restent ouverts. Les verdicts CAM.01 à 03 et 07 restent « avec réserve » jusqu'à la nouvelle recette iPhone.
+
+## Recette iPhone (à faire par l'utilisatrice)
+
+1. PC sur secteur ; iPhone et PC sur le même Wi-Fi privé ; page Capture rechargée (Ctrl+F5).
+2. `.\scripts\p7_demo.ps1 phone`, puis Capture → Téléphone → Associer un téléphone.
+3. **Certificat (recommandé, une fois) :** ouvrir dans Safari l'adresse « …/ca.cer » affichée ; Réglages → « Profil téléchargé » → Installer ; puis Réglages → Général → Informations → Réglages des certificats → activer « VeriFlow X ». Comparer l'empreinte avec celle de l'ordinateur (Réglages → Général → VPN et gestion de l'appareil → profil → Plus de détails → certificat).
+4. Scanner le QR Code, Démarrer la caméra, poser une facture sur un fond sombre.
+5. Vérifier : vidéo continue pendant 10 minutes, aucun message « trop de requêtes », contour sur la feuille, consignes, résolution reçue, capture automatique, résultat OCR. Verrouiller puis rouvrir le téléphone.
+6. `.\scripts\p7_demo.ps1 phone-stop`.
+7. **Après la soutenance :** supprimer le profil sur l'iPhone. La clé de l'autorité reste sur ce PC (volume `veriflowx-p7_mobile_certs`) ; `docker volume rm veriflowx-p7_mobile_certs` la détruit.

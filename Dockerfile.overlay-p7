@@ -10,4 +10,5 @@ COPY alembic.ini ./
 COPY backend ./backend
 COPY frontend ./frontend
 COPY scripts/v3_cv/baseline.py scripts/v3_cv/live_capture.py scripts/v3_cv/p212_capture.py scripts/v3_cv/p212_corpus.py ./scripts/v3_cv/
+RUN mkdir -p /certs && chown app /certs && chmod 700 /certs
 USER app

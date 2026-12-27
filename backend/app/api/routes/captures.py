@@ -5,6 +5,7 @@ transmet ensuite lui-même à POST /batches (OCR hybride)."""
 import json
 import os
 import tempfile
+import threading
 
 import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, Request, UploadFile
@@ -93,6 +94,24 @@ async def _read_image(upload: UploadFile):
 async def analyze(image: UploadFile = File(...)):
     frame = await _read_image(image)
     return JSONResponse(_guard(lambda: captures.analyze_image(frame)), headers={"Cache-Control": "no-store"})
+
+
+PREVIEW_MAX_BYTES = 1_500_000
+_PREVIEW_SLOTS = threading.BoundedSemaphore(2)   # contre-pression : au plus deux aperçus analysés en même temps
+
+
+@router.post("/preview", summary="Aperçu en direct : contour et qualité d'une image réduite (sans OCR)")
+def preview(image: UploadFile = File(...)):
+    data = image.file.read(PREVIEW_MAX_BYTES + 1)
+    if len(data) > PREVIEW_MAX_BYTES:
+        raise HTTPException(413, "Image d'aperçu trop grande.")
+    if not _PREVIEW_SLOTS.acquire(blocking=False):
+        raise HTTPException(429, "Analyse occupée.", headers={"Retry-After": "1"})
+    try:
+        frame = _guard(lambda: captures.decode_image(data))
+        return JSONResponse(_guard(lambda: captures.analyze_image(frame)), headers={"Cache-Control": "no-store"})
+    finally:
+        _PREVIEW_SLOTS.release()
 
 
 @router.post("/rectify", summary="Redresser l'image selon quatre coins confirmés par l'opérateur")

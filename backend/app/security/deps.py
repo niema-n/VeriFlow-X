@@ -12,6 +12,14 @@ from backend.app.security import audit, rbac, sessions
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 HEAVY_PERMISSIONS = {"documents:write", "documents:ocr", "captures:use"}  # limitées par compte (HEAVY_REQUESTS_PER_MINUTE)
+# Flux continus, peu coûteux : leur propre limite par SESSION (le double par compte), au lieu de celle des opérations
+# lourdes (imports, OCR, vidéo) qu'ils épuisaient en 30 secondes. Toute autre route garde la limite générale.
+STREAM_LIMITS = {
+    ("POST", "/captures/preview"): ("preview", 180),
+    ("GET", "/captures/pairing/{session_id}"): ("signal", 90),
+    ("POST", "/captures/pairing/{session_id}/answer"): ("signal", 90),
+    ("POST", "/captures/pairing/{session_id}/close"): ("signal", 90),
+}
 ALLOWED_WHILE_PASSWORD_CHANGE = {("GET", "/auth/me"), ("POST", "/auth/logout"), ("POST", "/auth/password")}
 # Accès à enregistrer dans le journal d'audit dès que la permission est accordée.
 AUDIT_ACTIONS = {
@@ -100,7 +108,14 @@ def authorize(request: Request, db: Session = Depends(get_db)):
         audit.record(db, "access.denied", "denied", actor=principal, detail={"method": method, "route": template, "needs": rule},
                      resource_id=next(iter(request.path_params.values()), None), client_ip=client_ip(request))
         raise HTTPException(403, "Permission insuffisante.")
-    if rule in HEAVY_PERMISSIONS and not sessions.HEAVY.allow((principal.user_id, rule)):
+    stream = STREAM_LIMITS.get((method, template))
+    if stream:
+        name, limit = stream
+        if not (sessions.HEAVY.allow((principal.session_id, name), limit)
+                and sessions.HEAVY.allow((principal.user_id, name), 2 * limit)):
+            db.commit()  # pas d'écriture d'audit par image : le journal resterait illisible
+            raise HTTPException(429, "Cadence trop élevée pour ce flux : ralentissement.", headers={"Retry-After": "5"})
+    elif rule in HEAVY_PERMISSIONS and not sessions.HEAVY.allow((principal.user_id, rule)):
         audit.record(db, "access.rate_limited", "denied", actor=principal, detail={"route": template}, client_ip=client_ip(request))
         raise HTTPException(429, "Trop de requêtes coûteuses. Patientez une minute.", headers={"Retry-After": "60"})
     action = AUDIT_ACTIONS.get((method, template))

@@ -126,3 +126,29 @@ def test_only_capture_users_can_pair():
                          ("POST", "/captures/pairing/0123456789abcdef/close")):
         assert rbac.classify(method, path)[1] == "captures:use"
     assert [role for role in rbac.ROLES if rbac.allowed(role, "captures:use")] == ["operator"]
+
+
+def test_local_authority_is_kept_limited_to_private_addresses_and_leaf_is_acceptable_to_safari(tmp_path):
+    from cryptography import x509
+    from cryptography.x509.oid import ExtendedKeyUsageOID
+
+    from backend.app.mobile.gateway import authority
+
+    cert_path, _ = certificate("192.168.1.20", tmp_path)
+    ca, _ = authority(tmp_path)
+    leaf = x509.load_pem_x509_certificate(open(cert_path, "rb").read())
+    leaf.verify_directly_issued_by(ca)
+    assert (leaf.not_valid_after_utc - leaf.not_valid_before_utc).days <= 398
+    assert ExtendedKeyUsageOID.SERVER_AUTH in leaf.extensions.get_extension_for_class(x509.ExtendedKeyUsage).value
+    limits = ca.extensions.get_extension_for_class(x509.NameConstraints).value.permitted_subtrees
+    networks = [str(item.value) for item in limits if isinstance(item, x509.IPAddress)]
+    assert "192.168.0.0/16" in networks and "0.0.0.0/0" not in networks
+    certificate("192.168.1.30", tmp_path)   # nouvelle adresse : même autorité, le téléphone n'a rien à réinstaller
+    assert authority(tmp_path)[0].fingerprint(leaf.signature_hash_algorithm) == ca.fingerprint(leaf.signature_hash_algorithm)
+
+
+def test_only_the_public_authority_certificate_is_downloadable(tmp_path):
+    public = TestClient(public_app(pairing.Store(), ORIGIN, b"certificat-public"))
+    assert public.get("/ca.cer").content == b"certificat-public"
+    for path in ("/ca-key.pem", "/key.pem", "/certs/ca-key.pem"):
+        assert public.get(path).status_code == 404

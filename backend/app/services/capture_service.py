@@ -6,6 +6,7 @@ Le modèle neuronal n'intervient pas (NO-GO scientifique P2.17). Aucun résultat
 import base64
 import math
 from io import BytesIO
+from types import SimpleNamespace
 
 MAX_IMAGE_BYTES = 12 * 1024 * 1024
 MAX_IMAGE_PIXELS = 40_000_000
@@ -109,11 +110,90 @@ def _framing(corners, width, height, area_ratio, np, baseline):
     return problems
 
 
+def _quad(contour, cv2, np):
+    """Quatre coins à partir d'un contour : on simplifie progressivement son enveloppe convexe."""
+    hull = cv2.convexHull(contour)
+    perimeter = cv2.arcLength(hull, True)
+    for epsilon in (0.015, 0.025, 0.04, 0.06, 0.08):
+        polygon = cv2.approxPolyDP(hull, epsilon * perimeter, True)
+        if len(polygon) == 4:
+            return polygon[:, 0].astype(np.float32)
+    return None
+
+
+def _edge_contrast(gray, corners, cv2, np):
+    """Écart de luminosité de part et d'autre de chaque côté. Un tableau INTERNE a du papier des deux côtés."""
+    centre = corners.mean(axis=0)
+    height, width = gray.shape
+    scores = []
+    for index in range(4):
+        start, end = corners[index], corners[(index + 1) % 4]
+        inner, outer = [], []
+        for t in np.linspace(0.1, 0.9, 17):
+            point = start + (end - start) * t
+            inward = centre - point
+            inward = inward / (np.linalg.norm(inward) or 1.0)
+            for values, offset in ((inner, 9.0), (outer, -9.0)):
+                x, y = point + inward * offset
+                if 0 <= x < width and 0 <= y < height:
+                    values.append(float(gray[int(y), int(x)]))
+        if len(outer) >= 6 and inner:   # côté au bord de l'image : non mesurable
+            scores.append(float(np.median(inner) - np.median(outer)))
+    return scores
+
+
+def find_document(image):
+    """Contour extérieur d'une feuille claire. Renvoie (coins, part de l'image) ou None : mieux vaut s'abstenir
+    qu'encadrer un tableau. Deux sources de candidats : la zone claire (papier) et les arêtes."""
+    cv2, np, baseline, _ = _pipeline()
+    height, width = image.shape[:2]
+    scale = min(1.0, 720 / max(height, width))
+    small = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) if scale < 1 else image
+    gray = cv2.GaussianBlur(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), (5, 5), 0)
+    saturation = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)[:, :, 1]
+    total = gray.shape[0] * gray.shape[1]
+    masks = []
+    level, bright = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
+    for threshold in (level, level + (255 - level) * 0.35):   # fond clair : seuil plus exigeant
+        mask = ((gray > threshold) & (saturation < 90)).astype(np.uint8) * 255
+        masks.append(cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)))
+    for low, high in ((40, 120), (15, 60)):                   # arêtes fortes puis faibles
+        edges = cv2.Canny(gray, low, high)
+        masks.append(cv2.morphologyEx(edges, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)))
+    candidates = []
+    for mask in masks:
+        contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+        for contour in sorted(contours, key=cv2.contourArea, reverse=True)[:6]:
+            if cv2.contourArea(contour) < 0.08 * total:
+                continue
+            quad = _quad(contour, cv2, np)
+            if quad is None:
+                continue
+            area = cv2.contourArea(quad)
+            if not 0.08 * total <= area <= 0.97 * total or cv2.contourArea(cv2.convexHull(contour)) < 0.85 * area:
+                continue
+            ordered = baseline.order_corners(quad)
+            contrast = _edge_contrast(gray, ordered, cv2, np)
+            inside = np.zeros_like(gray)
+            cv2.fillConvexPoly(inside, ordered.astype(np.int32), 1)
+            brightness = float(np.median(gray[inside == 1]))
+            # feuille : intérieur plus clair que l'extérieur sur (presque) tous les côtés visibles
+            visible = sum(value > 12 for value in contrast)
+            if brightness < 90 or (contrast and visible < max(1, len(contrast) - 1)):
+                continue
+            candidates.append((area, ordered))
+    if not candidates:
+        return None
+    area, corners = max(candidates, key=lambda item: item[0])   # le plus grand : le bord extérieur
+    return corners / scale, float(area / total)
+
+
 def analyze_image(image):
     cv2, np, baseline, live = _pipeline()
     selector = live.Selector()
     sharpness, brightness = live.quality(image, cv2)
-    detection = baseline.detect(image)
+    found = find_document(image)
+    detection = None if found is None else SimpleNamespace(corners=found[0], area_ratio=found[1])
     corners = _round_corners(detection.corners) if detection is not None else None
     dpi = _dpi_of(detection.corners, np, baseline) if detection is not None else None
     warnings = []
@@ -136,6 +216,8 @@ def analyze_image(image):
             warnings.append("shadows")
         warnings += _framing(detection.corners, image.shape[1], image.shape[0], detection.area_ratio, np, baseline)
     decision = _decision(live, detected=detection is not None, sharpness=sharpness, brightness=brightness, dpi=dpi, selector=selector)
+    if decision == "accepted" and {"shadows", "document_cut"} & set(warnings):
+        decision = "quality"   # la capture manuelle reste possible
     return {"width": int(image.shape[1]), "height": int(image.shape[0]), "corners": corners,
             "area_ratio": round(float(detection.area_ratio), 4) if detection is not None else None,
             "sharpness": round(sharpness, 1), "brightness": round(brightness, 1), "estimated_dpi": dpi, "warnings": warnings,

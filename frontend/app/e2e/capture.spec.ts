@@ -42,6 +42,7 @@ test("téléphone simulé : QR, liaison WebRTC, contour, capture, code à usage 
   await page.getByRole("tab", { name: "Téléphone" }).click();
   await page.getByTestId("pair-phone").click();
   await expect(page.getByTestId("pairing-qr")).toBeVisible();
+  await expect(page.getByTestId("ca-fingerprint")).toHaveText(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
   const url = (await page.getByTestId("pairing-url").innerText()).trim();
   expect(url).toMatch(/^https:\/\/127\.0\.0\.1:18443\/#t=/);
   await shot(page, "cam-qr");
@@ -123,4 +124,76 @@ test("transmission : OCR suivi dans la page, champs et document liés, provenanc
   await page.emulateMedia({ colorScheme: "dark" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await shot(page, "cam-sombre");
+});
+
+// CAM.BUG.09 — flux continu long (VERIFLOW_SOAK_MINUTES) : « téléphone » simulé, aperçu et signalisation actifs.
+test("flux continu : aucun refus 429, aucune image figée, mémoire stable", async ({ page, browser }) => {
+  const minutes = Number(process.env.VERIFLOW_SOAK_MINUTES ?? 0);
+  test.skip(!minutes, "parcours long, lancé à la demande");
+  test.setTimeout((minutes + 4) * 60_000);
+  let refused = 0, previews = 0;
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("response", (r) => { if (r.status() === 429) refused += 1; if (r.url().endsWith("/captures/preview") && r.ok()) previews += 1; });
+  await page.goto("/capture");
+  await page.getByRole("tab", { name: "Téléphone" }).click();
+  await page.getByTestId("pair-phone").click();
+  const url = (await page.getByTestId("pairing-url").innerText()).trim();
+  const handset = await browser.newContext({ ignoreHTTPSErrors: true, permissions: ["camera"] });
+  const phone = await handset.newPage();
+  await phone.goto(url);
+  await phone.getByRole("button", { name: "Démarrer la caméra" }).click();
+  await expect(page.getByText("Téléphone connecté")).toBeVisible({ timeout: 30_000 });
+  const memory = () => page.evaluate(() => Math.round(((performance as unknown as { memory: { usedJSHeapSize: number } }).memory.usedJSHeapSize) / 1048576));
+  const heap: number[] = [];
+  let bad = 0;
+  for (let second = 10; second <= minutes * 60; second += 10) {
+    await page.waitForTimeout(10_000);
+    const text = await page.getByTestId("live-indicators").innerText();
+    // blocage : liaison perdue, image figée ou sans image. Une seconde sans analyse n'en est un que si la suivante l'est aussi.
+    const connected = await page.getByText("Téléphone connecté").isVisible();
+    const idle = / 0 analyses\/s/.test(text);
+    if (idle) {
+      await page.waitForTimeout(2500);
+      const again = await page.getByTestId("live-indicators").innerText();
+      console.log(`SOAK à ${second} s : aucune analyse pendant une seconde ; 2,5 s plus tard : ${again.replace(/\n+/g, " | ")}`);
+      if (/ 0 analyses\/s/.test(again)) bad += 1;
+    }
+    if (!connected || /Image figée| 0 images\/s/.test(text)) { bad += 1; console.log(`SOAK à ${second} s : connecté=${connected} | ${text.replace(/\n+/g, " | ")}`); }
+    if (second % 60 === 0) {
+      heap.push(await memory());
+      console.log(`SOAK ${second / 60} min | ${text.replace(/\n+/g, " | ")} | tas ${heap.at(-1)} Mo | aperçus ${previews} | 429 ${refused}`);
+    }
+  }
+  console.log("SOAK bilan: échantillons mauvais", bad, "| 429", refused, "| aperçus", previews, "| tas", heap.join(","));
+  expect(refused).toBe(0);
+  expect(bad).toBe(0);
+  expect(errors).toEqual([]);
+  await handset.close();
+});
+
+test("coupure vidéo : l'image figée n'est pas présentée comme un flux actif", async ({ page }) => {
+  // source qui cesse réellement de produire des images (liaison bloquée), puis reprend
+  await page.addInitScript(() => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 1280, height: 720 });
+    const context = canvas.getContext("2d")!;
+    let n = 0;
+    setInterval(() => {
+      if ((window as unknown as { frozen?: boolean }).frozen) return;
+      context.fillStyle = "#333"; context.fillRect(0, 0, 1280, 720);
+      context.fillStyle = "#eee"; context.fillRect(400 + (n++ % 2), 80, 430, 580);
+    }, 100);
+    navigator.mediaDevices.getUserMedia = async () => canvas.captureStream();
+  });
+  await page.goto("/capture");
+  await page.getByRole("button", { name: "Activer la caméra" }).click();
+  await expect(page.getByTestId("live-overlay")).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => { (window as unknown as { frozen: boolean }).frozen = true; });
+  await expect(page.getByTestId("frozen")).toBeVisible({ timeout: 8000 });
+  await expect(page.getByTestId("live-indicators")).toContainText("Image figée");
+  await expect(page.getByTestId("live-overlay")).toHaveCount(0);
+  await page.getByTestId("capture-manual").click();
+  await expect(page.getByTestId("capture-status")).toContainText("Image figée");
+  await page.evaluate(() => { (window as unknown as { frozen: boolean }).frozen = false; });
+  await expect(page.getByTestId("live-indicators")).toContainText("En direct", { timeout: 8000 });
 });

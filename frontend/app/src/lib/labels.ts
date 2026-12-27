@@ -63,7 +63,7 @@ export const CAPTURE_WARNINGS: Record<string, string> = {
   low_resolution: "Résolution entre 90 et 120 DPI : un agrandissement ×1,5 est appliqué avant l'OCR.",
 };
 export const CAPTURE_REJECTIONS: Record<string, string> = {
-  quality: "Qualité insuffisante (flou ou luminosité)", duplicate: "Doublon d'une capture déjà retenue", no_document: "Aucun document détecté", resolution: "Résolution insuffisante (< 90 DPI)",
+  quality: "Qualité insuffisante (flou, lumière, ombre ou document coupé)", duplicate: "Doublon d'une capture déjà retenue", no_document: "Aucun document détecté", resolution: "Résolution insuffisante (< 90 DPI)",
 };
 
 /** Les messages de l'API gardent les codes de champ (journaux, audit, approbation) ; seul l'affichage les traduit. */

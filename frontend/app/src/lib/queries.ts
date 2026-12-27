@@ -169,6 +169,12 @@ export const analyzeImage = (blob: Blob, name = "capture.jpg") => {
   form.append("image", blob, name);
   return request("POST", "/captures/analyze", CaptureAnalysisSchema, { form });
 };
+/** Aperçu en direct : route légère, avec sa propre limite (ne consomme pas celle de la capture et de l'OCR). */
+export const previewImage = (blob: Blob) => {
+  const form = new FormData();
+  form.append("image", blob, "apercu.jpg");
+  return request("POST", "/captures/preview", CaptureAnalysisSchema, { form });
+};
 export const analyzeVideo = (file: File) => {
   const form = new FormData();
   form.append("file", file, file.name);

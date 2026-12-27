@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.mobile import pairing
@@ -40,7 +40,7 @@ def qr_png(text: str) -> str:
     return base64.b64encode(cv2.imencode(".png", code)[1].tobytes()).decode("ascii")
 
 
-def public_app(store: pairing.Store, allowed_origin: str) -> FastAPI:
+def public_app(store: pairing.Store, allowed_origin: str, public_ca: bytes | None = None) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.middleware("http")
@@ -62,6 +62,13 @@ def public_app(store: pairing.Store, allowed_origin: str) -> FastAPI:
     @app.get("/phone.css")
     def style():
         return FileResponse(STATIC / "phone.css", media_type="text/css; charset=utf-8")
+
+    @app.get("/ca.cer")
+    def local_authority():
+        if public_ca is None:
+            raise HTTPException(404)
+        return Response(public_ca, media_type="application/x-x509-ca-cert",
+                        headers={"Content-Disposition": 'attachment; filename="veriflow-local.cer"'})
 
     @app.websocket("/ws")
     async def signal(socket: WebSocket):
@@ -114,7 +121,7 @@ class Answer(Owner):
     sdp: str = Field(min_length=3, max_length=pairing.MAX_SDP)
 
 
-def internal_app(store: pairing.Store, public_origin: str) -> FastAPI:
+def internal_app(store: pairing.Store, public_origin: str, ca_fingerprint: str = "") -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
     def call(action):
@@ -127,7 +134,8 @@ def internal_app(store: pairing.Store, public_origin: str) -> FastAPI:
     def create(body: Owner):
         session, token = call(lambda: store.create(body.owner))
         url = f"{public_origin}/#t={token}"   # fragment : jamais transmis ni journalisé par le serveur web
-        return {"id": session.id, "url": url, "qr_png": qr_png(url), "expires_in": pairing.PAIR_TTL}
+        return {"id": session.id, "url": url, "qr_png": qr_png(url), "expires_in": pairing.PAIR_TTL,
+                "ca_url": f"{public_origin}/ca.cer", "ca_fingerprint": ca_fingerprint}
 
     @app.post("/sessions/{session_id}/state")
     def state(session_id: str, body: Owner):
@@ -153,30 +161,74 @@ def internal_app(store: pairing.Store, public_origin: str) -> FastAPI:
     return app
 
 
+PRIVATE_NETWORKS = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8")
+LEAF_DAYS = 397   # Safari refuse un certificat serveur de plus de 398 jours
+
+
+def _pem_key(key):
+    from cryptography.hazmat.primitives import serialization
+    return key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+
+
+def authority(directory: Path):
+    """Autorité locale, créée une fois puis réutilisée (le téléphone ne l'installe qu'une fois). Elle ne peut signer
+    que des adresses privées (contraintes de noms) : sa clé ne permettrait pas d'imiter un site Internet."""
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+
+    cert_path, key_path = directory / "ca.pem", directory / "ca-key.pem"
+    if cert_path.exists() and key_path.exists():
+        cert = x509.load_pem_x509_certificate(cert_path.read_bytes())
+        if cert.not_valid_after_utc > dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=LEAF_DAYS):
+            return cert, serialization.load_pem_private_key(key_path.read_bytes(), None)
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "VeriFlow X - autorite locale de ce PC")])
+    now = dt.datetime.now(dt.timezone.utc)
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+            .serial_number(x509.random_serial_number()).not_valid_before(now - dt.timedelta(minutes=5))
+            .not_valid_after(now + dt.timedelta(days=825))
+            .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+            .add_extension(x509.KeyUsage(False, False, False, False, False, True, True, False, False), critical=True)
+            .add_extension(x509.NameConstraints(permitted_subtrees=[
+                *(x509.IPAddress(ipaddress.ip_network(net)) for net in PRIVATE_NETWORKS),
+                x509.DNSName("veriflow.invalid")], excluded_subtrees=None), critical=True)
+            .sign(key, hashes.SHA256()))
+    cert_path.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(_pem_key(key))
+    os.chmod(key_path, 0o600)
+    return cert, key
+
+
+def fingerprint(cert) -> str:
+    from cryptography.hazmat.primitives import hashes
+    return ":".join(f"{byte:02X}" for byte in cert.fingerprint(hashes.SHA256()))
+
+
 def certificate(host: str, directory: Path) -> tuple[str, str]:
-    """Certificat auto-signé éphémère pour l'adresse locale : le téléphone demandera de l'accepter."""
+    """Certificat serveur de l'adresse locale, signé par l'autorité locale."""
     from cryptography import x509
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import ec
     from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
+    ca, ca_key = authority(directory)
     key = ec.generate_private_key(ec.SECP256R1())
-    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "VeriFlow X (local)")])
-    try:
-        alternative = x509.IPAddress(ipaddress.ip_address(host))
-    except ValueError:
-        alternative = x509.DNSName(host)
     now = dt.datetime.now(dt.timezone.utc)
-    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+    cert = (x509.CertificateBuilder().subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, host)]))
+            .issuer_name(ca.subject).public_key(key.public_key())
             .serial_number(x509.random_serial_number()).not_valid_before(now - dt.timedelta(minutes=5))
-            .not_valid_after(now + dt.timedelta(days=7))
-            .add_extension(x509.SubjectAlternativeName([alternative]), critical=False)
+            .not_valid_after(now + dt.timedelta(days=LEAF_DAYS))
+            .add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address(host))]), critical=False)
+            .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
             .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
-            .sign(key, hashes.SHA256()))
+            .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(ca.public_key()), critical=False)
+            .sign(ca_key, hashes.SHA256()))
     cert_path, key_path = directory / "cert.pem", directory / "key.pem"
-    cert_path.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
-    key_path.write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
-                                           serialization.NoEncryption()))
+    cert_path.write_bytes(cert.public_bytes(serialization.Encoding.PEM)
+                          + ca.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(_pem_key(key))
     os.chmod(key_path, 0o600)
     return str(cert_path), str(key_path)
 
@@ -184,11 +236,15 @@ def certificate(host: str, directory: Path) -> tuple[str, str]:
 async def serve():  # pragma: no cover - exercé par les parcours navigateur
     import uvicorn
     store = pairing.Store()
-    cert, key = certificate(PUBLIC_HOST, Path(tempfile.mkdtemp(prefix="veriflow-mobile-")))
+    directory = Path(os.environ.get("MOBILE_CERT_DIR") or tempfile.mkdtemp(prefix="veriflow-mobile-"))
+    cert, key = certificate(PUBLIC_HOST, directory)
+    ca, _ = authority(directory)
     options = {"log_level": "warning", "access_log": False}
-    public = uvicorn.Server(uvicorn.Config(public_app(store, origin()), host="0.0.0.0", port=8443,
+    from cryptography.hazmat.primitives import serialization
+    public_ca = ca.public_bytes(serialization.Encoding.DER)   # certificat public seulement, jamais la clé
+    public = uvicorn.Server(uvicorn.Config(public_app(store, origin(), public_ca), host="0.0.0.0", port=8443,
                                            ssl_certfile=cert, ssl_keyfile=key, ws_max_size=MAX_MESSAGE, **options))
-    internal = uvicorn.Server(uvicorn.Config(internal_app(store, origin()), host="0.0.0.0", port=8444, **options))
+    internal = uvicorn.Server(uvicorn.Config(internal_app(store, origin(), fingerprint(ca)), host="0.0.0.0", port=8444, **options))
     await asyncio.gather(public.serve(), internal.serve())
 
 

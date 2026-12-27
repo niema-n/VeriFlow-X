@@ -21,6 +21,11 @@ services:
     environment:
       MOBILE_PUBLIC_HOST: ${MOBILE_BIND:-127.0.0.1}
       MOBILE_PUBLIC_PORT: ${MOBILE_PORT:-18443}
+      MOBILE_CERT_DIR: /certs
+    volumes:
+      - mobile_certs:/certs   # autorité locale conservée : le téléphone ne l'installe qu'une fois
     ports:
       - "${MOBILE_BIND:-127.0.0.1}:${MOBILE_PORT:-18443}:8443"
     networks: [default]
+volumes:
+  mobile_certs:
