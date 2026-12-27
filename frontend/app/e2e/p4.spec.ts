@@ -338,7 +338,7 @@ test("capture : image, vidéo MP4, webcam simulée, coins modifiables, transmiss
   await expect(page.getByTestId("rectified")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("rectified")).toContainText("DPI");
   await shot(page, "17-capture-redresse");
-  await expect(page.getByTestId("transmit")).toBeDisabled(); // fournisseur obligatoire
+  await expect(page.getByTestId("transmit")).toBeEnabled(); // fournisseur facultatif (CAM.FIX.21)
   await page.getByTestId("rectified").getByLabel("Fournisseur", { exact: true }).fill("Synthetix Fournitures P2");
   const original = page.waitForEvent("download");
   await page.getByTestId("transmit").click();

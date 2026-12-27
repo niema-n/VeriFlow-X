@@ -75,6 +75,14 @@ test("téléphone simulé : QR, liaison WebRTC, contour, capture, code à usage 
   await intruder.close();
   await expect(page.getByText("Téléphone connecté")).toBeVisible();
 
+  // photo pleine résolution : envoyée telle quelle par le téléphone, reçue dans le plateau
+  const photo = path.join(process.env.LOCALAPPDATA ?? "", "VeriFlowX-P4", "fixtures", "desk-photo-1440p.png");
+  const beforePhoto = await trayCount(page);
+  await phone.locator("#photo").setInputFiles(photo);
+  await expect(phone.locator("#status")).toContainText("Photo reçue", { timeout: 20_000 });
+  await expect.poll(() => trayCount(page), { timeout: 30_000 }).toBe(beforePhoto + 1);
+  await expect(page.getByText("Photo haute définition reçue : 2560×1440")).toBeVisible();
+
   await phone.reload();  // coupure côté téléphone : le même appareil reprend
   await phone.getByRole("button", { name: "Démarrer la caméra" }).click();
   await expect(phone.locator("#status")).toContainText("Connecté", { timeout: 30_000 });
@@ -104,7 +112,8 @@ test("transmission : OCR suivi dans la page, champs et document liés, provenanc
   await page.getByTestId("image-input").setInputFiles(path.join(process.env.LOCALAPPDATA ?? "", "VeriFlowX-P4", "fixtures", "desk-photo-1440p.png"));
   await page.getByTestId("rectify").click();
   await expect(page.getByTestId("rectified")).toBeVisible({ timeout: 30_000 });
-  await page.getByTestId("rectified").getByLabel("Fournisseur", { exact: true }).fill("Synthetix Fournitures P2");
+  // le fournisseur est facultatif : rien n'est saisi
+  await expect(page.getByTestId("rectified").getByLabel("Fournisseur", { exact: true })).toHaveValue("");
   await page.getByLabel(/Conserver la capture originale/).uncheck();
   await page.getByTestId("transmit").click();
   const result = page.getByTestId("capture-result");
@@ -115,6 +124,8 @@ test("transmission : OCR suivi dans la page, champs et document liés, provenanc
   await expect(result).toContainText(/Lu en \d+ s|En échec/, { timeout: 600_000 });
   console.log("MESURE OCR:", (await result.innerText()).replace(/\n+/g, " | "));
   await expect(result.getByRole("link", { name: /Ouvrir le document/ })).toBeVisible();
+  await expect(result.getByTestId("capture-verdict")).toContainText("Données extraites");
+  await expect(result.getByTestId("capture-verdict")).toContainText(/Lecture OCR : score \d\.\d\d/);
   await shot(page, "cam-resultats");
   for (const width of [820, 390]) {
     await page.setViewportSize({ width, height: 900 });

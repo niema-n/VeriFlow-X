@@ -66,12 +66,27 @@
     socket.send(JSON.stringify({ type: "offer", sdp: peer.localDescription.sdp }));
   }
 
+  function photos(enabled) {
+    $("photo").disabled = !enabled;
+    $("photo-label").setAttribute("aria-disabled", String(!enabled));
+  }
+
+  // Photo de l'appareil photo (pleine résolution), envoyée telle quelle : aucune recompression.
+  async function sendPhoto(file) {
+    say(`Envoi de la photo (${(file.size / 1048576).toFixed(1)} Mo)…`);
+    try {
+      const response = await fetch("/photo", { method: "POST", body: file,
+        headers: { "Content-Type": "application/octet-stream", "X-Pairing-Token": token, "X-Device": device } });
+      say(response.ok ? "Photo reçue par l'ordinateur." : (await response.json()).detail || "Envoi refusé.");
+    } catch { say("Envoi impossible : vérifiez le réseau et réessayez."); }
+  }
+
   function connect() {
     socket = new WebSocket(`wss://${location.host}/ws`);
     socket.addEventListener("open", () => socket.send(JSON.stringify({ token, device })));
     socket.addEventListener("message", async (event) => {
       const message = JSON.parse(event.data);
-      if (message.type === "joined") { say("Appairé. Connexion de la vidéo…"); await offer(); }
+      if (message.type === "joined") { say("Appairé. Connexion de la vidéo…"); photos(true); await offer(); }
       if (message.type === "answer") {
         await peer.setRemoteDescription({ type: "answer", sdp: message.sdp });
         await Promise.all(peer.getSenders().map(keepResolution));
@@ -98,7 +113,7 @@
     socket?.close(); peer?.close();
     stream?.getTracks().forEach((t) => t.stop());
     stream = null; $("preview").srcObject = null;
-    $("start").disabled = false; $("stop").disabled = true; $("flip").disabled = true;
+    $("start").disabled = false; $("stop").disabled = true; $("flip").disabled = true; photos(false);
     if (message) say("Arrêté.");
   }
 
@@ -117,6 +132,11 @@
     } catch (error) { say(ERRORS[error.name] || "Changement de caméra impossible."); }
   });
   $("stop").addEventListener("click", () => stop());
+  $("photo").addEventListener("change", async (event) => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (file) await sendPhoto(file);
+  });
   window.addEventListener("online", () => { if (wanted) { retry = 0; reconnect("Réseau retrouvé."); } });
   document.addEventListener("visibilitychange", async () => {
     if (!wanted || document.visibilityState !== "visible") return;

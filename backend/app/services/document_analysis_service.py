@@ -37,7 +37,7 @@ from backend.app.services.field_verification_service import (
 from backend.app.services.line_item_extraction_service import extract_line_items
 from backend.app.services.ocr_table_service import preview_lines
 
-PIPELINE_VERSION = "P7.3"
+PIPELINE_VERSION = "P7.4"
 MIN_TEXT_LENGTH = 50
 MAX_PAGES = 50
 RENDER_DPI = 200
@@ -510,7 +510,10 @@ def _pass(native, images, engine, reason):
         pages.append(page)
         texts[number] = text
     for number, image in images.items():
-        if engine == "tesseract":
+        if engine == "tesseract" and reason.get("sparse"):
+            page = representation.tesseract_page(image, number, sparse=True,
+                                                 rotation=reason.get("rotation", {}).get(number, 0))
+        elif engine == "tesseract":
             page = _tesseract(image, number)
         else:
             previous = reason.get("rotation", {}).get(number, 0)
@@ -597,6 +600,29 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
         readings.append(pages)
         text, fields, table = _evaluate(file_path, pages, texts, ocr_used=True, timings=timings)
         decisions.append({"engine": engine, "reason": code, "insufficient": insufficient(fields)})
+        if (engine == "tesseract" and active == "hybrid" and insufficient(fields)
+                and not printed_inconsistency(fields, pages, images) and not second_reading_useless(fields, pages)):
+            # seconde lecture Tesseract, autre préparation : quelques secondes, avant le repli EasyOCR bien plus lent
+            rotation = {page["number"]: page["transform"].get("rotation_deg", 0)
+                        for page in pages if page["method"] == "tesseract"}
+            try:
+                sparse_pages, sparse_texts, sparse_traces = _pass(
+                    native, images, "tesseract",
+                    {"code": "sparse_second_reading", "rotation": rotation, "sparse": True})
+                readings.append(sparse_pages)
+                sparse_text, sparse_fields, sparse_table = _evaluate(
+                    file_path, sparse_pages, sparse_texts, ocr_used=True, timings=timings)
+            except Exception:  # la première lecture ne doit pas être perdue
+                logger.exception("Seconde lecture Tesseract en échec : première lecture conservée.")
+                decisions.append({"engine": "tesseract", "reason": "sparse_failed"})
+            else:
+                decisions.append({"engine": "tesseract", "reason": "sparse_second_reading",
+                                  "insufficient": insufficient(sparse_fields)})
+                merged = merge_passes(fields, sparse_fields)
+                found = lambda result: sum(result.get(name) is not None for name in FIELD_NAMES)
+                if found(sparse_fields) > found(fields):  # la preuve texte suit la lecture la plus complète
+                    pages, texts, traces, text, table = sparse_pages, sparse_texts, sparse_traces, sparse_text, sparse_table
+                fields = merged
         confirmed_gap = (engine == "tesseract" and active == "hybrid" and insufficient(fields)
                          and printed_inconsistency(fields, pages, images))
         unhelpful = (not confirmed_gap and engine == "tesseract" and active == "hybrid" and insufficient(fields)
@@ -630,6 +656,12 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
                 if found(other_fields) > found(fields):  # la preuve texte suit la lecture la plus complète
                     pages, texts, traces, text, table = other_pages, other_texts, other_traces, other_text, other_table
                 fields = merged
+    # chaque tentative OCR reste consultable : moteur, motif, score natif, champs trouvés
+    attempts = []
+    for read, decision in zip(readings, [d for d in decisions if "insufficient" in d]):
+        scores = [p["mean_conf"] for p in read if p.get("mean_conf") is not None]
+        attempts.append({**decision, "mean_score": round(min(scores), 3) if scores else None,
+                         "characters": sum(len(representation.page_text(p)) for p in read)})
     described = []
     for page in pages:
         entry = {"page_number": page["number"], "method": page["method"], "text": texts[page["number"]]}
@@ -643,7 +675,7 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
             timings[key] = sum(measured)
     meta = {"pipeline_version": PIPELINE_VERSION, "duration_ms": round((time.monotonic() - started) * 1000),
             "processed_at": processed_at, "timings": timings,
-            "decisions": decisions, "representation": pages}
+            "decisions": decisions, "attempts": attempts, "representation": pages}
     return {"extraction": extraction, "fields": fields, "table": table, "analysis": meta}
 
 

@@ -152,3 +152,22 @@ def test_only_the_public_authority_certificate_is_downloadable(tmp_path):
     assert public.get("/ca.cer").content == b"certificat-public"
     for path in ("/ca-key.pem", "/key.pem", "/certs/ca-key.pem"):
         assert public.get(path).status_code == 404
+
+
+def test_full_resolution_photo_only_from_the_paired_device_and_only_an_image(setup):
+    store, _, public, internal = setup
+    body, token = create(internal)
+    jpeg = b"\xff\xd8\xff" + b"0" * 100
+    headers = {"origin": ORIGIN, "x-pairing-token": token, "x-device": "tel-1"}
+    assert public.post("/photo", content=jpeg, headers=headers).status_code == 403   # pas encore appairé
+    store.join(token, "tel-1", "a")
+    assert public.post("/photo", content=jpeg, headers={**headers, "x-device": "tel-2"}).status_code == 403
+    assert public.post("/photo", content=jpeg, headers={**headers, "origin": "https://evil.example"}).status_code == 403
+    assert public.post("/photo", content=b"<html>", headers=headers).status_code == 422
+    assert public.post("/photo", content=b"\xff\xd8\xff" + b"0" * pairing.MAX_PHOTO, headers=headers).status_code == 413
+    assert public.post("/photo", content=jpeg, headers=headers).status_code == 200
+    state = internal.post(f"/sessions/{body['id']}/state", json={"owner": "operateur"}).json()
+    assert state["photo_id"] == 1
+    read = internal.post(f"/sessions/{body['id']}/photo", json={"owner": "operateur"})
+    assert read.content == jpeg and read.headers["content-type"] == "image/jpeg"   # octets d'origine
+    assert internal.post(f"/sessions/{body['id']}/photo", json={"owner": "intrus"}).status_code == 404

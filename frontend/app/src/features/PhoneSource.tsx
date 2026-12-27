@@ -8,9 +8,11 @@ import { ScanView } from "@/features/ScanView";
 import { ApiError, request } from "@/lib/api";
 import { nextDelay } from "@/lib/scan";
 import type { Candidate } from "@/lib/capture";
+import { toCandidate } from "@/lib/candidate";
+import { analyzeImage } from "@/lib/queries";
 
 const Pairing = z.object({ id: z.string(), url: z.string(), qr_png: z.string(), expires_in: z.number(), ca_url: z.string().optional(), ca_fingerprint: z.string().optional() });
-const State = z.object({ state: z.enum(["waiting", "connected", "disconnected"]), offer: z.string().nullable(), offer_id: z.number(), expires_in: z.number() });
+const State = z.object({ state: z.enum(["waiting", "connected", "disconnected"]), offer: z.string().nullable(), offer_id: z.number(), expires_in: z.number(), photo_id: z.number().optional() });
 /** État affiché : la signalisation, la liaison vidéo ET l'arrivée d'images doivent être bonnes pour dire « connecté ». */
 function status(state: "waiting" | "connected" | "disconnected", link: RTCPeerConnectionState | null, streaming: boolean, frozen: boolean) {
   if (state === "waiting") return { label: "En attente du téléphone", tone: "info" as const };
@@ -65,11 +67,22 @@ export function PhoneSource({ onCandidate, count }: { onCandidate: (c: Candidate
     }
   };
 
+  const [received, setReceived] = useState<string | null>(null);
+  const receivePhoto = useCallback(async (id: string) => {
+    const response = await fetch(`/api/v1/captures/pairing/${id}/photo`, { credentials: "same-origin" });
+    if (!response.ok) throw new Error("Photo indisponible.");
+    const blob = await response.blob();                      // octets d'origine : l'original est préservé
+    const analysis = await analyzeImage(blob);
+    onCandidate(toCandidate(blob, analysis, { source: "phone", manual: true }));
+    setReceived(`Photo haute définition reçue : ${analysis.width}×${analysis.height}.`);
+  }, [onCandidate]);
+
   useEffect(() => {
     if (!pairing) return;
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
     let handled = 0;                                            // dernière offre traitée : jamais deux fois
+    let photo = 0;                                              // dernière photo haute définition reçue
     let pending: { offer_id: number; sdp: string } | null = null;  // réponse à (re)transmettre
     let refusals = 0;
     const connect = async (sdp: string, offerId: number) => {
@@ -108,6 +121,10 @@ export function PhoneSource({ onCandidate, count }: { onCandidate: (c: Candidate
           await request("POST", `/captures/pairing/${pairing.id}/answer`, z.looseObject({}), { json: pending });
           pending = null;
         }
+        if ((next.photo_id ?? 0) > photo) {
+          photo = next.photo_id!;
+          await receivePhoto(pairing.id);
+        }
         if (next.state === "disconnected" && peer.current) drop();   // le téléphone est parti : plus d'image périmée
         const stats = await peer.current?.getStats();
         stats?.forEach((s) => { if (s.type === "candidate-pair" && s.nominated && s.currentRoundTripTime !== undefined) setRtt(Math.round(s.currentRoundTripTime * 1000)); });
@@ -125,7 +142,7 @@ export function PhoneSource({ onCandidate, count }: { onCandidate: (c: Candidate
     };
     void poll();
     return () => { stopped = true; clearTimeout(timer); };
-  }, [pairing, drop]);
+  }, [pairing, drop, receivePhoto]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -164,6 +181,7 @@ export function PhoneSource({ onCandidate, count }: { onCandidate: (c: Candidate
           )}
         </>
       )}
+      {received && <Alert tone="success">{received}</Alert>}
       <ScanView video={video} active={streaming} source="phone" count={count} onCandidate={onCandidate} label="Vidéo du téléphone" onFrozen={setFrozen} />
     </div>
   );

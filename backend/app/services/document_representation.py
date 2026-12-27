@@ -25,6 +25,8 @@ from backend.app.services.line_item_extraction_service import Word, clean_word
 COLUMN_GAP = 0.8          # espace (en hauteurs de ligne) au-delà duquel deux mots sont dans des colonnes distinctes
 TARGET_LONG_SIDE = 2400   # ≈ 200 ppp sur une page A4 : taille de lecture des images pour Tesseract
 MAX_UPSCALE = 2.5
+SPARSE_LONG_SIDE = 3200   # seconde lecture des images difficiles (photos, petits caractères, fonds chargés)
+SPARSE_MAX_UPSCALE = 3.0
 BORDER_NOISE = set("|[]{}()_—–-=~'`´‘’\".,;·•¦!")   # « : » est conservé : il suit les libellés
 
 
@@ -131,7 +133,7 @@ def words_of(page):
 
 # ------------------------------------------------------------------------------------------------- préparation image
 
-def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True):
+def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True, sparse=False):
     """Niveaux de gris, rotation d'orientation, redressement, échelle de lecture et retrait des filets de tableau."""
     import cv2
     import numpy as np
@@ -146,12 +148,17 @@ def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True):
     if 0.4 <= abs(angle) <= 15 and confidence >= 1.02:
         gray = deskew(gray, angle).convert("L")
         transform["deskew_deg"] = round(float(angle), 2)
-    scale = min(MAX_UPSCALE, TARGET_LONG_SIDE / max(gray.size))
+    scale = (min(SPARSE_MAX_UPSCALE, SPARSE_LONG_SIDE / max(gray.size)) if sparse
+             else min(MAX_UPSCALE, TARGET_LONG_SIDE / max(gray.size)))
     if not 0.95 <= scale <= 1.05:
         gray = gray.resize((max(1, round(gray.width * scale)), max(1, round(gray.height * scale))),
                            Image.Resampling.LANCZOS)
         transform["scale"] = round(scale, 3)
     array = np.array(gray)
+    if sparse:  # ni inversion d'aplats (un fond à motifs y détruit la page) ni retrait de filets (texte pâle effacé)
+        blurred = cv2.GaussianBlur(array, (0, 0), 1.5)
+        transform["sharpened"] = True
+        return Image.fromarray(cv2.addWeighted(array, 1.5, blurred, -0.5, 0)), transform
     # Texte clair sur aplat foncé (bandeaux, en-têtes de tableau colorés) : l'aplat est inversé localement.
     solid = cv2.morphologyEx((array < 128).astype(np.uint8), cv2.MORPH_OPEN,
                              cv2.getStructuringElement(cv2.MORPH_RECT, (15, 15)))
@@ -222,9 +229,10 @@ def parse_tsv(output):
     return tokens
 
 
-def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True):
+def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True, sparse=False):
     started = time.monotonic()
-    prepared, transform = prepare_image(image, rotation=rotation, remove_rules=remove_rules)
+    psm = "11" if sparse else psm
+    prepared, transform = prepare_image(image, rotation=rotation, remove_rules=remove_rules, sparse=sparse)
     prepared_at = time.monotonic()
     languages = os.environ.get("TESSERACT_LANGS", ocr_engine_service.DEFAULT_LANGS)
     if not all(part.isalpha() for part in languages.split("+")) or psm not in {"3", "4", "6", "11"}:

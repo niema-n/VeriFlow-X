@@ -17,6 +17,7 @@ HEAVY_PERMISSIONS = {"documents:write", "documents:ocr", "captures:use"}  # limi
 STREAM_LIMITS = {
     ("POST", "/captures/preview"): ("preview", 180),
     ("GET", "/captures/pairing/{session_id}"): ("signal", 90),
+    ("GET", "/captures/pairing/{session_id}/photo"): ("signal", 90),
     ("POST", "/captures/pairing/{session_id}/answer"): ("signal", 90),
     ("POST", "/captures/pairing/{session_id}/close"): ("signal", 90),
 }

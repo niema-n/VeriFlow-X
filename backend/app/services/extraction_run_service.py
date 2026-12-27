@@ -71,6 +71,7 @@ def build_run(file_path: Path, *, extraction: dict, analysis: dict | None = None
         "duration_ms": meta.get("duration_ms", duration_ms), "wait_ms": wait_ms, "timings": meta.get("timings") or {},
         "raw_text": raw if meta.get("representation") else extraction.get("text", ""),
         "normalized": bool(meta.get("representation")), "pages": pages,
+        "attempts": meta.get("attempts") or [],
     }
 
 
@@ -268,6 +269,7 @@ def provenance(db: Session, document_id: int, run_id: int | None = None) -> dict
         **{key: run.get(key) for key in ("run_id", "document_sha256", "processed_at", "status", "error",
                                          "pipeline_version", "duration_ms", "wait_ms", "from_cache",
                                          "requested_engine")}, "status": run_status(current),
+        "attempts": run.get("attempts") or [],
         "timings": run.get("timings") or {}, "pages": pages, "raw_text": raw,
         "normalized_text": current.extracted_text if run.get("normalized") else None,
         "computed": ((stored.get("controls") or {}).get("lines_sum")),

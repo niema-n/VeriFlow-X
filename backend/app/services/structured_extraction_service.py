@@ -19,6 +19,9 @@ PARTIES = ("supplier", "customer")
 FIELDS = ("invoice_number", "invoice_date", "supplier", "customer", *AMOUNTS)
 
 _NUMBER_WORD = r"(?:num(?:ero|ber)?\b\.?|n\s?[°ºo*](?![a-z])\.?|ref(?:erence\b|\.)?|no\b\.?|#)"
+# nature du service entre « facture » et son numéro (texte sans accents)
+_SERVICE = (r"(?:\s+(?:d['’ ]?\s*|de\s+)?(?:eau|electricite|gaz|telephon(?:e|ique)|internet|mobile|fixe|consommation|"
+            r"assainissement|abonnement))?")
 _RATE = r"(?:\s*(?:a\s+)?\(?\s*\d{1,2}(?:[.,]\d+)?\s*%\s*\)?)?"
 
 
@@ -45,7 +48,7 @@ LABELS = [
                             r"|echeance\b|(?:due|delivery|ship(?:ping)?|order|payment)\s+date\b|due\s+by\b|valid\s+until\b"),
 
     _label("invoice_number", 3, r"(?:" + _NUMBER_WORD + r")\s*(?:de\s+(?:la\s+)?)?(?:facture|invoice)\b"),
-    _label("invoice_number", 3, r"(?:facture|invoice)\s*(?:" + _NUMBER_WORD + r"|id\b)"),
+    _label("invoice_number", 3, r"(?:facture|invoice)" + _SERVICE + r"\s*(?:" + _NUMBER_WORD + r"|id\b)"),
     _label("invoice_number", 3, r"inv\.?\s*(?:no\b\.?|#|number\b)"),
     _label("invoice_number", 2, r"(?:facture|invoice)\s*(?=:)"),
 
@@ -58,7 +61,9 @@ LABELS = [
     _label("customer", 3, r"(?:nom\s+du\s+client|client|facturee?\s+a|adressee?\s+a|destinataire|acheteur|"
                           r"customer(?:\s+name)?|bill(?:ed)?\s+to|sold\s+to|invoice\s+to|buyer)(?![a-z])"),
 
-    _label("subtotal_ht", 3, r"(?:total|montant)\s+h\.?\s?t\.?(?![a-z])|(?:sous|sub)[ -]?total(?:\s+h\.?t\.?)?(?![a-z])"
+    # « Sous total TTC » : ni un hors taxes, ni le total à payer (impayés et timbres s'ajoutent ensuite)
+    _label("other", 3, r"sous[ -]?total\s+t\.?t\.?c\.?(?![a-z])"),
+    _label("subtotal_ht", 3, r"(?:total|montant)\s+h\.?\s?t\.?(?![a-z])|(?:sous|sub)[ -]?total(?!\s+t\.?t\.?c)(?:\s+h\.?t\.?)?(?![a-z])"
                              r"|total\s+hors\s+taxes?\b|(?:net|base)\s+h\.?t\.?(?![a-z])"
                              r"|(?:total|amount)\s+(?:excl(?:uding|usive|\.)?(?:\s+(?:of\s+)?(?:vat|tax))?|"
                              r"before\s+(?:vat|tax))(?![a-z])"),
@@ -86,7 +91,7 @@ CREDIT_NOTE = re.compile(r"^(?:avoir\b(?!\s+(?:de|le|la|a)\b)|facture\s+d['’ ]
                          r"credit\s+(?:note|memo)\b|nota\s+de\s+credito\b)", re.IGNORECASE)
 EXEMPTION = re.compile(r"exonere|exoneration|tva\s+non\s+applicable|autoliquidation|reverse\s+charge|vat\s+exempt|"
                        r"tax\s+exempt|zero[- ]rated", re.IGNORECASE)
-CURRENCY_MARK = re.compile(r"(?<![a-z])(?:eur|euros?|mad|dhs?|usd|gbp|zar|nad|zmw|bwp|chf|cad|aud|nzd|jpy|cny|xof|xaf|"
+CURRENCY_MARK = re.compile(r"(?<![a-z])(?:eur|euros?|mad|dhs?|dirhams?|usd|gbp|zar|nad|zmw|bwp|chf|cad|aud|nzd|jpy|cny|xof|xaf|"
                            r"tnd|dzd)(?![a-z])|n\$|[€£$¥]|(?<![a-z])r(?=\s?\d)", re.IGNORECASE)
 
 
@@ -237,7 +242,8 @@ def _date(text, order):
 
 def _party(text):
     text = text.strip(" \t:=|;,-–—")
-    if (len(text) > 120 or sum(c.isalpha() for c in text) < 2 or text[:1].isdigit()
+    # « Cher(e)s Client(e)s » : une écriture inclusive n'est pas un nom ; une raison sociale ne commence pas par une ponctuation
+    if (len(text) > 120 or sum(c.isalpha() for c in text) < 2 or text[:1].isdigit() or text[:1] in "()/.\\*+"
             or re.search(r"[:@]|#|\b(?:siret|iban|tel|phone|adresse|address|date|facture|invoice|inv|number)\b|\bno\.?$",
                          fold(text), re.I)):
         return None

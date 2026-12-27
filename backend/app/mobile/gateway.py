@@ -15,7 +15,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -62,6 +62,22 @@ def public_app(store: pairing.Store, allowed_origin: str, public_ca: bytes | Non
     @app.get("/phone.css")
     def style():
         return FileResponse(STATIC / "phone.css", media_type="text/css; charset=utf-8")
+
+    @app.post("/photo")
+    async def photo(request: Request):
+        if request.headers.get("origin") != allowed_origin:
+            raise HTTPException(403, "Origine refusée.")
+        try:
+            session = store.authenticate(request.headers.get("x-pairing-token", ""), request.headers.get("x-device", ""))
+            data = bytearray()
+            async for chunk in request.stream():
+                data += chunk
+                if len(data) > pairing.MAX_PHOTO:
+                    raise pairing.PairingError(413, "Photo supérieure à 12 Mo.")
+            store.set_photo(session, bytes(data))
+        except pairing.PairingError as error:
+            raise HTTPException(error.status, str(error)) from None
+        return {"received": len(data)}
 
     @app.get("/ca.cer")
     def local_authority():
@@ -142,7 +158,15 @@ def internal_app(store: pairing.Store, public_origin: str, ca_fingerprint: str =
         session = call(lambda: store.get(session_id, body.owner))
         pending = session.offer is not None and session.answer is None
         return {"state": session.state(), "offer": session.offer if pending else None, "offer_id": session.offer_id,
-                "expires_in": max(0, int(session.expires_at() - store.clock()))}
+                "expires_in": max(0, int(session.expires_at() - store.clock())), "photo_id": session.photo_id}
+
+    @app.post("/sessions/{session_id}/photo")
+    def read_photo(session_id: str, body: Owner):
+        session = call(lambda: store.get(session_id, body.owner))
+        if session.photo is None:
+            raise HTTPException(404, "Aucune photo reçue.")
+        kind = "image/png" if session.photo[:4] == b"\x89PNG" else "image/jpeg"
+        return Response(session.photo, media_type=kind, headers={"Cache-Control": "no-store"})
 
     @app.post("/sessions/{session_id}/answer")
     def answer(session_id: str, body: Answer):

@@ -87,3 +87,70 @@ CAM.18 et DOC.38 restent ouverts. Les verdicts CAM.01 à 03 et 07 restent « ave
 5. Vérifier : vidéo continue pendant 10 minutes, aucun message « trop de requêtes », contour sur la feuille, consignes, résolution reçue, capture automatique, résultat OCR. Verrouiller puis rouvrir le téléphone.
 6. `.\scripts\p7_demo.ps1 phone-stop`.
 7. **Après la soutenance :** supprimer le profil sur l'iPhone. La clé de l'autorité reste sur ce PC (volume `veriflowx-p7_mobile_certs`) ; `docker volume rm veriflowx-p7_mobile_certs` la détruit.
+
+## Corrections après les essais physiques (CAM.FIX.01 à 36, 2026-12-27)
+
+**Bilan : 20 GO, 15 GO avec réserve, 1 NO-GO (CAM.FIX.11, arabe).** Aucun essai physique n'a été refait depuis ces corrections.
+
+### Diagnostic des deux échecs (images de développement, hors dépôt car elles contiennent des données personnelles)
+
+| Cause | Mesure |
+|---|---|
+| Vidéo limitée à 1080×1920 : environ 100 DPI sur la feuille | principale limite restante |
+| Inversion des zones sombres sur un fond à motifs : page détruite | 0 caractère lu sur l'image non redressée |
+| « Facture Eau N° » non reconnu, « Sous total TTC » pris pour un hors taxes | factures fictives de services |
+| 70,7 s : 5 s de Tesseract, le reste par le repli EasyOCR, sans résultat | chronométrage enregistré |
+| « Cher(e)s Client(e)s » : « (e)s » affirmé comme client | valeur fausse, corrigée |
+
+| Sur les deux images | Chaîne avant | Seconde lecture « épars » | EasyOCR |
+|---|---|---|---|
+| Repères imprimés retrouvés, image redressée n° 1 (sur 10) | 5 | 6 | 6 (55 s) |
+| Image n° 2, redressée | 5 | 5 à 9 selon la préparation | 6 (24 s) |
+| Champs extraits, image n° 1 / n° 2 | 0 / 0 | **0 / 0** | 0 / 0 |
+
+**Ces deux captures restent illisibles pour l'extraction.** Sur la seconde, un numéro et une date mal lus sont retenus, pas affirmés. La correction attendue est la photo pleine résolution, non essayée sur iPhone.
+
+### Verdicts
+
+| Id | Verdict | Fait, et réserve |
+|---|---|---|
+| 01 | GO | Résolution de l'image native affichée, distincte du flux et des DPI estimés |
+| 02 | Réserve | Photo pleine résolution depuis le téléphone. Non essayée sur iPhone |
+| 03 | Réserve | Octets d'origine transmis à l'ordinateur ; l'original n'est conservé que par téléchargement |
+| 04 | Réserve | Feuille préférée au tableau ; sur une photo réelle à fond chargé, coins à 27 à 79 px près |
+| 05 | Réserve | Fonds synthétiques variés seulement |
+| 06 | Réserve | Netteté et agrandissement ; aucun gain démontré pour le bruit ou le contraste |
+| 07 | GO | Natif, estimé (hypothèse A4) et interpolé distingués |
+| 08 | Réserve | Parcours simulés |
+| 09 | GO | Diagnostic ci-dessus |
+| 10 | GO | Original, redressé et préparations comparés |
+| 11 | **NO-GO** | Français et anglais installés ; **arabe absent** des deux moteurs (téléchargement non fait sans votre accord) |
+| 12 | GO | Segmentations 3, 4, 6, 11, échelles, éclairage, canal couleur mesurés |
+| 13 | GO | EasyOCR évalué : pas meilleur et 4 à 10 fois plus lent ; moteur principal inchangé |
+| 14 | GO | Seconde lecture Tesseract seulement si elle peut être utile ; contradiction = abstention |
+| 15 | Réserve | Aucun champ gagné sur les deux images réelles |
+| 16 | Réserve | Eau, électricité, télécom sur PDF fictifs ; photos réelles et arabe non couverts |
+| 17 | GO | MAD, DH, Dhs, dirhams, درهم ; dirhams des Émirats exclus |
+| 18 | Réserve | Référence, échéance, sous total TTC distingués ; les « autres taxes » n'ont pas de champ propre |
+| 19 | Réserve | Corpus de 30 documents : 214 s au lieu de 175 s ; EasyOCR tourne encore si la lecture reste insuffisante |
+| 20 | GO | Chaque tentative enregistrée : moteur, motif, score, caractères |
+| 21 | GO | Fournisseur facultatif **dans Capture** (l'import Documents est inchangé) |
+| 22 | Réserve | Nom lu proposé par le panneau fournisseur du document ; enchaînement non rejoué de bout en bout |
+| 23–27 | GO | Confirmation, progression, lien, trois indicateurs distincts, invitation à reprendre |
+| 28 | GO | Bouton désactivé après envoi, avertissement d'image ressemblante |
+| 29 | Réserve | Ajouts intégrés ; la page n'a pas été réorganisée en profondeur |
+| 30 | Réserve | Flux, limites et certificat vérifiés en simulation |
+| 31 | Réserve | Les réserves matérielles restent ; CAM.18 reste NO-GO |
+| 32 | GO | Recette ci-dessous |
+| 33 | Réserve | Les deux images sont du développement et exclues ; le moteur sera figé au début de la recette |
+| 34–36 | GO | Voir preuves |
+
+**Preuves :** backend 1219 réussis, 0 échec ; corpus de non-régression de 30 documents : 190 champs exacts, 47 abstentions, 0 faux, **aucun champ différent** d'avant ; capture 10/10 (moteur P7 ; capture simulée lue 8/8 en 4 s) ; P4 et P5 28/28 ; P7 23/23 ; tableau de bord 10/10. Un test P4 a été adapté : il exigeait un fournisseur obligatoire. Le corpus EVAL scellé n'a pas été lu.
+
+### Recette physique unique (DOC.38 et CAM.18)
+
+1. Réunir **6 documents réels différents, jamais photographiés** pour ce projet (pas les deux déjà utilisés) : eau, électricité, télécom, commerciale.
+2. Me prévenir avant : je fige le moteur et ses critères.
+3. Pour chacun, feuille à plat, fond uni sombre, sans ombre : **« Photo haute définition »** sur le téléphone, puis redresser et transmettre.
+4. Ne rien corriger ; me donner les valeurs imprimées de chaque document (numéro, date, fournisseur, TTC).
+5. Je mesure champs exacts, erreurs, abstentions et durée. Aucun GO sans cette mesure.

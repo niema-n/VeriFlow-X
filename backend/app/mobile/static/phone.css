@@ -6,3 +6,6 @@ video { width: 100%; max-height: 62vh; background: #000; border-radius: 12px; ob
 button { flex: 1 1 140px; padding: 14px; font-size: 1rem; border-radius: 10px; border: 1px solid #6366f1; background: #4338ca; color: #fff; }
 button:disabled { opacity: .45; }
 .hint { font-size: .85rem; opacity: .75; }
+.photo { display: block; padding: 14px; text-align: center; border-radius: 10px; background: #0f766e; color: #fff; }
+.photo[aria-disabled="true"] { opacity: .45; }
+.photo input { position: absolute; opacity: 0; width: 1px; height: 1px; }

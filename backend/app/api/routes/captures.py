@@ -65,6 +65,21 @@ def read_pairing(request: Request, session_id: str = SESSION_ID):
                         headers={"Cache-Control": "no-store"})
 
 
+@router.get("/pairing/{session_id}/photo", summary="Dernière photo pleine résolution envoyée par le téléphone")
+def pairing_photo(request: Request, session_id: str = SESSION_ID):
+    base = os.environ.get("MOBILE_GATEWAY_URL", "")
+    try:
+        response = httpx.post(f"{base}/sessions/{session_id}/photo", json={"owner": _owner(request)}, timeout=30,
+                              trust_env=False) if base else None
+    except httpx.HTTPError:
+        response = None
+    if response is None:
+        raise HTTPException(503, "La connexion téléphone n'est pas démarrée.")
+    if response.status_code != 200:
+        raise HTTPException(response.status_code, "Photo indisponible.")
+    return Response(response.content, media_type=response.headers["content-type"], headers={"Cache-Control": "no-store"})
+
+
 @router.post("/pairing/{session_id}/answer", summary="Répondre à l'offre WebRTC du téléphone")
 def answer_pairing(body: PairingAnswer, request: Request, session_id: str = SESSION_ID):
     return _gateway(f"/sessions/{session_id}/answer",
@@ -122,7 +137,7 @@ async def rectify(image: UploadFile = File(...), corners: str = Form(..., max_le
     except ValueError:
         raise HTTPException(422, "Coins illisibles (JSON attendu).") from None
     png, info = _guard(lambda: captures.rectify_image(frame, parsed, upscale=upscale))
-    return Response(png, media_type="image/png", headers={"Cache-Control": "no-store", "X-Capture-Info": json.dumps(info, separators=(",", ":"))})
+    return Response(png, media_type="image/png" if png[:4] == b"\x89PNG" else "image/jpeg", headers={"Cache-Control": "no-store", "X-Capture-Info": json.dumps(info, separators=(",", ":"))})
 
 
 @router.post("/video", summary="Sélectionner des captures dans un MP4 (qualité, résolution, déduplication)")

@@ -12,6 +12,7 @@ PAIR_TTL = 300        # secondes pour scanner le QR
 SESSION_TTL = 1800    # durée maximale d'une session appairée
 MAX_SESSIONS = 5
 MAX_SDP = 48_000
+MAX_PHOTO = 12 * 1024 * 1024   # même plafond que les captures de l'API
 
 
 class PairingError(Exception):
@@ -35,6 +36,8 @@ class Session:
         self.offer = None
         self.offer_id = 0
         self.answer = None
+        self.photo = None           # dernière photo pleine résolution, en mémoire seulement, octets d'origine
+        self.photo_id = 0
 
     def expires_at(self) -> float:
         return (self.paired or self.created) + (SESSION_TTL if self.paired else PAIR_TTL)
@@ -93,6 +96,20 @@ class Store:
         if session.phone is connection:
             session.phone = None
             session.offer = session.answer = None
+
+    def authenticate(self, token: str, device: str) -> Session:
+        """Envoi d'une photo : même jeton ET même appareil que la session déjà appairée."""
+        self._purge()
+        session = self.sessions.get(self.tokens.get(_digest(token), ""))
+        if session is None or session.device is None or not hmac.compare_digest(session.device, _digest(device)):
+            raise PairingError(403, "Appairage expiré ou appareil non reconnu.")
+        return session
+
+    def set_photo(self, session: Session, data: bytes):
+        if not data or len(data) > MAX_PHOTO or not (data[:3] == b"\xff\xd8\xff" or data[:8] == b"\x89PNG\r\n\x1a\n"):
+            raise PairingError(422, "Photo refusée : JPEG ou PNG de 12 Mo au plus.")
+        session.photo = data
+        session.photo_id += 1
 
     def set_offer(self, session: Session, sdp: str):
         if not isinstance(sdp, str) or not sdp.startswith("v=0") or len(sdp) > MAX_SDP:

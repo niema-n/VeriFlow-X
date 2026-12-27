@@ -11,6 +11,7 @@ from types import SimpleNamespace
 MAX_IMAGE_BYTES = 12 * 1024 * 1024
 MAX_IMAGE_PIXELS = 40_000_000
 MAX_VIDEO_BYTES = 50 * 1024 * 1024
+RECTIFIED_PNG_MAX = 8 * 1024 * 1024
 MAX_VIDEO_SECONDS = 60
 MAX_CANDIDATES = 8
 SAMPLE_INTERVAL_SECONDS = 1.0
@@ -260,8 +261,10 @@ def rectify_image(image, corners, *, upscale=True):
     if max(corrected.shape[:2]) > 8000:
         raise CaptureError("Résultat trop grand.")
     ok, png = cv2.imencode(".png", corrected)
+    if ok and len(png) > RECTIFIED_PNG_MAX:   # photo 12 Mpx : le PNG dépasserait la limite d'import (10 Mo)
+        ok, png = cv2.imencode(".jpg", corrected, [cv2.IMWRITE_JPEG_QUALITY, 95])
     if not ok:
-        raise CaptureError("Encodage PNG impossible.")
+        raise CaptureError("Encodage de l'image impossible.")
     info = {"width": int(corrected.shape[1]), "height": int(corrected.shape[0]), "estimated_dpi": dpi, "upscale_factor": factor,
             "low_resolution": dpi < live.UPSCALE_BELOW_DPI, "below_automatic_minimum": dpi < live.MIN_AUTOMATIC_DPI,
             "corners": _round_corners(ordered), "review_required": True, "financial_approval": False}

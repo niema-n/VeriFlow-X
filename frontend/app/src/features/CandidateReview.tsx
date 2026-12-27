@@ -15,6 +15,8 @@ import type { RectifyInfo } from "@/lib/schemas";
 import { downloadBlob } from "@/lib/utils";
 
 /** Confirmation et modification des quatre coins -> redressement OpenCV -> transmission à l'OCR. Rien n'est transmis avant votre action. */
+export const UNKNOWN_SUPPLIER = "Fournisseur à confirmer";
+
 export function CandidateReview({ candidate, alreadySent = false, onTransmitted }: { candidate: Candidate; alreadySent?: boolean; onTransmitted: (id: string, batchId: string, name: string) => void }) {
   const initial = (candidate.corners ?? defaultQuad(candidate.width, candidate.height)) as Point[];
   const [corners, setCorners] = useState<Point[]>(initial);
@@ -37,8 +39,7 @@ export function CandidateReview({ candidate, alreadySent = false, onTransmitted 
   useEffect(() => () => { if (rectified) URL.revokeObjectURL(rectified.url); }, [rectified]);
 
   const problem = validateQuad(corners, candidate.width, candidate.height);
-  const supplierError = supplier.trim() ? null : "Le fournisseur est obligatoire.";
-
+  
   const rectify = async () => {
     setBusy(true);
     setError(null);
@@ -54,11 +55,12 @@ export function CandidateReview({ candidate, alreadySent = false, onTransmitted 
   };
 
   const transmit = () => {
-    if (!rectified || supplierError) return;
+    if (!rectified) return;
     const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-    const file = new File([rectified.png], `capture-${candidate.source}-${stamp}.png`, { type: "image/png" });  // provenance lisible dans Documents
+    const jpeg = rectified.png.type === "image/jpeg";
+    const file = new File([rectified.png], `capture-${candidate.source}-${stamp}.${jpeg ? "jpg" : "png"}`, { type: jpeg ? "image/jpeg" : "image/png" });  // provenance lisible dans Documents
     if (keepOriginal) downloadBlob(candidate.blob, `capture-originale-${stamp}.${candidate.blob.type === "image/png" ? "png" : "jpg"}`);
-    submit.mutate({ files: [file], documentType, supplier: supplier.trim() }, {
+    submit.mutate({ files: [file], documentType, supplier: supplier.trim() || UNKNOWN_SUPPLIER }, {
       onSuccess: (batch) => { notify({ tone: batch.job_count ? "success" : "danger", title: batch.job_count ? "Capture transmise à l'OCR" : "Capture refusée", description: "La facture sera soumise à revue humaine ; aucune approbation automatique." }); if (batch.job_count) onTransmitted(candidate.id, batch.id, file.name); },
       onError: (e) => notify({ tone: "danger", title: "Transmission impossible", description: e.message }),
     });
@@ -68,8 +70,8 @@ export function CandidateReview({ candidate, alreadySent = false, onTransmitted 
     <div className="flex flex-col gap-4" data-testid="candidate-review">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="neutral">{candidate.source === "webcam" ? "Webcam" : candidate.source === "phone" ? "Téléphone" : candidate.source === "mp4" ? `Vidéo ${candidate.seconds?.toFixed(1)} s` : "Image importée"}</Badge>
-        <Badge tone="neutral">{candidate.width}×{candidate.height}</Badge>
-        {candidate.dpi !== null && <Badge tone={candidate.dpi < 90 ? "danger" : candidate.dpi < 120 ? "warning" : "success"}>≈ {candidate.dpi} DPI</Badge>}
+        <Badge tone="neutral">image native {candidate.width}×{candidate.height}</Badge>
+        {candidate.dpi !== null && <Badge tone={candidate.dpi < 90 ? "danger" : candidate.dpi < 150 ? "warning" : "success"}>≈ {candidate.dpi} DPI estimés sur la feuille (A4)</Badge>}
         <Badge tone={candidate.detected ? "success" : "warning"}>{candidate.detected ? "Document détecté (OpenCV)" : "Aucune détection : coins par défaut"}</Badge>
         {candidate.manual && <Badge tone="info">Capture manuelle</Badge>}
       </div>
@@ -89,17 +91,17 @@ export function CandidateReview({ candidate, alreadySent = false, onTransmitted 
           <div className="flex flex-wrap gap-2 text-sm">
             <Badge tone="neutral">{rectified.info.width}×{rectified.info.height}</Badge>
             <Badge tone={rectified.info.below_automatic_minimum ? "danger" : rectified.info.low_resolution ? "warning" : "success"}>≈ {rectified.info.estimated_dpi} DPI</Badge>
-            {rectified.info.upscale_factor !== 1 && <Badge tone="info">Agrandi ×{rectified.info.upscale_factor}</Badge>}
+            {rectified.info.upscale_factor !== 1 && <Badge tone="info">Agrandi ×{rectified.info.upscale_factor} : pixels interpolés, sans détail ajouté</Badge>}
           </div>
           {rectified.info.below_automatic_minimum && <Alert tone="danger" title="Résolution insuffisante pour un OCR fiable">{CAPTURE_WARNINGS.below_automatic_minimum} Aucun agrandissement n'est appliqué : il fabriquerait des valeurs fausses. Rapprochez le document de la caméra ou utilisez une meilleure résolution.</Alert>}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Type de document">{(p) => <Select {...p} value={documentType} onChange={(e) => setDocumentType(e.target.value)}><option value="invoice">Facture</option><option value="purchase_order">Bon de commande</option><option value="delivery_note">Bon de livraison</option></Select>}</Field>
-            <Field label="Fournisseur" error={supplier ? null : supplierError} hint="Obligatoire.">{(p) => <Input {...p} value={supplier} maxLength={200} onChange={(e) => setSupplier(e.target.value)} />}</Field>
+            <Field label="Fournisseur" hint="Facultatif : le nom lu sur le document vous sera proposé à confirmer.">{(p) => <Input {...p} value={supplier} maxLength={200} onChange={(e) => setSupplier(e.target.value)} />}</Field>
           </div>
           <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={keepOriginal} onChange={(e) => setKeepOriginal(e.target.checked)} /> Conserver la capture originale (téléchargée sur cet ordinateur lors de la transmission)</label>
           {alreadySent && !candidate.transmitted && <Alert tone="warning" title="Document peut-être déjà transmis">Cette image ressemble à une capture déjà envoyée. Vérifiez avant de la transmettre : elle créerait un doublon.</Alert>}
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={transmit} disabled={!!supplierError || submit.isPending || !!candidate.transmitted} data-testid="transmit"><Send className="h-4 w-4" /> {submit.isPending ? "Transmission…" : "Transmettre à l'OCR"}</Button>
+            <Button onClick={transmit} disabled={submit.isPending || !!candidate.transmitted} data-testid="transmit"><Send className="h-4 w-4" /> {submit.isPending ? "Transmission…" : "Transmettre à l'OCR"}</Button>
             <Button variant="outline" onClick={() => downloadBlob(candidate.blob, `capture-originale.${candidate.blob.type === "image/png" ? "png" : "jpg"}`)}><Download className="h-4 w-4" /> Télécharger l'original</Button>
             {candidate.transmitted && <Link className="text-sm text-primary underline" to="/exports" data-testid="followup">Transmise : suivre le traitement</Link>}
           </div>

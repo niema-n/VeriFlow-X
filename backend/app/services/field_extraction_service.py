@@ -5,7 +5,7 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 
-CURRENCY = r"(?:€|\bEUR\b|\bMAD\b|\bDHS?\b)"
+CURRENCY = r"(?:€|\bEUR\b|\bMAD\b|\bDHS?\b|\bdirhams?\b(?![ \t]+(?:des[ \t]+[ée]mirats|[ée]mirati|UAE))|درهم)"
 MONEY = re.compile(
     r"(?<![\w.,])([+-]?[0-9OoIl][0-9A-Za-z \t.,]*?)[ \t]*" + CURRENCY,
     re.IGNORECASE,
@@ -23,7 +23,7 @@ VAT_REGISTRATION = re.compile(
 )
 LABELS = re.compile(
     r"(?<!\w)(?:"
-    r"(?P<subtotal_ht>(?:(?:sous|sub)[ -]?total(?:[ \t]+H\.?T\.?)?|"
+    r"(?P<subtotal_ht>(?:(?:sous|sub)[ -]?total(?![ \t]+T\.?T\.?C)(?:[ \t]+H\.?T\.?)?|"
     r"(?:total|montant)[ \t]+H\.?T\.?"
     r"|(?:total|amount)[ \t]+(?:exclusive|excl(?:uding)?\.?(?:[ \t]+(?:vat|tax))?|before[ \t]+(?:vat|tax))))"
     r"|(?P<vat_amount>(?:(?:montant|total)[ \t]+(?:de[ \t]+la[ \t]+)?)?"
@@ -48,8 +48,11 @@ DATE_LABEL = re.compile(
     r"[ \t]*:?[ \t]*(?:\n[ \t]*)?(" + DATE_VALUE + r")(?![\w/.-])",
     re.IGNORECASE,
 )
+# Nature du service entre « facture » et son numéro (eau, électricité, télécommunications)
+SERVICE = (r"(?:[ \t]+(?:d['’][ \t]*|de[ \t]+)?(?:eau|[ée]lectricit[ée]|gaz|t[ée]l[ée]phon(?:e|ique)|internet|mobile|fixe|"
+           r"consommation|assainissement|abonnement))?")
 INVOICE_LABEL = re.compile(
-    r"^(?:facture[ \t]*(?:n[°ºo]\.?|num[ée]ro\b|#|:)"
+    r"^(?:facture" + SERVICE + r"[ \t]*(?:n[°ºo]\.?|num[ée]ro\b|#|:)"
     r"|num[ée]ro[ \t]+(?:de[ \t]+)?facture\b"
     r"|invoice[ \t]*(?:no\b\.?|number\b|#|:))[ \t]*:?[ \t]*",
     re.IGNORECASE,
@@ -235,7 +238,7 @@ def invoice_number_evidence(text: str) -> tuple[str | None, str | None, list[dic
         label = INVOICE_LABEL.match(row)
         column = None
         if not label:
-            column = re.search(r"\s{2,}(?=(?:invoice[ \t]*(?:no\b\.?|number\b|#)|facture[ \t]*(?:n[°ºo]\.?|#)))", row, re.IGNORECASE)
+            column = re.search(r"\s{2,}(?=(?:invoice[ \t]*(?:no\b\.?|number\b|#)|facture" + SERVICE + r"[ \t]*(?:n[°ºo]\.?|#)))", row, re.IGNORECASE)
             label = INVOICE_LABEL.match(row[column.end():]) if column else None
         if not label:
             continue
