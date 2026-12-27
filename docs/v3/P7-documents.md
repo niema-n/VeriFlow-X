@@ -188,4 +188,27 @@ Preuves sur la version finale : suite backend 1171 réussis, 0 échec ; P7 22/22
 Limites :
 - Les compteurs de traitements portent sur les lots de ce navigateur et les 50 derniers reçus par le serveur, pas sur toute la base.
 - Le tri « Total TTC » ne classe que les totaux retenus ; un total imprimé non retenu reste en fin de liste.
-- **Constat antérieur, non corrigé :** lorsque les montants n'ont pas été retenus, toute correction de la facture (même du fournisseur) retire l'alerte « HT + TVA différent du TTC ». Les alertes par champ restent, donc la facture reste à revoir, mais l'anomalie change de catégorie (champ au lieu de financière). La liste des documents garde l'indication d'incohérence.
+- Le défaut constaté ici (alerte financière retirée par une correction sans rapport) est corrigé : voir ci-dessous.
+
+## Anomalies après correction (DOC.FIX.01 à 09, 2026-12-27)
+
+**Cause racine.** `unresolved_extraction_warnings` retirait « HT + TVA différent du TTC » après toute correction, en supposant que l'appelant revérifiait les montants. Quand un montant n'avait pas été retenu, cette revérification était impossible : l'alerte disparaissait sans contrôle, et les alertes par champ qu'elle regroupait réapparaissaient comme non financières.
+
+| Id | Réalisation | Verdict |
+|---|---|---|
+| DOC.FIX.01, 02 | L'alerte n'est levée que si HT, TVA et TTC sont en base, donc revérifiables (Python et SQL) | **GO** |
+| DOC.FIX.03 | Recalcul à chaque lecture : écart résolu, nouvel écart, corrections successives sans doublon de la même alerte | **GO** |
+| DOC.FIX.04 | Trois états : active, acceptée (justification, auteur, date), résolue. Table `anomaly_acceptances` (migration `a4c9e2f7b1d6`, ajout seul) | **GO** |
+| DOC.FIX.05 | Acceptation réservée au validateur (`anomalies:accept`), jamais à l'auteur d'une correction. Elle ne contourne ni les champs obligatoires, ni la cohérence des montants, ni la revue requise | **GO** |
+| DOC.FIX.06 | Liste, fiche, centre des anomalies, tableau de bord, recherche et exports suivent les mêmes règles (parité SQL et Python testée) | **GO** |
+| DOC.FIX.07 | `tests/test_anomaly_lifecycle.py`, `test_inconsistency_kept.py`, parcours P7 n° 23 ; persistance vérifiée après redémarrage des conteneurs | **GO** |
+| DOC.FIX.08 | Suite backend 1185 réussis, 0 échec ; P7 23/23 ; P4 et P5 28/28 ; tableau de bord 10/10 ; frontend 43/43 | **GO** |
+| DOC.FIX.09 | 18091 déployé, sauvegarde, commit local | **GO** |
+
+Règles à connaître :
+- Une acceptation cesse de valoir après une nouvelle analyse ou une correction d'un montant ou de la devise ; l'anomalie redevient active.
+- Seules les anomalies issues de l'extraction s'acceptent. Les anomalies calculées (doublon, champ absent, fournisseur divergent) se traitent comme avant.
+- « Résolues » liste les anomalies d'extraction levées par correction ; une alerte née d'une correction puis levée n'y figure pas, l'historique des corrections la trace.
+- Le CSV gagne trois colonnes en fin de ligne : `open_anomalies`, `accepted_anomalies`, `resolved_anomalies`.
+- Retour à l'image précédente : `alembic downgrade f1b7d3a9c5e2` avec l'image actuelle d'abord.
+- **Limite antérieure, non corrigée :** sur certaines factures, un même écart produit deux alertes (« HT + TVA » et « ventilation de TVA »). La seconde peut aussi signaler une erreur de base : elle n'est pas masquée.

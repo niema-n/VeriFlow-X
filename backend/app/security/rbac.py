@@ -7,7 +7,7 @@ PERMISSIONS = {
               "documents:read", "exports:read"},
     "operator": {"invoices:read", "documents:read", "documents:write", "documents:ocr", "invoices:correct", "matching:use", "captures:use",
                  "connectors:read", "connectors:sync"},
-    "validator": {"invoices:read", "documents:read", "invoices:correct", "invoices:decide", "lines:validate", "exports:read", "matching:use", "connectors:read"},
+    "validator": {"invoices:read", "documents:read", "invoices:correct", "invoices:decide", "anomalies:accept", "lines:validate", "exports:read", "matching:use", "connectors:read"},
     "auditor": {"invoices:read", "documents:read", "exports:read", "connectors:read", "audit:read", "system:read"},
 }
 ROLES = tuple(PERMISSIONS)
@@ -48,6 +48,7 @@ RULES = {
     ("GET", "/invoices"): "invoices:read", ("PATCH", "/invoices/{invoice_id}/correct"): "invoices:correct",
     ("POST", "/invoices/{invoice_id}/supplier-resolution"): "invoices:correct",
     ("PATCH", "/invoices/{invoice_id}/corrections"): "invoices:correct",
+    ("POST", "/invoices/{invoice_id}/anomalies/accept"): "anomalies:accept",
     ("POST", "/invoices/{invoice_id}/approve"): "invoices:decide", ("POST", "/invoices/{invoice_id}/reject"): "invoices:decide",
     ("GET", "/exports/invoices.csv"): "exports:read", ("GET", "/exports/invoices.json"): "exports:read",
     ("POST", "/matching/preview"): "matching:use",

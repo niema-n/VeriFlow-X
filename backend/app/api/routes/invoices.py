@@ -19,6 +19,7 @@ from backend.app.schemas.invoice_validation import InvoiceDecisionRequest, Invoi
 from backend.app.services.invoice_correction_service import (
     InvoiceCorrectionConflict, InvoiceNotFound, correct_invoice, correct_invoice_fields, resolve_supplier,
 )
+from backend.app.services import anomaly_service
 from backend.app.services.invoice_validation_service import (
     InvoiceApprovalBlocked, InvoiceDecisionConflict, decide_invoice,
 )
@@ -154,6 +155,33 @@ def resolve_supplier_endpoint(
         raise HTTPException(409, str(error)) from None
     audit.record(db, "invoice.correct", "success", actor=who, resource_type="invoice", resource_id=invoice_id,
                  detail={"field": "supplier_name", "choice": body.choice}, client_ip=client_ip(http))
+    return result
+
+
+class Acceptance(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    message: str = Field(min_length=1, max_length=500)
+    reason: str = Field(min_length=3, max_length=2000)
+
+
+@router.post("/{invoice_id}/anomalies/accept", summary="Accepter une anomalie active (justifié, historisé, audité)",
+             responses={403: {"description": "Séparation des tâches"}, 404: {"description": "Facture absente"},
+                        409: {"description": "Anomalie inactive ou facture décidée"}})
+def accept_anomaly_endpoint(body: Acceptance, http: Request,
+                            invoice_id: int = Path(..., gt=0, le=9223372036854775807),
+                            db: Session = Depends(get_db)):
+    who = current_principal(http)
+    try:
+        result = anomaly_service.accept(db, invoice_id, body.message, body.reason, actor_name(http),
+                                        settings.APPROVAL_FOUR_EYES)
+    except anomaly_service.AcceptanceRefused as error:
+        db.rollback()
+        audit.record(db, "invoice.anomaly_accept", "blocked", actor=who, resource_type="invoice",
+                     resource_id=invoice_id, client_ip=client_ip(http))
+        raise HTTPException(error.status, str(error)) from None
+    audit.record(db, "invoice.anomaly_accept", "success", actor=who, resource_type="invoice", resource_id=invoice_id,
+                 client_ip=client_ip(http))
     return result
 
 

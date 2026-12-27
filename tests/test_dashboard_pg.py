@@ -6,6 +6,9 @@ Exige le PostgreSQL temporaire déclaré (mêmes garde-fous que les autres tests
 import random
 from datetime import date, timedelta
 
+from sqlalchemy import select
+
+from backend.app.models import AnomalyAcceptance, ExtractionResult, Invoice
 from backend.app.models.matching_run import MatchingRun
 from backend.app.services import dashboard_service, dashboard_summary
 from scripts.p7.bench_dashboard import seed
@@ -35,6 +38,14 @@ def test_sql_and_python_agree_for_many_filter_combinations(postgres_sessions):  
                                lines_matched=matched, lines_discrepancy=discrepancy, requires_review=True,
                                anomaly_codes=[], status=rng.choice(["consistent", "review_required", "discrepancies",
                                                                     "blocked", "not_matchable"])))
+        db.commit()
+        # acceptations : en vigueur, caduques (analyse remplacée) et recherche alignée sur la référence
+        rows = db.execute(select(Invoice.id, ExtractionResult.id, ExtractionResult.warnings)
+                          .join(ExtractionResult, ExtractionResult.document_id == Invoice.document_id)).all()
+        for invoice_id, extraction_id, warnings in rows:
+            if warnings and rng.random() < 0.5:
+                db.add(AnomalyAcceptance(invoice_id=invoice_id, message=rng.choice(warnings), reason="vérifié",
+                                         extraction_id=extraction_id if rng.random() < 0.8 else 0))
         db.commit()
     today = date.today()
     recent = {"date_from": today - timedelta(days=20), "date_to": today}

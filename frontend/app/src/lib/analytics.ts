@@ -26,7 +26,7 @@ export function deriveAnomalies(invoices: ExportedInvoiceRecord[], documents: Do
       const financial = /montant|total|tva|incoh/i.test(message);
       out.push({ id: `api-${inv.invoice_id}-${i}`, kind: financial ? "financial" : "field", severity: financial ? "high" : "medium", message, documentId: inv.document_id, invoiceId: inv.invoice_id, source: "api" });
     });
-    if (!corrected && inv.provenance.amounts_consistent === false && !open.some((m) => /montant|total|tva|incoh/i.test(m))) {
+    if (!corrected && inv.provenance.amounts_consistent === false && ![...open, ...(inv.accepted_anomalies ?? []).map((a) => a.message)].some((m) => /montant|total|tva|incoh/i.test(m))) {
       out.push({ id: `fin-${inv.invoice_id}`, kind: "financial", severity: "high", message: "Montants incohérents : HT + TVA ≠ TTC.", documentId: inv.document_id, invoiceId: inv.invoice_id, source: "api" });
     }
     for (const key of FIELD_KEYS) {

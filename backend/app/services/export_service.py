@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.models import Document, ExtractionResult, Invoice, InvoiceCorrection
 from backend.app.schemas.invoice_correction import EDITABLE_FIELDS
+from backend.app.services import anomaly_service
 from backend.app.services.invoice_correction_service import check_invoice_values
 from backend.app.services.invoice_validation_service import unresolved_extraction_warnings
 
@@ -25,6 +26,7 @@ CSV_COLUMNS = (
     "invoice_id", "document_id", "filename", "invoice_number", "invoice_date", "supplier", "customer", "subtotal_ht", "vat_amount",
     "total_ttc", "currency", "validation_status", "requires_review", "amounts_consistent", "extraction_method", "text_source",
     "ocr_engines", "withheld_fields", "warnings", "corrections_count", "corrected_fields", "extracted_at",
+    "open_anomalies", "accepted_anomalies", "resolved_anomalies",
 )
 
 
@@ -91,13 +93,15 @@ def _open_anomalies(db: Session, invoice: Invoice, extraction, corrected: bool) 
     """Anomalies encore ouvertes : après correction humaine, celles que la correction a levées disparaissent.
 
     « anomalies » reste l'historique de l'extraction ; les règles de levée sont celles de l'approbation."""
+    accepted = {row.message for row in anomaly_service.in_force(db, invoice)}
     if not corrected:
-        return merge_root_causes(list((extraction.warnings if extraction else None) or []))
+        return [m for m in merge_root_causes(list((extraction.warnings if extraction else None) or []))
+                if m not in accepted]
     remaining = unresolved_extraction_warnings(db, invoice)
     values = {name: getattr(invoice, name) for name in EDITABLE_FIELDS}
     if check_invoice_values(values).amounts_consistent is False:
         remaining.append("Incohérence : HT + TVA différent du TTC.")
-    return merge_root_causes(list(dict.fromkeys(remaining)))
+    return [m for m in merge_root_causes(list(dict.fromkeys(remaining))) if m not in accepted]
 
 
 def build_records(db: Session, *, status: str | None = None, limit: int = 1000,
@@ -120,6 +124,9 @@ def build_records(db: Session, *, status: str | None = None, limit: int = 1000,
         corrections = db.scalars(select(InvoiceCorrection).where(InvoiceCorrection.invoice_id == invoice.id)
                                  .order_by(InvoiceCorrection.id)).all()
         provenance = _provenance(extraction.extracted_fields if extraction else None)
+        active = _open_anomalies(db, invoice, extraction, bool(corrections))
+        accepted = anomaly_service.in_force(db, invoice)
+        raised = merge_root_causes(list((extraction.warnings if extraction else None) or []))
         records.append({
             "invoice_id": invoice.id, "document_id": invoice.document_id, "filename": document.filename if document else None,
             "fields": {"invoice_number": invoice.invoice_number, "invoice_date": invoice.invoice_date.isoformat() if invoice.invoice_date else None,
@@ -134,7 +141,11 @@ def build_records(db: Session, *, status: str | None = None, limit: int = 1000,
                            "unvalidated_total": _unvalidated_total(
                                invoice, extraction.extracted_fields if extraction else None, corrections)},
             "anomalies": list((extraction.warnings if extraction else None) or []),
-            "open_anomalies": _open_anomalies(db, invoice, extraction, bool(corrections)),
+            "open_anomalies": active,
+            "accepted_anomalies": [{"message": a.message, "reason": a.reason, "by": a.accepted_by,
+                                    "at": a.accepted_at.isoformat()} for a in accepted],
+            "resolved_anomalies": [m for m in raised
+                                   if m not in active and m not in {a.message for a in accepted}],
         })
     return records
 
@@ -157,5 +168,8 @@ def to_csv(records: list[dict]) -> str:
             safe_cell(p["extraction_method"]), safe_cell(p["text_source"]), safe_cell(";".join(p["ocr_engines"]) if p["ocr_engines"] else ""),
             safe_cell(";".join(p["withheld_fields"])), safe_cell(" | ".join(r["anomalies"])), len(v["human_corrections"]),
             safe_cell(";".join(sorted({c["field"] for c in v["human_corrections"]}))), p["extracted_at"] or "",
+            safe_cell(" | ".join(r["open_anomalies"])),
+            safe_cell(" | ".join(f'{a["message"]} [{a["reason"]} ; {a["by"] or ""}]' for a in r["accepted_anomalies"])),
+            safe_cell(" | ".join(r["resolved_anomalies"])),
         ])
     return "\ufeff" + buffer.getvalue()

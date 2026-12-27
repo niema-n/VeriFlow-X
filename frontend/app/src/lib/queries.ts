@@ -140,6 +140,15 @@ export function useRecordMatching() {
   });
 }
 
+export function useAcceptAnomaly() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ invoiceId, message, reason }: { invoiceId: number; message: string; reason: string }) =>
+      request("POST", `/invoices/${invoiceId}/anomalies/accept`, z.looseObject({ invoice_id: z.number() }), { json: { message, reason } }),
+    onSuccess: () => void qc.invalidateQueries(),
+  });
+}
+
 export function useConnectorActions() {
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: keys.connectors });

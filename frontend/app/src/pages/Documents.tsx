@@ -34,11 +34,7 @@ function TotalCell({ inv }: { inv: Row["inv"] }) {
   if (!inv) return <>—</>;
   const printed = inv.provenance.unvalidated_total;
   if (inv.fields.total_ttc !== null || !printed) return <>{formatAmount(inv.fields.total_ttc, inv.fields.currency)}</>;
-  // Incohérence du document IMPRIMÉ : une correction sans rapport (fournisseur…) ne l'efface pas ; une correction du HT ou
-  // de la TVA signifie que la lecture était fausse, on ne l'affirme alors plus.
-  const amountsRead = !inv.validation.human_corrections.some((c) => c.field === "subtotal_ht" || c.field === "vat_amount");
-  const inconsistent = inv.provenance.amounts_consistent === false || openAnomalies(inv).some((m) => m.includes("HT + TVA"))
-    || (amountsRead && inv.anomalies.some((m) => m.includes("HT + TVA")));
+  const inconsistent = inv.provenance.amounts_consistent === false || [...openAnomalies(inv), ...(inv.accepted_anomalies ?? []).map((a) => a.message)].some((m) => m.includes("HT + TVA"));
   return (
     <span className="inline-flex flex-col items-end gap-1" data-testid="unvalidated-total" title="Montant imprimé sur le document, non retenu : à vérifier">
       <span className="italic text-muted-foreground">{formatAmount(printed, inv.fields.currency)}</span>

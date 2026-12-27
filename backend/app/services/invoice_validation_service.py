@@ -13,6 +13,7 @@ from backend.app.models.invoice_correction import InvoiceCorrection
 from backend.app.models.invoice_validation_event import InvoiceValidationEvent
 from backend.app.schemas.invoice_correction import EDITABLE_FIELDS, serialize_correction_value
 from backend.app.schemas.invoice_validation import InvoiceDecisionRequest, InvoiceDecisionResponse
+from backend.app.services import anomaly_service
 from backend.app.services.invoice_correction_service import (
     InvoiceNotFound, check_invoice_values, is_concurrency_error,
 )
@@ -70,11 +71,13 @@ def unresolved_extraction_warnings(db: Session, invoice: Invoice) -> list[str]:
             and corrected[name] == serialize_correction_value(getattr(invoice, name))
         )
 
+    # La revérification n'a lieu que si les trois montants sont en base : sinon l'incohérence lue reste ouverte.
+    rechecked = None not in (invoice.subtotal_ht, invoice.vat_amount, invoice.total_ttc)
     unresolved = []
     for warning in warnings:
         # Ces deux classes d'anomalies sont liées à des champs identifiables.
-        # Les totaux ont déjà été revérifiés avec Decimal avant cet appel.
-        if warning == "Incohérence : HT + TVA différent du TTC.":
+        # Totaux complets : ils sont revérifiés avec Decimal par l'appelant, l'avertissement d'origine ne compte plus.
+        if warning == "Incohérence : HT + TVA différent du TTC." and rechecked:
             continue
         if warning.startswith("Champs non détectés ou non fiables : "):
             missing = warning.removeprefix("Champs non détectés ou non fiables : ").rstrip(".")
@@ -115,7 +118,8 @@ def decide_invoice(
                 checks = check_invoice_values(before)
                 if invoice.requires_review or checks.warnings or checks.amounts_consistent is not True:
                     raise InvoiceApprovalBlocked("Approbation impossible : revue requise, champs invalides/manquants ou montants incohérents.")
-                if unresolved_extraction_warnings(db, invoice):
+                accepted = {row.message for row in anomaly_service.in_force(db, invoice)}
+                if [w for w in unresolved_extraction_warnings(db, invoice) if w not in accepted]:
                     raise InvoiceApprovalBlocked("Approbation impossible : anomalies d'extraction non résolues.")
                 if actor and four_eyes and db.scalar(select(InvoiceCorrection.id).where(
                         InvoiceCorrection.invoice_id == invoice_id, InvoiceCorrection.corrected_by == actor).limit(1)) is not None:

@@ -4,8 +4,9 @@ import random
 from datetime import date, timedelta
 
 import pytest
+from sqlalchemy import select
 
-from backend.app.models import Document, ExtractionResult, Invoice
+from backend.app.models import AnomalyAcceptance, Document, ExtractionResult, Invoice
 from backend.app.services import document_search_service as search_service
 from scripts.p7.bench_dashboard import seed
 from tests.test_ingestion_jobs import postgres_sessions  # noqa: F401
@@ -54,6 +55,15 @@ def _comparable(result):
 def test_sql_and_python_agree(postgres_sessions):  # noqa: F811
     with postgres_sessions() as db:
         seed(db, 400, random.Random(5))
+        rng = random.Random(9)  # anomalies acceptées : la liste et les compteurs suivent la référence
+        for invoice_id, extraction_id, warnings in db.execute(
+                select(Invoice.id, ExtractionResult.id, ExtractionResult.warnings)
+                .join(ExtractionResult, ExtractionResult.document_id == Invoice.document_id)).all():
+            if warnings and rng.random() < 0.7:
+                for message in warnings if rng.random() < 0.5 else [rng.choice(warnings)]:
+                    db.add(AnomalyAcceptance(invoice_id=invoice_id, extraction_id=extraction_id, message=message,
+                                             reason="vérifié"))
+        db.commit()
     today = date.today()
     recent = {"date_from": today - timedelta(days=30), "date_to": today}
     cases = [{}, recent, {"q": "bench-1"}, {"q": "atlas"}, {"type": "invoice"}, {"supplier": "Société Atlas"},

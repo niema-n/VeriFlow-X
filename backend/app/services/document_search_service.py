@@ -27,7 +27,7 @@ def _document(row) -> dict:
 
 # Factures corrigées : mêmes avertissements encore ouverts que le tableau de bord et l'approbation.
 _CORRECTED = dashboard_sql.FACTS[dashboard_sql.FACTS.index("corrected as (select distinct invoice_id"):
-                                 dashboard_sql.FACTS.index("raw_open as (")].rstrip().rstrip(",")
+                                 dashboard_sql.FACTS.index("raw_open as (")].rstrip().rstrip(",")  # inclut « accepted »
 
 _BASE = f"""
 with {_CORRECTED},
@@ -44,12 +44,19 @@ _LATEST = """left join lateral (select e.warnings::jsonb as warnings, e.extracte
 # pour les compteurs sur TOUTE la base : une seule passe et une jointure, au lieu d'une lecture par document
 _LATEST_ALL = """left join (select distinct on (e.document_id) e.document_id, e.warnings::jsonb as warnings
     from extraction_results e where e.run_kind = 'analysis' order by e.document_id, e.id desc) l on l.document_id = r.id"""
-_OPEN = """(case when r.invoice_id is null then 0
+# Anomalie acceptée ; accepter l'écart HT + TVA couvre aussi les alertes de montants qu'il regroupe.
+_ACCEPTED = """(exists(select 1 from accepted x where x.invoice_id = r.invoice_id and x.message = {m})
+    or (exists(select 1 from accepted x where x.invoice_id = r.invoice_id and x.message = :inconsistent)
+        and ({m} = any(:amount_warnings) or ({m} like 'Champs non détectés ou non fiables : %'
+             and regexp_replace(substr({m}, 37), '(subtotal_ht|vat_amount|total_ttc|[ ,.])', '', 'g') = ''))))"""
+_OPEN = f"""(case when r.invoice_id is null then 0
     when exists(select 1 from corrected c where c.invoice_id = r.invoice_id)
-      then (select count(*) from open_corrected o where o.invoice_id = r.invoice_id)
+      then (select count(*) from open_corrected o where o.invoice_id = r.invoice_id
+            and not {_ACCEPTED.format(m="o.message")})
     else coalesce((select count(*) from jsonb_array_elements_text(
             case when jsonb_typeof(l.warnings) = 'array' then l.warnings else '[]'::jsonb end) w(message)
-          where not (l.warnings ? :inconsistent and w.message = any(:amount_warnings))), 0) end)"""
+          where not (l.warnings ? :inconsistent and w.message = any(:amount_warnings))
+            and not {_ACCEPTED.format(m="w.message")}), 0) end)"""
 _SOURCE = "coalesce(l.fields -> 'verification' ->> 'text_source', 'unknown')"
 _ENGINES = """(case when jsonb_typeof(l.fields -> 'provenance' -> 'pages') = 'array'
     then l.fields -> 'provenance' -> 'pages' else '[]'::jsonb end)"""

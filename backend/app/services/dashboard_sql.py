@@ -53,7 +53,9 @@ resolved as (  -- champs corrigés dont la valeur est toujours en base, un table
   group by f.invoice_id),
 open_corrected as (
   select s.invoice_id, s.message from stored s left join resolved r on r.invoice_id = s.invoice_id
-  where s.message <> :inconsistent
+  -- l'incohérence lue n'est levée que si les trois montants sont en base (donc revérifiables)
+  where (s.message <> :inconsistent or exists(select 1 from invoices x where x.id = s.invoice_id
+          and (x.subtotal_ht is null or x.vat_amount is null or x.total_ttc is null)))
     and not (s.message like 'Champ ambigu ou invalide : %' and coalesce(case
           rtrim(substr(s.message, length('Champ ambigu ou invalide : ') + 1), '.')
           when 'supplier' then 'supplier_name' when 'customer' then 'customer_name'
@@ -71,6 +73,13 @@ open_corrected as (
   union
   select i.id, :inconsistent from invoices i join corrected c on c.invoice_id = i.id
   where i.subtotal_ht >= 0 and i.vat_amount >= 0 and i.total_ttc >= 0 and i.subtotal_ht + i.vat_amount <> i.total_ttc),
+accepted as (  -- acceptations encore en vigueur (mêmes règles que anomaly_service.in_force)
+  select a.invoice_id, a.message from anomaly_acceptances a join invoices i on i.id = a.invoice_id
+  where a.extraction_id = (select max(e.id) from extraction_results e
+                           where e.document_id = i.document_id and e.run_kind = 'analysis')
+    and not exists(select 1 from invoice_corrections c where c.invoice_id = a.invoice_id
+                   and c.field_name in ('subtotal_ht', 'vat_amount', 'total_ttc', 'currency')
+                   and c.corrected_at > a.accepted_at)),
 raw_open as (
   select invoice_id, message from open_corrected
   union all
@@ -91,7 +100,8 @@ open as (
              where btrim(n) not in ('subtotal_ht', 'vat_amount', 'total_ttc'))
         else r.message end as message
     from raw_open r join flags f on f.invoice_id = r.invoice_id) merged
-  where message is not null),
+  where message is not null
+    and not exists(select 1 from accepted x where x.invoice_id = merged.invoice_id and x.message = merged.message)),
 confirmed as (  -- dernière décision humaine sur le fournisseur
   select distinct on (invoice_id) invoice_id, new_value from invoice_corrections where field_name = 'supplier_name'
   order by invoice_id, id desc),
@@ -115,7 +125,9 @@ facts as materialized (
         where i.id is not null and coalesce(p ->> 'method', '') <> 'pymupdf') e) as engines,
     coalesce(n.financial, 0)
       + (i.id is not null and c.invoice_id is null
-         and l.fields ->> 'amounts_consistent' = 'false' and coalesce(n.financial, 0) = 0)::int as financial,
+         and l.fields ->> 'amounts_consistent' = 'false' and coalesce(n.financial, 0) = 0
+         and not exists(select 1 from accepted x where x.invoice_id = i.id
+                        and x.message ~* '(montant|total|tva|incoh)'))::int as financial,
     coalesce(n.other, 0) + coalesce((
         select count(*) from (values ('invoice_number', i.invoice_number), ('invoice_date', i.invoice_date::text),
               ('supplier', i.supplier_name), ('total_ttc', i.total_ttc::text), ('currency', i.currency)) m(name, value)

@@ -1,8 +1,9 @@
+import { AnomalyList } from "@/features/AnomalyList";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
-import { anomalyLabel, extractionMethodLabel, fieldLabel, scoreLabel, textSourceLabel } from "@/lib/labels";
+import { extractionMethodLabel, fieldLabel, scoreLabel, textSourceLabel } from "@/lib/labels";
 import { formatAmount } from "@/lib/money";
 import type { ExportedInvoiceRecord, ProvenanceField, TextProvenance } from "@/lib/schemas";
 import { formatDate, formatDateTime } from "@/lib/utils";
@@ -71,7 +72,6 @@ function VatBreakdown({ vat, currency }: { vat: NonNullable<TextProvenance["vat"
 export function FieldsPanel({ invoice, provenance, enteredSupplier, onShow }: { invoice: ExportedInvoiceRecord; provenance?: TextProvenance; enteredSupplier?: string; onShow: (highlight: Highlight) => void }) {
   const views = new Map<string, ProvenanceField>((provenance?.fields ?? []).map((f) => [f.name, f]));
   const computed = provenance?.run?.computed;
-  const open = invoice.open_anomalies ?? invoice.anomalies;
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -121,7 +121,7 @@ export function FieldsPanel({ invoice, provenance, enteredSupplier, onShow }: { 
       </Table>
       {provenance?.vat && provenance.vat.rates.length > 0 && <VatBreakdown vat={provenance.vat} currency={invoice.fields.currency ?? provenance.checks?.currency ?? null} />}
       {computed && <p className="text-sm" data-testid="computed-value"><Badge tone="info">Calculé</Badge> Somme des lignes : {formatAmount(computed.calculated, invoice.fields.currency ?? provenance?.checks?.currency ?? null)}{computed.differs ? " — diffère du sous-total imprimé" : ""}</p>}
-      {open.length > 0 && <Alert tone="warning" title="Anomalies ouvertes"><ul className="list-disc pl-5">{open.map((a) => <li key={a}>{anomalyLabel(a)}</li>)}</ul></Alert>}
+      <AnomalyList invoice={invoice} />
       <p className="text-xs text-muted-foreground">Extrait le {formatDateTime(invoice.provenance.extracted_at)}. Les scores sont ceux du moteur OCR : ils mesurent la reconnaissance des caractères, pas la probabilité que la valeur soit exacte.</p>
     </div>
   );

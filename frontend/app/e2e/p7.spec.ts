@@ -556,3 +556,30 @@ test("finition Documents : aucun vide sous l'import, historique repliable, TTC i
   }
   await page.screenshot({ path: `${process.env.VERIFLOW_P7_SHOTS ?? "test-results"}/docui-mobile.png`, fullPage: true });
 });
+
+test("anomalie conservée après une correction, puis acceptée avec justification par le validateur", async ({ page }) => {
+  await login(page, "operator");
+  await open(page, setup().documents.gap);
+  const panel = page.getByText("Anomalies ouvertes").locator("xpath=..");
+  await expect(panel.getByRole("listitem").filter({ hasText: "HT + TVA" })).toHaveCount(1);  // après les corrections des parcours précédents
+  await expect(page.getByRole("button", { name: "Accepter avec justification" })).toHaveCount(0);  // réservé au validateur
+
+  await page.context().clearCookies();
+  await login(page, "validator");
+  await open(page, setup().documents.gap);
+  await panel.getByRole("listitem").filter({ hasText: "HT + TVA" }).getByRole("button", { name: "Accepter avec justification" }).click();
+  await expect(page.getByRole("button", { name: "Confirmer l'acceptation" })).toBeDisabled();
+  await page.getByLabel("Justification (obligatoire)").fill("Écart confirmé avec le fournisseur, avoir attendu");
+  await page.getByRole("button", { name: "Confirmer l'acceptation" }).click();
+  const accepted = page.getByTestId("accepted-anomalies");
+  await expect(accepted).toContainText("HT + TVA");
+  await expect(accepted).toContainText("avoir attendu");
+  await page.reload();
+  await expect(accepted).toContainText("HT + TVA");
+  const invoices = (await (await page.context().request.get(`${setup().base_url}/api/v1/invoices?limit=5000`)).json()).invoices as { document_id: number; open_anomalies: string[]; fields: { total_ttc: string | null } }[];
+  const mine = invoices.find((i) => i.document_id === setup().documents.gap)!;
+  expect(mine.open_anomalies.filter((m) => m.includes("HT + TVA"))).toEqual([]);
+  expect(mine.fields.total_ttc).toBeNull();  // aucune valeur modifiée
+  await accepted.scrollIntoViewIfNeeded();
+  await shot(page, "docfix-acceptee");
+});

@@ -21,7 +21,7 @@ from backend.app.models.extraction_result import ExtractionResult
 from backend.app.models.invoice import Invoice
 from backend.app.models.invoice_correction import InvoiceCorrection
 from backend.app.services import dashboard_sql
-from backend.app.services import matching_run_service
+from backend.app.services import anomaly_service, matching_run_service
 from backend.app.services.export_service import _money, _open_anomalies, _provenance, supplier_confirmed
 
 FINANCIAL = re.compile(r"montant|total|tva|incoh", re.IGNORECASE)
@@ -91,7 +91,8 @@ def load(db: Session) -> list[dict]:
             for message in open_:
                 record["anomalies"].append(("financial", "high") if FINANCIAL.search(message) else ("field", "medium"))
             if (not was_corrected and provenance["amounts_consistent"] is False
-                    and not any(FINANCIAL.search(message) for message in open_)):
+                    and not any(FINANCIAL.search(message) for message in
+                                [*open_, *(a.message for a in anomaly_service.in_force(db, invoice))])):
                 record["anomalies"].append(("financial", "high"))
             record["anomalies"] += [("field", "medium") for key in MISSING_KEYS
                                     if values[key] is None and key not in provenance["withheld_fields"]
