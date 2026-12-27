@@ -3,7 +3,6 @@ import { ShieldAlert } from "lucide-react";
 import { Alert } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
-import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api";
 import { BatchCorrection } from "@/features/BatchCorrection";
@@ -36,6 +35,8 @@ export function ReviewPanel({ invoice }: { invoice: ExportedInvoiceRecord }) {
     const found = validateCorrection({ field, value, clear, reason }, current);
     setErrors(found);
     if (Object.keys(found).length) return;
+    // effacer une valeur est irréversible à l'écran : une seconde action explicite est demandée
+    if (clear && !window.confirm(`Effacer la valeur « ${current} » du champ « ${meta.label} » ? Elle sera enregistrée comme non renseignée.`)) return;
     correct.mutate(
       { invoiceId: invoice.invoice_id, field_name: field, new_value: clear ? null : normalise(field, value), reason: reason.trim(), expected_value: current },
       {
@@ -86,12 +87,13 @@ export function ReviewPanel({ invoice }: { invoice: ExportedInvoiceRecord }) {
       <section aria-label="Historique des corrections">
         <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><ShieldAlert className="h-4 w-4" aria-hidden /> Historique des corrections ({history.length})</h3>
         {history.length === 0 ? <p className="text-sm text-muted-foreground">Aucune correction humaine sur cette facture.</p> : (
-          <Table aria-label="Historique des corrections">
-            <THead><TR><TH>Date</TH><TH>Champ</TH><TH>Ancienne valeur</TH><TH>Nouvelle valeur</TH><TH>Motif</TH><TH>Auteur</TH></TR></THead>
-            <TBody>{history.map((h, i) => (
-              <TR key={`${h.at}-${i}`}><TD className="whitespace-nowrap text-xs">{formatDateTime(h.at)}</TD><TD>{fieldLabel(h.field)}</TD><TD className="tabular">{h.old ?? "—"}</TD><TD className="tabular">{h.new ?? "—"}</TD><TD className="max-w-xs text-xs">{h.reason}</TD><TD className="text-xs">{h.by ?? "non renseigné"}</TD></TR>
-            ))}</TBody>
-          </Table>
+          <ol aria-label="Historique des corrections" className="flex flex-col gap-2">{history.map((h, i) => (
+            <li key={`${h.at}-${i}`} className="rounded-lg border border-border p-3 text-sm">
+              <div className="flex flex-wrap items-baseline justify-between gap-2"><strong>{fieldLabel(h.field)}{h.old === h.new ? " — valeur confirmée" : ""}</strong><span className="text-xs text-muted-foreground">{formatDateTime(h.at)} · {h.by ?? "auteur non renseigné"}</span></div>
+              <p className="tabular mt-1">{h.old ?? "—"} <span aria-label="devient">→</span> <span className="font-medium">{h.new ?? "—"}</span></p>
+              <p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground"><span className="font-medium">Motif :</span> {h.reason}</p>
+            </li>
+          ))}</ol>
         )}
       </section>
     </div>

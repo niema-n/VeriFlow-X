@@ -6,6 +6,8 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
+from backend.app.models.document import Document
+from backend.app.models.extraction_result import ExtractionResult
 from backend.app.models.invoice import Invoice
 from backend.app.models.invoice_correction import InvoiceCorrection
 from backend.app.services.field_verification_service import is_plausible_date
@@ -76,6 +78,7 @@ def check_invoice_values(values: dict) -> FinancialChecks:
 
 def correct_invoice(
     db: Session, invoice_id: int, correction: InvoiceCorrectionRequest, actor: str | None = None,
+    record_unchanged: bool = False,
 ) -> InvoiceCorrectionResponse:
     """Possède la transaction ; appeler avec une session dédiée sans transaction active."""
     try:
@@ -104,6 +107,14 @@ def correct_invoice(
             changed = old_value != new_value
             history_response = None
             requires_review = invoice.requires_review
+            if record_unchanged and not changed:  # décision explicite « la valeur est la bonne » : historisée
+                history = InvoiceCorrection(invoice_id=invoice.id, field_name=field,
+                                            old_value=serialize_correction_value(old_value),
+                                            new_value=serialize_correction_value(new_value),
+                                            reason=correction.reason, corrected_by=actor)
+                db.add(history)
+                db.flush()
+                history_response = InvoiceCorrectionRecord.model_validate(history)
             if changed:
                 requires_review = bool(checks.warnings)
                 # Comparaison atomique supplémentaire : ne jamais écraser une
@@ -140,6 +151,29 @@ def correct_invoice(
         if is_concurrency_error(error):
             raise InvoiceCorrectionConflict("Facture en cours de modification. Réessayez après rechargement.") from None
         raise
+
+
+def resolve_supplier(db: Session, invoice_id: int, choice: str, value: str | None, reason: str,
+                     actor: str | None = None) -> InvoiceCorrectionResponse:
+    """Trancher entre le fournisseur saisi à l'import et le fournisseur lu : la facture garde la valeur choisie."""
+    with db.begin():
+        invoice = db.get(Invoice, invoice_id)
+        if invoice is None:
+            raise InvoiceNotFound("Facture introuvable.")
+        entered = db.get(Document, invoice.document_id).supplier
+        extraction = db.scalar(select(ExtractionResult).where(ExtractionResult.document_id == invoice.document_id,
+                                                              ExtractionResult.run_kind == "analysis")
+                               .order_by(ExtractionResult.id.desc()).limit(1))
+        fields = (extraction.extracted_fields if extraction else None) or {}
+        report = (fields.get("verification") or {}).get("fields") or {}
+        read = (report.get("supplier") or {}).get("extracted") or fields.get("supplier")
+        current = invoice.supplier_name
+    chosen = {"entered": entered, "read": read, "retained": current, "other": value}[choice]
+    if not chosen or not chosen.strip():
+        raise InvoiceCorrectionConflict("Aucune valeur disponible pour ce choix.")
+    request = InvoiceCorrectionRequest(field_name="supplier_name", new_value=chosen, reason=reason,
+                                       expected_value=current)
+    return correct_invoice(db, invoice_id, request, actor=actor, record_unchanged=True)
 
 
 def correct_invoice_fields(db: Session, invoice_id: int, corrections: list[InvoiceCorrectionRequest],

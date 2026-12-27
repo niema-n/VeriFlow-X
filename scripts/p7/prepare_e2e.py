@@ -35,6 +35,18 @@ def document(number, *, second_page=False, raster=False):
         return pdf[0].get_pixmap(dpi=150).tobytes("png")
 
 
+def gap_invoice(number):
+    """Scan dont le TTC imprimé dépasse HT + TVA de 10 : montants lus mais non retenus."""
+    with pymupdf.open() as pdf:
+        page = pdf.new_page(width=595, height=842)
+        page.insert_text((200, 60), "FACTURE", fontsize=22)
+        rows = [row.format(number=number) for row in ROWS[:4]]
+        rows += ["Total HT : 120.00 EUR", "TVA (20 %) : 24.00 EUR", "Total TTC : 154.00 EUR"]
+        for index, row in enumerate(rows):
+            page.insert_text((60, 130 + 40 * index), row, fontsize=15)
+        return page.get_pixmap(dpi=200).tobytes("png")
+
+
 def table_invoice(number):
     with pymupdf.open() as pdf:
         page = pdf.new_page(width=595, height=842)
@@ -74,9 +86,16 @@ def main(admin_file, output):
              (f"p7-{run}-lignes.pdf", table_invoice(f"E2E-{run}-C"), "application/pdf")]
     batch = submit(operator, files, supplier="Comptoir Parcours")
     assert wait_batch(operator, batch.get("batch_id") or batch.get("id"))["status"] in ("succeeded", "completed")
+    others = [(f"p7-{run}-ecart.png", gap_invoice(f"E2E-{run}-D"), "image/png")]
+    batch = submit(operator, others, supplier="Autre Fournisseur SA")  # différent du fournisseur imprimé
+    assert wait_batch(operator, batch.get("batch_id") or batch.get("id"))["status"] in ("succeeded", "completed")
+    batch = submit(operator, [(f"p7-{run}-ancien.pdf", document(f"E2E-{run}-E"), "application/pdf")],
+                   supplier="Comptoir Parcours")
+    assert wait_batch(operator, batch.get("batch_id") or batch.get("id"))["status"] in ("succeeded", "completed")
     by_number = {row["fields"]["invoice_number"]: row for row in invoices(operator)}
     ids = {"scan": by_number[f"E2E-{run}-A"]["document_id"], "pages": by_number[f"E2E-{run}-B"]["document_id"],
-           "lines": by_number[f"E2E-{run}-C"]["document_id"]}
+           "lines": by_number[f"E2E-{run}-C"]["document_id"], "gap": by_number[f"E2E-{run}-D"]["document_id"],
+           "historical": by_number[f"E2E-{run}-E"]["document_id"]}
     Path(output).write_text(json.dumps({"base_url": config["base_url"], "accounts": accounts, "documents": ids}),
                             encoding="utf-8")
     print("documents", ids)

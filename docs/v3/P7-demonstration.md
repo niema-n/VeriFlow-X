@@ -22,7 +22,7 @@ N'importez pas ces trois factures dans la pile P7 avant la soutenance : un secon
 | 5–6 | opérateur | Onglet Texte et provenance | Texte relu sans nouvel OCR, moteur, durées, export TXT |
 | 6–8 | opérateur | Onglet Lignes → « Ouvrir la revue des lignes » → motif, corriger une désignation, Enregistrer | Valeur lue conservée, historique |
 | 8–9 | validateur | Même facture, onglet Lignes → « Valider les lignes » | Séparation des tâches : l'auteur d'une correction ne valide pas |
-| 9–11 | opérateur | Importer la facture 3 en saisissant le fournisseur `Qualitex Industrie` (aucune proposition pour celle-ci) et l'ouvrir | « HT + TVA différent du TTC » ; fournisseur non affirmé : le moteur s'abstient au lieu d'inventer |
+| 9–11 | opérateur | Importer la facture 3 en saisissant le fournisseur `Qualitex Industrie` (aucune proposition pour celle-ci) et l'ouvrir | Encadré « Les montants lus ne concordent pas » : TTC imprimé, TTC attendu, écart ; aucune correction automatique ; une seule alerte |
 | 11–12 | opérateur | Smart Matching : facture #13, commande #7, livraison #8 (données existantes), puis Anomalies | Rapprochement sans approbation automatique |
 
 Ne pas lancer une réextraction **EasyOCR** en direct : environ une minute ou plus. Tesseract répond en quelques secondes.
@@ -33,4 +33,4 @@ Ne pas lancer une réextraction **EasyOCR** en direct : environ une minute ou pl
 - Retour à la démonstration stable : `.\scripts\p7_demo.ps1 rollback` puis http://127.0.0.1:18084/.
 - Arrêt : `.\scripts\p7_demo.ps1 stop`. Ne jamais utiliser `down -v`.
 
-Les trois factures ont été choisies parmi celles de la recette et répétées sur la même image : elles illustrent le fonctionnement, elles ne mesurent pas la qualité du moteur (voir le rapport P7).
+La facture 1 a été régénérée le 27/12 (même gabarit et fournisseur, numéro `FA-2026/82180`), l'ancienne ayant déjà été importée ; les factures 2 et 3 viennent de la recette. Elles ont été vérifiées sur la même image : elles illustrent le fonctionnement, elles ne mesurent pas la qualité du moteur (voir le rapport P7).

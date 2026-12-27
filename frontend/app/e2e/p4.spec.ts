@@ -75,7 +75,7 @@ test("documents : recherche, filtres, import PDF, suivi du lot, viewer, téléch
   // Import d'un PDF natif neuf : le traitement est asynchrone et suivi jusqu'à « Terminé ».
   await page.getByTestId("file-input").setInputFiles(fixture("facture-e2e.pdf"));
   await expect(page.getByRole("list", { name: "Fichiers sélectionnés" })).toContainText("facture-e2e.pdf");
-  await page.getByLabel("Fournisseur").fill("Synthetix Fournitures P2");
+  await page.getByLabel("Fournisseur", { exact: true }).fill("Synthetix Fournitures P2");
   await page.getByRole("button", { name: /Importer/ }).click();
   await expect(page.getByText("Lot accepté")).toBeVisible();
   await waitBatchDone(page);
@@ -169,9 +169,9 @@ test("revue humaine : validation, motif obligatoire, conflit de modification, hi
   await expect(page.getByTestId("current-value")).not.toHaveText(current, { timeout: 15_000 });
   await page.getByRole("button", { name: "Enregistrer la correction" }).click();
   await expect(page.getByText("Correction enregistrée")).toBeVisible();
-  const history = page.getByRole("table", { name: "Historique des corrections" });
+  const history = page.getByRole("list", { name: "Historique des corrections" });
   await expect(history).toContainText("Client saisi dans l'interface");
-  await expect(history.locator("tbody tr")).toHaveCount(2, { timeout: 20_000 });
+  await expect(history.getByRole("listitem")).toHaveCount(2, { timeout: 20_000 });
   await expect(page.getByText("En attente de revue").first()).toBeVisible(); // jamais approuvée
   await shot(page, "08-revue-historique");
   await console_.assertNone();
@@ -323,7 +323,7 @@ test("capture : image, vidéo MP4, webcam simulée, coins modifiables, transmiss
   await expect(page.getByTestId("rectified")).toContainText("DPI");
   await shot(page, "17-capture-redresse");
   await expect(page.getByTestId("transmit")).toBeDisabled(); // fournisseur obligatoire
-  await page.getByTestId("rectified").getByLabel("Fournisseur").fill("Synthetix Fournitures P2");
+  await page.getByTestId("rectified").getByLabel("Fournisseur", { exact: true }).fill("Synthetix Fournitures P2");
   const original = page.waitForEvent("download");
   await page.getByTestId("transmit").click();
   expect((await original).suggestedFilename()).toMatch(/^capture-originale-.*\.(png|jpg)$/); // capture originale conservée

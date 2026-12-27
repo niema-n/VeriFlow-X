@@ -12,6 +12,7 @@ import logging
 import math
 import os
 import re
+import subprocess
 import tempfile
 import time
 from datetime import datetime, timezone
@@ -19,10 +20,10 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pymupdf
-from PIL import Image
+from PIL import Image, ImageOps
 
 from backend.app.services import document_representation as representation
-from backend.app.services import ocr_engine_service
+from backend.app.services import ocr_engine_service, value_location
 from backend.app.services import structured_extraction_service as structured
 from backend.app.services.document_file_service import (
     MAX_IMAGE_DIMENSION, MAX_IMAGE_PIXELS, InvalidDocument, check_image_size, load_document_image,
@@ -36,12 +37,13 @@ from backend.app.services.field_verification_service import (
 from backend.app.services.line_item_extraction_service import extract_line_items
 from backend.app.services.ocr_table_service import preview_lines
 
-PIPELINE_VERSION = "P7.2"
+PIPELINE_VERSION = "P7.3"
 MIN_TEXT_LENGTH = 50
 MAX_PAGES = 50
 RENDER_DPI = 200
 MIN_CONFIDENCE = 0.55          # date, montants, parties : seuil de lecture déjà retenu en P1
 MIN_IDENTIFIER_CONFIDENCE = 0.80
+CONFIRM_CONFIDENCE = 0.75      # relecture ciblée d'un montant avant de renoncer à la seconde lecture complète
 AMOUNTS = structured.AMOUNTS
 CONFUSABLE = re.compile(r"[OIl](?=\d)|(?<=\d)[OIl]")  # lettre confondable au contact d'un chiffre
 logger = logging.getLogger(__name__)
@@ -376,6 +378,49 @@ def insufficient(fields):
     return any(fields.get(name) is None for name in required)
 
 
+def printed_inconsistency(fields, pages, images) -> bool:
+    """Vrai seulement si l'écart HT + TVA / TTC est imprimé sur le document, et non une erreur de lecture.
+
+    Exigé : tous les autres champs lus ; la somme des lignes confirme le HT ; les trois montants, relus sur leur zone
+    agrandie, sont identiques. Un autre moteur ne peut alors pas rendre ces montants cohérents : inutile de relire
+    tout le document. Au moindre doute, la seconde lecture a lieu comme auparavant."""
+    report = fields.get("verification", {}).get("fields", {})
+    read = {name: (report.get(name) or {}).get("extracted") for name in AMOUNTS}
+    if any(read[name] is None or report[name].get("reasons") != ["ocr_amount_amounts_inconsistent"] for name in AMOUNTS):
+        return False
+    if any(fields.get(name) is None for name in FIELD_NAMES if name not in AMOUNTS):
+        return False
+    lines_sum = (fields.get("controls") or {}).get("lines_sum") or {}
+    if lines_sum.get("calculated") is None or Decimal(lines_sum["calculated"]) != Decimal(read["subtotal_ht"]):
+        return False
+    words = [{"number": page["number"], "lines": [[{"text": w["text"], "score": w["conf"],
+                                                    "area": representation.to_source(page, w["box"])} for w in line]
+                                                  for line in page["lines"]]} for page in pages]
+    languages = os.environ.get("TESSERACT_LANGS", ocr_engine_service.DEFAULT_LANGS)
+    for name in AMOUNTS:
+        found = value_location.locate(name, read[name], words)
+        if found is None or found["page"] not in images or (found["confidence"] or 0) < CONFIRM_CONFIDENCE:
+            return False
+        image = images[found["page"]]
+        x0, y0, x1, y1 = found["area"]
+        height = (y1 - y0) * image.height
+        box = (max(0, int(x0 * image.width - height * 0.15)), max(0, int(y0 * image.height - height * 0.35)),
+               min(image.width, int(x1 * image.width + height * 0.15) + 1),
+               min(image.height, int(y1 * image.height + height * 0.35) + 1))
+        if box[2] - box[0] < 2 or box[3] - box[1] < 2:
+            return False
+        # marge blanche autour du découpage : un trait de tableau au bord ne doit pas être lu comme un « 1 »
+        crop = ImageOps.expand(image.crop(box).convert("L"), border=int(height * 0.5), fill=255)
+        try:
+            again = representation._run_tesseract(crop.resize((crop.width * 3, crop.height * 3), Image.LANCZOS),
+                                                  ["-l", languages, "--psm", "7"])
+        except (ocr_engine_service.TesseractUnavailable, OSError, ValueError, subprocess.SubprocessError):
+            return False
+        if value_location.parse_amount(again) != Decimal(read[name]):
+            return False
+    return True
+
+
 # ------------------------------------------------------------------------------------------------- lecture
 
 def _render(page):
@@ -510,7 +555,11 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
         readings.append(pages)
         text, fields, table = _evaluate(file_path, pages, texts, ocr_used=True, timings=timings)
         decisions.append({"engine": engine, "reason": code, "insufficient": insufficient(fields)})
-        if engine == "tesseract" and active == "hybrid" and insufficient(fields):
+        confirmed_gap = (engine == "tesseract" and active == "hybrid" and insufficient(fields)
+                         and printed_inconsistency(fields, pages, images))
+        if confirmed_gap:  # l'écart est sur le document : une relecture complète n'apporterait rien
+            decisions.append({"engine": "tesseract", "reason": "printed_inconsistency_confirmed"})
+        elif engine == "tesseract" and active == "hybrid" and insufficient(fields):
             rotation = {page["number"]: page["transform"].get("rotation_deg", 0)
                         for page in pages if page["method"] == "tesseract"}
             try:

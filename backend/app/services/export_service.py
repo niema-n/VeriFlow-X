@@ -47,17 +47,45 @@ def _provenance(fields: dict | None) -> dict:
             "ocr_engines": engines, "amounts_consistent": fields.get("amounts_consistent")}
 
 
+INCONSISTENT_TOTALS = "Incohérence : HT + TVA différent du TTC."
+_AMOUNTS = ("subtotal_ht", "vat_amount", "total_ttc")
+_UNCERTAIN, _MISSING = "Champ ambigu ou invalide : ", "Champs non détectés ou non fiables : "
+
+
+def merge_root_causes(messages: list[str]) -> list[str]:
+    """Un total incohérent explique à lui seul le rejet des trois montants : une seule alerte, pas cinq."""
+    if INCONSISTENT_TOTALS not in messages:
+        return messages
+    kept = []
+    for message in messages:
+        if message in {f"{_UNCERTAIN}{name}." for name in _AMOUNTS}:
+            continue
+        if message.startswith(_MISSING):
+            names = [n.strip() for n in message[len(_MISSING):].rstrip(".").split(",") if n.strip() not in _AMOUNTS]
+            if not names:
+                continue
+            message = _MISSING + ", ".join(names) + "."
+        kept.append(message)
+    return kept
+
+
+def supplier_confirmed(invoice: Invoice, corrections) -> bool:
+    """Un humain a tranché le fournisseur, et la valeur retenue n'a pas changé depuis."""
+    decided = [c for c in corrections if c.field_name == "supplier_name"]
+    return bool(decided) and decided[-1].new_value == invoice.supplier_name
+
+
 def _open_anomalies(db: Session, invoice: Invoice, extraction, corrected: bool) -> list[str]:
     """Anomalies encore ouvertes : après correction humaine, celles que la correction a levées disparaissent.
 
     « anomalies » reste l'historique de l'extraction ; les règles de levée sont celles de l'approbation."""
     if not corrected:
-        return list((extraction.warnings if extraction else None) or [])
+        return merge_root_causes(list((extraction.warnings if extraction else None) or []))
     remaining = unresolved_extraction_warnings(db, invoice)
     values = {name: getattr(invoice, name) for name in EDITABLE_FIELDS}
     if check_invoice_values(values).amounts_consistent is False:
         remaining.append("Incohérence : HT + TVA différent du TTC.")
-    return list(dict.fromkeys(remaining))
+    return merge_root_causes(list(dict.fromkeys(remaining)))
 
 
 def build_records(db: Session, *, status: str | None = None, limit: int = 1000) -> list[dict]:
@@ -83,6 +111,7 @@ def build_records(db: Session, *, status: str | None = None, limit: int = 1000) 
                        "supplier": invoice.supplier_name, "customer": invoice.customer_name, "subtotal_ht": _money(invoice.subtotal_ht),
                        "vat_amount": _money(invoice.vat_amount), "total_ttc": _money(invoice.total_ttc), "currency": invoice.currency},
             "validation": {"status": invoice.validation_status, "requires_review": invoice.requires_review,
+                           "supplier_confirmed": supplier_confirmed(invoice, corrections),
                            "human_corrections": [{"field": c.field_name, "old": c.old_value, "new": c.new_value, "reason": c.reason,
                                                   "by": c.corrected_by, "at": c.corrected_at.isoformat()} for c in corrections]},
             "provenance": {"extraction_method": extraction.extraction_method if extraction else None,

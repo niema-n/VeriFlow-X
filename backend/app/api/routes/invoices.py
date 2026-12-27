@@ -12,10 +12,12 @@ from pydantic import BaseModel, ConfigDict, Field
 from backend.app.security import audit
 from backend.app.services import export_service
 from backend.app.security.deps import actor_name, client_ip, current_principal
-from backend.app.schemas.invoice_correction import InvoiceCorrectionRequest, InvoiceCorrectionResponse
+from backend.app.schemas.invoice_correction import (
+    InvoiceCorrectionRequest, InvoiceCorrectionResponse, SupplierResolutionRequest,
+)
 from backend.app.schemas.invoice_validation import InvoiceDecisionRequest, InvoiceDecisionResponse
 from backend.app.services.invoice_correction_service import (
-    InvoiceCorrectionConflict, InvoiceNotFound, correct_invoice, correct_invoice_fields,
+    InvoiceCorrectionConflict, InvoiceNotFound, correct_invoice, correct_invoice_fields, resolve_supplier,
 )
 from backend.app.services.invoice_validation_service import (
     InvoiceApprovalBlocked, InvoiceDecisionConflict, decide_invoice,
@@ -128,6 +130,31 @@ def correct_invoice_fields_endpoint(body: BatchCorrection, http: Request,
         audit.record(db, "invoice.correct", "conflict", actor=who, resource_type="invoice", resource_id=invoice_id,
                      client_ip=client_ip(http))
         raise HTTPException(409, str(error)) from None
+
+
+@router.post("/{invoice_id}/supplier-resolution", response_model=InvoiceCorrectionResponse,
+             summary="Trancher une divergence de fournisseur (motivé, historisé, audité)",
+             responses={404: {"description": "Facture absente"}, 409: {"description": "Statut interdit ou valeur absente"}})
+def resolve_supplier_endpoint(
+    body: SupplierResolutionRequest,
+    http: Request,
+    invoice_id: int = Path(..., gt=0, le=9223372036854775807),
+    db: Session = Depends(get_db),
+):
+    who = current_principal(http)
+    try:
+        result = resolve_supplier(db, invoice_id, body.choice, body.value, body.reason, actor=actor_name(http))
+    except ValueError:
+        raise HTTPException(422, "Nom de fournisseur invalide : aucune modification.") from None
+    except InvoiceNotFound as error:
+        raise HTTPException(404, str(error)) from None
+    except InvoiceCorrectionConflict as error:
+        audit.record(db, "invoice.correct", "conflict", actor=who, resource_type="invoice", resource_id=invoice_id,
+                     client_ip=client_ip(http))
+        raise HTTPException(409, str(error)) from None
+    audit.record(db, "invoice.correct", "success", actor=who, resource_type="invoice", resource_id=invoice_id,
+                 detail={"field": "supplier_name", "choice": body.choice}, client_ip=client_ip(http))
+    return result
 
 
 def _decide(db: Session, invoice_id: int, decision, request: InvoiceDecisionRequest, http: Request):

@@ -26,6 +26,7 @@ export const ExportedInvoiceSchema = z.looseObject({
   }),
   validation: z.looseObject({
     status: z.enum(["pending", "approved", "rejected"]), requires_review: z.boolean(),
+    supplier_confirmed: z.boolean().optional(),
     human_corrections: z.array(z.looseObject({ field: z.string(), old: nullableString, new: nullableString, reason: z.string(), by: nullableString, at: z.string() })),
   }),
   provenance: ProvenanceSchema,
@@ -220,6 +221,8 @@ export const PasswordChangedSchema = z.looseObject({ changed: z.literal(true), o
 const Area = z.array(z.number()).length(4).nullable();
 const ProvenanceFieldSchema = z.looseObject({
   name: z.string(), state: z.string(), state_label: z.string(), value: z.string().nullable(), extracted_value: z.unknown().optional(), reasons: z.array(z.string()),
+  read_value: z.string().nullable().optional(),
+  proof: z.looseObject({ kind: z.enum(["printed", "located"]), page: z.number(), areas: z.array(z.array(z.number())), label: z.string().nullable(), raw: z.string().nullable(), line: z.string().optional(), confidence: z.number().nullable().optional(), occurrences: z.number().optional() }).nullable().optional(),
   evidence: z.looseObject({ page: z.number().nullable().optional(), label: z.string().nullable().optional(), raw: z.string().nullable().optional(), source: z.string().optional(), engine: z.string().optional(), confidence: z.number().nullable().optional(), value_area: Area.optional(), label_area: Area.optional() }).nullable(),
   correction: z.looseObject({ old: z.string().nullable(), by: z.string().nullable().optional(), reason: z.string().nullable().optional(), at: z.string() }).nullable(),
 });
@@ -227,6 +230,7 @@ export const TextProvenanceSchema = z.looseObject({
   document_id: z.number(), state: z.enum(["ready", "empty", "processing", "failed", "not_run"]), message: z.string().nullable(),
   history: z.array(z.looseObject({ id: z.number(), kind: z.string(), created_at: z.string(), method: z.string(), status: z.string().nullable(), duration_ms: z.number().nullable() })),
   fields: z.array(ProvenanceFieldSchema),
+  checks: z.object({ subtotal_ht: z.string(), vat_amount: z.string(), total_ttc: z.string(), expected_total_ttc: z.string(), gap: z.string(), consistent: z.boolean(), currency: z.string().nullable() }).nullable().optional(),
   run: z.looseObject({
     id: z.number(), kind: z.string(), created_at: z.string(), method: z.string(), metadata_available: z.boolean(),
     run_id: z.string().nullable(), document_sha256: z.string().nullable(), processed_at: z.string().nullable(), status: z.string().nullable(), error: z.string().nullable(),

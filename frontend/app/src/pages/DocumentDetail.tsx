@@ -12,9 +12,9 @@ import { FieldsPanel, type Highlight } from "@/features/FieldsPanel";
 import { LineReview } from "@/features/LineReview";
 import { LinesPanel } from "@/features/LinesPanel";
 import { ReviewPanel } from "@/features/ReviewPanel";
+import { SupplierResolution } from "@/features/SupplierResolution";
 import { TextPanel } from "@/features/TextPanel";
 import { documentTypeLabel } from "@/lib/labels";
-import { supplierDiverges } from "@/lib/supplier";
 import { downloadDocument, useDocument, useExport, useLineItems, useProcurement, useProvenance } from "@/lib/queries";
 import { downloadBlob } from "@/lib/utils";
 
@@ -62,9 +62,7 @@ export function DocumentDetail() {
           <Button variant="outline" onClick={() => void download()}><Download className="h-4 w-4" /> Télécharger l'original</Button>
         </>}
       />
-      {invoice && supplierDiverges(d.supplier, invoice.fields.supplier) && (
-        <Alert tone="warning" className="mb-3" title="Fournisseur saisi différent du fournisseur lu">Saisi à l'import : « {d.supplier} ». Lu sur le document : « {invoice.fields.supplier} ». Aucune valeur n'a été remplacée.</Alert>
-      )}
+      {invoice && <SupplierResolution invoice={invoice} entered={d.supplier} read={provenance.data?.fields.find((f) => f.name === "supplier")?.read_value ?? invoice.fields.supplier} />}
       {/* le tableau des lignes a besoin de toute la largeur */}
       <div className={tab === "lines" ? "grid gap-6" : "grid gap-6 xl:grid-cols-2"}>
         <section aria-label="Document original"><DocumentViewer documentId={id} lineItems={lines.data ?? null} highlight={highlight} onClearHighlight={() => setHighlight(null)} /></section>
@@ -82,7 +80,7 @@ export function DocumentDetail() {
                 </TabsList>
                 <TabsContent value="fields">
                   {provenance.isError && <ErrorState error={provenance.error} onRetry={() => void provenance.refetch()} title="Preuves indisponibles" />}
-                  <FieldsPanel invoice={invoice} provenance={provenance.data} onShow={setHighlight} />
+                  <FieldsPanel invoice={invoice} provenance={provenance.data} enteredSupplier={d.supplier} onShow={setHighlight} />
                 </TabsContent>
                 <TabsContent value="text"><TextPanel doc={d} onShow={setHighlight} /></TabsContent>
                 <TabsContent value="review"><ReviewPanel invoice={invoice} /></TabsContent>

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 // P7.B32 — parcours « texte, preuves et provenance » sur une pile isolée préparée par scripts/p7/prepare_e2e.py :
 //   VERIFLOW_P7=<sortie.json> npx playwright test --project=p7
-interface Setup { base_url: string; accounts: Record<string, { username: string; password: string }>; documents: { scan: number; pages: number; lines: number; historical?: number } }
+interface Setup { base_url: string; accounts: Record<string, { username: string; password: string }>; documents: { scan: number; pages: number; lines: number; gap: number; historical?: number } }
 const setup = (): Setup => JSON.parse(readFileSync(process.env.VERIFLOW_P7!, "utf-8")) as Setup;
 const shot = (page: Page, name: string) => page.screenshot({ path: `${process.env.VERIFLOW_P7_SHOTS ?? "test-results"}/${name}.png` });
 
@@ -345,8 +345,8 @@ test("fournisseur divergent, opérations groupées et correction de plusieurs ch
   await page.getByLabel("Groupé : Client").fill("Atelier Corrigé");
   await page.getByLabel("Justification commune").fill("relu sur la pièce");
   await page.getByRole("button", { name: "Enregistrer 2 champ(s)" }).click();
-  await expect(page.getByRole("table", { name: "Historique des corrections" })).toContainText("Atelier Corrigé");
-  await expect(page.getByRole("table", { name: "Historique des corrections" })).toContainText("144.00");
+  await expect(page.getByRole("list", { name: "Historique des corrections" })).toContainText("Atelier Corrigé");
+  await expect(page.getByRole("list", { name: "Historique des corrections" })).toContainText("144.00");
   await shot(page, "p7-17-correction-groupee");
   await page.goto(`${setup().base_url}/documents?q=EC-${stamp}`);
   await page.getByTestId("document-row").getByRole("checkbox").check();
@@ -379,3 +379,72 @@ test("lots du serveur et relance des échecs (échec simulé dans le navigateur)
   await expect.poll(() => sent.length).toBe(2);
   await shot(page, "p7-19-relance");
 });
+
+test("écart financier : valeurs lues et rejetées, TTC calculé, preuve réelle, une seule alerte", async ({ page }) => {
+  await login(page, "operator");
+  await open(page, setup().documents.gap);
+  const check = page.getByTestId("totals-check");
+  for (const text of ["HT lu", "120,00", "TVA lue", "24,00", "TTC imprimé", "154,00", "TTC attendu", "144,00", "+10,00"])
+    await expect(check).toContainText(text);
+  const total = page.getByTestId("field-total_ttc");
+  await expect(total).toContainText("Détecté mais invalide");
+  await expect(total).toContainText("Non retenu");
+  await expect(total).toContainText("Lu sur le document");
+  await total.getByRole("button", { name: "Voir Total TTC sur le document" }).click();
+  await expect(page.getByTestId("highlight")).toHaveCount(1);
+  const data = await provenance(page, setup().documents.gap);
+  expect(data.checks).toMatchObject({ total_ttc: "154.00", expected_total_ttc: "144.00", gap: "10.00" });
+  await expect(page.getByText("Anomalies ouvertes").locator("xpath=..").getByRole("listitem").filter({ hasText: "Champ ambigu" })).toHaveCount(0);
+  await shot(page, "doc-ecart");
+});
+
+test("fournisseur : saisi, lu et retenu distincts ; décision motivée, historisée et conservée", async ({ page }) => {
+  await login(page, "operator");
+  await open(page, setup().documents.gap);
+  const panel = page.getByRole("region", { name: "Fournisseur de la facture" });
+  await expect(panel).toContainText("Autre Fournisseur SA");
+  await expect(panel).toContainText("Comptoir Parcours");
+  await expect(panel.getByRole("button", { name: "Enregistrer la décision" })).toBeDisabled();
+  await panel.getByRole("radio", { name: /Retenir la valeur lue/ }).check();
+  await panel.getByLabel("Motif du choix du fournisseur").fill("Nom imprimé en tête du document");
+  await panel.getByRole("button", { name: "Enregistrer la décision" }).click();
+  await expect(panel).toContainText("Fournisseur confirmé par une personne");
+  await page.reload();
+  await expect(panel).toContainText("Fournisseur confirmé par une personne");
+  await page.getByRole("tab", { name: "Revue humaine" }).click();
+  const history = page.getByRole("list", { name: "Historique des corrections" });
+  await expect(history).toContainText("valeur confirmée");
+  await expect(history).toContainText("Nom imprimé en tête du document");
+
+  // effacer demande une confirmation : un refus ne change rien
+  const form = page.getByRole("form", { name: "Corriger un champ" });
+  await form.getByLabel("Champ").selectOption("invoice_number");
+  const before = await form.getByTestId("current-value").innerText();
+  await form.getByRole("checkbox").check();
+  await form.getByLabel("Motif de la correction (obligatoire)").fill("essai d'effacement");
+  let asked = "";
+  page.once("dialog", (dialog) => { asked = dialog.message(); void dialog.dismiss(); });
+  await form.getByRole("button", { name: "Enregistrer la correction" }).click();
+  expect(asked).toContain("Effacer la valeur");
+  await page.reload();
+  await page.getByRole("tab", { name: "Revue humaine" }).click();
+  await expect(form.getByTestId("current-value")).toHaveText(before);
+});
+
+test("liste : filtres combinés et filtres reçus du tableau de bord", async ({ page }) => {
+  await login(page, "operator");
+  const day = new Date().toLocaleDateString("sv-SE");
+  await page.goto(`${setup().base_url}/documents?currency=EUR&from=${day}&to=${day}&source=ocr&anomalies=1&supplier=Autre%20Fournisseur%20SA`);
+  await expect(page.getByLabel("Devise")).toHaveValue("EUR");
+  await expect(page.getByLabel("Source du texte")).toHaveValue("ocr");
+  await expect(page.getByTestId("document-row").first()).toContainText("Autre Fournisseur SA");
+  await page.getByRole("button", { name: "Réinitialiser" }).click();
+  await page.goto(`${setup().base_url}/?currency=EUR&period=today`);
+  const card = page.locator("section[aria-label='Indicateurs clés']").getByRole("link", { name: /À corriger/ });
+  const count = Number(await card.locator("p").nth(1).innerText());
+  await card.click();
+  await expect(page).toHaveURL(/\/documents\?.*currency=EUR/);
+  await expect(page).toHaveURL(new RegExp(`from=${day}`));
+  await expect(page.getByText(`${count} document(s) · page`)).toBeVisible();
+});
+

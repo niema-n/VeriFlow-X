@@ -144,7 +144,10 @@ export function Dashboard() {
   const refreshing = summary.isFetching || processing.isFetching;
   const refresh = () => { void summary.refetch(); void processing.refetch(); void connectors.refetch(); };
   const listLink = (extra: Record<string, string>) => {
-    const q = new URLSearchParams({ ...(filters.supplier ? { q: filters.supplier } : {}), ...(filters.type ? { type: filters.type } : {}), ...(filters.status ? { status: filters.status } : {}), ...extra });
+    // mêmes filtres que ceux du tableau de bord : la liste montre ce que la carte a compté
+    const q = new URLSearchParams();
+    for (const [key, value] of Object.entries({ from: badRange ? "" : range.from, to: badRange ? "" : range.to, supplier: filters.supplier, type: filters.type,
+      currency: filters.currency, status: filters.status, source: filters.source, ...extra })) if (value) q.set(key, value);
     return `/documents${q.size ? `?${q}` : ""}`;
   };
   const filtered = FILTER_KEYS.some((k) => params.has(k));
@@ -227,7 +230,7 @@ export function Dashboard() {
               hint={`${data.by_type.map((t) => `${t.value} × ${documentTypeLabel(t.name).toLowerCase()}`).join(" · ") || "Aucun document"}${trend(data.documents, previous?.documents)}`} />
             <Kpi label="Factures structurées" value={data.invoices} to={listLink({ type: "invoice" })} tone="info" icon={<ClipboardCheck className="h-5 w-5" />} title="Ouvrir les factures" hint={`${data.approved} approuvée(s) · ${data.rejected} rejetée(s) · ${data.pending} en attente${trend(data.invoices, previous?.invoices)}`} />
             <Kpi label="À corriger" value={data.needs_correction} to={listLink({ status: "pending", review: "1" })} tone="warning" icon={<PenLine className="h-5 w-5" />} title="Factures dont l'extraction demande une correction humaine" hint="Correction humaine requise" />
-            <Kpi label="À approuver" value={data.awaiting_approval} to={listLink({ status: "pending" })} tone="accent" icon={<CheckCircle2 className="h-5 w-5" />} title="Factures sans alerte, en attente d'une décision" hint="Sans alerte, décision attendue" />
+            <Kpi label="À approuver" value={data.awaiting_approval} to={listLink({ status: "pending", review: "0" })} tone="accent" icon={<CheckCircle2 className="h-5 w-5" />} title="Factures sans alerte, en attente d'une décision" hint="Sans alerte, décision attendue" />
             <Kpi label="Anomalies actives" value={data.anomalies.total} to="/anomalies" tone="danger" icon={<AlertTriangle className="h-5 w-5" />} title="Ouvrir le centre des anomalies" hint={`${data.anomalies.high} élevée(s) · ${data.anomalies.duplicates} doublon(s) · ${data.anomalies.financial} financière(s)${trend(data.anomalies.total, previous?.anomalies)}`} />
             <Kpi label="Réussite des traitements" value={percent(p?.success_rate ?? null)} to="/exports" tone="success" icon={<Activity className="h-5 w-5" />} title="Travaux réussis sur travaux terminés ou fichiers refusés" hint={p && !p.jobs ? "Sans objet avec ce filtre" : p?.jobs ? `${p.jobs.succeeded} réussi(s) · ${p.jobs.failed} échec(s)${p.rejected_at_intake === null ? "" : ` · ${p.rejected_at_intake} refusé(s)`}` : "Chargement…"} />
           </section>

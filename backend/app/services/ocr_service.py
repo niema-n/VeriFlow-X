@@ -1,5 +1,6 @@
 import math
 from pathlib import Path
+from contextlib import contextmanager
 from statistics import median
 from threading import Lock
 
@@ -21,6 +22,31 @@ _reader_lock = Lock()
 _inference_lock = Lock()
 SPATIAL_READ_CONFIDENCE = .55
 SPATIAL_MAX_EDGE = 1250
+
+
+@contextmanager
+def easyocr_slot():
+    """Une seule inférence EasyOCR à la fois, dans le processus ET entre processus (API et worker).
+
+    Le verrou inter-processus est un fichier du volume partagé des dépôts ; sans `fcntl` (Windows, tests) ou sans
+    volume accessible, seul le verrou du processus s'applique."""
+    with _inference_lock:
+        try:
+            import fcntl
+
+            from backend.app.core.config import settings
+            from backend.app.services.document_file_service import DEFAULT_UPLOAD_DIR
+
+            folder = Path(settings.UPLOAD_DIR or DEFAULT_UPLOAD_DIR)
+            handle = open(folder / ".easyocr.lock", "a")  # noqa: SIM115
+        except (ImportError, OSError):
+            yield
+            return
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX)  # libéré aussi si le processus s'arrête
+            yield
+        finally:
+            handle.close()
 
 
 def get_ocr_reader():
@@ -62,7 +88,7 @@ def recognize_image(image: Image.Image) -> str:
     import numpy as np
 
     # Évite de multiplier les buffers d'inférence en mémoire.
-    with _inference_lock:
+    with easyocr_slot():
         results = get_ocr_reader().readtext(
             np.array(image), detail=0, paragraph=True
         )
@@ -125,7 +151,7 @@ def recognize_spatial_image(image: Image.Image, *, max_edge=None) -> tuple[str, 
         scale = (resized[0] / size[0], resized[1] / size[1])
     else:
         pixels, scale = np.array(image), (1.0, 1.0)
-    with _inference_lock:
+    with easyocr_slot():
         detections = get_ocr_reader().readtext(pixels, detail=1, paragraph=False)
     rows = group_spatial_blocks(detections, scale=scale)
     return "\n".join(" ".join(block["text"] for block in row) for row in rows), rows

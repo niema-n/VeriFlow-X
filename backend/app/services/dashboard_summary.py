@@ -21,7 +21,7 @@ from backend.app.models.extraction_result import ExtractionResult
 from backend.app.models.invoice import Invoice
 from backend.app.models.invoice_correction import InvoiceCorrection
 from backend.app.services import dashboard_sql
-from backend.app.services.export_service import _money, _open_anomalies, _provenance
+from backend.app.services.export_service import _money, _open_anomalies, _provenance, supplier_confirmed
 
 FINANCIAL = re.compile(r"montant|total|tva|incoh", re.IGNORECASE)
 MISSING_KEYS = ("invoice_number", "invoice_date", "supplier", "total_ttc", "currency")
@@ -67,7 +67,10 @@ def load(db: Session) -> list[dict]:
     extractions = {row.document_id: row for row in db.execute(select(
         ExtractionResult.document_id, ExtractionResult.warnings, ExtractionResult.extracted_fields,
         ExtractionResult.created_at).where(ExtractionResult.id.in_(latest)))}
-    corrected = set(db.scalars(select(InvoiceCorrection.invoice_id).distinct()))
+    history: dict[int, list] = {}
+    for item in db.scalars(select(InvoiceCorrection).order_by(InvoiceCorrection.id)):
+        history.setdefault(item.invoice_id, []).append(item)
+    corrected = set(history)
     records = []
     for document in documents:
         record = {"id": document.id, "supplier": document.supplier, "type": document.document_type,
@@ -92,7 +95,8 @@ def load(db: Session) -> list[dict]:
             record["anomalies"] += [("field", "medium") for key in MISSING_KEYS
                                     if values[key] is None and key not in provenance["withheld_fields"]
                                     and not any(key in message for message in open_)]
-            if supplier_diverges(document.supplier, invoice.supplier_name):
+            if supplier_diverges(document.supplier, invoice.supplier_name) \
+                    and not supplier_confirmed(invoice, history.get(invoice.id, [])):
                 record["anomalies"].append(("field", "medium"))
             record["invoice"] = {
                 "number": invoice.invoice_number, "supplier": invoice.supplier_name,

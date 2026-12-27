@@ -45,6 +45,7 @@ RULES = {
     ("GET", "/documents/{document_id}/ocr"): "documents:ocr", ("POST", "/documents/{document_id}/analyze-and-save"): "documents:write",
     ("POST", "/documents/{document_id}/line-items/save"): "documents:write",
     ("GET", "/invoices"): "invoices:read", ("PATCH", "/invoices/{invoice_id}/correct"): "invoices:correct",
+    ("POST", "/invoices/{invoice_id}/supplier-resolution"): "invoices:correct",
     ("PATCH", "/invoices/{invoice_id}/corrections"): "invoices:correct",
     ("POST", "/invoices/{invoice_id}/approve"): "invoices:decide", ("POST", "/invoices/{invoice_id}/reject"): "invoices:decide",
     ("GET", "/exports/invoices.csv"): "exports:read", ("GET", "/exports/invoices.json"): "exports:read",

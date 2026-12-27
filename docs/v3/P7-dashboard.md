@@ -2,7 +2,7 @@
 
 Parti du commit `f42f5db` ; réserves traitées à partir de `0fcbe29`, puis dernières corrections (santé des services, agrégations SQL, impression, CSV) à partir de `87551bc`. Seul le tableau de bord a changé, avec deux routes de lecture `GET /api/v1/dashboard/summary` (droit `invoices:read`) et `/processing` (`documents:read`), autorisées au relais. Livré sur 18091 ; la démonstration stable (18084) n'est pas modifiée. Commité localement sur `sauvegarde/soutenance-2026-12-26`, sans push. **En attente de la validation visuelle de l'auteur.**
 
-**Bilan : 49 GO, 3 GO avec réserve, 2 NO-GO.** Les 5 exigences non closes sont rattachées à un lot (voir plus bas) ; aucune n'est abandonnée.
+**Bilan : 51 GO, 1 GO avec réserve, 2 NO-GO** (mis à jour le 27/12 après le lot Documents). Les 5 exigences non closes sont rattachées à un lot (voir plus bas) ; aucune n'est abandonnée.
 
 ## Preuves
 
@@ -88,14 +88,14 @@ Testé côté API (`test_p5_security.py`) et dans le navigateur avec les quatre 
 | DASH.24 | Comparaison entre périodes | **GO** | Documents, factures, anomalies et montants par devise, contre la période précédente de même durée ; rien si elle est vide |
 | DASH.25 | Réussite et échec | **GO** | Les fichiers refusés comptent comme échecs, et sont affichés à part |
 | DASH.26 | Moyenne, médiane, P95 | **GO** | Dernière analyse de chaque facture |
-| DASH.27 | Tesseract / EasyOCR | **GO avec réserve** | Lot Documents : un seul document commun |
+| DASH.27 | Tesseract / EasyOCR | **GO** | Comparaison sur 24 images annotées communes : `P7-documents.md` (données synthétiques) |
 | DASH.28 | En cours, terminés, échoués | **GO** |  |
 | DASH.29 | Lots côté serveur | **GO** |  |
 | DASH.30 | Complétude | **GO** |  |
 | DASH.31 | Confiance, complétude, exactitude | **GO** | Exactitude déclarée non mesurée |
 | DASH.32 | Filtres globaux | **GO** | Devise, statut et source appliqués côté serveur ; travaux, refus et lots masqués, faute de sens |
 | DASH.33 | Périodes | **GO** |  |
-| DASH.34 | Cartes cliquables | **GO avec réserve** | Lot Documents |
+| DASH.34 | Cartes cliquables | **GO** | Période, fournisseur, type, devise, statut et source transmis à la liste |
 | DASH.35 | Graphiques interactifs | **GO avec réserve** | Montants et sources filtrent le tableau de bord ; navigation vers les anomalies au lot Anomalies |
 | DASH.36 | Actualisation | **GO** | 20 s et manuelle |
 | DASH.37 | Date d'actualisation | **GO** |  |
@@ -123,7 +123,7 @@ Aucune n'est abandonnée.
 
 | Lot | Id | Ce qui reste | Verdict actuel |
 |---|---|---|---|
-| Documents | DASH.27 | Comparer Tesseract et EasyOCR sur un ensemble commun de documents (aucun benchmark lancé ici) | GO avec réserve |
-| Documents | DASH.34 | Transmettre la période et la devise aux listes | GO avec réserve |
 | Anomalies | DASH.35 | Ouvrir une liste filtrée depuis le graphique des anomalies | GO avec réserve |
 | Smart Matching | DASH.16, DASH.23 | Enregistrer les résultats de rapprochement (table, migration, droits, historique), puis les afficher | NO-GO |
+
+Depuis le 27/12, les anomalies dues à un même écart de total ne sont comptées qu'une fois (voir `P7-documents.md`).

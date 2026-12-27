@@ -71,12 +71,30 @@ open_corrected as (
   union
   select i.id, :inconsistent from invoices i join corrected c on c.invoice_id = i.id
   where i.subtotal_ht >= 0 and i.vat_amount >= 0 and i.total_ttc >= 0 and i.subtotal_ht + i.vat_amount <> i.total_ttc),
-open as (
+raw_open as (
   select invoice_id, message from open_corrected
   union all
   select i.id, w.message from invoices i join latest l on l.document_id = i.document_id
   cross join lateral {_strings("l.warnings")} w(message)
   where not exists(select 1 from corrected c where c.invoice_id = i.id)),
+-- même regroupement que `merge_root_causes` : un total incohérent explique le rejet des trois montants
+flags as (select invoice_id, bool_or(message = :inconsistent) as inconsistent from raw_open group by invoice_id),
+open as (
+  select invoice_id, message from (
+    select r.invoice_id, case
+        when f.inconsistent and r.message in ('Champ ambigu ou invalide : subtotal_ht.',
+             'Champ ambigu ou invalide : vat_amount.', 'Champ ambigu ou invalide : total_ttc.') then null
+        when f.inconsistent and r.message like 'Champs non détectés ou non fiables : %' then (
+             select 'Champs non détectés ou non fiables : ' || string_agg(btrim(n), ', ' order by position) || '.'
+             from unnest(string_to_array(rtrim(substr(r.message, length('Champs non détectés ou non fiables : ') + 1), '.'), ','))
+                  with ordinality u(n, position)
+             where btrim(n) not in ('subtotal_ht', 'vat_amount', 'total_ttc'))
+        else r.message end as message
+    from raw_open r join flags f on f.invoice_id = r.invoice_id) merged
+  where message is not null),
+confirmed as (  -- dernière décision humaine sur le fournisseur
+  select distinct on (invoice_id) invoice_id, new_value from invoice_corrections where field_name = 'supplier_name'
+  order by invoice_id, id desc),
 per_invoice as (
   select invoice_id, count(*) filter (where message ~* '(montant|total|tva|incoh)') as financial,
          count(*) filter (where message !~* '(montant|total|tva|incoh)') as other,
@@ -104,7 +122,8 @@ facts as materialized (
         where i.id is not null and m.value is null
           and not coalesce(l.fields -> 'verification' -> 'withheld' ? m.name, false)
           and position(m.name in coalesce(n.messages, '')) = 0), 0)
-      + coalesce((i.supplier_name is not null and a.key <> '' and b.key <> '' and a.key <> b.key
+      + coalesce((i.supplier_name is not null and (h.invoice_id is null or h.new_value is distinct from i.supplier_name)
+                  and a.key <> '' and b.key <> '' and a.key <> b.key
                   and position(a.key in b.key) = 0 and position(b.key in a.key) = 0)::int, 0) as field,
     (i.id is null and d.document_type = 'invoice')::int as unanalysed
   from documents d
@@ -113,7 +132,8 @@ facts as materialized (
   left join per_invoice n on n.invoice_id = i.id
   left join corrected c on c.invoice_id = i.id
   left join names a on a.name = d.supplier
-  left join names b on b.name = i.supplier_name)
+  left join names b on b.name = i.supplier_name
+  left join confirmed h on h.invoice_id = i.id)
 """
 
 FILTERED = """

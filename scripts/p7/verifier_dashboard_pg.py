@@ -32,7 +32,7 @@ fixed as (  -- champs corrigés après la lecture et toujours égaux à la valeu
         where k.invoice_id = c.invoice_id and k.field_name = c.field_name)
     and c.new_value is not distinct from (to_jsonb(inv) ->> c.field_name)),
 alias(code, field) as (values ('supplier', 'supplier_name'), ('customer', 'customer_name')),
-open as (
+opened as (
   select r.invoice_id, r.message from raw r join inv on inv.id = r.invoice_id where not inv.corrected
   union all
   select r.invoice_id, r.message from raw r join inv on inv.id = r.invoice_id
@@ -49,6 +49,15 @@ open as (
   where corrected and subtotal_ht + vat_amount <> total_ttc
     and not exists(select 1 from raw r where r.invoice_id = inv.id and r.message = 'Incohérence : HT + TVA différent du TTC.'
                    and false)),
+gap as (select distinct invoice_id from opened where message = 'Incohérence : HT + TVA différent du TTC.'),
+open as (  -- un total incohérent : le rejet des trois montants n'est pas compté en plus
+  select o.invoice_id, o.message from opened o where o.invoice_id not in (select invoice_id from gap)
+  union all
+  select o.invoice_id, case when o.message like 'Champs non détectés ou non fiables : %' then regexp_replace(
+           regexp_replace(o.message, '(, )?(subtotal_ht|vat_amount|total_ttc)', '', 'g'), ' : , ', ' : ') else o.message end
+  from opened o join gap using (invoice_id)
+  where o.message !~ '^Champ ambigu ou invalide : (subtotal_ht|vat_amount|total_ttc)\.$'
+    and o.message !~ '^Champs non détectés ou non fiables : (subtotal_ht|vat_amount|total_ttc)(, (subtotal_ht|vat_amount|total_ttc))*\.$'),
 k as (
   select invoice_id, case when message ~* '(montant|total|tva|incoh)' then 'financial' else 'field' end kind from open
   union all
@@ -68,7 +77,9 @@ k as (
       btrim(regexp_replace(regexp_replace(regexp_replace(lower(translate(coalesce(supplier_name, ''), 'ÀÂÄÉÈÊËÎÏÔÖÙÛÜÇàâäéèêëîïôöùûüç', 'AAAEEEEIIOOUUUCaaaeeeeiioouuuc')), '[^a-z0-9]+', ' ', 'g'),
         '\y(sarl|sa|sas|ltd|llc|inc|gmbh|plc|pty|limited|co|company|ste|societe)\y', ' ', 'g'), '\s+', ' ', 'g')) b
     from inv) s
-  where supplier_name is not null and a <> '' and b <> '' and a <> b and position(a in b) = 0 and position(b in a) = 0
+  where not coalesce((select c.new_value is not distinct from s.supplier_name from invoice_corrections c
+                      where c.invoice_id = s.id and c.field_name = 'supplier_name' order by c.id desc limit 1), false)
+    and supplier_name is not null and a <> '' and b <> '' and a <> b and position(a in b) = 0 and position(b in a) = 0
   union all
   select id, 'duplicate' from (
     select id, count(*) over (partition by lower(btrim(supplier_name)), lower(btrim(invoice_number)), total_ttc) n

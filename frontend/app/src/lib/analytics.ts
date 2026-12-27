@@ -38,7 +38,7 @@ export function deriveAnomalies(invoices: ExportedInvoiceRecord[], documents: Do
   const entered = new Map(documents.map((d) => [d.id, d.supplier]));
   for (const inv of invoices) {
     const typed = entered.get(inv.document_id);
-    if (typed && supplierDiverges(typed, inv.fields.supplier)) {
+    if (typed && !inv.validation.supplier_confirmed && supplierDiverges(typed, inv.fields.supplier)) {
       out.push({ id: `sup-${inv.invoice_id}`, kind: "field", severity: "medium", message: `Fournisseur saisi « ${typed} » différent du fournisseur lu « ${inv.fields.supplier} ».`, documentId: inv.document_id, invoiceId: inv.invoice_id, source: "calculé" });
     }
   }

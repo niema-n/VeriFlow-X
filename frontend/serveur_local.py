@@ -61,7 +61,7 @@ ROUTES = {  # liste fermée : toute autre route renvoie 404 sans être relayée
         r"/api/v1/captures/analyze", r"/api/v1/captures/rectify", r"/api/v1/captures/video",
         r"/api/v1/auth/login", r"/api/v1/auth/logout", r"/api/v1/auth/password", r"/api/v1/users",   # P5 : sessions et comptes
         USER + r"/reset-password", USER + r"/revoke-sessions",
-        INVOICE + r"/approve", INVOICE + r"/reject")],  # P5 : décision humaine, protégée côté API (session, CSRF, rôle validateur, séparation des tâches)
+        INVOICE + r"/approve", INVOICE + r"/reject", INVOICE + r"/supplier-resolution")],  # P5 : décision humaine, protégée côté API (session, CSRF, rôle validateur, séparation des tâches)
     "PATCH": [re.compile(p + r"\Z") for p in (r"/api/v1/invoices/[1-9][0-9]{0,18}/correct", USER, INVOICE + r"/corrections",
                                                DOC + r"/line-review/lines/[1-9][0-9]{0,8}")],
     "PUT": [re.compile(p + r"\Z") for p in (CONNECTOR + r"/schedule",)],

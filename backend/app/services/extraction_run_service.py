@@ -7,6 +7,7 @@ elle ne modifie jamais la facture et n'est pas lue par l'approbation ni par l'ex
 import hashlib
 import uuid
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from sqlalchemy import select
@@ -17,13 +18,14 @@ from backend.app.models.ingestion_job import IngestionJob
 from backend.app.models.invoice import Invoice
 from backend.app.models.invoice_correction import InvoiceCorrection
 from backend.app.services import document_analysis_service, document_representation as representation
+from backend.app.services.value_location import AMOUNTS, locate
 
 ANALYSIS, REEXTRACTION = "analysis", "reextraction"
 FIELDS = ("invoice_number", "invoice_date", "supplier", "customer", "subtotal_ht", "vat_amount", "total_ttc",
           "currency")
 CORRECTION_NAMES = {"supplier_name": "supplier", "customer_name": "customer"}
 STATE_LABELS = {"corrected": "Corrigé manuellement", "corroborated": "Extrait et corroboré", "extracted": "Extrait",
-                "absent": "Absent", "ambiguous": "Ambigu", "invalid": "Invalide", "unreliable": "Non fiable"}
+                "absent": "Non détecté", "ambiguous": "Ambigu", "invalid": "Détecté mais invalide", "unreliable": "Non fiable"}
 AMBIGUOUS = ("conflict", "disagree", "ambiguous", "multiple", "shared_with", "same_supplier")
 INVALID = ("implausible", "invalid", "negative", "mismatch", "contradicted", "inconsistent", "unsupported")
 
@@ -155,6 +157,37 @@ def field_state(entry: dict | None, value, correction) -> str:
     return "unreliable"
 
 
+def read_values(stored: dict) -> dict:
+    """Valeur lue sur le document pour chaque champ, qu'elle ait été retenue ou rejetée par les contrôles."""
+    report = (stored.get("verification") or {}).get("fields") or {}
+    return {name: (report.get(name) or {}).get("extracted") or stored.get(name) for name in FIELDS}
+
+
+def totals_check(stored: dict) -> dict | None:
+    """Recoupement HT + TVA = TTC sur les valeurs LUES ; le TTC attendu est un calcul, jamais une valeur retenue."""
+    read = read_values(stored)
+    try:
+        ht, vat, ttc = (Decimal(str(read[name])) for name in AMOUNTS)
+    except (InvalidOperation, TypeError):
+        return None
+    expected = ht + vat
+    return {"subtotal_ht": str(ht), "vat_amount": str(vat), "total_ttc": str(ttc), "expected_total_ttc": str(expected),
+            "gap": str(ttc - expected), "consistent": ttc == expected, "currency": read["currency"]}
+
+
+def proof_for(name: str, evidence: dict | None, value: str | None, pages: list[dict]) -> dict | None:
+    """Preuve imprimée enregistrée par l'analyse ; à défaut, valeur retrouvée dans les mots lus. Sinon rien."""
+    areas = [a for a in ((evidence or {}).get("label_area"), (evidence or {}).get("value_area")) if a]
+    if areas and evidence.get("page"):
+        return {"kind": "printed", "page": evidence["page"], "areas": areas, "label": evidence.get("label"),
+                "raw": evidence.get("raw"), "confidence": evidence.get("confidence")}
+    found = locate(name, value, pages)
+    if found is None:
+        return None
+    return {"kind": "located", "page": found["page"], "areas": [found["area"]], "label": None, "raw": found["raw"],
+            "line": found["line"], "confidence": found["confidence"], "occurrences": found["occurrences"]}
+
+
 def field_views(db: Session, row: ExtractionResult) -> list[dict]:
     stored = row.extracted_fields if isinstance(row.extracted_fields, dict) else {}
     report = (stored.get("verification") or {}).get("fields") or {}
@@ -164,6 +197,7 @@ def field_views(db: Session, row: ExtractionResult) -> list[dict]:
                                .where(Invoice.document_id == row.document_id).order_by(InvoiceCorrection.id)):
             corrections[CORRECTION_NAMES.get(item.field_name, item.field_name)] = item
     views = []
+    read, pages = read_values(stored), (row.ocr_run or {}).get("pages") or []
     for name in FIELDS:
         entry, value, correction = report.get(name), stored.get(name), corrections.get(name)
         state = field_state(entry, value, correction)
@@ -173,6 +207,7 @@ def field_views(db: Session, row: ExtractionResult) -> list[dict]:
             "name": name, "state": state, "state_label": STATE_LABELS[state],
             "value": correction.new_value if correction is not None else value,
             "extracted_value": value, "reasons": [] if state in ("extracted", "corroborated") else reasons,
+            "read_value": read[name], "proof": proof_for(name, evidence, read[name], pages),
             "evidence": evidence,
             "correction": None if correction is None else {
                 "old": correction.old_value, "by": correction.corrected_by, "reason": correction.reason,
@@ -208,7 +243,7 @@ def provenance(db: Session, document_id: int, run_id: int | None = None) -> dict
                 "method": row.extraction_method, "status": run_status(row),
                 "duration_ms": (row.ocr_run or {}).get("duration_ms")} for row in texted]
     result = {"document_id": document_id, "state": state, "message": message, "history": history, "run": None,
-              "fields": []}
+              "fields": [], "checks": None}
     if current is None:
         return result
     run = current.ocr_run or {}
@@ -225,6 +260,7 @@ def provenance(db: Session, document_id: int, run_id: int | None = None) -> dict
             state, message = "failed", "Cette réextraction a échoué ; l'analyse enregistrée est inchangée."
         elif not (raw or "").strip():
             state, message = "empty", "Aucun texte reconnu sur ce document."
+    result["checks"] = totals_check(stored)
     result.update(state=state, message=message, fields=field_views(db, current), run={
         "id": current.id, "kind": current.run_kind, "created_at": current.created_at.isoformat(),
         "method": current.extraction_method, "metadata_available": bool(run),

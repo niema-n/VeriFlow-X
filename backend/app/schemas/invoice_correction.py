@@ -121,3 +121,19 @@ class InvoiceCorrectionResponse(BaseModel):
     checks: FinancialChecks
     validation_status: Literal["pending"]
     requires_review: bool
+
+
+class SupplierResolutionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    choice: Literal["entered", "read", "retained", "other"]
+    value: StrictStr | None = Field(default=None, max_length=200)
+    reason: StrictStr = Field(min_length=1, max_length=2000)
+
+    @field_validator("reason")
+    @classmethod
+    def validate_reason(cls, value: str) -> str:
+        value = value.strip()
+        if not value or "\x00" in value:
+            raise ValueError("Un motif non vide est obligatoire.")
+        return value
