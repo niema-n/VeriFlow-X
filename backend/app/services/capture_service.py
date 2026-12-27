@@ -78,6 +78,37 @@ def _decision(live, *, detected, sharpness, brightness, dpi, selector):
     return "accepted"
 
 
+SHADOW_RATIO = 0.68        # éclairement le plus sombre du papier / le plus clair
+MIN_DOCUMENT_AREA = 0.20   # part de l'image occupée par le document
+BORDER_MARGIN = 0.012      # un coin à moins de 1,2 % du bord : document probablement coupé
+MAX_TILT_DEGREES = 15.0
+
+
+def _illumination_ratio(image, corners, cv2, np, baseline):
+    """Homogénéité de l'éclairage SUR le document : le texte est effacé (dilatation), seul le fond du papier reste."""
+    flat = baseline.rectify(image, np.asarray(corners, dtype=np.float32))
+    gray = cv2.resize(cv2.cvtColor(flat, cv2.COLOR_BGR2GRAY), (160, 220), interpolation=cv2.INTER_AREA)
+    paper = cv2.medianBlur(cv2.dilate(gray, np.ones((9, 9), np.uint8)), 9)[8:-8, 8:-8]
+    low, high = np.percentile(paper, [3, 97])
+    return float(low / high) if high > 0 else 0.0
+
+
+def _framing(corners, width, height, area_ratio, np, baseline):
+    """Cadrage : document coupé par le bord, trop petit dans l'image, ou fortement tourné."""
+    c = baseline.order_corners(corners)
+    margin_x, margin_y = BORDER_MARGIN * width, BORDER_MARGIN * height
+    problems = []
+    if ((c[:, 0] <= margin_x) | (c[:, 0] >= width - margin_x) | (c[:, 1] <= margin_y) | (c[:, 1] >= height - margin_y)).any():
+        problems.append("document_cut")
+    if area_ratio < MIN_DOCUMENT_AREA:
+        problems.append("too_far")
+    top = c[1] - c[0]
+    tilt = abs(math.degrees(math.atan2(float(top[1]), float(top[0]))))
+    if min(tilt, 180 - tilt) > MAX_TILT_DEGREES:
+        problems.append("tilted")
+    return problems
+
+
 def analyze_image(image):
     cv2, np, baseline, live = _pipeline()
     selector = live.Selector()
@@ -98,10 +129,17 @@ def analyze_image(image):
         warnings.append("below_automatic_minimum")
     elif dpi is not None and dpi < live.UPSCALE_BELOW_DPI:
         warnings.append("low_resolution")
+    illumination = None
+    if detection is not None:
+        illumination = _illumination_ratio(image, detection.corners, cv2, np, baseline)
+        if illumination < SHADOW_RATIO:
+            warnings.append("shadows")
+        warnings += _framing(detection.corners, image.shape[1], image.shape[0], detection.area_ratio, np, baseline)
     decision = _decision(live, detected=detection is not None, sharpness=sharpness, brightness=brightness, dpi=dpi, selector=selector)
     return {"width": int(image.shape[1]), "height": int(image.shape[0]), "corners": corners,
             "area_ratio": round(float(detection.area_ratio), 4) if detection is not None else None,
             "sharpness": round(sharpness, 1), "brightness": round(brightness, 1), "estimated_dpi": dpi, "warnings": warnings,
+            "illumination_ratio": None if illumination is None else round(illumination, 3),
             "automatic_capture": {"would_be_accepted": decision == "accepted", "reason": decision},
             "thresholds": {"min_sharpness": selector.min_sharpness, "min_brightness": selector.min_brightness, "max_brightness": selector.max_brightness,
                            "min_automatic_dpi": live.MIN_AUTOMATIC_DPI, "recommended_dpi": live.UPSCALE_BELOW_DPI},

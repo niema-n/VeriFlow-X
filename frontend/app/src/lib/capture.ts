@@ -67,7 +67,7 @@ export function base64ToBlob(base64: string, type: string): Blob {
 
 export interface Candidate {
   id: string;
-  source: "webcam" | "mp4" | "image";
+  source: "webcam" | "phone" | "mp4" | "image";
   manual: boolean;
   blob: Blob;
   url: string;

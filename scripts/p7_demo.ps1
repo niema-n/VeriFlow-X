@@ -1,10 +1,11 @@
 ﻿# Démonstration P7 : pile isolée sur 127.0.0.1:18091, moteur P7 EXPÉRIMENTAL. La démonstration stable (18084) reste intacte.
-# Usage : powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\p7_demo.ps1 build | clone | start | status | stop | rollback
+# Usage : powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\p7_demo.ps1 build | clone | start | status | stop | rollback | phone | phone-stop
 #   build     construit l'interface puis l'image veriflowx-demo:p7-20261226 (aucun téléchargement)
 #   clone     copie la base et les fichiers de la démonstration stable (lecture seule) dans la pile P7 ; mêmes comptes
 #   start     démarre (avec -Legacy : même version, moteur historique)
+#   phone     ouvre la passerelle téléphone sur l'adresse Wi-Fi de ce PC (HTTPS, port 18443) ; phone-stop la referme
 #   rollback  arrête la pile P7 et vérifie que la démonstration stable répond ; rien n'est supprimé
-param([ValidateSet("build", "clone", "start", "status", "stop", "rollback")][string]$Action = "status", [switch]$Legacy)
+param([ValidateSet("build", "clone", "start", "status", "stop", "rollback", "phone", "phone-stop")][string]$Action = "status", [switch]$Legacy, [string]$Ip)
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $work = "$env:LOCALAPPDATA\VeriFlowX-P7\demo"; New-Item -ItemType Directory -Force $work | Out-Null
@@ -63,7 +64,19 @@ switch ($Action) {
         Write-Host "Prête : http://127.0.0.1:$port/  (moteur : $($env:VERIFLOW_ENGINE)) ; comptes : scripts\p6_demo.ps1 accounts"
     }
     "status" { & docker @dc ps; try { (Invoke-RestMethod "http://127.0.0.1:$port/api/v1/health") } catch { "non joignable" } }
-    "stop" { & docker @dc stop; Write-Host "Arrêtée ; données conservées. Ne pas utiliser « down -v »." }
+    "phone" {
+        Ensure-Env
+        if (-not $Ip) {
+            $Ip = (Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq "Up" } | Select-Object -First 1).IPv4Address.IPAddress
+        }
+        if (-not $Ip -or $Ip -notmatch '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|127\.)') { throw "Adresse locale introuvable ou non privée ($Ip). Précisez-la avec -Ip." }
+        $env:MOBILE_BIND = $Ip
+        & docker @dc --profile mobile up -d mobile; Check $LASTEXITCODE
+        Write-Host "Passerelle téléphone ouverte sur https://${Ip}:18443/ (réseau local). Page Capture, onglet Téléphone, pour obtenir le QR Code."
+        Write-Host "Refermez-la après usage : p7_demo.ps1 phone-stop"
+    }
+    "phone-stop" { & docker @dc --profile mobile rm -sf mobile; Write-Host "Passerelle téléphone fermée." }
+    "stop" { & docker @dc --profile mobile stop; Write-Host "Arrêtée ; données conservées. Ne pas utiliser « down -v »." }
     "rollback" {
         & docker @dc stop
         & docker @old start; Check $LASTEXITCODE   # « start » : ne recrée ni ne modifie les conteneurs stables

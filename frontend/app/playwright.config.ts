@@ -38,5 +38,7 @@ export default defineConfig({
     // P7 : pile isolée préparée par scripts/p7/prepare_e2e.py (VERIFLOW_P7=<fichier>)
     { name: "p7", testMatch: /p7\.spec\.ts/ },
     { name: "dashboard", testMatch: /dashboard\.spec\.ts/ },
+    // CAM : caméra simulée et passerelle téléphone sur 127.0.0.1:18443 (pile isolée)
+    { name: "capture", testMatch: /capture\.spec\.ts/, dependencies: ["setup"] },
   ],
 });

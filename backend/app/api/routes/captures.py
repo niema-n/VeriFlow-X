@@ -6,13 +6,73 @@ import json
 import os
 import tempfile
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+import httpx
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, Request, UploadFile
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.orm import Session
 from fastapi.responses import JSONResponse, Response
 
 from backend.app.api.routes.invoices import require_local_corrections
+from backend.app.db.database import get_db
+from backend.app.security import audit
+from backend.app.security.deps import actor_name, client_ip, current_principal
 from backend.app.services import capture_service as captures
 
 router = APIRouter(prefix="/captures", tags=["Captures (local)"], dependencies=[Depends(require_local_corrections)])
+
+
+# --- téléphone : l'API authentifie et délègue à la passerelle, démarrée à la demande ---------------------------
+
+def _gateway(path: str, body: dict) -> dict:
+    base = os.environ.get("MOBILE_GATEWAY_URL", "")
+    unavailable = HTTPException(503, "La connexion téléphone n'est pas démarrée (scripts\\p7_demo.ps1 phone).")
+    if not base:
+        raise unavailable
+    try:
+        response = httpx.post(base + path, json=body, timeout=5, trust_env=False)
+    except httpx.HTTPError:
+        raise unavailable from None
+    if response.status_code >= 400:
+        raise HTTPException(response.status_code, response.json().get("detail", "Appairage refusé."))
+    return response.json()
+
+
+def _owner(request: Request) -> str:
+    return actor_name(request) or "local"
+
+
+class PairingAnswer(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    offer_id: int = Field(ge=1)
+    sdp: str = Field(min_length=3, max_length=48_000)
+
+
+SESSION_ID = Path(..., pattern="^[0-9a-f]{16}$")
+
+
+@router.post("/pairing", summary="Créer un appairage téléphone temporaire (QR Code)")
+def create_pairing(request: Request, db: Session = Depends(get_db)):
+    result = _gateway("/sessions", {"owner": _owner(request)})
+    audit.record(db, "capture.phone_pairing", "success", actor=current_principal(request), client_ip=client_ip(request))
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+
+@router.get("/pairing/{session_id}", summary="État de l'appairage et offre du téléphone")
+def read_pairing(request: Request, session_id: str = SESSION_ID):
+    return JSONResponse(_gateway(f"/sessions/{session_id}/state", {"owner": _owner(request)}),
+                        headers={"Cache-Control": "no-store"})
+
+
+@router.post("/pairing/{session_id}/answer", summary="Répondre à l'offre WebRTC du téléphone")
+def answer_pairing(body: PairingAnswer, request: Request, session_id: str = SESSION_ID):
+    return _gateway(f"/sessions/{session_id}/answer",
+                    {"owner": _owner(request), "offer_id": body.offer_id, "sdp": body.sdp})
+
+
+@router.post("/pairing/{session_id}/close", summary="Terminer l'appairage")
+def close_pairing(request: Request, session_id: str = SESSION_ID):
+    return _gateway(f"/sessions/{session_id}/close", {"owner": _owner(request)})
 
 
 def _guard(call):

@@ -5,6 +5,7 @@ x-p7: &p7
   image: ${VERIFLOW_P7_IMAGE:-veriflowx-demo:p7-20261226}
   environment:
     DOCUMENT_ENGINE: ${VERIFLOW_ENGINE:-p7}
+    MOBILE_GATEWAY_URL: http://mobile:8444
   volumes:
     - ${EASYOCR_MODELS:?chemin du dossier de modèles EasyOCR}:/models/EasyOCR/model:ro
 services:
@@ -12,3 +13,14 @@ services:
   api: *p7
   ui: *p7
   worker: *p7
+  # Passerelle téléphone : démarrée à la demande seulement (profil « mobile ») ; sans elle, rien n'est exposé.
+  mobile:
+    profiles: [mobile]
+    image: ${VERIFLOW_P7_IMAGE:-veriflowx-demo:p7-20261226}
+    command: ["python", "-m", "backend.app.mobile.gateway"]
+    environment:
+      MOBILE_PUBLIC_HOST: ${MOBILE_BIND:-127.0.0.1}
+      MOBILE_PUBLIC_PORT: ${MOBILE_PORT:-18443}
+    ports:
+      - "${MOBILE_BIND:-127.0.0.1}:${MOBILE_PORT:-18443}:8443"
+    networks: [default]

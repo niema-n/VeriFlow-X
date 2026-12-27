@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VeriFlow X — caméra</title>
+  <link rel="stylesheet" href="/phone.css">
+</head>
+<body>
+  <h1>VeriFlow X — caméra du téléphone</h1>
+  <p id="status" role="status">Prêt à démarrer.</p>
+  <video id="preview" playsinline muted autoplay></video>
+  <div class="actions">
+    <button id="start" type="button">Démarrer la caméra</button>
+    <button id="flip" type="button" disabled>Changer de caméra</button>
+    <button id="stop" type="button" disabled>Arrêter</button>
+  </div>
+  <p class="hint">La vidéo va directement sur votre ordinateur, par le réseau local. Gardez cette page ouverte.</p>
+  <script src="/phone.js"></script>
+</body>
+</html>

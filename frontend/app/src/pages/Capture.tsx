@@ -9,31 +9,37 @@ import { PageHeader } from "@/components/status";
 import { CandidateReview } from "@/features/CandidateReview";
 import { ImageSource, VideoSource } from "@/features/FileSources";
 import { WebcamSource } from "@/features/WebcamSource";
+import { PhoneSource } from "@/features/PhoneSource";
+import { CaptureResults, type Sent } from "@/features/CaptureResults";
+import { isDuplicate } from "@/lib/capture";
 import type { Candidate } from "@/lib/capture";
 
 export function Capture() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const urls = useRef<string[]>([]);
+  const [sent, setSent] = useState<Sent[]>([]);
 
   const add = useCallback((c: Candidate) => { urls.current.push(c.url); setCandidates((list) => [...list, c]); setSelectedId((current) => current ?? c.id); }, []);
   const addMany = useCallback((cs: Candidate[]) => { cs.forEach((c) => urls.current.push(c.url)); setCandidates((list) => [...list, ...cs]); setSelectedId((current) => current ?? cs[0]?.id ?? null); }, []);
   useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
   const selected = candidates.find((c) => c.id === selectedId) ?? null;
+  const sentHashes = candidates.flatMap((c) => (c.transmitted && c.hash !== undefined ? [c.hash] : []));
   const remove = (id: string) => { setCandidates((list) => list.filter((c) => c.id !== id)); setSelectedId((cur) => (cur === id ? null : cur)); };
 
   return (
     <>
-      <PageHeader title="Capture caméra et vidéo" description="Webcam, vidéo MP4 ou image : le pipeline OpenCV détecte le document, vous confirmez les quatre coins, puis la capture redressée part à l'OCR hybride. Le modèle neuronal n'est pas utilisé (non qualifié)." />
-      <Alert tone="info" className="mb-4" title="Revue humaine obligatoire">Toute capture reste « à revoir » : aucune facture n'est approuvée automatiquement. Les essais sur webcam physique sont reportés à la phase de validation réelle (P6).</Alert>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      <PageHeader title="Capture caméra et vidéo" description="Webcam, téléphone, vidéo MP4 ou image : le pipeline OpenCV détecte le document, vous confirmez les quatre coins, puis la capture redressée part à l'OCR hybride. Le modèle neuronal n'est pas utilisé (non qualifié)." />
+      <Alert tone="info" className="mb-4" title="Revue humaine obligatoire">Toute capture reste « à revoir » : aucune facture n'est approuvée automatiquement. La webcam et le téléphone physiques restent à qualifier sur matériel réel.</Alert>
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
           <Card>
             <CardHeader><CardTitle>1. Source</CardTitle><CardDescription>Choisissez comment obtenir des captures.</CardDescription></CardHeader>
             <CardContent>
               <Tabs defaultValue="webcam">
-                <TabsList aria-label="Source de capture"><TabsTrigger value="webcam">Webcam</TabsTrigger><TabsTrigger value="video">Vidéo MP4</TabsTrigger><TabsTrigger value="image">Image</TabsTrigger></TabsList>
+                <TabsList aria-label="Source de capture"><TabsTrigger value="webcam">Webcam</TabsTrigger><TabsTrigger value="phone">Téléphone</TabsTrigger><TabsTrigger value="video">Vidéo MP4</TabsTrigger><TabsTrigger value="image">Image</TabsTrigger></TabsList>
                 <TabsContent value="webcam"><WebcamSource onCandidate={add} count={candidates.length} /></TabsContent>
+                <TabsContent value="phone"><PhoneSource onCandidate={add} count={candidates.length} /></TabsContent>
                 <TabsContent value="video"><VideoSource onCandidates={addMany} /></TabsContent>
                 <TabsContent value="image"><ImageSource onCandidate={add} /></TabsContent>
               </Tabs>
@@ -60,12 +66,15 @@ export function Capture() {
             </CardContent>
           </Card>
         </div>
+        <div className="flex flex-col gap-4">
+        <CaptureResults sent={sent} />
         <Card>
           <CardHeader><CardTitle>2. Confirmation et transmission</CardTitle><CardDescription>Coins, redressement, résolution, puis envoi à l'OCR.</CardDescription></CardHeader>
           <CardContent>
-            {selected ? <CandidateReview key={selected.id} candidate={selected} onTransmitted={(id, batch) => setCandidates((list) => list.map((c) => (c.id === id ? { ...c, transmitted: batch } : c)))} /> : <EmptyState title="Sélectionnez une capture">Le détecteur propose les quatre coins ; vous les confirmez ou les déplacez.</EmptyState>}
+            {selected ? <CandidateReview key={selected.id} candidate={selected} alreadySent={selected.hash !== undefined && isDuplicate(selected.hash, sentHashes)} onTransmitted={(id, batch, name) => { setSent((list) => [{ batchId: batch, name, at: Date.now() }, ...list]); setCandidates((list) => list.map((c) => (c.id === id ? { ...c, transmitted: batch } : c))); }} /> : <EmptyState title="Sélectionnez une capture">Le détecteur propose les quatre coins ; vous les confirmez ou les déplacez.</EmptyState>}
           </CardContent>
         </Card>
+        </div>
       </div>
     </>
   );

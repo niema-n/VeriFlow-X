@@ -44,6 +44,16 @@ export const ERROR_CODE_LABELS: Record<string, string> = {
 };
 export const errorCodeLabel = (v: string | null | undefined) => (v ? (ERROR_CODE_LABELS[v] ?? v) : "—");
 
+/** Consigne immédiate pour chaque défaut relevé sur le flux en direct. */
+export const CAPTURE_ADVICE: Record<string, string> = {
+  no_document_detected: "Placez la feuille entière dans le champ, sur un fond contrasté.",
+  low_sharpness: "Image floue : immobilisez la caméra ou rapprochez-vous doucement.",
+  too_dark: "Trop sombre : ajoutez de la lumière.", too_bright: "Surexposé : réduisez l'éclairage ou évitez le reflet.",
+  shadows: "Ombre sur le document : changez l'angle ou la source de lumière.",
+  document_cut: "Document coupé : reculez pour voir les quatre coins.", too_far: "Document trop petit : rapprochez-vous.",
+  tilted: "Redressez la feuille ou la caméra.", below_automatic_minimum: "Résolution trop faible : rapprochez-vous ou augmentez la résolution.",
+  low_resolution: "Résolution juste : rapprochez-vous si possible.",
+};
 export const CAPTURE_WARNINGS: Record<string, string> = {
   no_document_detected: "Aucun document détecté automatiquement : placez les quatre coins à la main.",
   low_sharpness: "Image floue (netteté sous le seuil) : l'OCR risque d'être erroné.",

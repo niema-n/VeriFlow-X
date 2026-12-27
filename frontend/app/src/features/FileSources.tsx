@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { analyzeImage, analyzeVideo } from "@/lib/queries";
 import { base64ToBlob, type Candidate } from "@/lib/capture";
 import { CAPTURE_REJECTIONS } from "@/lib/labels";
-import { toCandidate } from "@/features/WebcamSource";
+import { toCandidate } from "@/lib/candidate";
 import { formatBytes } from "@/lib/utils";
 
 const MAX_VIDEO = 50 * 1024 * 1024;

@@ -51,6 +51,7 @@ ROUTES = {  # liste fermée : toute autre route renvoie 404 sans être relayée
         DOC + r"/text-provenance", DOC + r"/text-provenance/export", DOC + r"/line-review", BATCH, BATCH + r"/items", r"/api/v1/stream/recent",
         r"/api/v1/exports/invoices\.json", r"/api/v1/exports/invoices\.csv",
         r"/api/v1/connectors", CONNECTOR, CONNECTOR + r"/runs", CONNECTOR + r"/stats", r"/api/v1/batches", r"/api/v1/dashboard/processing", r"/api/v1/dashboard/summary", r"/api/v1/documents/search",
+        r"/api/v1/captures/pairing/[0-9a-f]{16}",
         r"/api/v1/invoices", r"/api/v1/auth/me", r"/api/v1/health/ready", r"/api/v1/system/status", r"/api/v1/system/metrics",   # P5
         r"/api/v1/audit/events", r"/api/v1/audit/verify", r"/api/v1/users")],
     "POST": [re.compile(p + r"\Z") for p in (
@@ -59,6 +60,7 @@ ROUTES = {  # liste fermée : toute autre route renvoie 404 sans être relayée
         r"/api/v1/matching/preview", r"/api/v1/matching/runs", r"/api/v1/batches", r"/api/v1/batches/inspect", BATCH + r"/retry",
         r"/api/v1/connectors", CONNECTOR + r"/connect", CONNECTOR + r"/disconnect", CONNECTOR + r"/sync",
         r"/api/v1/captures/analyze", r"/api/v1/captures/rectify", r"/api/v1/captures/video",
+        r"/api/v1/captures/pairing", r"/api/v1/captures/pairing/[0-9a-f]{16}/(?:answer|close)",
         r"/api/v1/auth/login", r"/api/v1/auth/logout", r"/api/v1/auth/password", r"/api/v1/users",   # P5 : sessions et comptes
         USER + r"/reset-password", USER + r"/revoke-sessions",
         INVOICE + r"/approve", INVOICE + r"/reject", INVOICE + r"/anomalies/accept", INVOICE + r"/supplier-resolution")],  # P5 : décision humaine, protégée côté API (session, CSRF, rôle validateur, séparation des tâches)
