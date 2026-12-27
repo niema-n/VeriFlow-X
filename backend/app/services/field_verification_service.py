@@ -57,10 +57,10 @@ FRENCH_MARKERS = re.compile(
 )
 # Codes en majuscules seulement : « mad » ou « cad » en minuscules sont des mots, pas des devises.
 CURRENCY_CODES = re.compile(
-    r"(?<![A-Za-z])(EUR|MAD|DHS?|USD|GBP|ZAR|NAD|ZMW|BWP|CHF|CAD|AUD|NZD|JPY|CNY|XOF|XAF|TND|DZD)(?![A-Za-z])"
+    r"(?<![A-Za-z])(EUR|MAD|DHS?|USD|GBP|ZAR|NAD|ZMW|BWP|CHF|CAD|AUD|NZD|JPY|CNY|XOF|XAF|TND|DZD|درهم|د\.م\.?)(?![A-Za-z])"
 )
 CURRENCY_SYMBOLS = {"€": "EUR", "£": "GBP", "$": "$", "¥": "¥"}
-ALIASES = {"DH": "MAD", "DHS": "MAD"}
+ALIASES = {"DH": "MAD", "DHS": "MAD", "درهم": "MAD", "د.م": "MAD", "د.م.": "MAD"}
 
 
 MIN_PLAUSIBLE_YEAR = 2000

@@ -127,6 +127,16 @@ test("transmission : OCR suivi dans la page, champs et document liés, provenanc
   await expect(result.getByTestId("capture-verdict")).toContainText("Données extraites");
   await expect(result.getByTestId("capture-verdict")).toContainText(/Lecture OCR : score \d\.\d\d/);
   await shot(page, "cam-resultats");
+  // fournisseur non saisi : le nom lu est proposé sur le document et une personne le confirme (motif obligatoire)
+  await result.getByRole("link", { name: /Ouvrir le document/ }).click();
+  await expect(page.getByText("Fournisseur à confirmer").first()).toBeVisible();
+  await page.locator("input[name=supplier-choice][value=read]").check();
+  await page.getByLabel(/Motif/).first().fill("Nom lu sur le document, vérifié");
+  await page.getByRole("button", { name: "Enregistrer la décision" }).click();
+  await expect(page.getByText("Fournisseur confirmé par une personne")).toBeVisible();
+  await shot(page, "cam-fournisseur-confirme");
+  await page.goBack();
+  await page.goto("/capture");
   for (const width of [820, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(500);

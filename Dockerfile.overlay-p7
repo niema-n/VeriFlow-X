@@ -10,5 +10,7 @@ COPY alembic.ini ./
 COPY backend ./backend
 COPY frontend ./frontend
 COPY scripts/v3_cv/baseline.py scripts/v3_cv/live_capture.py scripts/v3_cv/p212_capture.py scripts/v3_cv/p212_corpus.py ./scripts/v3_cv/
+# modèle arabe versionné dans le dépôt (voir docker/tessdata/README.md)
+COPY docker/tessdata/ara.traineddata /usr/share/tesseract-ocr/5/tessdata/ara.traineddata
 RUN mkdir -p /certs && chown app /certs && chmod 700 /certs
 USER app

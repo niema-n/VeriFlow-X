@@ -77,6 +77,18 @@ LABELS = [
                          r"|(?:invoice\s+)?total\s+(?:amount\s+)?(?:due|payable)\b"),
     _label("total_ttc", 1, r"montant\s+total\b|total(?:\s+amount)?\b"),
 
+    # Libellés arabes, sous leur forme pliée (sans hamza) : voir fold().
+    _label("invoice_number", 3, r"رقم\s+الفاتورة|فاتورة\s+رقم"),
+    _label("invoice_date", 3, r"تاريخ\s+(?:الفاتورة|الاصدار)"),
+    _label("invoice_date", 1, r"التاريخ"),
+    _label("other_date", 3, r"(?:اخر\s+اجل|تاريخ\s+الاستحقاق)"),
+    _label("subtotal_ht", 3, r"(?:المبلغ|المجموع)\s+(?:دون|بدون|خارج)\s+(?:الرسوم|الضريبة)"),
+    _label("vat_amount", 3, r"(?:مبلغ\s+)?الضريبة\s+على\s+القيمة\s+المضافة"),
+    _label("total_ttc", 3, r"(?:المبلغ\s+الاجمالي|المجموع\s+مع\s+الرسوم|المجموع\s+الكلي)"),
+    _label("payable", 3, r"(?:الواجب\s+اداوه|الصافي\s+للاداء|المبلغ\s+الواجب\s+اداوه)"),
+    _label("supplier", 3, r"(?:المورد|البائع)"),
+    _label("customer", 3, r"(?:الزبون|العميل)"),
+
     _label("discount", 3, r"(?:remise|escompte|rabais|discount)\b" + _RATE),
     _label("fees", 3, r"(?:frais(?:\s+de\s+(?:port|livraison|transport))?|port\b|shipping|freight|"
                       r"delivery\s+(?:fee|charge))(?![a-z])"),
@@ -91,7 +103,7 @@ CREDIT_NOTE = re.compile(r"^(?:avoir\b(?!\s+(?:de|le|la|a)\b)|facture\s+d['’ ]
                          r"credit\s+(?:note|memo)\b|nota\s+de\s+credito\b)", re.IGNORECASE)
 EXEMPTION = re.compile(r"exonere|exoneration|tva\s+non\s+applicable|autoliquidation|reverse\s+charge|vat\s+exempt|"
                        r"tax\s+exempt|zero[- ]rated", re.IGNORECASE)
-CURRENCY_MARK = re.compile(r"(?<![a-z])(?:eur|euros?|mad|dhs?|dirhams?|usd|gbp|zar|nad|zmw|bwp|chf|cad|aud|nzd|jpy|cny|xof|xaf|"
+CURRENCY_MARK = re.compile(r"(?<![a-z])(?:درهم|د\.م\.?|eur|euros?|mad|dhs?|dirhams?|usd|gbp|zar|nad|zmw|bwp|chf|cad|aud|nzd|jpy|cny|xof|xaf|"
                            r"tnd|dzd)(?![a-z])|n\$|[€£$¥]|(?<![a-z])r(?=\s?\d)", re.IGNORECASE)
 
 
@@ -105,6 +117,18 @@ BARE_NUMBER = re.compile(r"n\s?[°ºo*]\.?\s*:?\s*((?=[a-z0-9/_.-]*\d)[a-z0-9][a
 TITLE = re.compile(r"(?:facture|invoice|note\s+de\s+facturation)\b", re.IGNORECASE)
 
 
+# Chiffres arabes-indiens (et persans), séparateurs arabes : un caractère pour un caractère, positions conservées.
+ARABIC_DIGITS = {**{0x0660 + i: str(i) for i in range(10)}, **{0x06F0 + i: str(i) for i in range(10)},
+                 0x066B: ",", 0x066C: " "}
+_ARABIC_LETTER = re.compile(r"[\u0621-\u064a]")
+_LATIN_LETTER = re.compile(r"[A-Za-z\u00c0-\u024f]")
+
+
+def is_right_to_left(tokens):
+    text = "".join(token["text"] for token in tokens)
+    return len(_ARABIC_LETTER.findall(text)) > len(_LATIN_LETTER.findall(text))
+
+
 def fold(text):
     """Accents retirés sans changer la longueur : les positions restent valables sur le texte d'origine."""
     return "".join(unicodedata.normalize("NFD", char)[0] for char in text)
@@ -115,12 +139,17 @@ class Line:
         self.page, self.index, self.tokens = page, index, tokens
         unit = median(t["box"][3] - t["box"][1] for t in tokens)
         self.height = max(unit, 1.0)
+        rtl = is_right_to_left(tokens)   # ligne arabe : lue de droite à gauche, le libellé précède la valeur
+        if rtl:
+            tokens = self.tokens = sorted(tokens, key=lambda item: -item["box"][2])
         text, spans, previous = "", [], None
         for item in tokens:
             if previous is not None:
-                text += "  " if item["box"][0] - previous["box"][2] > 0.8 * self.height else " "
-            spans.append((len(text), len(text) + len(item["text"]), item))
-            text += item["text"]
+                gap = previous["box"][0] - item["box"][2] if rtl else item["box"][0] - previous["box"][2]
+                text += "  " if gap > 0.8 * self.height else " "
+            word = item["text"].translate(ARABIC_DIGITS)
+            spans.append((len(text), len(text) + len(word), item))
+            text += word
             previous = item
         self.text, self.folded, self.spans = text, fold(text), spans
         self.top = min(t["box"][1] for t in tokens)
@@ -278,6 +307,9 @@ def _inline(line, field, label, next_start):
         return None
     label_right = box_of(line.support(start, stop))[2]
     if field in MONEY_FIELDS:
+        # un libellé arabe (ou tout texte sans chiffre) collé après le montant n'en fait pas partie
+        while len(segments) > 1 and not any(c.isdigit() for c in segments[-1][2]) and not CURRENCY_MARK.search(fold(segments[-1][2])):
+            segments = segments[:-1]
         return segments[0][0], segments[-1][1], " ".join(t for _, _, t in segments)
     a, b, text = segments[0]
     if box_of(line.support(a, b))[0] - label_right > 25 * line.height:

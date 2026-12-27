@@ -71,6 +71,23 @@ def choose_engine(category: str) -> tuple[str, str]:
     return "easyocr", "category_not_qualified"
 
 
+_LANGUAGES: dict[str, frozenset] = {}
+
+
+def tesseract_languages() -> frozenset:
+    """Langues installées pour le binaire courant (mémorisées)."""
+    command = tesseract_command()
+    if command is None:
+        return frozenset()
+    if command not in _LANGUAGES:
+        try:
+            out = subprocess.run([command, "--list-langs"], capture_output=True, text=True, timeout=20)
+            _LANGUAGES[command] = frozenset(line.strip() for line in out.stdout.splitlines()[1:] if line.strip())
+        except (OSError, subprocess.SubprocessError):
+            return frozenset()
+    return _LANGUAGES[command]
+
+
 def recognize_tesseract(image: Image.Image) -> str:
     command = tesseract_command()
     if command is None:

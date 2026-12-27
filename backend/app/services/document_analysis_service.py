@@ -51,6 +51,8 @@ DOCUMENT_REASONS = frozenset({"ocr_amount_amounts_inconsistent", "invoice_label_
                               "ocr_single_currency_symbol"})
 CONFIRM_CONFIDENCE = 0.75      # relecture ciblée d'un montant avant de renoncer à la seconde lecture complète
 AMOUNTS = structured.AMOUNTS
+ARABIC_WORD = re.compile(r"[\u0621-\u064a]{3,}")
+MIN_ARABIC_WORDS = 8
 CONFUSABLE = re.compile(r"[OIl](?=\d)|(?<=\d)[OIl]")  # lettre confondable au contact d'un chiffre
 logger = logging.getLogger(__name__)
 
@@ -187,6 +189,7 @@ def _raw_date(evidence, value, text):
 def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()):
     """Fonction pure : champs contrôlés, preuves et motifs à partir de la représentation."""
     seen = structured.observe(pages)
+    text = text.translate(structured.ARABIC_DIGITS)   # chiffres arabes-indiens lus comme des chiffres occidentaux
     legacy = extract_invoice_fields(text)
     values, evidence, reasons = _merge_sources(seen, legacy)
 
@@ -511,7 +514,7 @@ def _pass(native, images, engine, reason):
         texts[number] = text
     for number, image in images.items():
         if engine == "tesseract" and reason.get("sparse"):
-            page = representation.tesseract_page(image, number, sparse=True,
+            page = representation.tesseract_page(image, number, sparse=True, languages=reason.get("languages"),
                                                  rotation=reason.get("rotation", {}).get(number, 0))
         elif engine == "tesseract":
             page = _tesseract(image, number)
@@ -623,6 +626,34 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
                 if found(sparse_fields) > found(fields):  # la preuve texte suit la lecture la plus complète
                     pages, texts, traces, text, table = sparse_pages, sparse_texts, sparse_traces, sparse_text, sparse_table
                 fields = merged
+        # Arabe : jamais systématique. Seulement si la lecture reste insuffisante, et gardée seulement si la page
+        # contient réellement de l'arabe (un document latin n'est donc pas affecté par cette lecture).
+        if (engine == "tesseract" and active == "hybrid" and insufficient(fields)
+                and "ara" in ocr_engine_service.tesseract_languages()
+                and not printed_inconsistency(fields, pages, images) and not second_reading_useless(fields, pages)):
+            rotation = {page["number"]: page["transform"].get("rotation_deg", 0)
+                        for page in pages if page["method"] == "tesseract"}
+            try:
+                arabic_pages, arabic_texts, arabic_traces = _pass(
+                    native, images, "tesseract", {"code": "arabic_reading", "rotation": rotation, "sparse": True,
+                                                  "languages": representation.ARABIC_LANGUAGES})
+                if sum(len(ARABIC_WORD.findall(text)) for text in arabic_texts.values()) < MIN_ARABIC_WORDS:
+                    decisions.append({"engine": "tesseract", "reason": "arabic_not_present"})
+                else:
+                    readings.append(arabic_pages)
+                    arabic_text, arabic_fields, arabic_table = _evaluate(
+                        file_path, arabic_pages, arabic_texts, ocr_used=True, timings=timings)
+                    decisions.append({"engine": "tesseract", "reason": "arabic_reading",
+                                      "insufficient": insufficient(arabic_fields)})
+                    merged = merge_passes(fields, arabic_fields)
+                    found = lambda result: sum(result.get(name) is not None for name in FIELD_NAMES)
+                    if found(arabic_fields) > found(fields):
+                        pages, texts, traces = arabic_pages, arabic_texts, arabic_traces
+                        text, table = arabic_text, arabic_table
+                    fields = merged
+            except Exception:
+                logger.exception("Lecture arabe en échec : lecture précédente conservée.")
+                decisions.append({"engine": "tesseract", "reason": "arabic_failed"})
         confirmed_gap = (engine == "tesseract" and active == "hybrid" and insufficient(fields)
                          and printed_inconsistency(fields, pages, images))
         unhelpful = (not confirmed_gap and engine == "tesseract" and active == "hybrid" and insufficient(fields)

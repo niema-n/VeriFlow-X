@@ -27,6 +27,8 @@ TARGET_LONG_SIDE = 2400   # ≈ 200 ppp sur une page A4 : taille de lecture des 
 MAX_UPSCALE = 2.5
 SPARSE_LONG_SIDE = 3200   # seconde lecture des images difficiles (photos, petits caractères, fonds chargés)
 SPARSE_MAX_UPSCALE = 3.0
+SPARSE_NATIVE_LIMIT = 4200  # une photo pleine résolution (12 Mpx) n'est pas réduite avant la seconde lecture
+ARABIC_LANGUAGES = "ara+fra"
 BORDER_NOISE = set("|[]{}()_—–-=~'`´‘’\".,;·•¦!")   # « : » est conservé : il suit les libellés
 
 
@@ -148,8 +150,9 @@ def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True, sparse=F
     if 0.4 <= abs(angle) <= 15 and confidence >= 1.02:
         gray = deskew(gray, angle).convert("L")
         transform["deskew_deg"] = round(float(angle), 2)
-    scale = (min(SPARSE_MAX_UPSCALE, SPARSE_LONG_SIDE / max(gray.size)) if sparse
-             else min(MAX_UPSCALE, TARGET_LONG_SIDE / max(gray.size)))
+    long_side = max(gray.size)
+    scale = (min(SPARSE_MAX_UPSCALE, max(SPARSE_LONG_SIDE, min(long_side, SPARSE_NATIVE_LIMIT)) / long_side) if sparse
+             else min(MAX_UPSCALE, TARGET_LONG_SIDE / long_side))
     if not 0.95 <= scale <= 1.05:
         gray = gray.resize((max(1, round(gray.width * scale)), max(1, round(gray.height * scale))),
                            Image.Resampling.LANCZOS)
@@ -229,16 +232,19 @@ def parse_tsv(output):
     return tokens
 
 
-def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True, sparse=False):
+def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True, sparse=False, languages=None):
     started = time.monotonic()
     psm = "11" if sparse else psm
     prepared, transform = prepare_image(image, rotation=rotation, remove_rules=remove_rules, sparse=sparse)
     prepared_at = time.monotonic()
-    languages = os.environ.get("TESSERACT_LANGS", ocr_engine_service.DEFAULT_LANGS)
+    languages = languages or os.environ.get("TESSERACT_LANGS", ocr_engine_service.DEFAULT_LANGS)
     if not all(part.isalpha() for part in languages.split("+")) or psm not in {"3", "4", "6", "11"}:
         raise ValueError("TESSERACT_LANGS ou mode de page invalide")
     output = _run_tesseract(prepared, ["-l", languages, "--psm", psm, "tsv"])
     transform["psm"] = psm
+    transform["languages"] = languages
+    transform["input_size"] = [prepared.width, prepared.height]   # taille réellement donnée au moteur
+    transform["source_size"] = [image.width, image.height]
     result = _page(number, *prepared.size, "tesseract", parse_tsv(output),
                    version=ocr_engine_service.tesseract_version(), transform=transform)
     result["turned_size"] = [image.height, image.width] if rotation in (90, 270) else [image.width, image.height]

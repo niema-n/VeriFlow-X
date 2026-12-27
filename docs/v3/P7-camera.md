@@ -154,3 +154,34 @@ CAM.18 et DOC.38 restent ouverts. Les verdicts CAM.01 à 03 et 07 restent « ave
 3. Pour chacun, feuille à plat, fond uni sombre, sans ombre : **« Photo haute définition »** sur le téléphone, puis redresser et transmettre.
 4. Ne rien corriger ; me donner les valeurs imprimées de chaque document (numéro, date, fournisseur, TTC).
 5. Je mesure champs exacts, erreurs, abstentions et durée. Aucun GO sans cette mesure.
+
+## Arabe et résolution native (2026-12-27, après accord de l'autrice)
+
+`ara.traineddata` officiel, empreinte vérifiée (`docker/tessdata/README.md`), copié dans l'image. La lecture arabe ne se lance **que** si la lecture française et anglaise reste insuffisante, et n'est gardée que si la page contient réellement de l'arabe.
+
+Factures **fictives** rendues en image (4 champs : numéro, date, TTC, devise) :
+
+| Cas | Sans arabe | Avec arabe |
+|---|---|---|
+| Français | 4/4, 1,2 s | 4/4, 1,0 s |
+| Anglais | 4/4, 0,8 s | 4/4, 0,9 s |
+| Arabe, chiffres occidentaux | 0/4, 40 s | **4/4, 3,1 s** |
+| Arabe, chiffres arabes (٠١٢…) | 0/4, 21 s | **1/4, 19 s** |
+| Bilingue français-arabe | 4/4, 1,0 s | 4/4, 0,6 s |
+| Pic de mémoire | 4 939 Mo | 4 993 Mo |
+
+Aucune valeur fausse. Les chiffres arabes-indiens restent mal reconnus par ce modèle : non fiables, les champs sont laissés vides. Aucune photo réelle en arabe n'a été testée.
+
+**Résolution.** La photo haute définition est enregistrée à sa taille native. La première lecture la réduit à 2 400 px de grand côté (réglage validé) ; la seconde lecture, lancée si la première est insuffisante, la prend sans réduction jusqu'à 4 200 px (testé sur 3024×4032). La taille donnée au moteur est enregistrée avec chaque exécution (`input_size`). Non vérifié avec une photo d'iPhone.
+
+### Mise à jour des verdicts : 22 GO, 14 GO avec réserve, 0 NO-GO
+
+| Id | Nouveau verdict | Preuve ou motif |
+|---|---|---|
+| 11 | **Réserve** (était NO-GO) | Arabe à chiffres occidentaux et bilingue lus ; chiffres arabes-indiens et photos réelles non |
+| 17 | GO | « درهم » et « د.م » reconnus par l'extraction et le contrôle de devise |
+| 22 | **GO** | Bout en bout dans le navigateur : fournisseur non saisi, nom lu proposé, confirmé avec motif |
+| 33 | **GO** | Moteur et modèle figés : `gel-recette-physique.json` |
+| 02, 03, 04, 05, 06, 08, 15, 16, 18, 19, 29, 30, 31 | Réserve maintenue | La plupart exigent un essai physique ; 18 (champ « autres taxes ») et 29 (réorganisation de la page) n'ont pas été développés |
+
+**Preuves :** backend 1224 réussis, 0 échec ; 30 documents de non-régression : **aucun champ différent**, 214 s avant l'arabe, 234 s après (175 s avant la seconde lecture) ; capture 10/10 ; P4 et P5 28/28 ; P7 23/23 ; tableau de bord 10/10. CAM.18 et DOC.38 restent ouverts.

@@ -5,7 +5,7 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 
-CURRENCY = r"(?:€|\bEUR\b|\bMAD\b|\bDHS?\b|\bdirhams?\b(?![ \t]+(?:des[ \t]+[ée]mirats|[ée]mirati|UAE))|درهم)"
+CURRENCY = r"(?:€|\bEUR\b|\bMAD\b|\bDHS?\b|\bdirhams?\b(?![ \t]+(?:des[ \t]+[ée]mirats|[ée]mirati|UAE))|درهم|د\.م\.?)"
 MONEY = re.compile(
     r"(?<![\w.,])([+-]?[0-9OoIl][0-9A-Za-z \t.,]*?)[ \t]*" + CURRENCY,
     re.IGNORECASE,
