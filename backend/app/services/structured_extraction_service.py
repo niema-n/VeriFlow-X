@@ -89,6 +89,10 @@ LABELS = [
     _label("supplier", 3, r"(?:المورد|البائع)"),
     _label("customer", 3, r"(?:الزبون|العميل)"),
 
+    _label("other", 3, r"(?:montant\s+(?:des\s+)?)?impayes?\b(?:\s+t\.?t\.?c\.?)?|arrieres?\b"),
+    # Taxes distinctes de la TVA (droits de timbre, taxes locales) : jamais confondues avec elle.
+    _label("other_taxes", 2, r"(?:autres\s+taxes?|droits?\s+de\s+timbres?|taxes?(?=\s*[:\d]|\s{2,}|$))"),
+
     _label("discount", 3, r"(?:remise|escompte|rabais|discount)\b" + _RATE),
     _label("fees", 3, r"(?:frais(?:\s+de\s+(?:port|livraison|transport))?|port\b|shipping|freight|"
                       r"delivery\s+(?:fee|charge))(?![a-z])"),
@@ -96,9 +100,9 @@ LABELS = [
                          r"retenue(?:\s+a\s+la\s+source|\s+de\s+garantie)?)(?![a-z])"),
 ]
 # Libellés courants ou ambigus : ils ne valent qu'en début de colonne ou suivis de « : ».
-MONEY_FIELDS = (*AMOUNTS, "payable", "discount", "fees", "deposit")
+MONEY_FIELDS = (*AMOUNTS, "payable", "discount", "fees", "deposit", "other_taxes")
 NEEDS_POSITION = {("invoice_date", 1), ("total_ttc", 1), ("vat_amount", 2), ("supplier", 3), ("supplier", 1),
-                  ("customer", 3), ("discount", 3), ("fees", 3), ("deposit", 3)}
+                  ("customer", 3), ("discount", 3), ("fees", 3), ("deposit", 3), ("other_taxes", 2)}
 CREDIT_NOTE = re.compile(r"^(?:avoir\b(?!\s+(?:de|le|la|a)\b)|facture\s+d['’ ]?\s*avoir\b|note\s+de\s+credit\b|"
                          r"credit\s+(?:note|memo)\b|nota\s+de\s+credito\b)", re.IGNORECASE)
 EXEMPTION = re.compile(r"exonere|exoneration|tva\s+non\s+applicable|autoliquidation|reverse\s+charge|vat\s+exempt|"
@@ -308,8 +312,9 @@ def _inline(line, field, label, next_start):
     label_right = box_of(line.support(start, stop))[2]
     if field in MONEY_FIELDS:
         # un libellé arabe (ou tout texte sans chiffre) collé après le montant n'en fait pas partie
-        while len(segments) > 1 and not any(c.isdigit() for c in segments[-1][2]) and not CURRENCY_MARK.search(fold(segments[-1][2])):
-            segments = segments[:-1]
+        numeric = [s for s in segments if any(c.isdigit() for c in s[2])]
+        if numeric:
+            segments = [s for s in segments if numeric[0][0] <= s[0] <= numeric[-1][0]]
         return segments[0][0], segments[-1][1], " ".join(t for _, _, t in segments)
     a, b, text = segments[0]
     if box_of(line.support(a, b))[0] - label_right > 25 * line.height:

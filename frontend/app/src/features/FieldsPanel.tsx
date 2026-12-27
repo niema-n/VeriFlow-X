@@ -119,6 +119,13 @@ export function FieldsPanel({ invoice, provenance, enteredSupplier, onShow }: { 
           })}
         </TBody>
       </Table>
+      {provenance?.other_taxes && (
+        <div className="rounded-lg border border-border p-3 text-sm" data-testid="other-taxes">
+          <p><span className="font-semibold">Autres taxes lues : {formatAmount(provenance.other_taxes.value, invoice.fields.currency)}</span> <span className="text-muted-foreground">(distinctes de la TVA)</span></p>
+          <p className="text-xs text-muted-foreground">Imprimé : « {provenance.other_taxes.label ?? "—"} » → « {provenance.other_taxes.raw ?? "—"} »{provenance.other_taxes.page ? ` (page ${provenance.other_taxes.page})` : ""}</p>
+          {provenance.other_taxes.explains_gap && <p className="text-xs">Elles correspondent à l'écart entre HT + TVA et le TTC. L'anomalie reste à traiter par une personne.</p>}
+        </div>
+      )}
       {provenance?.vat && provenance.vat.rates.length > 0 && <VatBreakdown vat={provenance.vat} currency={invoice.fields.currency ?? provenance.checks?.currency ?? null} />}
       {computed && <p className="text-sm" data-testid="computed-value"><Badge tone="info">Calculé</Badge> Somme des lignes : {formatAmount(computed.calculated, invoice.fields.currency ?? provenance?.checks?.currency ?? null)}{computed.differs ? " — diffère du sous-total imprimé" : ""}</p>}
       <AnomalyList invoice={invoice} />

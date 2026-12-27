@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.models import Document, Invoice
 from backend.app.services import dashboard_sql
-from backend.app.services.export_service import build_records
+from backend.app.services.export_service import UNCONFIRMED_SUPPLIER, build_records
 
 SORTS = ("recent", "oldest", "supplier", "total", "anomalies")
 AMOUNT_WARNINGS = ("Champ ambigu ou invalide : subtotal_ht.", "Champ ambigu ou invalide : vat_amount.",
@@ -132,7 +132,7 @@ def search_sql(db: Session, filters: dict, sort: str, page: int, size: int, face
         count(*) filter (where r.validation_status = 'pending' and not r.requires_review) as to_approve,
         count(*) filter (where {_OPEN} > 0) as with_anomaly from rows r {_LATEST_ALL}"""), common).one()
     options = db.execute(text(f"""select
-        (select coalesce(json_agg(s order by s), '[]') from (select distinct supplier s from documents) a),
+        (select coalesce(json_agg(s order by s), '[]') from (select distinct supplier s from documents where supplier <> 'Fournisseur à confirmer') a),
         (select coalesce(json_agg(c order by c), '[]') from (select distinct currency c from invoices
                                                             where coalesce(currency, '') <> '') b),
         (select coalesce(json_agg(e order by e), '[]') from (
@@ -204,7 +204,7 @@ def search_python(db: Session, filters: dict, sort: str, page: int, size: int, f
                "to_correct": sum(r["validation"]["status"] == "pending" and r["validation"]["requires_review"] for r in values),
                "to_approve": sum(r["validation"]["status"] == "pending" and not r["validation"]["requires_review"] for r in values),
                "with_anomaly": sum(bool(r["open_anomalies"]) for r in values)}
-    options = {"suppliers": sorted({d.supplier for d in documents}),
+    options = {"suppliers": sorted({d.supplier for d in documents} - {UNCONFIRMED_SUPPLIER}),
                "currencies": sorted({r["fields"]["currency"] for r in values if r["fields"]["currency"]}),
                "engines": sorted({e for r in values for e in r["provenance"]["ocr_engines"] or []})}
     rows = recent[(page - 1) * size:page * size]

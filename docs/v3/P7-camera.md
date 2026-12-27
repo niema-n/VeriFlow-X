@@ -185,3 +185,64 @@ Aucune valeur fausse. Les chiffres arabes-indiens restent mal reconnus par ce mo
 | 02, 03, 04, 05, 06, 08, 15, 16, 18, 19, 29, 30, 31 | Réserve maintenue | La plupart exigent un essai physique ; 18 (champ « autres taxes ») et 29 (réorganisation de la page) n'ont pas été développés |
 
 **Preuves :** backend 1224 réussis, 0 échec ; 30 documents de non-régression : **aucun champ différent**, 214 s avant l'arabe, 234 s après (175 s avant la seconde lecture) ; capture 10/10 ; P4 et P5 28/28 ; P7 23/23 ; tableau de bord 10/10. CAM.18 et DOC.38 restent ouverts.
+
+## Échecs sur les captures réelles (2026-12-27, chaîne P7.5)
+
+Cas de diagnostic et de non-régression seulement, jamais une preuve de généralisation. Les images, personnelles, restent hors du dépôt.
+
+### Cause racine, étape par étape
+
+| Étape | Constat (#22, #23, #24) |
+|---|---|
+| Acquisition | Images extraites de la **vidéo**. Aucune photo haute définition n'a été envoyée (aucun appel dans les journaux) |
+| Résolution | Vidéo 1080×1920 → feuille d'environ 805×1110 (**≈ 97 DPI**) → ×1,5 par interpolation = 1208×1665 → 1741×2400 pour l'OCR. Les deux agrandissements n'ajoutent aucun détail (déduit du facteur 1,5 ; la taille de l'image vidéo n'est pas enregistrée) |
+| Redressement | #23 transmis sans redressement ; #24 coupé à droite |
+| Prétraitement | Inversion des aplats destructrice sur fond à motifs (#23) ; case verte « Net à payer » mal lue en page entière |
+| Lignes | « Net à » et « payer » rangés sur deux lignes à cause d'un petit signe isolé |
+| OCR | Numéro et date en gris pâle : illisibles ou faux à cette résolution |
+| Validation | Total seul sans HT ni TVA : retenu, faute de recoupement |
+| Langues | La lecture arabe **a** tourné ; l'écran montrait les langues de la lecture retenue |
+
+### Préparations comparées (repères imprimés retrouvés sur 11)
+
+Image originale en gris : 2 à 6. Agrandie à 3200 px (psm 4, 6, 11) : 4 à 9. Seuil d'Otsu ou adaptatif : 4 à 7. Canal le plus clair : 6 à 7. Découpage en bandes : 3 à 8. Aucune variante n'est la meilleure partout. La **case colorée lue seule** donne « 116,30 » exactement sur les trois images : c'est la seule technique ajoutée pour cela.
+
+### Corrections, génériques
+
+Aplats colorés relus seuls ; fragments de ligne recollés ; texte sans chiffre écarté des montants ; champ **autres taxes** avec sa preuve ; montant des impayés distingué ; total sans HT ni TVA retenu seulement s'il est imprimé **à deux endroits** et égal à **un montant imprimé + les autres taxes** ; EasyOCR non lancé quand le score Tesseract est entre 0,50 et 0,80 (il n'y a rien gagné sur 3 documents DEV et 3 captures : **preuve limitée**) ; « Fournisseur à confirmer » traité comme un état (listes de choix, classements, fiche) sans modifier les documents ; pas de réextraction pendant un traitement.
+
+### Résultat
+
+| Capture | Avant | Après |
+|---|---|---|
+| #24 (copie, hors base) | 0/8, 99 s | **total 116,30**, 20 s |
+| #22 | 0/8, 71 s | 0/8, 24 s (autres taxes lues) |
+| #23 redressée | 0/8 | devise, 18 s ; numéro et date mal lus, retenus |
+| #23 brute | 0/8 | 0/8, 67 s |
+
+**Non atteint :** numéro, date et fournisseur ne sont lus sur aucune de ces images. **Chiffres arabo-indiens : NO-GO** (0 valeur exacte sur 5 quelles que soient l'échelle et la segmentation ; il faudrait un autre modèle).
+
+### Verdicts des 21 demandes : 15 GO, 6 avec réserve
+
+GO : 1, 3, 5, 6, 9, 10, 11, 12, 13, 14, 17, 18, 19, 20, 21. Réserve : **2** (photo haute définition jamais essayée sur iPhone), **4** (chiffres arabo-indiens), **7** (numéro, date, fournisseur non extraits des captures), **8** (factures de services validées sur PDF fictifs seulement), **15** (refus de réextraction sans test dédié), **16** (étapes et avertissements ajoutés ; ergonomie à valider par vous).
+
+### Les 14 réserves, une par une (CAM.FIX)
+
+| Id | Verdict | Preuve ou manque |
+|---|---|---|
+| 02 photo native | Réserve | Aucune photo haute définition reçue à ce jour |
+| 03 original préservé | Réserve | Conservé par téléchargement seulement |
+| 04 contours | Réserve | 27 à 79 px d'erreur sur une photo à fond chargé |
+| 05 fonds complexes | Réserve | Scènes synthétiques |
+| 06 netteté, contraste, bruit | Réserve | Matrice mesurée ; aucun prétraitement dominant |
+| 08 capture automatique | Réserve | Simulation |
+| 11 langues | Réserve | Chiffres arabo-indiens |
+| 15 extraction spatiale | Réserve | Total désormais extrait sur #24 ; numéro et date non |
+| 16 factures de services | Réserve | PDF fictifs |
+| 18 distinctions financières | **GO** | Autres taxes, impayés, sous total TTC, échéance |
+| 19 latence | Réserve | 99 → 20 s sur #24 ; une image brute reste à 67 s |
+| 29 organisation | Réserve | Validation visuelle en attente |
+| 30 flux iPhone | Réserve | Essai réel à refaire |
+| 31 réserves CAM | Réserve | CAM.18 et DOC.38 ouverts |
+
+**Preuves :** backend 1227 réussis, 0 échec ; 30 documents de non-régression, **aucun champ différent** (190 exacts, 0 faux ; 223 s contre 175 s à l'origine) ; capture 10/10 ; P4 et P5 28/28 ; P7 23/23 ; tableau de bord 10/10 après adaptation d'un test qui choisissait « Fournisseur à confirmer » dans le filtre. Moteur figé à nouveau : `gel-recette-physique.json` (P7.5).

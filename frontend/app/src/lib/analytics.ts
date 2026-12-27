@@ -1,4 +1,4 @@
-import { supplierDiverges } from "./supplier";
+import { isUnconfirmed, supplierDiverges } from "./supplier";
 import { sumByCurrency } from "./money";
 import type { DocumentRecord, ExportedInvoiceRecord } from "./schemas";
 
@@ -39,7 +39,7 @@ export function deriveAnomalies(invoices: ExportedInvoiceRecord[], documents: Do
   for (const inv of invoices) {
     const typed = entered.get(inv.document_id);
     if (typed && !inv.validation.supplier_confirmed && supplierDiverges(typed, inv.fields.supplier)) {
-      out.push({ id: `sup-${inv.invoice_id}`, kind: "field", severity: "medium", message: `Fournisseur saisi « ${typed} » différent du fournisseur lu « ${inv.fields.supplier} ».`, documentId: inv.document_id, invoiceId: inv.invoice_id, source: "calculé" });
+      out.push({ id: `sup-${inv.invoice_id}`, kind: "field", severity: "medium", message: isUnconfirmed(typed) ? `Fournisseur à confirmer (lu : « ${inv.fields.supplier} »).` : `Fournisseur saisi « ${typed} » différent du fournisseur lu « ${inv.fields.supplier} ».`, documentId: inv.document_id, invoiceId: inv.invoice_id, source: "calculé" });
     }
   }
   const groups = new Map<string, ExportedInvoiceRecord[]>();

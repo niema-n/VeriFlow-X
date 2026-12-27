@@ -14,7 +14,7 @@ import type { Highlight } from "./FieldsPanel";
 
 const ENGINE_REASONS: Record<string, string> = {
   primary_engine: "moteur principal", policy_easyocr: "politique EasyOCR", requested_engine: "moteur demandé",
-  tesseract_unavailable_fallback: "Tesseract indisponible", fallback_insufficient_first_reading: "première lecture insuffisante",
+  tesseract_unavailable_fallback: "Tesseract indisponible", fallback_insufficient_first_reading: "première lecture insuffisante", sparse_second_reading: "seconde lecture, texte épars", arabic_reading: "lecture avec l'arabe", arabic_not_present: "arabe absent", second_engine_no_measured_benefit: "second moteur sans gain mesuré",
 };
 const engineReason = (code: string) => ENGINE_REASONS[code] ?? (code.startsWith("tesseract_failed_fallback") ? "échec de Tesseract" : code);
 const STEPS: Record<string, string> = { load_ms: "chargement", preprocessing_ms: "prétraitement", ocr_ms: "OCR", extraction_ms: "extraction", validation_ms: "validation" };
@@ -39,7 +39,7 @@ export function TextPanel({ doc, onShow }: { doc: DocumentRecord; onShow: (highl
   if (query.isLoading) return <div data-testid="provenance-loading"><Skeleton className="h-64" /></div>;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} title="Texte et provenance indisponibles" />;
   const { state, message, run, history } = query.data!;
-  const busy = reextract.isPending || history.some((h) => h.status === "running");
+  const busy = reextract.isPending || state === "processing" || history.some((h) => h.status === "running");
   const text = (variant === "raw" ? run?.raw_text : run?.normalized_text) ?? "";
   const page = run?.pages.find((p) => p.number === pageNumber) ?? run?.pages[0];
   const scanned = !run || run.pages.some((p) => p.method !== "pymupdf");
@@ -124,6 +124,16 @@ export function TextPanel({ doc, onShow }: { doc: DocumentRecord; onShow: (highl
               ))}</TBody>
             </Table>
           </section>
+          {(run.attempts?.length ?? 0) > 1 && (
+            <section aria-label="Tentatives de lecture">
+              <h3 className="mb-2 text-sm font-semibold">Tentatives de lecture ({run.attempts!.length})</h3>
+              <Table>
+                <THead><TR><TH>Moteur</TH><TH>Motif</TH><TH>Langues</TH><TH>Score moyen</TH><TH>Caractères</TH></TR></THead>
+                <TBody>{run.attempts!.map((a, i) => <TR key={i}><TD>{a.engine}</TD><TD className="text-xs">{engineReason(a.reason)}</TD><TD>{a.languages ?? "—"}</TD><TD className="tabular">{scoreLabel(a.mean_score)}</TD><TD className="tabular">{a.characters ?? "—"}</TD></TR>)}</TBody>
+              </Table>
+              <p className="mt-1 text-xs text-muted-foreground">Le texte affiché vient de la lecture retenue ; une valeur contredite entre deux lectures n'est pas affirmée.</p>
+            </section>
+          )}
           <section aria-label="Texte brut">
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <h3 className="mr-auto text-sm font-semibold">{textTitle} ({text.length} caractères)</h3>

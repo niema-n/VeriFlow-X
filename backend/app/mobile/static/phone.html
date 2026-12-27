@@ -9,15 +9,15 @@
 <body>
   <h1>VeriFlow X — caméra du téléphone</h1>
   <p id="status" role="status">Prêt à démarrer.</p>
+  <label class="photo" id="photo-label" aria-disabled="true">Photo haute définition (recommandé)
+    <input id="photo" type="file" accept="image/jpeg,image/png" capture="environment" disabled>
+  </label>
   <video id="preview" playsinline muted autoplay></video>
   <div class="actions">
     <button id="start" type="button">Démarrer la caméra</button>
     <button id="flip" type="button" disabled>Changer de caméra</button>
     <button id="stop" type="button" disabled>Arrêter</button>
   </div>
-  <label class="photo" id="photo-label" aria-disabled="true">Photo haute définition (recommandé)
-    <input id="photo" type="file" accept="image/jpeg,image/png" capture="environment" disabled>
-  </label>
   <p class="hint">Pour une bonne lecture : posez la feuille à plat, fond uni et sombre, sans ombre, et prenez la photo de face.</p>
   <p class="hint">La vidéo va directement sur votre ordinateur, par le réseau local. Gardez cette page ouverte.</p>
   <p class="hint"><a href="/ca.cer">Installer le certificat local de ce PC</a> (à vérifier avec l'empreinte affichée sur l'ordinateur).</p>

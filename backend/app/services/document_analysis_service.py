@@ -37,7 +37,7 @@ from backend.app.services.field_verification_service import (
 from backend.app.services.line_item_extraction_service import extract_line_items
 from backend.app.services.ocr_table_service import preview_lines
 
-PIPELINE_VERSION = "P7.4"
+PIPELINE_VERSION = "P7.5"
 MIN_TEXT_LENGTH = 50
 MAX_PAGES = 50
 RENDER_DPI = 200
@@ -281,6 +281,17 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
                 "vat_exemption_mentioned": seen["exempt"], "credit_note": seen["credit_note"],
                 "lines_sum": None, "vat_rate_check": "not_checkable"}
     printed = {name: (report.get(name) or {}).get("extracted") or guarded.get(name) for name in AMOUNTS}
+    # autres taxes : valeur lue avec sa preuve ; elle explique un écart sans jamais le faire disparaître
+    taxes = [item for item in seen["observations"] if item["field"] == "other_taxes" and item.get("value") is not None]
+    if len({item["value"] for item in taxes}) == 1:
+        proof = taxes[0]
+        other = {"value": proof["value"], "label": proof.get("label"), "raw": proof.get("raw"), "page": proof.get("page"),
+                 "explains_gap": False}
+        if None not in printed.values():
+            gap = Decimal(printed["total_ttc"]) - Decimal(printed["subtotal_ht"]) - Decimal(printed["vat_amount"])
+            other["explains_gap"] = gap != 0 and abs(gap - Decimal(proof["value"])) <= Decimal("0.01")
+        controls["other_taxes"] = other
+        corroborate_total(guarded, report, pages, Decimal(proof["value"]), evidence)
     detail = vat_breakdown_service.breakdown(text.splitlines(), **printed)
     controls["vat_breakdown"] = detail
     # une base imprimée par taux ou une part exonérée : le taux ne s'applique pas à tout le HT
@@ -388,6 +399,47 @@ def merge_passes(first, second):
     merged["warnings"] = list(dict.fromkeys(warnings))
     merged["requires_review"] = bool(merged["warnings"])
     return merged
+
+
+# Page floue ou photo difficile : entre ces scores Tesseract, EasyOCR n'a gagné aucun champ (3 documents DEV et
+# 3 captures réelles) et coûte environ une minute. Preuve limitée : à réviser si de nouvelles mesures la contredisent.
+NO_BENEFIT_BAND = (0.50, 0.80)
+
+
+def easyocr_has_never_helped(pages) -> bool:
+    scores = [page["mean_conf"] for page in pages if page["method"] == "tesseract" and page.get("mean_conf")]
+    return bool(scores) and NO_BENEFIT_BAND[0] <= min(scores) < NO_BENEFIT_BAND[1]
+
+
+def printed_amounts(pages):
+    """Montants à deux décimales imprimés sur le document, avec leur position : un par mot."""
+    found = []
+    for page in pages:
+        for line in page["lines"]:
+            for item in line:
+                word = item["text"].translate(structured.ARABIC_DIGITS).strip("*:=|()")
+                if re.fullmatch(r"\d{1,3}(?:[ .]?\d{3})*[,.]\d{2}", word):
+                    value = structured.parse_money(word)
+                    if value is not None:
+                        found.append((Decimal(value), page["number"], item["box"]))
+    return found
+
+
+def corroborate_total(guarded, report, pages, taxes, evidence):
+    """Total TTC lu mais non recoupé (facture sans HT ni TVA) : il n'est retenu que si DEUX contrôles imprimés
+    concordent : le même montant à deux endroits distincts, ET un montant imprimé + les autres taxes = ce total."""
+    entry = report.get("total_ttc") or {}
+    if guarded.get("total_ttc") is not None or entry.get("reasons") != ["ocr_amount_not_corroborated"] or taxes <= 0:
+        return
+    total = Decimal(entry["extracted"])
+    amounts = printed_amounts(pages)
+    places = {(page, round(box[0] / 40), round(box[1] / 40)) for value, page, box in amounts if value == total}
+    if len(places) < 2 or not any(value + taxes == total for value, _, _ in amounts if value > 0):
+        return
+    entry.update(status="accepted", reasons=[], corroboration="printed_twice_and_components")
+    guarded["total_ttc"] = entry["extracted"]
+    guarded["verification"]["withheld"] = [name for name in guarded["verification"]["withheld"] if name != "total_ttc"]
+    guarded["warnings"] = [w for w in guarded["warnings"] if w != "Champ ambigu ou invalide : total_ttc."]
 
 
 def insufficient(fields):
@@ -661,6 +713,9 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
         if confirmed_gap or unhelpful:  # une relecture complète n'apporterait rien
             decisions.append({"engine": "tesseract", "reason": "printed_inconsistency_confirmed" if confirmed_gap
                               else "second_reading_would_not_help"})
+        elif (engine == "tesseract" and active == "hybrid" and insufficient(fields)
+                and easyocr_has_never_helped(readings[0])):
+            decisions.append({"engine": "tesseract", "reason": "second_engine_no_measured_benefit"})
         elif engine == "tesseract" and active == "hybrid" and insufficient(fields):
             rotation = {page["number"]: page["transform"].get("rotation_deg", 0)
                         for page in pages if page["method"] == "tesseract"}
@@ -691,7 +746,9 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
     attempts = []
     for read, decision in zip(readings, [d for d in decisions if "insufficient" in d]):
         scores = [p["mean_conf"] for p in read if p.get("mean_conf") is not None]
-        attempts.append({**decision, "mean_score": round(min(scores), 3) if scores else None,
+        languages = sorted({p.get("transform", {}).get("languages") for p in read} - {None})
+        attempts.append({**decision, "languages": ", ".join(languages) or None,
+                         "mean_score": round(min(scores), 3) if scores else None,
                          "characters": sum(len(representation.page_text(p)) for p in read)})
     described = []
     for page in pages:

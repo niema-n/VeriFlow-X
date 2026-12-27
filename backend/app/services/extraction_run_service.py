@@ -103,6 +103,10 @@ def start_reextraction(db: Session, document_id: int, file_path: Path, engine: s
     document_analysis_service.check_engine(file_path, engine)
     running = db.scalars(select(ExtractionResult).where(ExtractionResult.document_id == document_id,
                                                         ExtractionResult.run_kind == REEXTRACTION))
+    job = db.scalar(select(IngestionJob.status).where(IngestionJob.document_id == document_id)
+                    .order_by(IngestionJob.id.desc()).limit(1))
+    if job in ("pending", "running"):
+        raise ReextractionBusy("Le document est en cours de traitement : attendez la fin avant de relire.")
     if any(run_status(row) == "running" for row in running):
         raise ReextractionBusy("Une réextraction est déjà en cours pour ce document.")
     row = ExtractionResult(document_id=document_id, run_kind=REEXTRACTION, extraction_method=engine,
@@ -244,7 +248,7 @@ def provenance(db: Session, document_id: int, run_id: int | None = None) -> dict
                 "method": row.extraction_method, "status": run_status(row),
                 "duration_ms": (row.ocr_run or {}).get("duration_ms")} for row in texted]
     result = {"document_id": document_id, "state": state, "message": message, "history": history, "run": None,
-              "fields": [], "checks": None, "vat": None}
+              "fields": [], "checks": None, "vat": None, "other_taxes": None}
     if current is None:
         return result
     run = current.ocr_run or {}
@@ -263,6 +267,7 @@ def provenance(db: Session, document_id: int, run_id: int | None = None) -> dict
             state, message = "empty", "Aucun texte reconnu sur ce document."
     result["checks"] = totals_check(stored)
     result["vat"] = (stored.get("controls") or {}).get("vat_breakdown")
+    result["other_taxes"] = (stored.get("controls") or {}).get("other_taxes")
     result.update(state=state, message=message, fields=field_views(db, current), run={
         "id": current.id, "kind": current.run_kind, "created_at": current.created_at.isoformat(),
         "method": current.extraction_method, "metadata_available": bool(run),

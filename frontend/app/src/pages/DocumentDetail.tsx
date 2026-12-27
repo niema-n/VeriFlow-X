@@ -14,6 +14,7 @@ import { LinesPanel } from "@/features/LinesPanel";
 import { ReviewPanel } from "@/features/ReviewPanel";
 import { SupplierResolution } from "@/features/SupplierResolution";
 import { TextPanel } from "@/features/TextPanel";
+import { isUnconfirmed } from "@/lib/supplier";
 import { documentTypeLabel } from "@/lib/labels";
 import { downloadDocument, useDocument, useExport, useLineItems, useProcurement, useProvenance } from "@/lib/queries";
 import { downloadBlob } from "@/lib/utils";
@@ -55,7 +56,7 @@ export function DocumentDetail() {
       <div className="mb-3"><Button asChild variant="ghost" size="sm"><Link to="/documents"><ArrowLeft className="h-4 w-4" /> Documents</Link></Button></div>
       <PageHeader
         title={`Document #${d.id}`}
-        description={`${documentTypeLabel(d.document_type)} · ${d.supplier}`}
+        description={`${documentTypeLabel(d.document_type)} · ${isUnconfirmed(d.supplier) ? "fournisseur à confirmer" : d.supplier}`}
         actions={<>
           {invoice && <ValidationBadge status={invoice.validation.status} />}
           {invoice?.validation.requires_review && <Badge tone="warning">À revoir</Badge>}

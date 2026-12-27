@@ -36,6 +36,10 @@ def safe_cell(value) -> str:
     return "'" + text if text.startswith(FORMULA_PREFIXES) else text
 
 
+# Mention de transport quand rien n'est saisi à l'import : un ÉTAT, exclu des listes de choix et des classements.
+UNCONFIRMED_SUPPLIER = "Fournisseur à confirmer"
+
+
 def _money(value) -> str | None:
     return None if value is None else format(Decimal(value), ".2f")
 

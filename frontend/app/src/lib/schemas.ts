@@ -251,7 +251,9 @@ export const TextProvenanceSchema = z.looseObject({
     checks: z.array(z.object({ label: z.string(), printed: z.string(), computed: z.string(), gap: z.string(), ok: z.boolean() })),
     status: z.enum(["ok", "mismatch", "partial"]),
   }).nullable().optional(),
+  other_taxes: z.looseObject({ value: z.string(), label: z.string().nullable().optional(), raw: z.string().nullable().optional(), page: z.number().nullable().optional(), explains_gap: z.boolean() }).nullable().optional(),
   run: z.looseObject({
+    attempts: z.array(z.looseObject({ engine: z.string(), reason: z.string(), languages: z.string().nullable().optional(), mean_score: z.number().nullable().optional(), characters: z.number().optional() })).optional(),
     id: z.number(), kind: z.string(), created_at: z.string(), method: z.string(), metadata_available: z.boolean(),
     run_id: z.string().nullable(), document_sha256: z.string().nullable(), processed_at: z.string().nullable(), status: z.string().nullable(), error: z.string().nullable(),
     pipeline_version: z.string().nullable(), duration_ms: z.number().nullable(), wait_ms: z.number().nullable(), from_cache: z.boolean().nullable(), requested_engine: z.string().nullable(),

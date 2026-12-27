@@ -7,3 +7,7 @@ export function supplierDiverges(entered: string, read: string | null | undefine
   const a = supplierKey(entered), b = supplierKey(read);
   return !!a && !!b && a !== b && !a.includes(b) && !b.includes(a);
 }
+
+/** Rien n'a été saisi à l'import : c'est un état à traiter, pas le nom d'un fournisseur. */
+export const UNCONFIRMED_SUPPLIER = "Fournisseur à confirmer";
+export const isUnconfirmed = (entered: string) => entered === UNCONFIRMED_SUPPLIER || entered.trim() === "";

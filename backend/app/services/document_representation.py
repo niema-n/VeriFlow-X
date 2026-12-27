@@ -54,9 +54,26 @@ def group_lines(tokens):
             continue
         lines.append([item])
         anchor = middle
+    lines = _rejoin(lines, typical)
     for line in lines:
         line.sort(key=lambda t: t["box"][0])
     return lines
+
+
+def _rejoin(lines, typical):
+    """Recolle deux fragments d'une même ligne visuelle (un petit signe isolé peut l'avoir coupée en deux) : même
+    hauteur médiane ET aucun chevauchement horizontal. Deux lignes superposées se chevauchent : elles restent séparées."""
+    middle = lambda line: median((t["box"][1] + t["box"][3]) / 2 for t in line)
+    overlaps = lambda a, b: any(x["box"][0] < y["box"][2] - 1 and y["box"][0] < x["box"][2] - 1 for x in a for y in b)
+    merged = []
+    for line in lines:
+        target = next((other for other in reversed(merged[-3:])
+                       if abs(middle(other) - middle(line)) <= 0.45 * typical and not overlaps(other, line)), None)
+        if target is None:
+            merged.append(list(line))
+        else:
+            target.extend(line)
+    return merged
 
 
 # « 23/09 /2025 » : l'OCR coupe parfois une date par une espace, qui la rendait invisible aux contrôles de dates.
@@ -232,6 +249,68 @@ def parse_tsv(output):
     return tokens
 
 
+HIGHLIGHT_SATURATION = 90   # aplat coloré (case du montant à payer, bandeau) : lu seul, à sa position
+MAX_HIGHLIGHTS = 6
+
+
+def highlighted_regions(image):
+    """Rectangles pleins et colorés de la taille d'une case : (x, y, largeur, hauteur) dans l'image d'origine."""
+    import cv2
+    import numpy as np
+
+    pixels = np.array(image.convert("RGB"))
+    height, width = pixels.shape[:2]
+    saturation = cv2.cvtColor(pixels, cv2.COLOR_RGB2HSV)[:, :, 1]
+    mask = cv2.morphologyEx((saturation > HIGHLIGHT_SATURATION).astype(np.uint8) * 255, cv2.MORPH_OPEN,
+                            cv2.getStructuringElement(cv2.MORPH_RECT, (max(9, width // 60), max(5, height // 200))))
+    count, _, stats, _ = cv2.connectedComponentsWithStats(mask)
+    found = [(int(x), int(y), int(w), int(h)) for x, y, w, h, area in stats[1:count]
+             if width * 0.06 <= w <= width * 0.6 and height * 0.012 <= h <= height * 0.08 and area >= 0.6 * w * h]
+    return found[:MAX_HIGHLIGHTS]
+
+
+def _read_highlight(pixels, region, languages):
+    """Une seule ligne de texte, agrandie, sur le canal le plus clair (le fond coloré disparaît)."""
+    import cv2
+    import numpy as np
+
+    x, y, w, h = region
+    margin = max(2, h // 16)
+    cell = pixels[y + margin:y + h - margin, x + margin:x + w - margin].max(axis=2)
+    factor = 4.0
+    big = cv2.resize(cell, None, fx=factor, fy=factor, interpolation=cv2.INTER_CUBIC)
+    big = cv2.copyMakeBorder(big, 30, 30, 30, 30, cv2.BORDER_CONSTANT, value=int(np.percentile(cell, 90)))
+    big = cv2.normalize(big, None, 0, 255, cv2.NORM_MINMAX)
+    words = parse_tsv(_run_tesseract(Image.fromarray(big), ["-l", languages, "--psm", "7", "tsv"]))
+    offset_x, offset_y = x + margin, y + margin
+    return [token(item["text"], (offset_x + (item["box"][0] - 30) / factor, offset_y + (item["box"][1] - 30) / factor,
+                                 offset_x + (item["box"][2] - 30) / factor, offset_y + (item["box"][3] - 30) / factor),
+                  item["conf"]) for item in words]
+
+
+def merge_highlights(image, tokens, transform, languages):
+    """Remplace, dans chaque aplat, ce que la lecture de page a lu par la lecture de la case seule quand celle-ci
+    est sûre et contient un chiffre. Sans rotation ni redressement : les positions doivent rester exactes."""
+    import numpy as np
+
+    if transform.get("rotation_deg") or transform.get("deskew_deg") or image.mode == "L":
+        return tokens
+    regions = highlighted_regions(image)
+    if not regions:
+        return tokens
+    pixels, scale = np.array(image.convert("RGB")), transform.get("scale", 1.0)
+    for region in regions:
+        read = _read_highlight(pixels, region, languages)
+        if not read or min(item["conf"] for item in read) < 0.6 or not any(c.isdigit() for t in read for c in t["text"]):
+            continue
+        x, y, w, h = (value * scale for value in region)
+        inside = lambda box: x <= (box[0] + box[2]) / 2 <= x + w and y <= (box[1] + box[3]) / 2 <= y + h
+        tokens = [item for item in tokens if not inside(item["box"])]
+        tokens += [token(item["text"], [v * scale for v in item["box"]], item["conf"]) for item in read]
+        transform["highlights_reread"] = transform.get("highlights_reread", 0) + 1
+    return tokens
+
+
 def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True, sparse=False, languages=None):
     started = time.monotonic()
     psm = "11" if sparse else psm
@@ -245,7 +324,8 @@ def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True, spa
     transform["languages"] = languages
     transform["input_size"] = [prepared.width, prepared.height]   # taille réellement donnée au moteur
     transform["source_size"] = [image.width, image.height]
-    result = _page(number, *prepared.size, "tesseract", parse_tsv(output),
+    tokens = merge_highlights(image, parse_tsv(output), transform, languages)
+    result = _page(number, *prepared.size, "tesseract", tokens,
                    version=ocr_engine_service.tesseract_version(), transform=transform)
     result["turned_size"] = [image.height, image.width] if rotation in (90, 270) else [image.width, image.height]
     result["timings"] = {"preprocessing_ms": round((prepared_at - started) * 1000),

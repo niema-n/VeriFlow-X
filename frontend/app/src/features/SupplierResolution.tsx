@@ -8,7 +8,7 @@ import { useToast } from "@/components/ui/toast";
 import { request } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { ExportedInvoiceRecord } from "@/lib/schemas";
-import { supplierDiverges } from "@/lib/supplier";
+import { isUnconfirmed, supplierDiverges } from "@/lib/supplier";
 
 /** Fournisseur saisi, lu et retenu : la divergence est tranchée par une personne, avec un motif, et historisée. */
 export function SupplierResolution({ invoice, entered, read }: { invoice: ExportedInvoiceRecord; entered: string; read: string | null }) {
@@ -27,7 +27,7 @@ export function SupplierResolution({ invoice, entered, read }: { invoice: Export
   const editable = invoice.validation.status === "pending" && can("invoices:correct") && !confirmed;
   const options: [string, string][] = [
     ...(read ? [["read", `Retenir la valeur lue « ${read} »`] as [string, string]] : []),
-    ["entered", `Retenir la valeur saisie « ${entered} »`], ["other", "Saisir une autre valeur"],
+    ...(isUnconfirmed(entered) ? [] : [["entered", `Retenir la valeur saisie « ${entered} »`] as [string, string]]), ["other", "Saisir une autre valeur"],
   ];
 
   const send = async () => {
@@ -48,7 +48,7 @@ export function SupplierResolution({ invoice, entered, read }: { invoice: Export
     <section aria-label="Fournisseur de la facture" className="mb-3">
       <Alert tone={confirmed ? "info" : "warning"} title={confirmed ? "Fournisseur confirmé par une personne" : retained ? "Fournisseur saisi différent du fournisseur lu" : "Fournisseur non retenu par la lecture"}>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4">
-          <dt>Saisi à l'import</dt><dd className="font-medium">{entered}</dd>
+          <dt>Saisi à l'import</dt><dd className="font-medium">{isUnconfirmed(entered) ? "Non saisi : à confirmer" : entered}</dd>
           <dt>Lu sur le document</dt><dd className="font-medium">{read ?? "non détecté"}</dd>
           <dt>Retenu sur la facture</dt><dd className="font-medium">{retained ?? "aucun"}</dd>
         </dl>

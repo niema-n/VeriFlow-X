@@ -175,7 +175,7 @@ def _aggregate(name: str) -> str:
                                      'unanalysed', coalesce(sum(unanalysed), 0),
                                      'duplicate', count(*) filter (where duplicated)) from {name}),
   'top_suppliers', (select coalesce(json_agg(json_build_object('name', supplier, 'value', n)), '[]') from (
-      select supplier, sum(financial + field + unanalysed + duplicated::int) as n from {name} group by supplier
+      select supplier, sum(financial + field + unanalysed + duplicated::int) as n from {name} where supplier <> 'Fournisseur à confirmer' group by supplier
       having sum(financial + field + unanalysed + duplicated::int) > 0 order by n desc, supplier collate "C" limit 5) x),
   'billed', {cents("")}, 'approved', {cents("and status = 'approved'")}, 'pending', {cents("and status = 'pending'")},
   'without_amount', (select count(*) from {name} where invoiced and (total is null or coalesce(currency, '') = '')),
@@ -216,7 +216,7 @@ select json_build_object(
                    select day, currency, (sum(total) * 100)::bigint as cents from current
                    where invoiced and total is not null and coalesce(currency, '') <> '' group by day, currency) x
                  group by day) a on a.day = n.day),
-  'suppliers', (select coalesce(json_agg(s order by s collate "C"), '[]') from (select distinct supplier s from facts) x),
+  'suppliers', (select coalesce(json_agg(s order by s collate "C"), '[]') from (select distinct supplier s from facts where supplier <> 'Fournisseur à confirmer') x),
   'currencies', (select coalesce(json_agg(c order by c collate "C"), '[]')
                  from (select distinct currency c from facts where coalesce(currency, '') <> '') x))
 """)

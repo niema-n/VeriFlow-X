@@ -80,6 +80,8 @@ export interface Candidate {
   warnings: string[];
   hash?: bigint;
   transmitted?: string;
+  /** Photo de l'appareil photo (pleine résolution), et non une image extraite de la vidéo. */
+  fullResolution?: boolean;
 }
 
 export const CAMERA_ERRORS: Record<string, string> = {

@@ -45,7 +45,7 @@ test("compteurs égaux à l'API, graphiques tracés, aucune erreur JavaScript", 
 test("filtres globaux, périodes, actualisation et export", async ({ page }) => {
   const errors = await login(page);
   const docs = await api<Doc[]>(page, "/api/v1/documents/");
-  const supplier = docs[0]!.supplier;
+  const supplier = docs.find((d) => d.supplier !== "Fournisseur à confirmer")!.supplier;  // un état, absent des choix
   await page.getByLabel("Filtre fournisseur").selectOption(supplier);
   await expect(kpi(page, "Documents")).toHaveText(String(docs.filter((d) => d.supplier === supplier).length));
   await page.getByRole("button", { name: "Réinitialiser" }).click();

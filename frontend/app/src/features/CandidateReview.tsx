@@ -11,12 +11,11 @@ import { defaultQuad, validateQuad, type Point } from "@/lib/geometry";
 import { CAPTURE_WARNINGS } from "@/lib/labels";
 import { rectifyImage, useSubmitBatch } from "@/lib/queries";
 import type { Candidate } from "@/lib/capture";
+import { UNCONFIRMED_SUPPLIER } from "@/lib/supplier";
 import type { RectifyInfo } from "@/lib/schemas";
 import { downloadBlob } from "@/lib/utils";
 
 /** Confirmation et modification des quatre coins -> redressement OpenCV -> transmission à l'OCR. Rien n'est transmis avant votre action. */
-export const UNKNOWN_SUPPLIER = "Fournisseur à confirmer";
-
 export function CandidateReview({ candidate, alreadySent = false, onTransmitted }: { candidate: Candidate; alreadySent?: boolean; onTransmitted: (id: string, batchId: string, name: string) => void }) {
   const initial = (candidate.corners ?? defaultQuad(candidate.width, candidate.height)) as Point[];
   const [corners, setCorners] = useState<Point[]>(initial);
@@ -60,7 +59,7 @@ export function CandidateReview({ candidate, alreadySent = false, onTransmitted 
     const jpeg = rectified.png.type === "image/jpeg";
     const file = new File([rectified.png], `capture-${candidate.source}-${stamp}.${jpeg ? "jpg" : "png"}`, { type: jpeg ? "image/jpeg" : "image/png" });  // provenance lisible dans Documents
     if (keepOriginal) downloadBlob(candidate.blob, `capture-originale-${stamp}.${candidate.blob.type === "image/png" ? "png" : "jpg"}`);
-    submit.mutate({ files: [file], documentType, supplier: supplier.trim() || UNKNOWN_SUPPLIER }, {
+    submit.mutate({ files: [file], documentType, supplier: supplier.trim() || UNCONFIRMED_SUPPLIER }, {
       onSuccess: (batch) => { notify({ tone: batch.job_count ? "success" : "danger", title: batch.job_count ? "Capture transmise à l'OCR" : "Capture refusée", description: "La facture sera soumise à revue humaine ; aucune approbation automatique." }); if (batch.job_count) onTransmitted(candidate.id, batch.id, file.name); },
       onError: (e) => notify({ tone: "danger", title: "Transmission impossible", description: e.message }),
     });
@@ -75,6 +74,8 @@ export function CandidateReview({ candidate, alreadySent = false, onTransmitted 
         <Badge tone={candidate.detected ? "success" : "warning"}>{candidate.detected ? "Document détecté (OpenCV)" : "Aucune détection : coins par défaut"}</Badge>
         {candidate.manual && <Badge tone="info">Capture manuelle</Badge>}
       </div>
+      {candidate.source === "phone" && !candidate.fullResolution && <Alert tone="warning" title="Image extraite de la vidéo">Résolution limitée : pour lire les petits caractères, reprenez avec « Photo haute définition » sur le téléphone.</Alert>}
+      {candidate.fullResolution && <Badge tone="success">Photo pleine résolution</Badge>}
       {candidate.warnings.length > 0 && <Alert tone="warning" title="Avertissements de qualité"><ul className="list-disc pl-5" data-testid="quality-warnings">{candidate.warnings.map((w) => <li key={w}>{CAPTURE_WARNINGS[w] ?? w}</li>)}</ul></Alert>}
       <h3 className="text-sm font-semibold">1. Confirmez ou corrigez les quatre coins</h3>
       <CornerEditor imageUrl={candidate.url} width={candidate.width} height={candidate.height} corners={corners} detected={candidate.corners as Point[] | null} onChange={(c) => { setCorners(c); setRectified(null); }} />

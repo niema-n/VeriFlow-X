@@ -31,6 +31,12 @@ export function Capture() {
     <>
       <PageHeader title="Capture caméra et vidéo" description="Webcam, téléphone, vidéo MP4 ou image : le pipeline OpenCV détecte le document, vous confirmez les quatre coins, puis la capture redressée part à l'OCR hybride. Le modèle neuronal n'est pas utilisé (non qualifié)." />
       <Alert tone="info" className="mb-4" title="Revue humaine obligatoire">Toute capture reste « à revoir » : aucune facture n'est approuvée automatiquement. La webcam et le téléphone physiques restent à qualifier sur matériel réel.</Alert>
+      <ol className="mb-4 grid gap-2 text-sm sm:grid-cols-3" aria-label="Étapes de la capture">
+        {([["Capturer", candidates.length > 0], ["Vérifier les coins et transmettre", sent.length > 0], ["Lire le résultat", false]] as const).map(([label, done], i) => {
+          const current = i === (sent.length > 0 ? 2 : candidates.length > 0 ? 1 : 0);
+          return <li key={label} aria-current={current ? "step" : undefined} className={`flex items-center gap-2 rounded-xl border px-3 py-2 ${current ? "border-primary bg-primary/10 font-semibold" : "border-border"}`}><span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${done ? "bg-success text-white" : "bg-muted"}`}>{done ? "✓" : i + 1}</span>{label}</li>;
+        })}
+      </ol>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
           <Card>

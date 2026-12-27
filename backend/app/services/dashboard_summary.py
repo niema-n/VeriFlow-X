@@ -22,7 +22,7 @@ from backend.app.models.invoice import Invoice
 from backend.app.models.invoice_correction import InvoiceCorrection
 from backend.app.services import dashboard_sql
 from backend.app.services import anomaly_service, matching_run_service
-from backend.app.services.export_service import _money, _open_anomalies, _provenance, supplier_confirmed
+from backend.app.services.export_service import UNCONFIRMED_SUPPLIER, _money, _open_anomalies, _provenance, supplier_confirmed
 
 FINANCIAL = re.compile(r"montant|total|tva|incoh", re.IGNORECASE)
 MISSING_KEYS = ("invoice_number", "invoice_date", "supplier", "total_ttc", "currency")
@@ -163,7 +163,7 @@ def aggregate(records: list[dict]) -> dict:
             "financial": sum(kind == "financial" for _, kind, _ in anomalies),
             "by_kind": _tally(kind for _, kind, _ in anomalies),
             "by_severity": _tally(severity for _, _, severity in anomalies),
-            "top_suppliers": _tally(supplier for supplier, _, _ in anomalies)[:5]},
+            "top_suppliers": _tally(supplier for supplier, _, _ in anomalies if supplier != UNCONFIRMED_SUPPLIER)[:5]},
         "amounts": {name: {currency: int(value * 100) for currency, value in sorted(by.items())}
                     for name, by in amounts.items()},
         "without_amount": without,
@@ -287,7 +287,7 @@ def summary_python(db: Session, filters: Filters) -> dict:
             previous = _comparison(before_from, before_to, aggregate(before))
     return {
         "generated_at": now,
-        "options": {"suppliers": sorted({record["supplier"] for record in records}),
+        "options": {"suppliers": sorted({record["supplier"] for record in records} - {UNCONFIRMED_SUPPLIER}),
                     "currencies": sorted({record["invoice"]["currency"] for record in records
                                           if record["invoice"] and record["invoice"]["currency"]})},
         **aggregate(scoped),

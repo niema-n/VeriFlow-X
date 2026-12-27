@@ -11,7 +11,7 @@ import { useToast } from "@/components/ui/toast";
 import { ValidationBadge } from "@/components/status";
 import { BulkBar } from "@/features/BulkBar";
 import { UploadPanel } from "@/features/UploadPanel";
-import { supplierDiverges } from "@/lib/supplier";
+import { isUnconfirmed, supplierDiverges } from "@/lib/supplier";
 import { FILTER_NAMES, openAnomalies, type DocumentFilters } from "@/lib/documentFilters";
 import type { DocumentSearch } from "@/lib/schemas";
 import { useAuth } from "@/lib/auth";
@@ -151,7 +151,9 @@ export function Documents() {
                     <TD><input type="checkbox" aria-label={`Sélectionner le document ${doc.id}`} checked={picked.has(doc.id)} onChange={(e) => toggle([{ doc, inv }], e.target.checked)} /></TD>
                     <TD className="tabular font-medium"><Link className="text-primary hover:underline" to={`/documents/${doc.id}`}>#{doc.id}</Link></TD>
                     <TD>{documentTypeLabel(doc.document_type)}</TD>
-                    <TD>{doc.supplier}{!inv?.validation.supplier_confirmed && supplierDiverges(doc.supplier, inv?.fields.supplier) && <Badge tone="warning">Lu : {inv?.fields.supplier}</Badge>}</TD>
+                    <TD>{isUnconfirmed(doc.supplier)
+                      ? (inv?.validation.supplier_confirmed && inv.fields.supplier ? inv.fields.supplier : <><Badge tone="warning">À confirmer</Badge>{inv?.fields.supplier && <span className="block text-xs text-muted-foreground">Lu : {inv.fields.supplier}</span>}</>)
+                      : <>{doc.supplier}{!inv?.validation.supplier_confirmed && supplierDiverges(doc.supplier, inv?.fields.supplier) && <Badge tone="warning">Lu : {inv?.fields.supplier}</Badge>}</>}</TD>
                     <TD>{inv?.fields.invoice_number ?? <span className="text-muted-foreground">—</span>}</TD>
                     <TD className="tabular text-right"><TotalCell inv={inv} /></TD>
                     <TD>{inv ? <div className="flex flex-wrap items-center gap-1"><ValidationBadge status={inv.validation.status} />{inv.validation.requires_review && <Badge tone="warning">À revoir</Badge>}{openAnomalies(inv).length > 0 && <Badge tone="danger">{openAnomalies(inv).length} anomalie(s)</Badge>}</div> : <span className="text-muted-foreground">{doc.document_type === "invoice" ? "Non analysée" : "Sans objet"}</span>}</TD>

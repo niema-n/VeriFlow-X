@@ -73,7 +73,7 @@ export function PhoneSource({ onCandidate, count }: { onCandidate: (c: Candidate
     if (!response.ok) throw new Error("Photo indisponible.");
     const blob = await response.blob();                      // octets d'origine : l'original est préservé
     const analysis = await analyzeImage(blob);
-    onCandidate(toCandidate(blob, analysis, { source: "phone", manual: true }));
+    onCandidate(toCandidate(blob, analysis, { source: "phone", manual: true, fullResolution: true }));
     setReceived(`Photo haute définition reçue : ${analysis.width}×${analysis.height}.`);
   }, [onCandidate]);
 
@@ -181,6 +181,7 @@ export function PhoneSource({ onCandidate, count }: { onCandidate: (c: Candidate
           )}
         </>
       )}
+      {streaming && !received && <Alert tone="info" title="Pour une bonne lecture, utilisez la photo haute définition">Sur le téléphone, touchez « Photo haute définition ». Les images prises dans la vidéo sont moins nettes et lisent mal les petits caractères.</Alert>}
       {received && <Alert tone="success">{received}</Alert>}
       <ScanView video={video} active={streaming} source="phone" count={count} onCandidate={onCandidate} label="Vidéo du téléphone" onFrozen={setFrozen} />
     </div>

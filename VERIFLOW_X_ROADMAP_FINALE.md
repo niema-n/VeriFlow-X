@@ -88,7 +88,7 @@
 | **Clôture définitive du développement (2026-12-26)** | Propositions à l'import, relances, opérations groupées, correction multiple, extraction corrigée ; B.1–B.52 : 25 terminées, 27 avec réserves, 0 partielle, 0 non réalisée | **Prêt pour la soutenance avec réserves ; non apte à la production** | `docs/v3/P7-cloture-globale.md` |
 | **Tableau de bord : refonte et qualification (2026-12-26, clos le 27)** | DASH.01–54 : 54 GO. Rapprochements enregistrables (migration `f1b7d3a9c5e2`), liste d'anomalies filtrée | **GO** | `docs/v3/P7-dashboard.md` |
 | **Capture caméra, téléphone et vidéo (2026-12-27)** | CAM.01–20 : 8 GO, 11 avec réserve (matériel réel non essayé), 1 NO-GO (CAM.18, photos) | **GO avec réserves** | `docs/v3/P7-camera.md` |
-| **Capture : corrections après essais physiques (2026-12-27)** | CAM.FIX.01–36 : 22 GO, 14 avec réserve ; modèle arabe intégré. Captures réelles d'essai encore illisibles ; photo pleine résolution à essayer | **GO avec réserves** | `docs/v3/P7-camera.md` |
+| **Capture : corrections après essais physiques (2026-12-27)** | CAM.FIX.01–36 : 23 GO, 13 avec réserve ; modèle arabe intégré ; chaîne P7.5 (échecs réels : total lu, numéro et date non). Captures réelles d'essai encore illisibles ; photo pleine résolution à essayer | **GO avec réserves** | `docs/v3/P7-camera.md` |
 | **Module Documents : consolidation (2026-12-27)** | DOC.01–43 : 42 GO, 1 avec réserve (DOC.38 : photos réelles attendues), 0 NO-GO | **GO avec réserves** | `docs/v3/P7-documents.md` |
 | P7.B3–B6 | Non commencés | — | — |
 
