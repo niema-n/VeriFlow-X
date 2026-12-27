@@ -1,4 +1,4 @@
-import { ANOMALY_KINDS, EVENTS, SEVERITIES } from "@/lib/dashboard";
+import { ANOMALY_KINDS, EVENTS, MATCHING_STATUS, SEVERITIES } from "@/lib/dashboard";
 import { documentTypeLabel, fieldLabel, textSourceLabel, validationLabel } from "@/lib/labels";
 import type { Processing, Summary } from "@/lib/schemas";
 
@@ -38,6 +38,13 @@ export function dashboardRows(data: Summary, p: Processing | undefined, filters:
 
   for (const item of data.text_sources) add("Source du texte", textSourceLabel(item.name), item.value, "factures");
   for (const item of data.ocr_engines) add("Moteurs OCR", item.name, item.value, "factures");
+
+  add("Smart Matching", "Factures avec un rapprochement enregistré", data.matching.invoices);
+  for (const item of data.matching.by_status) add("Smart Matching par résultat", MATCHING_STATUS[item.name] ?? item.name, item.value, "factures");
+  add("Smart Matching", "Lignes comparées", data.matching.lines.total);
+  add("Smart Matching", "Lignes conformes", data.matching.lines.matched);
+  add("Smart Matching", "Lignes avec écart", data.matching.lines.discrepancy);
+  add("Smart Matching", "Lignes à revoir", data.matching.lines.to_review);
 
   for (const point of data.timeline.points) {
     if (!point.documents && !Object.keys(point.amounts).length) continue;  // périodes vides : non listées

@@ -11,6 +11,7 @@ const summary = {
   text_sources: [{ name: "native", value: 3 }], ocr_engines: [],
   timeline: { monthly: false, points: [{ bucket: "2026-12-25", documents: 3, amounts: { EUR: 123456789 } }, { bucket: "2026-12-26", documents: 0, amounts: {} }] },
   previous: null,
+  matching: { invoices: 1, by_status: [{ name: "discrepancies", value: 1 }], lines: { total: 3, matched: 2, discrepancy: 1, to_review: 0 } },
 } as unknown as Summary;
 
 describe("export CSV du tableau de bord", () => {
@@ -22,6 +23,7 @@ describe("export CSV du tableau de bord", () => {
     expect(rows).toContainEqual(["Montants TTC", "En attente EUR", "-12,34", "EUR"]);
     expect(rows).toContainEqual(["Par jour", "2026-12-25 montant EUR", "1234567,89", "EUR"]);
     expect(rows.some((r) => r[1].startsWith("2026-12-26"))).toBe(false);
+    expect(rows).toContainEqual(["Smart Matching par résultat", "Avec écart", "1", "factures"]);
   });
   it("couvre les traitements, sans inventer ce qui n'est pas disponible", () => {
     const processing = { success_rate: 0.5667, jobs: null, rejected_at_intake: null, durations: { count: 0, mean_ms: null, median_ms: null, p95_ms: null },

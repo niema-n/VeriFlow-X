@@ -51,6 +51,7 @@ RULES = {
     ("POST", "/invoices/{invoice_id}/approve"): "invoices:decide", ("POST", "/invoices/{invoice_id}/reject"): "invoices:decide",
     ("GET", "/exports/invoices.csv"): "exports:read", ("GET", "/exports/invoices.json"): "exports:read",
     ("POST", "/matching/preview"): "matching:use",
+    ("POST", "/matching/runs"): "matching:use",
     ("POST", "/captures/analyze"): "captures:use", ("POST", "/captures/rectify"): "captures:use", ("POST", "/captures/video"): "captures:use",
     ("GET", "/connectors"): "connectors:read", ("POST", "/connectors"): "connectors:manage",
     ("GET", "/connectors/{connector_id}"): "connectors:read", ("GET", "/connectors/{connector_id}/runs"): "connectors:read",

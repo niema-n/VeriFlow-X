@@ -1,6 +1,6 @@
 import { anomalyLabel } from "@/lib/labels";
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ import { Input, Select } from "@/components/ui/form";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { PageHeader, SeverityBadge, Stat } from "@/components/status";
 import { deriveAnomalies, type Anomaly } from "@/lib/analytics";
+import { inScope, readScope } from "@/lib/anomalyScope";
+import { documentTypeLabel, textSourceLabel, validationLabel } from "@/lib/labels";
 import { useDocuments, useExport } from "@/lib/queries";
 
 const KINDS: Record<Anomaly["kind"], string> = { field: "Champ manquant ou ambigu (OCR / extraction)", financial: "Financière", duplicate: "Doublon", unanalysed: "Document non analysé", review: "Revue" };
@@ -18,10 +20,18 @@ const ORDER = { high: 0, medium: 1, low: 2 };
 export function Anomalies() {
   const docs = useDocuments();
   const exp = useExport();
-  const [kind, setKind] = useState("");
-  const [severity, setSeverity] = useState("");
+  const [params, setParams] = useSearchParams();
+  const [kind, setKind] = useState(() => (Object.hasOwn(KINDS, params.get("kind") ?? "") ? params.get("kind")! : ""));
+  const [severity, setSeverity] = useState(() => (Object.hasOwn(ORDER, params.get("severity") ?? "") ? params.get("severity")! : ""));
   const [q, setQ] = useState("");
-  const all = useMemo(() => deriveAnomalies(exp.data?.invoices ?? [], docs.data ?? []), [exp.data, docs.data]);
+  const search = params.toString();
+  const scope = useMemo(() => readScope(new URLSearchParams(search)), [search]);
+  const all = useMemo(() => {
+    const kept = inScope(exp.data?.invoices ?? [], docs.data ?? [], scope);
+    return deriveAnomalies(kept.invoices, kept.documents);
+  }, [exp.data, docs.data, scope]);
+  const scopeText = [scope.from && `depuis le ${scope.from}`, scope.to && `jusqu'au ${scope.to}`, scope.supplier && `fournisseur ${scope.supplier}`,
+    scope.type && documentTypeLabel(scope.type), scope.currency, scope.status && validationLabel(scope.status), scope.source && textSourceLabel(scope.source)].filter(Boolean).join(" · ");
   const shown = all.filter((a) => (!kind || a.kind === kind) && (!severity || a.severity === severity) && (!q || a.message.toLowerCase().includes(q.toLowerCase()) || String(a.documentId) === q.replace("#", ""))).sort((a, b) => ORDER[a.severity] - ORDER[b.severity] || a.documentId - b.documentId);
   const loading = docs.isLoading || exp.isLoading;
   const error = docs.error ?? exp.error;
@@ -31,6 +41,12 @@ export function Anomalies() {
       {error && !loading && <div className="mb-4"><ErrorState error={error} onRetry={() => { void docs.refetch(); void exp.refetch(); }} /></div>}
       {loading ? <Skeleton className="h-64" /> : (
         <>
+          {scopeText && (
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted px-3 py-2 text-sm" data-testid="anomaly-scope">
+              <span>Filtres du tableau de bord : {scopeText}</span>
+              <Button variant="ghost" size="sm" onClick={() => setParams({}, { replace: true })}>Retirer</Button>
+            </div>
+          )}
           <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
             <Stat label="Total" value={all.length} />
             <Stat label="Gravité élevée" value={all.filter((a) => a.severity === "high").length} tone={all.some((a) => a.severity === "high") ? "danger" : undefined} />

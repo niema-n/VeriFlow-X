@@ -6,6 +6,7 @@ Exige le PostgreSQL temporaire déclaré (mêmes garde-fous que les autres tests
 import random
 from datetime import date, timedelta
 
+from backend.app.models.matching_run import MatchingRun
 from backend.app.services import dashboard_service, dashboard_summary
 from scripts.p7.bench_dashboard import seed
 from tests.test_ingestion_jobs import postgres_sessions  # noqa: F401
@@ -26,6 +27,15 @@ def comparable(result: dict) -> dict:
 def test_sql_and_python_agree_for_many_filter_combinations(postgres_sessions):  # noqa: F811
     with postgres_sessions() as db:
         seed(db, 600, random.Random(7))
+        rng = random.Random(11)
+        for _ in range(250):  # plusieurs enregistrements par facture : seul le dernier compte
+            matched, discrepancy = rng.randrange(4), rng.randrange(3)
+            db.add(MatchingRun(invoice_document_id=rng.randrange(1, 121), purchase_order_document_id=1,
+                               delivery_note_document_ids=[2], lines_total=matched + discrepancy + 1,
+                               lines_matched=matched, lines_discrepancy=discrepancy, requires_review=True,
+                               anomaly_codes=[], status=rng.choice(["consistent", "review_required", "discrepancies",
+                                                                    "blocked", "not_matchable"])))
+        db.commit()
     today = date.today()
     recent = {"date_from": today - timedelta(days=20), "date_to": today}
     combinations = [{}, recent, {"supplier": "Société Atlas"}, {"document_type": "delivery_note"}, {"currency": "MAD"},
@@ -44,4 +54,5 @@ def test_sql_and_python_agree_for_many_filter_combinations(postgres_sessions):  
             assert actual == expected, chosen
         everything = dashboard_summary.summary_sql(db, dashboard_summary.Filters())
     kinds = {item["name"]: item["value"] for item in everything["anomalies"]["by_kind"]}
+    assert everything["matching"]["invoices"] > 50 and len(everything["matching"]["by_status"]) == 5
     assert everything["documents"] == 600 and all(kinds.get(k, 0) > 0 for k in ("field", "financial", "duplicate", "unanalysed"))

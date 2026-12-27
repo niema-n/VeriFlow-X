@@ -1,8 +1,8 @@
 # Tableau de bord — refonte et qualification (2026-12-26)
 
-Parti du commit `f42f5db` ; réserves traitées à partir de `0fcbe29`, puis dernières corrections (santé des services, agrégations SQL, impression, CSV) à partir de `87551bc`. Seul le tableau de bord a changé, avec deux routes de lecture `GET /api/v1/dashboard/summary` (droit `invoices:read`) et `/processing` (`documents:read`), autorisées au relais. Livré sur 18091 ; la démonstration stable (18084) n'est pas modifiée. Commité localement sur `sauvegarde/soutenance-2026-12-26`, sans push. **En attente de la validation visuelle de l'auteur.**
+Parti du commit `f42f5db` ; réserves traitées à partir de `0fcbe29`, puis dernières corrections (santé des services, agrégations SQL, impression, CSV) à partir de `87551bc`. Seul le tableau de bord a changé, avec deux routes de lecture `GET /api/v1/dashboard/summary` (droit `invoices:read`) et `/processing` (`documents:read`), autorisées au relais. Livré sur 18091 ; la démonstration stable (18084) n'est pas modifiée. Commité localement sur `sauvegarde/soutenance-2026-12-26`, sans push. La validation visuelle par l'auteur reste à faire.
 
-**Bilan : 51 GO, 1 GO avec réserve, 2 NO-GO** (mis à jour le 27/12 après le lot Documents). Les 5 exigences non closes sont rattachées à un lot (voir plus bas) ; aucune n'est abandonnée.
+**Bilan : 54 GO, 0 réserve, 0 NO-GO** (27/12, clôture de DASH.16, 23 et 35).
 
 ## Preuves
 
@@ -77,14 +77,14 @@ Testé côté API (`test_p5_security.py`) et dans le navigateur avec les quatre 
 | DASH.13 | Doublons et anomalies financières | **GO** |  |
 | DASH.14 | Montants par devise | **GO** | Jamais additionnés entre devises |
 | DASH.15 | Fournisseurs les plus signalés | **GO** | Fournisseur saisi à l'import |
-| DASH.16 | Statistiques Smart Matching | **NO-GO** | Les rapprochements ne sont pas enregistrés ; aucun chiffre affiché |
+| DASH.16 | Statistiques Smart Matching | **GO** | Dernier résultat enregistré de chaque facture ; vide tant que rien n'est enregistré |
 | DASH.17 | Imports dans le temps | **GO** | Par jour, par mois au-delà de 62 jours |
 | DASH.18 | Statuts de validation | **GO** |  |
 | DASH.19 | Répartition des anomalies | **GO** |  |
 | DASH.20 | Types de documents | **GO** |  |
 | DASH.21 | Montants par période et devise | **GO** | Selon la date d'import |
 | DASH.22 | OCR / texte natif | **GO** |  |
-| DASH.23 | Rapprochement conforme, partiel, écart | **NO-GO** | Non enregistré (voir 16) |
+| DASH.23 | Rapprochement conforme, partiel, écart | **GO** | Conforme, partiel ou à revoir, avec écart, bloqué, non rapprochable ; lignes comparées |
 | DASH.24 | Comparaison entre périodes | **GO** | Documents, factures, anomalies et montants par devise, contre la période précédente de même durée ; rien si elle est vide |
 | DASH.25 | Réussite et échec | **GO** | Les fichiers refusés comptent comme échecs, et sont affichés à part |
 | DASH.26 | Moyenne, médiane, P95 | **GO** | Dernière analyse de chaque facture |
@@ -96,7 +96,7 @@ Testé côté API (`test_p5_security.py`) et dans le navigateur avec les quatre 
 | DASH.32 | Filtres globaux | **GO** | Devise, statut et source appliqués côté serveur ; travaux, refus et lots masqués, faute de sens |
 | DASH.33 | Périodes | **GO** |  |
 | DASH.34 | Cartes cliquables | **GO** | Période, fournisseur, type, devise, statut et source transmis à la liste |
-| DASH.35 | Graphiques interactifs | **GO avec réserve** | Montants et sources filtrent le tableau de bord ; navigation vers les anomalies au lot Anomalies |
+| DASH.35 | Graphiques interactifs | **GO** | Montants et sources filtrent ; le graphique des anomalies ouvre la liste filtrée, avec le même nombre |
 | DASH.36 | Actualisation | **GO** | 20 s et manuelle |
 | DASH.37 | Date d'actualisation | **GO** |  |
 | DASH.38 | Événements cliquables | **GO** |  |
@@ -117,14 +117,17 @@ Testé côté API (`test_p5_security.py`) et dans le navigateur avec les quatre 
 | DASH.53 | Documentation | **GO** |  |
 | DASH.54 | Livraison sur 18091 | **GO** |  |
 
-## Exigences restantes, par lot
+## Clôture des trois dernières exigences (27/12)
 
-Aucune n'est abandonnée.
+Deux raccordements hors du tableau de bord, limités à ce que ces exigences demandent.
 
-| Lot | Id | Ce qui reste | Verdict actuel |
-|---|---|---|---|
-| Anomalies | DASH.35 | Ouvrir une liste filtrée depuis le graphique des anomalies | GO avec réserve |
-| Smart Matching | DASH.16, DASH.23 | Enregistrer les résultats de rapprochement (table, migration, droits, historique), puis les afficher | NO-GO |
+- **Enregistrement des rapprochements** : table `matching_runs` (migration `f1b7d3a9c5e2`, ajout seul) et `POST /api/v1/matching/runs` (droit `matching:use`). Le serveur recalcule le résultat à partir des identifiants : rien de fourni par le navigateur n'est stocké. L'aperçu n'écrit toujours rien ; l'enregistrement est un bouton distinct ; aucune décision financière.
+- **Statistiques** : dernier enregistrement de chaque facture, filtres du tableau de bord appliqués à la facture, pas de comparaison avec la période précédente.
+- **Anomalies** : la page lit les filtres, le type et la gravité dans l'adresse, et restreint les données avant de calculer les anomalies, comme le serveur.
+
+Preuves : suite backend 1163 réussis, 0 échec, 0 ignoré (dont la parité SQL et Python des statistiques) ; frontend 43/43 ; parcours tableau de bord 10/10 sur 18091, P4 et P5 28/28, P7 21/21. Captures : `captures-dashboard/clos-rapprochements.png` (pile de test) et `clos-anomalies-filtrees.png` (18091). Un premier passage P4 a dépassé le délai sur le parcours capture, PC sur batterie (analyse réussie, mais en 278 s) ; rejoué sur secteur : 28/28.
+
+La base de 18091 ne contient encore aucun rapprochement enregistré. Retour à l'image précédente (`p7-20261226-avant-rapprochements`) : exécuter d'abord `alembic downgrade e8a2c5f1b9d4` avec l'image actuelle. Le retour à la démonstration stable n'est pas concerné.
 
 Depuis le 27/12, les anomalies dues à un même écart de total ne sont comptées qu'une fois (voir `P7-documents.md`).
 

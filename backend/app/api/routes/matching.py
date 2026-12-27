@@ -2,6 +2,8 @@
 
 POST /matching/preview : le corps ne contient que des identifiants de documents ; les valeurs sont extraites
 côté serveur depuis les PDF enregistrés. Aucune écriture, aucune décision, validation_status jamais modifié.
+POST /matching/runs : même calcul côté serveur, puis enregistrement du résultat pour les statistiques (DASH.16/23) ;
+le client ne fournit toujours que des identifiants, et aucune décision financière n'est prise.
 Source des lignes de facture : voir matching_source_service (C1).
 Faute d'authentification adaptée, la route n'existe qu'en APP_ENV=local avec ENABLE_LOCAL_INVOICE_CORRECTIONS
 et n'accepte que la boucle locale, sans proxy ni origine étrangère (même garde que les écritures locales).
@@ -9,19 +11,20 @@ et n'accepte que la boucle locale, sans proxy ni origine étrangère (même gard
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session
 
 from backend.app.api.routes.documents import _file_path, _get_document
 from backend.app.api.routes.invoices import require_local_corrections
+from backend.app.api.routes.line_reviews import _actor
 from backend.app.db.database import get_db
 from backend.app.schemas.document import DocumentType
-from backend.app.services import matching_source_service
+from backend.app.services import matching_run_service, matching_source_service
 
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/matching", tags=["Rapprochement (local, lecture seule)"],
+router = APIRouter(prefix="/matching", tags=["Rapprochement (local)"],
                    dependencies=[Depends(require_local_corrections)])
 LABELS = {DocumentType.INVOICE.value: "une facture", DocumentType.PURCHASE_ORDER.value: "un bon de commande",
           DocumentType.DELIVERY_NOTE.value: "un bon de livraison"}
@@ -50,6 +53,19 @@ class MatchingPreviewRequest(BaseModel):
                422: {"description": "Type de document incorrect, sélection invalide ou extraction impossible"}},
 )
 def preview_matching(request: MatchingPreviewRequest, db: Session = Depends(get_db)):
+    return _compute(request, db)
+
+
+@router.post("/runs", status_code=201,
+             summary="Recalculer un rapprochement et enregistrer son résultat (aucune décision financière)")
+def record_matching(request: MatchingPreviewRequest, http: Request, db: Session = Depends(get_db)):
+    result = _compute(request, db)
+    run = matching_run_service.record(db, request.invoice_document_id, request.purchase_order_document_id,
+                                      request.delivery_note_document_ids, result, _actor(http))
+    return {**result, "persisted": True, "run_id": run.id}
+
+
+def _compute(request: MatchingPreviewRequest, db: Session) -> dict:
     selection = [(request.invoice_document_id, DocumentType.INVOICE.value),
                  (request.purchase_order_document_id, DocumentType.PURCHASE_ORDER.value),
                  *[(i, DocumentType.DELIVERY_NOTE.value) for i in request.delivery_note_document_ids]]

@@ -4,6 +4,7 @@ from backend.app.models.invoice import Invoice
 from backend.app.models.invoice_item import InvoiceItem
 from backend.app.models.extraction_result import ExtractionResult
 from backend.app.models.line_review import LineReview, LineReviewEvent
+from backend.app.models.matching_run import MatchingRun
 from backend.app.models.invoice_correction import InvoiceCorrection
 from backend.app.models.invoice_validation_event import InvoiceValidationEvent
 from backend.app.models.ingestion_job import IngestionJob

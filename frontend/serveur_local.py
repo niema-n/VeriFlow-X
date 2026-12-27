@@ -56,7 +56,7 @@ ROUTES = {  # liste fermée : toute autre route renvoie 404 sans être relayée
     "POST": [re.compile(p + r"\Z") for p in (
         r"/api/v1/documents/upload", DOC + r"/analyze-and-save", DOC + r"/line-items/save", DOC + r"/reextract",
         DOC + r"/line-review", DOC + r"/line-review/lines", DOC + r"/line-review/validate", DOC + r"/line-review/reopen",
-        r"/api/v1/matching/preview", r"/api/v1/batches", r"/api/v1/batches/inspect", BATCH + r"/retry",
+        r"/api/v1/matching/preview", r"/api/v1/matching/runs", r"/api/v1/batches", r"/api/v1/batches/inspect", BATCH + r"/retry",
         r"/api/v1/connectors", CONNECTOR + r"/connect", CONNECTOR + r"/disconnect", CONNECTOR + r"/sync",
         r"/api/v1/captures/analyze", r"/api/v1/captures/rectify", r"/api/v1/captures/video",
         r"/api/v1/auth/login", r"/api/v1/auth/logout", r"/api/v1/auth/password", r"/api/v1/users",   # P5 : sessions et comptes
@@ -220,7 +220,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_plain(400, "Longueur invalide.")
                 return
             limit = (MAX_JSON_BODY if method in ("PATCH", "PUT") or path.startswith(("/api/v1/connectors", "/api/v1/auth", "/api/v1/users", "/api/v1/invoices"))
-                     or path == "/api/v1/matching/preview"
+                     or path.startswith("/api/v1/matching/")
                      else MAX_VIDEO_BODY if path == "/api/v1/captures/video" else MAX_BATCH_BODY if path.startswith("/api/v1/batches") else MAX_BODY)
             if length < 0 or length > limit:
                 self.send_plain(413, "La requête dépasse la taille autorisée.")

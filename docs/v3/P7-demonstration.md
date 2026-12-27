@@ -23,7 +23,7 @@ N'importez pas ces trois factures dans la pile P7 avant la soutenance : un secon
 | 6–8 | opérateur | Onglet Lignes → « Ouvrir la revue des lignes » → motif, corriger une désignation, Enregistrer | Valeur lue conservée, historique |
 | 8–9 | validateur | Même facture, onglet Lignes → « Valider les lignes » | Séparation des tâches : l'auteur d'une correction ne valide pas |
 | 9–11 | opérateur | Importer la facture 3 en saisissant le fournisseur `Qualitex Industrie` (aucune proposition pour celle-ci) et l'ouvrir | Encadré « Les montants lus ne concordent pas » : TTC imprimé, TTC attendu, écart ; aucune correction automatique ; une seule alerte |
-| 11–12 | opérateur | Smart Matching : facture #13, commande #7, livraison #8 (données existantes), puis Anomalies | Rapprochement sans approbation automatique |
+| 11–12 | opérateur | Smart Matching : facture #13, commande #7, livraison #8 (données existantes), « Enregistrer ce résultat » ; Tableau de bord → panneau Smart Matching ; puis clic sur le graphique des anomalies | Rapprochement sans approbation automatique, statistiques réelles, liste filtrée |
 
 Ne pas lancer une réextraction **EasyOCR** en direct : environ une minute ou plus. Tesseract répond en quelques secondes.
 

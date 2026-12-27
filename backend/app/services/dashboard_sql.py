@@ -167,6 +167,13 @@ def _aggregate(name: str) -> str:
       having sum(financial + field + unanalysed + duplicated::int) > 0 order by n desc, supplier collate "C" limit 5) x),
   'billed', {cents("")}, 'approved', {cents("and status = 'approved'")}, 'pending', {cents("and status = 'pending'")},
   'without_amount', (select count(*) from {name} where invoiced and (total is null or coalesce(currency, '') = '')),
+  'matching', (select json_build_object(
+      'by_status', coalesce((select json_object_agg(status, n) from (
+          select status, count(*) as n from latest_matching where invoice_document_id in (select id from {name})
+          group by status) x), '{{}}'),
+      'total', coalesce(sum(lines_total), 0), 'matched', coalesce(sum(lines_matched), 0),
+      'discrepancy', coalesce(sum(lines_discrepancy), 0))
+    from latest_matching where invoice_document_id in (select id from {name})),
   'text_sources', {tally("source", "invoiced")},
   'ocr_engines', {tally("coalesce(engines, 'non enregistré')", "invoiced and source <> 'native'")})"""
 
@@ -183,7 +190,9 @@ def _scoped(name: str, start: str, end: str) -> str:
 SUMMARY = text(f"""
 with {FACTS},
 {_scoped("current", ":date_from", ":date_to")},
-{_scoped("previous", ":previous_from", ":previous_to")}
+{_scoped("previous", ":previous_from", ":previous_to")},
+latest_matching as (
+  select distinct on (invoice_document_id) * from matching_runs order by invoice_document_id, id desc)
 select json_build_object(
   'current', {_aggregate("current")},
   'previous', case when cast(:previous_from as date) is not null and exists(select 1 from previous)

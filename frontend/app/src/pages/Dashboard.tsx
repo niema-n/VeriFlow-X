@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Activity, AlertTriangle, Camera, CheckCircle2, ClipboardCheck, Download, FileText, GitCompare, PenLine, Plug, Printer, RefreshCw, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import { ConnectionBadge } from "@/components/status";
 import { useAuth } from "@/lib/auth";
 import { toCsv } from "@/lib/csv";
 import { dashboardRows } from "@/lib/dashboard-export";
-import { ANOMALY_KINDS, bucketRange, delta, EVENTS, localDay, PERIODS, periodRange, SEVERITIES, signed, type Period } from "@/lib/dashboard";
+import { ANOMALY_KINDS, bucketRange, delta, EVENTS, localDay, MATCHING_STATUS, PERIODS, periodRange, SEVERITIES, signed, type Period } from "@/lib/dashboard";
 import { documentTypeLabel, durationLabel, fieldLabel, providerLabel, scoreLabel, textSourceLabel, validationLabel } from "@/lib/labels";
 import { formatCents } from "@/lib/money";
 import { useConnectors, useHealth, useProcessing, useSummary, useSystemStatus } from "@/lib/queries";
@@ -20,6 +20,7 @@ import { cn, downloadBlob, formatDate, formatDateTime, relativeTime } from "@/li
 
 const PALETTE = ["var(--primary)", "var(--accent)", "var(--warning)", "var(--info)", "var(--danger)", "var(--success)"];
 const STATUS_COLOR: Record<string, string> = { approved: "var(--success)", rejected: "var(--danger)", pending: "var(--warning)" };
+const MATCHING_COLOR: Record<string, string> = { consistent: "var(--success)", review_required: "var(--warning)", discrepancies: "var(--danger)", blocked: "var(--info)", not_matchable: "var(--accent)" };
 const TIP = { contentStyle: { background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, color: "var(--foreground)" }, itemStyle: { color: "var(--foreground)" }, labelStyle: { color: "var(--foreground)" } };
 const AXIS = { stroke: "var(--muted-foreground)", fontSize: 12, tickLine: false };
 const percent = (v: number | null) => (v === null ? "—" : `${(v * 100).toFixed(1).replace(".", ",")} %`);
@@ -110,6 +111,7 @@ const FILTER_KEYS = ["period", "from", "to", "supplier", "type", "currency", "st
 export function Dashboard() {
   const [params, setParams] = useSearchParams();
 
+  const navigate = useNavigate();
   const [chosenCurrency, setChosenCurrency] = useState("");
   const get = (k: string) => params.get(k) ?? "";
   const period = (get("period") in PERIODS ? get("period") : "all") as Period;
@@ -150,6 +152,7 @@ export function Dashboard() {
       currency: filters.currency, status: filters.status, source: filters.source, ...extra })) if (value) q.set(key, value);
     return `/documents${q.size ? `?${q}` : ""}`;
   };
+  const anomaliesLink = (extra: Record<string, string> = {}) => listLink(extra).replace("/documents", "/anomalies");
   const filtered = FILTER_KEYS.some((k) => params.has(k));
   const trend = (current: number, before: number | undefined) => { const d = delta(current, before); return d === null ? "" : ` · ${signed(d)} vs période précédente`; };
   const zoom = (bar: unknown) => { const { from, to } = bucketRange((bar as { payload: { bucket: string } }).payload.bucket); set({ period: "custom", from, to }); };
@@ -231,7 +234,7 @@ export function Dashboard() {
             <Kpi label="Factures structurées" value={data.invoices} to={listLink({ type: "invoice" })} tone="info" icon={<ClipboardCheck className="h-5 w-5" />} title="Ouvrir les factures" hint={`${data.approved} approuvée(s) · ${data.rejected} rejetée(s) · ${data.pending} en attente${trend(data.invoices, previous?.invoices)}`} />
             <Kpi label="À corriger" value={data.needs_correction} to={listLink({ status: "pending", review: "1" })} tone="warning" icon={<PenLine className="h-5 w-5" />} title="Factures dont l'extraction demande une correction humaine" hint="Correction humaine requise" />
             <Kpi label="À approuver" value={data.awaiting_approval} to={listLink({ status: "pending", review: "0" })} tone="accent" icon={<CheckCircle2 className="h-5 w-5" />} title="Factures sans alerte, en attente d'une décision" hint="Sans alerte, décision attendue" />
-            <Kpi label="Anomalies actives" value={data.anomalies.total} to="/anomalies" tone="danger" icon={<AlertTriangle className="h-5 w-5" />} title="Ouvrir le centre des anomalies" hint={`${data.anomalies.high} élevée(s) · ${data.anomalies.duplicates} doublon(s) · ${data.anomalies.financial} financière(s)${trend(data.anomalies.total, previous?.anomalies)}`} />
+            <Kpi label="Anomalies actives" value={data.anomalies.total} to={anomaliesLink()} tone="danger" icon={<AlertTriangle className="h-5 w-5" />} title="Ouvrir le centre des anomalies" hint={`${data.anomalies.high} élevée(s) · ${data.anomalies.duplicates} doublon(s) · ${data.anomalies.financial} financière(s)${trend(data.anomalies.total, previous?.anomalies)}`} />
             <Kpi label="Réussite des traitements" value={percent(p?.success_rate ?? null)} to="/exports" tone="success" icon={<Activity className="h-5 w-5" />} title="Travaux réussis sur travaux terminés ou fichiers refusés" hint={p && !p.jobs ? "Sans objet avec ce filtre" : p?.jobs ? `${p.jobs.succeeded} réussi(s) · ${p.jobs.failed} échec(s)${p.rejected_at_intake === null ? "" : ` · ${p.rejected_at_intake} refusé(s)`}` : "Chargement…"} />
           </section>
 
@@ -268,8 +271,8 @@ export function Dashboard() {
               <Donut label="Types de documents" onPick={(key) => set({ type: key })} data={data.by_type.map((t, i) => ({ key: t.name, name: documentTypeLabel(t.name), value: t.value, color: PALETTE[i % PALETTE.length]! }))} />
             </Panel>
             <Panel title="Répartition des anomalies" description="Par type, avec la gravité ci-dessous.">
-              <Donut label="Anomalies par type" data={data.anomalies.by_kind.map((t, i) => ({ key: t.name, name: ANOMALY_KINDS[t.name] ?? t.name, value: t.value, color: PALETTE[(i + 2) % PALETTE.length]! }))} />
-              <ul className="mt-2 flex flex-wrap justify-center gap-2">{data.anomalies.by_severity.map((v) => <li key={v.name}><Badge tone={v.name === "high" ? "danger" : v.name === "medium" ? "warning" : "info"}>{SEVERITIES[v.name] ?? v.name} : {v.value}</Badge></li>)}</ul>
+              <Donut label="Anomalies par type" onPick={(key) => navigate(anomaliesLink({ kind: key }))} data={data.anomalies.by_kind.map((t, i) => ({ key: t.name, name: ANOMALY_KINDS[t.name] ?? t.name, value: t.value, color: PALETTE[(i + 2) % PALETTE.length]! }))} />
+              <ul className="mt-2 flex flex-wrap justify-center gap-2">{data.anomalies.by_severity.map((v) => <li key={v.name}><Link to={anomaliesLink({ severity: v.name })} title="Ouvrir la liste filtrée"><Badge tone={v.name === "high" ? "danger" : v.name === "medium" ? "warning" : "info"}>{SEVERITIES[v.name] ?? v.name} : {v.value}</Badge></Link></li>)}</ul>
             </Panel>
             <Panel title="Fournisseurs les plus signalés" description="Nombre d'anomalies actives, fournisseur saisi à l'import.">
               {data.anomalies.top_suppliers.length === 0 ? <Nothing>Aucune anomalie sur cette sélection.</Nothing> : (
@@ -362,7 +365,13 @@ export function Dashboard() {
                 )}
               </Panel>
               <Panel title="Smart Matching" description="Rapprochement facture, commande, livraison.">
-                <Nothing>Les résultats de rapprochement sont des aperçus : ils ne sont pas enregistrés, aucune statistique n'est donc disponible.</Nothing>
+                {data.matching.invoices === 0 ? <Nothing>Aucun rapprochement enregistré sur cette sélection.</Nothing> : (
+                  <>
+                    <Donut label="Résultats de rapprochement" data={data.matching.by_status.map((t) => ({ key: t.name, name: MATCHING_STATUS[t.name] ?? t.name, value: t.value, color: MATCHING_COLOR[t.name] ?? PALETTE[0]! }))} />
+                    <p className="mt-2 text-sm" data-testid="matching-lines">Lignes comparées : <strong className="tabular">{data.matching.lines.total}</strong> · conformes {data.matching.lines.matched} · avec écart {data.matching.lines.discrepancy} · à revoir {data.matching.lines.to_review}</p>
+                    <p className="text-xs text-muted-foreground">Dernier résultat enregistré de chaque facture ({data.matching.invoices}).</p>
+                  </>
+                )}
                 <p className="mt-2 text-sm">Factures avec lignes validées : <strong className="tabular">{p.lines_validated}</strong></p>
                 <Button asChild size="sm" variant="outline" className="mt-2"><Link to="/matching"><GitCompare className="h-4 w-4" /> Lancer un rapprochement</Link></Button>
               </Panel>

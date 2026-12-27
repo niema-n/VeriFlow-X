@@ -192,11 +192,27 @@ test("Smart Matching : rapprochement cohérent, écart de quantité, aucune appr
   await expect(page.getByText("Aucune anomalie de rapprochement")).toBeVisible();
   await expect(page.getByText("Approbation financière : aucune")).toBeVisible();
   await shot(page, "09-matching-coherent");
+  // l'aperçu n'a rien enregistré ; l'enregistrement est un geste distinct (DASH.16 / DASH.23)
+  type Stats = { matching: { invoices: number; by_status: { name: string; value: number }[]; lines: { total: number; discrepancy: number } } };
+  const stats = async () => (await apiJson<Stats>(request, "/api/v1/dashboard/summary")).matching;
+  const before = await stats();
+  await page.getByTestId("record-matching").click();
+  await expect(page.getByTestId("record-matching")).toHaveText("Résultat enregistré");
+  expect((await stats()).invoices).toBe(before.invoices + 1);
   await page.getByLabel("Facture", { exact: true }).selectOption(String(invoice[1]));
   await page.getByTestId("run-matching").click();
   await expect(page.getByTestId("matching-anomalies")).toContainText("Facturé différent du livré");
   await expect(page.getByText("Écarts constatés")).toBeVisible();
   await shot(page, "10-matching-ecarts");
+  await page.getByTestId("record-matching").click();
+  await expect(page.getByTestId("record-matching")).toHaveText("Résultat enregistré");
+  const after = await stats();
+  expect(after.invoices).toBe(before.invoices + 2);
+  expect(after.lines.discrepancy).toBeGreaterThan(0);
+  expect(after.by_status.map((item) => item.name)).toEqual(expect.arrayContaining(["consistent", "discrepancies"]));
+  await page.goto("/");
+  await expect(page.getByTestId("matching-lines")).toContainText(`Lignes comparées : ${after.lines.total}`);
+  await shot(page, "10b-dashboard-rapprochements");
   await console_.assertNone();
 });
 

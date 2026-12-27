@@ -21,6 +21,7 @@ from backend.app.models.extraction_result import ExtractionResult
 from backend.app.models.invoice import Invoice
 from backend.app.models.invoice_correction import InvoiceCorrection
 from backend.app.services import dashboard_sql
+from backend.app.services import matching_run_service
 from backend.app.services.export_service import _money, _open_anomalies, _provenance, supplier_confirmed
 
 FINANCIAL = re.compile(r"montant|total|tva|incoh", re.IGNORECASE)
@@ -231,6 +232,8 @@ def _shape(raw: dict) -> dict:
         "amounts": {name: dict(sorted(raw[name].items())) for name in ("billed", "approved", "pending")},
         "without_amount": raw["without_amount"], "text_sources": _ranked(raw["text_sources"]),
         "ocr_engines": _ranked(raw["ocr_engines"]),
+        "matching": matching_run_service.shape(raw["matching"]["by_status"], raw["matching"]["total"],
+                                               raw["matching"]["matched"], raw["matching"]["discrepancy"]),
     }
 
 
@@ -287,6 +290,7 @@ def summary_python(db: Session, filters: Filters) -> dict:
                     "currencies": sorted({record["invoice"]["currency"] for record in records
                                           if record["invoice"] and record["invoice"]["currency"]})},
         **aggregate(scoped),
+        "matching": matching_run_service.statistics(db, [record["id"] for record in scoped]),
         "timeline": timeline(scoped, filters, local_day(now, filters.offset_minutes)),
         "previous": previous,
     }

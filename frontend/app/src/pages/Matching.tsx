@@ -10,7 +10,7 @@ import { Field, Select } from "@/components/ui/form";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { PageHeader } from "@/components/status";
 import { documentTypeLabel } from "@/lib/labels";
-import { useDocuments, useMatchingPreview } from "@/lib/queries";
+import { useDocuments, useMatchingPreview, useRecordMatching } from "@/lib/queries";
 import type { MatchingResponse } from "@/lib/schemas";
 import type { Tone } from "@/components/ui/badge";
 
@@ -83,6 +83,7 @@ function Result({ result }: { result: MatchingResponse }) {
 export function Matching() {
   const docs = useDocuments();
   const preview = useMatchingPreview();
+  const record = useRecordMatching();
   const [invoice, setInvoice] = useState("");
   const [order, setOrder] = useState("");
   const [deliveries, setDeliveries] = useState<number[]>([]);
@@ -95,7 +96,7 @@ export function Matching() {
 
   return (
     <>
-      <PageHeader title="Smart Matching" description="Rapprochement d'une facture avec son bon de commande et ses bons de livraison : montants, quantités et prix sont comparés ligne à ligne. L'aperçu n'écrit rien et n'approuve rien." />
+      <PageHeader title="Smart Matching" description="Rapprochement d'une facture avec son bon de commande et ses bons de livraison : montants, quantités et prix sont comparés ligne à ligne. L'aperçu n'écrit rien et n'approuve rien ; l'enregistrement du résultat est un geste distinct." />
       {docs.isError ? <ErrorState error={docs.error} onRetry={() => void docs.refetch()} /> : docs.isLoading ? <Skeleton className="h-40" /> : missing.length > 0 ? (
         <EmptyState icon={<GitCompare className="h-8 w-8" />} title="Documents manquants pour un rapprochement" action={<Button asChild><Link to="/documents">Importer des documents</Link></Button>}>Il manque au moins un document de type : {missing.join(", ")}.</EmptyState>
       ) : (
@@ -112,9 +113,16 @@ export function Matching() {
                 <label key={d.id} className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={deliveries.includes(d.id)} onChange={(e) => setDeliveries(e.target.checked ? [...deliveries, d.id] : deliveries.filter((x) => x !== d.id))} /> #{d.id} · {d.supplier}</label>
               ))}
             </fieldset>
-            <div><Button disabled={!ready || preview.isPending} onClick={() => preview.mutate({ invoice_document_id: Number(invoice), purchase_order_document_id: Number(order), delivery_note_document_ids: deliveries })} data-testid="run-matching">{preview.isPending ? "Rapprochement…" : "Lancer le rapprochement"}</Button></div>
+            <div><Button disabled={!ready || preview.isPending} onClick={() => { record.reset(); preview.mutate({ invoice_document_id: Number(invoice), purchase_order_document_id: Number(order), delivery_note_document_ids: deliveries }); }} data-testid="run-matching">{preview.isPending ? "Rapprochement…" : "Lancer le rapprochement"}</Button></div>
             {preview.isError && <Alert tone="danger" title="Rapprochement impossible">{preview.error.message}</Alert>}
-            {preview.data && <Result result={preview.data} />}
+            {preview.data && (
+              <div className="flex flex-wrap items-center gap-3">
+                <Button variant="outline" disabled={record.isPending || record.isSuccess} onClick={() => record.mutate(preview.variables)} data-testid="record-matching">{record.isPending ? "Enregistrement…" : record.isSuccess ? "Résultat enregistré" : "Enregistrer ce résultat"}</Button>
+                <span className="text-xs text-muted-foreground">Alimente les statistiques du tableau de bord ; n'approuve rien.</span>
+              </div>
+            )}
+            {record.isError && <Alert tone="danger" title="Enregistrement impossible">{record.error.message}</Alert>}
+            {preview.data && <Result result={record.data ?? preview.data} />}
           </CardContent>
         </Card>
       )}

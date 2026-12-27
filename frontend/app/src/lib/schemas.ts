@@ -119,6 +119,7 @@ export const MatchingSchema = z.looseObject({
   })),
   anomalies: z.array(z.looseObject({ code: z.string(), kind: z.string(), invoice_line: z.number().nullable().optional(), message: z.string() })),
   impossible_checks: z.array(z.unknown()),
+  persisted: z.boolean().optional(), run_id: z.number().optional(),
 });
 export type MatchingResponse = z.infer<typeof MatchingSchema>;
 
@@ -292,6 +293,7 @@ export const SummarySchema = z.looseObject({
   anomalies: z.object({ total: z.number(), high: z.number(), duplicates: z.number(), financial: z.number(), by_kind: Tally, by_severity: Tally, top_suppliers: Tally }),
   amounts: z.object({ billed: Cents, approved: Cents, pending: Cents }), without_amount: z.number(), text_sources: Tally, ocr_engines: Tally,
   timeline: z.object({ monthly: z.boolean(), points: z.array(z.object({ bucket: z.string(), documents: z.number(), amounts: Cents })) }),
+  matching: z.object({ invoices: z.number(), by_status: Tally, lines: z.object({ total: z.number(), matched: z.number(), discrepancy: z.number(), to_review: z.number() }) }),
   previous: z.object({ date_from: z.string(), date_to: z.string(), documents: z.number(), invoices: z.number(), anomalies: z.number(), billed: Cents, approved_amount: Cents, pending_amount: Cents }).nullable(),
 });
 export type Summary = z.infer<typeof SummarySchema>;

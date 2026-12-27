@@ -236,3 +236,33 @@ test("impression : thème clair, panneaux entiers, rien ne dépasse de la page",
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
   expect(await page.evaluate(() => document.documentElement.classList.contains("printing"))).toBe(false);
 });
+
+test("DASH.35 : le graphique des anomalies ouvre la liste filtrée, avec le même nombre", async ({ page }) => {
+  const errors = await login(page);
+  type Summary = { anomalies: { total: number; by_kind: { name: string; value: number }[]; by_severity: { name: string; value: number }[] }; options: { suppliers: string[] } };
+  const rows = page.getByTestId("anomaly-row");
+  const panel = page.locator(".rise").filter({ has: page.getByRole("heading", { name: "Répartition des anomalies" }) });
+  const everything = await api<Summary>(page, "/api/v1/dashboard/summary");
+  const first = everything.anomalies.by_kind[0]!;
+
+  await panel.locator(".recharts-pie-sector path").first().dispatchEvent("click");
+  await expect(page).toHaveURL(new RegExp(`/anomalies\\?.*kind=${first.name}`));
+  await expect(rows).toHaveCount(first.value);
+
+  await page.goto("/");
+  await panel.getByRole("link").first().click();
+  await expect(page).toHaveURL(/severity=/);
+  await expect(rows).toHaveCount(everything.anomalies.by_severity[0]!.value);
+
+  // les filtres du tableau de bord suivent : même total qu'au tableau de bord, puis retrait
+  for (const supplier of everything.options.suppliers.slice(0, 4)) {
+    const scoped = await api<Summary>(page, `/api/v1/dashboard/summary?supplier=${encodeURIComponent(supplier)}`);
+    await page.goto(`/anomalies?supplier=${encodeURIComponent(supplier)}`);
+    await expect(page.getByTestId("anomaly-scope")).toContainText(supplier);
+    await expect(rows).toHaveCount(scoped.anomalies.total);
+  }
+  await page.getByTestId("anomaly-scope").getByRole("button", { name: "Retirer" }).click();
+  await expect(rows).toHaveCount(everything.anomalies.total);
+  await shot(page, "dash-anomalies-filtrees");
+  expect(errors).toEqual([]);
+});

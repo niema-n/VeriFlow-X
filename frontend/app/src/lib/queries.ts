@@ -128,8 +128,17 @@ export function useCorrectInvoice() {
 }
 
 export const useMatchingPreview = () => useMutation({
-  mutationFn: (selection: { invoice_document_id: number; purchase_order_document_id: number; delivery_note_document_ids: number[] }) => request("POST", "/matching/preview", MatchingSchema, { json: selection }),
+  mutationFn: (selection: MatchingSelection) => request("POST", "/matching/preview", MatchingSchema, { json: selection }),
 });
+export interface MatchingSelection { invoice_document_id: number; purchase_order_document_id: number; delivery_note_document_ids: number[] }
+/* Enregistre le résultat : le serveur le recalcule à partir des mêmes identifiants (rien du navigateur n'est stocké). */
+export function useRecordMatching() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (selection: MatchingSelection) => request("POST", "/matching/runs", MatchingSchema, { json: selection }),
+    onSuccess: () => void qc.invalidateQueries(),
+  });
+}
 
 export function useConnectorActions() {
   const qc = useQueryClient();
