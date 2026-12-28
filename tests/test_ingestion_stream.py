@@ -12,6 +12,7 @@ from backend.app.models import IngestionJob
 from backend.app.schemas.document import DocumentType
 from backend.app.services import ingestion_job_service as jobs, ingestion_stream as stream
 from backend.app.services import ingestion_worker as worker
+from backend.app.services.stream_watcher import LocalWatcher
 from test_ingestion_batches import counts
 from test_ingestion_jobs import postgres_sessions  # noqa: F401
 from test_ingestion_worker import invoice_pdf
@@ -68,6 +69,66 @@ def test_unsafe_locations_refused(tmp_path):
     for path in (stream.DEFAULT_UPLOAD_DIR, tmp_path / "OneDrive" / "inbox", stream.Path("relative")):
         with pytest.raises(ValueError):
             stream.isolated_path(path, must_exist=False)
+
+
+def test_watcher_start_is_local_only(client, monkeypatch):
+    from backend.app.core.config import settings
+
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    response = client.post("/api/v1/stream/watcher/start", json={
+        "inbox_path": "C:/private/inbox", "supplier": "Synthetic", "document_type": "invoice", "poll_seconds": 3,
+    })
+    assert response.status_code == 403
+
+
+def test_local_watcher_runs_stops_and_persists_real_ready_file(isolated_app, tmp_path, monkeypatch):
+    from backend.app.db import database
+
+    inbox = tmp_path / "watch-inbox"
+    inbox.mkdir()
+    drop(inbox, "watch.pdf", invoice_pdf())
+    monkeypatch.setattr(database, "SessionLocal", isolated_app["sessions"])
+    watcher = LocalWatcher()
+
+    async def run():
+        started = await watcher.start(inbox, isolated_app["storage"], supplier="Synthetic",
+                                      document_type=DocumentType.INVOICE, poll_seconds=1)
+        assert started["state"] == "running"
+        for _ in range(50):
+            if watcher.status()["received"] == 1:
+                break
+            await asyncio.sleep(0.02)
+        assert watcher.status()["received"] == 1
+        stopped = await watcher.stop()
+        assert stopped["state"] == "stopped"
+
+    asyncio.run(run())
+    assert counts(isolated_app["sessions"]) == (1, 1, 1, 0, 0, 0)
+    stored = list(isolated_app["storage"].iterdir())
+    assert len(stored) == 1 and stored[0].suffix == ".pdf"
+
+
+def test_local_watcher_imports_into_isolated_postgres(isolated_app, postgres_sessions, tmp_path, monkeypatch):
+    from backend.app.db import database
+
+    inbox = tmp_path / "watch-postgres"
+    inbox.mkdir()
+    drop(inbox, "postgres.pdf", invoice_pdf())
+    monkeypatch.setattr(database, "SessionLocal", postgres_sessions)
+    watcher = LocalWatcher()
+
+    async def run():
+        await watcher.start(inbox, isolated_app["storage"], supplier="Synthetic",
+                            document_type=DocumentType.INVOICE, poll_seconds=1)
+        for _ in range(100):
+            if watcher.status()["received"] == 1:
+                break
+            await asyncio.sleep(0.02)
+        assert watcher.status()["received"] == 1
+        await watcher.stop()
+
+    asyncio.run(run())
+    assert counts(postgres_sessions) == (1, 1, 1, 0, 0, 0)
 
 
 def test_nonregular_reparse_rejected():

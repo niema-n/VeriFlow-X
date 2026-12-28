@@ -48,9 +48,9 @@ ROUTES = {  # liste fermée : toute autre route renvoie 404 sans être relayée
         r"/api/v1/health", r"/api/v1/system/info", r"/api/v1/documents/", DOC,
         DOC + r"/fields", DOC + r"/line-items", DOC + r"/line-items/saved", DOC + r"/saved-fields",
         DOC + r"/procurement-lines", DOC + r"/download", DOC + r"/extract",
-        DOC + r"/text-provenance", DOC + r"/text-provenance/export", DOC + r"/capture-original", DOC + r"/capture-provenance", DOC + r"/line-review", BATCH, BATCH + r"/items", r"/api/v1/stream/recent",
+        DOC + r"/text-provenance", DOC + r"/text-provenance/export", DOC + r"/capture-original", DOC + r"/capture-provenance", DOC + r"/line-review", BATCH, BATCH + r"/items", r"/api/v1/stream/recent", r"/api/v1/stream/watcher",
         r"/api/v1/exports/invoices\.json", r"/api/v1/exports/invoices\.csv",
-        r"/api/v1/connectors", CONNECTOR, CONNECTOR + r"/runs", CONNECTOR + r"/stats", r"/api/v1/batches", r"/api/v1/dashboard/processing", r"/api/v1/dashboard/summary", r"/api/v1/documents/search",
+        r"/api/v1/connectors", CONNECTOR, CONNECTOR + r"/runs", CONNECTOR + r"/stats", CONNECTOR + r"/browse", r"/api/v1/batches", r"/api/v1/dashboard/processing", r"/api/v1/dashboard/summary", r"/api/v1/documents/search",
         r"/api/v1/captures/pairing/[0-9a-f]{16}", r"/api/v1/captures/pairing/[0-9a-f]{16}/photo",
         r"/api/v1/invoices", r"/api/v1/auth/me", r"/api/v1/health/ready", r"/api/v1/system/status", r"/api/v1/system/metrics",   # P5
         r"/api/v1/audit/events", r"/api/v1/audit/verify", r"/api/v1/users",
@@ -63,7 +63,8 @@ ROUTES = {  # liste fermée : toute autre route renvoie 404 sans être relayée
         r"/api/v1/matching/suggest", r"/api/v1/matching/batch",
         r"/api/v1/anomalies/bulk", r"/api/v1/anomalies/[1-9][0-9]{0,8}/action",
         r"/api/v1/matching/runs/[1-9][0-9]{0,8}/decision",  # décision humaine, protégée côté API (rôle validateur) r"/api/v1/batches/inspect", BATCH + r"/retry",
-        r"/api/v1/connectors", CONNECTOR + r"/connect", CONNECTOR + r"/disconnect", CONNECTOR + r"/sync",
+        r"/api/v1/connectors", CONNECTOR + r"/connect", CONNECTOR + r"/disconnect", CONNECTOR + r"/sync", CONNECTOR + r"/import",
+        r"/api/v1/stream/watcher/start", r"/api/v1/stream/watcher/stop",
         r"/api/v1/captures/preview", r"/api/v1/captures/analyze", r"/api/v1/captures/rectify", r"/api/v1/captures/video",
         r"/api/v1/captures/pairing", r"/api/v1/captures/pairing/[0-9a-f]{16}/(?:answer|close)",
         r"/api/v1/auth/login", r"/api/v1/auth/logout", r"/api/v1/auth/password", r"/api/v1/users",   # P5 : sessions et comptes
@@ -71,7 +72,7 @@ ROUTES = {  # liste fermée : toute autre route renvoie 404 sans être relayée
         INVOICE + r"/approve", INVOICE + r"/reject", INVOICE + r"/anomalies/accept", INVOICE + r"/supplier-resolution")],  # P5 : décision humaine, protégée côté API (session, CSRF, rôle validateur, séparation des tâches)
     "PATCH": [re.compile(p + r"\Z") for p in (r"/api/v1/invoices/[1-9][0-9]{0,18}/correct", USER, INVOICE + r"/corrections",
                                                DOC + r"/line-review/lines/[1-9][0-9]{0,8}")],
-    "PUT": [re.compile(p + r"\Z") for p in (CONNECTOR + r"/schedule",)],
+    "PUT": [re.compile(p + r"\Z") for p in (CONNECTOR + r"/schedule", CONNECTOR + r"/scope")],
 }
 FORWARDED_REQUEST_HEADERS = ("content-type", "content-length", "accept", "idempotency-key", "cookie", "x-csrf-token", "x-request-id")  # P5 : session et CSRF
 FORWARDED_RESPONSE_HEADERS = ("content-type", "content-length", "content-disposition", "last-modified", "etag", "x-capture-info",

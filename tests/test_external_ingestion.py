@@ -94,9 +94,22 @@ class SourceAPI:
     def google_item(item_id):
         if item_id == "folder-1":
             return {"id": item_id, "mimeType": "application/vnd.google-apps.folder"}
+        if item_id == "folder-2":
+            return {"id": item_id, "mimeType": "application/vnd.google-apps.folder", "parents": ["folder-1"]}
         return dict(id=item_id, name=item_id + ".pdf", parents=["folder-1"], mimeType=PDF, version="3")
 
     def google_drive(self, path, params):
+        if path == "/drive/v3/files":
+            parent = "folder-2" if "'folder-2' in parents" in params.get("q", "") else "folder-1"
+            items = ([{"id": "nested", "name": "nested.pdf", "mimeType": PDF, "parents": [parent]}]
+                     if parent == "folder-2" else [
+                         {"id": "folder-2", "name": "2026", "mimeType": "application/vnd.google-apps.folder", "parents": ["folder-1"]},
+                         {"id": "one", "name": "one.pdf", "mimeType": PDF, "parents": ["folder-1"]},
+                         {"id": "ignored", "name": "notes.txt", "mimeType": "text/plain", "parents": ["folder-1"]},
+                     ])
+            return httpx.Response(200, json={"files": [
+                {**item, "driveId": None, "trashed": False} for item in items
+            ]})
         if path == "/drive/v3/changes/startPageToken":
             return httpx.Response(200, json={"startPageToken": "first"})
         if path == "/drive/v3/changes":
@@ -113,7 +126,6 @@ class SourceAPI:
         if params.get("alt") == "media":
             return httpx.Response(200, content=b"invalid" if item_id == "invalid" else invoice_pdf())
         return httpx.Response(200, json=self.google_item(item_id))
-
     @staticmethod
     def graph_item(item_id):
         if item_id == "folder-1":
@@ -164,6 +176,33 @@ class SourceAPI:
             return httpx.Response(200, json=item)
         item = path.rsplit("/", 1)[-1]
         return httpx.Response(200, json={"id": item, "parentFolderId": "folder-1"})
+
+
+def test_google_drive_navigation_is_scoped_and_selected_import_is_reusable():
+    api = SourceAPI("google_drive")
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(api)) as client:
+            connector = GoogleDrive(sync.ProviderHTTP(client, lambda: "test-token"), folder_id="folder-1")
+            result = await connector.list_children("folder-1")
+            assert {item["id"] for item in result["items"]} == {"folder-2", "one"}
+            nested = await connector.list_children("folder-2")
+            assert nested["items"]  # metadata establishes ancestry under the configured root
+            try:
+                await connector.list_children("outside")
+            except sync.ProviderError as error:
+                assert error.code == "provider_permission"
+            else:
+                raise AssertionError("A folder outside the configured scope was listed.")
+
+            selected = GoogleDrive(sync.ProviderHTTP(client, lambda: "test-token"), folder_id="folder-1", selected_ids=["one"])
+            page = await selected.page("checkpoint")
+            assert page.cursor == "checkpoint" and not page.more and len(page.events) == 1
+            assert page.events[0].remote_id == "one" and page.events[0].name == "one.pdf"
+            downloaded = await page.events[0].download()
+            assert downloaded.startswith(b"%PDF-") and len(downloaded) > 500
+
+    asyncio.run(run())
 
 
 def checkpoint(sessions):

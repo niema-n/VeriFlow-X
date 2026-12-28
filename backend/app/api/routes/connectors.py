@@ -43,6 +43,14 @@ class SyncRequest(BaseModel):
     max_pages: int = Field(default=5, ge=1, le=control.MAX_PAGES_LIMIT)
 
 
+class ImportRequest(BaseModel):
+    file_ids: list[str] = Field(min_length=1, max_length=20)
+
+
+class GoogleScopeRequest(BaseModel):
+    folder_id: str = Field(min_length=1, max_length=512)
+
+
 def get_secret_store():
     if settings.CONNECTOR_SECRETS_DIR is None:
         return None
@@ -139,6 +147,41 @@ def read_connector(connector_id: ConnectorId, db: Session = Depends(get_db), sto
     return control.describe(db, store, _guard(lambda: control.get_config(db, connector_id)))
 
 
+@router.get("/{connector_id}/browse", summary="Lister les dossiers et documents Google Drive autorisés")
+async def browse_google_drive(connector_id: ConnectorId, parent_id: str | None = None, page_token: str | None = Query(None, max_length=16384), db: Session = Depends(get_db),
+                              store=Depends(get_secret_store), client_factory=Depends(get_async_client_factory),
+                              oauth_client_factory=Depends(get_sync_client_factory)):
+    row = _guard(lambda: control.get_config(db, connector_id))
+    if row.provider != "google_drive":
+        raise HTTPException(422, "La navigation est disponible uniquement pour Google Drive.")
+    if control.connection_state(store, row) != "connected":
+        raise HTTPException(409, "Connectez d'abord Google Drive.")
+    from backend.app.services.external_ingestion import ProviderError, ProviderHTTP, remote_id
+    from backend.app.services.drive_connector import GoogleDrive
+    try:
+        target = remote_id(parent_id) if parent_id else row.scope["folder_id"]
+        supplier = oauth.TokenSupplier(store, row.provider, row.id, oauth_client_factory)
+        async with client_factory() as client:
+            answer = await GoogleDrive(ProviderHTTP(client, supplier), **row.scope).list_children(target, page_token)
+        return {"parent_id": target, **answer}
+    except ProviderError as error:
+        raise HTTPException(403 if error.code == "provider_permission" else 502, error.code) from None
+
+
+@router.put("/{connector_id}/scope", summary="Choisir un dossier Google Drive")
+def select_google_folder(connector_id: ConnectorId, body: GoogleScopeRequest, db: Session = Depends(get_db),
+                         store=Depends(get_secret_store)):
+    row = _guard(lambda: control.get_config(db, connector_id))
+    if row.provider != "google_drive":
+        raise HTTPException(422, "La sélection de dossier est disponible uniquement pour Google Drive.")
+    try:
+        row.scope = control.validate_scope("google_drive", {**row.scope, "folder_id": body.folder_id})
+        db.commit()
+    except control.ControlError as error:
+        raise HTTPException(error.status, error.message) from None
+    return control.describe(db, store, row)
+
+
 @router.post("/{connector_id}/connect", summary="Démarrer l'autorisation OAuth (PKCE)")
 def connect(request: Request, connector_id: ConnectorId, db: Session = Depends(get_db), store=Depends(get_secret_store)):
     row = _guard(lambda: control.get_config(db, connector_id))
@@ -173,6 +216,30 @@ def trigger_sync(connector_id: ConnectorId, background: BackgroundTasks, body: S
     background.add_task(control.execute_run, sessions, store, connector_id, run_id, documents.UPLOAD_DIR,
                         client_factory=client_factory, oauth_client_factory=oauth_client_factory, max_pages=(body or SyncRequest()).max_pages)
     return {"run_id": run_id, "status": "running", "connector_id": connector_id}
+
+
+@router.post("/{connector_id}/import", status_code=202, summary="Importer un ou plusieurs fichiers sélectionnés dans Drive")
+def import_google_files(connector_id: ConnectorId, body: ImportRequest, background: BackgroundTasks,
+                        db: Session = Depends(get_db), store=Depends(get_secret_store),
+                        sessions=Depends(get_session_factory), client_factory=Depends(get_async_client_factory),
+                        oauth_client_factory=Depends(get_sync_client_factory)):
+    row = _guard(lambda: control.get_config(db, connector_id))
+    if row.provider != "google_drive":
+        raise HTTPException(422, "L'import par sélection est disponible uniquement pour Google Drive.")
+    from backend.app.services.external_ingestion import ProviderError, remote_id
+    try:
+        selected = tuple(dict.fromkeys(remote_id(item) for item in body.file_ids))
+    except ProviderError:
+        raise HTTPException(422, "Identifiant de fichier Drive invalide.") from None
+    if len(selected) != len(body.file_ids):
+        raise HTTPException(422, "La sélection contient des doublons.")
+    if documents.UPLOAD_DIR is None:
+        raise HTTPException(503, "UPLOAD_DIR n'est pas configuré.")
+    run_id = _guard(lambda: control.begin_run(db, row, _store_or_503(store), trigger="import"))
+    background.add_task(control.execute_run, sessions, store, connector_id, run_id, documents.UPLOAD_DIR,
+                        client_factory=client_factory, oauth_client_factory=oauth_client_factory,
+                        max_pages=1, selected_ids=selected)
+    return {"run_id": run_id, "status": "running", "connector_id": connector_id, "selected": len(selected)}
 
 
 @router.put("/{connector_id}/schedule", summary="Configurer la synchronisation périodique (désactivée par défaut)")

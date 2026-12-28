@@ -30,6 +30,8 @@ RULES = {
     ("POST", "/batches"): "documents:write", ("GET", "/batches"): "documents:read",
     ("POST", "/batches/inspect"): "documents:write", ("POST", "/batches/{batch_id}/retry"): "documents:write", ("GET", "/batches/{batch_id}"): "documents:read",
     ("GET", "/batches/{batch_id}/items"): "documents:read", ("GET", "/stream/recent"): "documents:read",
+    ("GET", "/stream/watcher"): "connectors:read", ("POST", "/stream/watcher/start"): "connectors:manage",
+    ("POST", "/stream/watcher/stop"): "connectors:manage",
     ("GET", "/documents/{document_id}/download"): "documents:read", ("GET", "/documents/{document_id}/extract"): "documents:read",
     ("GET", "/documents/{document_id}/fields"): "documents:read", ("GET", "/documents/{document_id}/text"): "documents:read",
     ("GET", "/documents/{document_id}/saved-fields"): "documents:read", ("GET", "/documents/{document_id}/line-items"): "documents:read",
@@ -68,8 +70,10 @@ RULES = {
     ("POST", "/captures/preview"): "captures:use", ("POST", "/captures/analyze"): "captures:use", ("POST", "/captures/rectify"): "captures:use", ("POST", "/captures/video"): "captures:use",
     ("GET", "/connectors"): "connectors:read", ("POST", "/connectors"): "connectors:manage",
     ("GET", "/connectors/{connector_id}"): "connectors:read", ("GET", "/connectors/{connector_id}/runs"): "connectors:read",
+    ("GET", "/connectors/{connector_id}/browse"): "connectors:read", ("PUT", "/connectors/{connector_id}/scope"): "connectors:manage",
     ("GET", "/connectors/{connector_id}/stats"): "connectors:read",
     ("POST", "/connectors/{connector_id}/connect"): "connectors:manage", ("POST", "/connectors/{connector_id}/disconnect"): "connectors:manage",
+    ("POST", "/connectors/{connector_id}/import"): "connectors:sync",
     ("PUT", "/connectors/{connector_id}/schedule"): "connectors:manage", ("POST", "/connectors/{connector_id}/sync"): "connectors:sync",
 }
 

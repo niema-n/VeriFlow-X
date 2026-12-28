@@ -11,7 +11,7 @@ import { ConnectionBadge, PageHeader } from "@/components/status";
 import { useAuth } from "@/lib/auth";
 import { RunsTable, StatsLine } from "@/features/RunsTable";
 import { CONNECTION_LABELS, errorCodeLabel, providerLabel } from "@/lib/labels";
-import { useConnectorActions, useConnectors, useStream } from "@/lib/queries";
+import { useConnectorActions, useConnectors, useDriveBrowse, useLocalWatcher, useLocalWatcherActions, useStream } from "@/lib/queries";
 import type { z } from "zod";
 import type { ConnectorSchema } from "@/lib/schemas";
 import { formatDateTime, relativeTime } from "@/lib/utils";
@@ -57,6 +57,49 @@ function AddDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
         <div className="flex justify-end gap-2"><Button variant="ghost" onClick={onClose}>Annuler</Button><Button type="submit" disabled={missing || actions.create.isPending}>Ajouter</Button></div>
       </form>
     </Dialog>
+  );
+}
+
+function GoogleDrivePanel({ c }: { c: Connector }) {
+  const actions = useConnectorActions();
+  const { notify } = useToast();
+  const [parent, setParent] = useState(String(c.scope.folder_id));
+  const [trail, setTrail] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [pageToken, setPageToken] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<{ id: string; name: string; mimeType: string; size?: string | null; modifiedTime?: string | null }[]>([]);
+  const browse = useDriveBrowse(c.id, parent, c.connection === "connected", pageToken);
+  const items = [...loaded, ...(browse.data?.items ?? [])];
+  const folders = items.filter((item) => item.mimeType === "application/vnd.google-apps.folder");
+  const files = items.filter((item) => item.mimeType !== "application/vnd.google-apps.folder");
+  const chooseFolder = () => actions.selectFolder.mutate({ id: c.id, folder_id: parent }, {
+    onSuccess: () => notify({ tone: "success", title: "Dossier Drive sélectionné", description: "La portée des prochaines synchronisations utilise ce dossier." }),
+    onError: (e) => notify({ tone: "danger", title: "Sélection refusée", description: e.message }),
+  });
+  const importFiles = (ids: string[]) => actions.importFiles.mutate({ id: c.id, file_ids: ids }, {
+    onSuccess: () => { setSelected([]); notify({ tone: "info", title: "Import Drive lancé", description: `${ids.length} fichier(s) envoyé(s) au pipeline documentaire.` }); },
+    onError: (e) => notify({ tone: "danger", title: "Import Drive refusé", description: e.message }),
+  });
+  return (
+    <section className="rounded-lg border border-border p-3" aria-label="Navigation Google Drive">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-semibold">Dossier sélectionné</span><code className="text-xs">{parent}</code>
+        <Button variant="outline" disabled={parent === c.scope.folder_id} onClick={() => { setParent(c.scope.folder_id); setTrail([]); setLoaded([]); setPageToken(null); }}>Retour à la portée</Button>
+        <Button variant="outline" disabled={trail.length === 0} onClick={() => { setParent(trail.at(-1)!); setTrail(trail.slice(0, -1)); setLoaded([]); setPageToken(null); }}>Dossier précédent</Button>
+        <Button variant="outline" onClick={() => { chooseFolder(); setSelected([]); }}>Utiliser ce dossier pour la synchronisation</Button>
+      </div>
+      {browse.isError ? <ErrorState error={browse.error} onRetry={() => void browse.refetch()} /> : browse.isLoading ? <Skeleton className="mt-3 h-14" /> : (
+        <>
+          {folders.length > 0 && <ul className="mt-3 flex flex-wrap gap-2">{folders.map((folder) => <li key={folder.id}><Button variant="ghost" onClick={() => { setTrail([...trail, parent]); setParent(folder.id); setSelected([]); setLoaded([]); setPageToken(null); }}><Folder className="h-4 w-4" /> {folder.name}</Button></li>)}</ul>}
+          {files.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Aucun PDF ou image dans ce dossier.</p> : <ul className="mt-3 divide-y divide-border">{files.map((file) => <li key={file.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <label className="flex min-w-0 items-center gap-2 text-sm"><input type="checkbox" checked={selected.includes(file.id)} onChange={(e) => setSelected(e.target.checked ? [...selected, file.id] : selected.filter((id) => id !== file.id))} /><span className="truncate">{file.name}</span><Badge>{file.mimeType.split("/").at(-1)?.toUpperCase()}</Badge></label>
+            <Button variant="outline" disabled={actions.importFiles.isPending} onClick={() => importFiles([file.id])}>Importer ce fichier</Button>
+          </li>)}</ul>}
+          {files.length > 0 && <Button className="mt-3" disabled={!selected.length || actions.importFiles.isPending} onClick={() => importFiles(selected)}>Importer la sélection ({selected.length})</Button>}
+          {browse.data?.next_page_token && <Button variant="outline" className="mt-3 ml-2" disabled={browse.isFetching} onClick={() => { setLoaded([...loaded, ...browse.data!.items]); setPageToken(browse.data!.next_page_token!); }}>Afficher plus</Button>}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -121,6 +164,7 @@ function ConnectorCard({ c }: { c: Connector }) {
           </div>
         </div>
         <StatsLine connectorId={c.id} />
+        {c.provider === "google_drive" && c.connection === "connected" && <GoogleDrivePanel c={c} />}
         <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm font-medium">Historique des synchronisations</summary><div className="mt-3"><RunsTable connectorId={c.id} /></div></details>
       </CardContent>
       <Dialog open={confirm} onClose={() => setConfirm(false)} title={`Déconnecter « ${c.name} » ?`} description="Le jeton local est supprimé et, si le fournisseur le permet, révoqué. Les documents déjà importés sont conservés.">
@@ -134,7 +178,12 @@ export function Integrations() {
   const { can } = useAuth();
   const connectors = useConnectors();
   const stream = useStream();
+  const watcher = useLocalWatcher();
+  const watcherActions = useLocalWatcherActions();
   const [adding, setAdding] = useState(false);
+  const [inboxPath, setInboxPath] = useState("");
+  const [watchSupplier, setWatchSupplier] = useState("");
+  const [watchPoll, setWatchPoll] = useState("3");
   const list = connectors.data ?? [];
   return (
     <>
@@ -154,12 +203,20 @@ export function Integrations() {
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><Folder className="h-4 w-4" /> Dossier surveillé local</CardTitle><CardDescription>Réceptions observées dans le flux local.</CardDescription></CardHeader>
           <CardContent className="text-sm">
-            {stream.isError ? <ErrorState error={stream.error} /> : stream.isLoading ? <Skeleton className="h-10" /> : (
-              <>
-                <p><Badge tone={stream.data!.items.length ? "success" : "neutral"}>{stream.data!.items.length} réception(s) récente(s)</Badge></p>
-                {stream.data!.items[0] ? <p className="mt-2 text-muted-foreground">Dernière : « {stream.data!.items[0].name} » le {formatDateTime(stream.data!.items[0].received_at)}.</p> : <p className="mt-2 text-muted-foreground">Aucune réception : le service de surveillance est lancé en ligne de commande (<code>ingestion_stream</code>) ; il n'a pas d'API de pilotage.</p>}
-              </>
-            )}
+            {watcher.isError ? <ErrorState error={watcher.error} /> : watcher.isLoading ? <Skeleton className="h-10" /> : <div className="mb-3 flex flex-wrap items-center gap-2" data-testid="local-watcher-state">
+              <Badge tone={watcher.data!.state === "running" ? "success" : watcher.data!.state === "error" ? "danger" : "neutral"}>{watcher.data!.state === "running" ? "Surveillance active" : watcher.data!.state === "error" ? "Erreur de surveillance" : "Surveillance arrêtée"}</Badge>
+              {watcher.data!.inbox_name && <span>{watcher.data!.inbox_name} · {watcher.data!.supplier} · {watcher.data!.poll_seconds} s</span>}
+              <span>{watcher.data!.received} nouveau(x) lot(s)</span>
+              {watcher.data!.last_error && <span className="text-danger">{errorCodeLabel(watcher.data!.last_error)}</span>}
+            </div>}
+            {can("connectors:manage") && <form className="mb-4 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); watcherActions.start.mutate({ inbox_path: inboxPath.trim(), supplier: watchSupplier.trim(), document_type: "invoice", poll_seconds: Number(watchPoll) }); }}>
+              <Field label="Chemin absolu du dossier d'arrivée" hint="Dossier existant, isolé du projet et hors OneDrive.">{(p) => <Input {...p} value={inboxPath} onChange={(e) => setInboxPath(e.target.value)} className="min-w-72" placeholder="C:\\VeriFlowX-Inbox" />}</Field>
+              <Field label="Fournisseur associé">{(p) => <Input {...p} value={watchSupplier} onChange={(e) => setWatchSupplier(e.target.value)} maxLength={200} />}</Field>
+              <Field label="Intervalle de contrôle">{(p) => <Select {...p} value={watchPoll} onChange={(e) => setWatchPoll(e.target.value)}><option value="1">1 seconde</option><option value="3">3 secondes</option><option value="10">10 secondes</option><option value="30">30 secondes</option><option value="60">60 secondes</option></Select>}</Field>
+              {watcher.data?.state === "running" ? <Button type="button" variant="outline" onClick={() => watcherActions.stop.mutate()} disabled={watcherActions.stop.isPending}>Arrêter la surveillance</Button> : <Button type="submit" disabled={!inboxPath.trim() || !watchSupplier.trim() || watcherActions.start.isPending}>Démarrer la surveillance</Button>}
+            </form>}
+            {watcherActions.start.isError && <Alert tone="danger" title="Démarrage refusé">{watcherActions.start.error.message}</Alert>}
+            {stream.isError ? <ErrorState error={stream.error} /> : stream.isLoading ? <Skeleton className="h-10" /> : <p className="text-muted-foreground">{stream.data!.items.length ? `${stream.data!.items.length} réception(s) récente(s) · dernière : « ${stream.data!.items[0].name} » le ${formatDateTime(stream.data!.items[0].received_at)}.` : "Aucune réception locale pour l'instant."}</p>}
           </CardContent>
         </Card>
       </div>

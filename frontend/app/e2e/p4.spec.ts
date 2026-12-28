@@ -1,6 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { apiJson, asRole, csrfHeaders, fixture, invoiceNumber, shot, waitBatchDone, watchConsole } from "./helpers";
 
 interface Doc { id: number; document_type: string; supplier: string }
@@ -268,6 +271,81 @@ test("hub d'intégrations : « Non configuré », double verrou, aucun secret, a
   await expectNoSeriousA11y(page, "intégrations");
   await console_.assertNone();
   await admin.close();
+});
+
+test("surveillance locale pilotée depuis le Hub : démarrage, état réel et arrêt", async ({ browser }) => {
+  const admin = await asRole(browser, "admin");
+  const page = admin.page;
+  await page.route("**/api/v1/connectors", (route) => route.fulfill({ json: [] }));
+  const inbox = await mkdtemp(join(tmpdir(), "veriflowx-intg-watcher-"));
+  const resolvedInbox = resolve(inbox), resolvedTemp = resolve(tmpdir());
+  expect(resolvedInbox.startsWith(`${resolvedTemp}${process.platform === "win32" ? "\\" : "/"}`)).toBe(true);
+  try {
+    await page.goto("/integrations");
+    await page.getByLabel("Chemin absolu du dossier d'arrivée").fill(inbox);
+    await page.getByLabel("Fournisseur associé").fill("Dossier de test INTG");
+    await page.getByRole("button", { name: "Démarrer la surveillance" }).click();
+    await expect(page.getByTestId("local-watcher-state")).toContainText("Surveillance active");
+    const captureDir = resolve(import.meta.dirname, "../../../docs/v3/captures-intg");
+    await mkdir(captureDir, { recursive: true });
+    await page.screenshot({ path: join(captureDir, "01-watcher-actif.png"), fullPage: true });
+    await page.getByRole("button", { name: "Arrêter la surveillance" }).click();
+    await expect(page.getByTestId("local-watcher-state")).toContainText("Surveillance arrêtée");
+  } finally {
+    await admin.close();
+    await rm(resolvedInbox, { recursive: true, force: true });
+  }
+});
+
+test("navigation et import Drive simulés : sélection individuelle et multiple", async ({ browser }) => {
+  const admin = await asRole(browser, "admin");
+  const { page } = admin;
+  const id = "a".repeat(32);
+  const connector = { id, provider: "google_drive", name: "Drive INTG simulé", scope: { folder_id: "root-test", drive_id: null }, supplier: "Dossier de test", document_type: "invoice", connection: "connected", sync_interval_minutes: null, periodic_sync_active: false, created_at: "2026-12-28T00:00:00Z", connected_at: "2026-12-28T00:00:00Z", disconnected_at: null, last_sync_at: null, last_error: null, last_run: null };
+  const imports: string[][] = [];
+  await page.route("**/api/v1/connectors**", async (route) => {
+    const request = route.request(), url = new URL(request.url());
+    if (request.method() === "GET" && url.pathname.endsWith("/connectors")) return route.fulfill({ json: [connector] });
+    if (request.method() === "GET" && url.pathname.endsWith("/stats")) return route.fulfill({ json: { runs: 0, failed_runs: 0, documents_created: 0, documents_replayed: 0, documents_rejected: 0, bytes_received: 0, error_codes: {} } });
+    if (request.method() === "GET" && url.pathname.endsWith("/runs")) return route.fulfill({ json: [] });
+    if (request.method() === "GET" && url.pathname.endsWith("/browse")) {
+      const parent = url.searchParams.get("parent_id");
+      return route.fulfill({ json: { parent_id: parent, next_page_token: null, items: parent === "root-test" ? [
+        { id: "folder-test", name: "Factures 2026", mimeType: "application/vnd.google-apps.folder" },
+        { id: "file-root", name: "racine.pdf", mimeType: "application/pdf" },
+      ] : [
+        { id: "pdf-test", name: "facture-001.pdf", mimeType: "application/pdf" },
+        { id: "jpg-test", name: "scan-002.jpg", mimeType: "image/jpeg" },
+      ] } });
+    }
+    if (request.method() === "PUT" && url.pathname.endsWith("/scope")) return route.fulfill({ json: { ...connector, scope: { folder_id: (await request.postDataJSON()).folder_id } } });
+    if (request.method() === "POST" && url.pathname.endsWith("/import")) {
+      const body = await request.postDataJSON(); imports.push(body.file_ids);
+      return route.fulfill({ status: 202, json: { run_id: imports.length, status: "running", connector_id: id } });
+    }
+    return route.fulfill({ status: 404, json: { detail: "route simulée absente" } });
+  });
+  try {
+    await page.goto("/integrations");
+    const panel = page.getByRole("region", { name: "Navigation Google Drive" });
+    await expect(panel.getByText("racine.pdf")).toBeVisible();
+    await panel.getByRole("button", { name: "Factures 2026" }).click();
+    await expect(panel.getByText("facture-001.pdf")).toBeVisible();
+    await panel.getByRole("button", { name: "Utiliser ce dossier pour la synchronisation" }).click();
+    await panel.getByLabel("facture-001.pdf").check();
+    await panel.getByLabel("scan-002.jpg").check();
+    const captureDir = resolve(import.meta.dirname, "../../../docs/v3/captures-intg");
+    await mkdir(captureDir, { recursive: true });
+    await page.screenshot({ path: join(captureDir, "02-drive-selection-simulee.png"), fullPage: true });
+    await panel.getByRole("button", { name: "Importer la sélection (2)" }).click();
+    await expect.poll(() => imports.length).toBe(1);
+    expect(imports[0]).toEqual(["pdf-test", "jpg-test"]);
+    await panel.getByRole("button", { name: "Importer ce fichier" }).first().click();
+    await expect.poll(() => imports.length).toBe(2);
+    expect(imports[1]).toHaveLength(1);
+  } finally {
+    await admin.close();
+  }
 });
 
 test("exports JSON/CSV et suivi des traitements", async ({ browser }, info) => {

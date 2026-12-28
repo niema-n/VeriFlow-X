@@ -20,10 +20,18 @@ from backend.app.services import ingestion_batch_service as batches
 from backend.app.services import ingestion_job_service as jobs
 from backend.app.services import intake_service
 from backend.app.services.document_file_service import InvalidDocument, UploadTooLarge, discard_upload, store_upload
+from backend.app.services.stream_watcher import WATCHER
 
 
 router = APIRouter(prefix="/batches", tags=["Lots d'ingestion"])
 stream_router = APIRouter(prefix="/stream", tags=["Streaming local"])
+
+
+class WatcherStart(BaseModel):
+    inbox_path: str = Field(min_length=3, max_length=2048)
+    supplier: str = Field(min_length=1, max_length=200)
+    document_type: DocumentType = DocumentType.INVOICE
+    poll_seconds: int = Field(default=3, ge=1, le=60)
 
 
 @stream_router.get("/recent", summary="Consulter les dernières réceptions locales")
@@ -31,6 +39,31 @@ def read_recent_stream(
     limit: Annotated[int, Query(ge=1, le=50)] = 20, db: Session = Depends(get_db),
 ):
     return batches.recent_stream_items(db, limit)
+
+
+@stream_router.get("/watcher", summary="État réel du watcher local")
+def read_watcher():
+    return WATCHER.status()
+
+
+@stream_router.post("/watcher/start", summary="Configurer et démarrer le watcher local")
+async def start_watcher(body: WatcherStart):
+    if settings.APP_ENV not in {"local", "test"}:
+        raise HTTPException(403, "La surveillance locale est réservée à l'environnement local.")
+    if documents.UPLOAD_DIR is None:
+        raise HTTPException(503, "UPLOAD_DIR n'est pas configuré.")
+    try:
+        return await WATCHER.start(body.inbox_path, documents.UPLOAD_DIR, supplier=body.supplier,
+                                   document_type=body.document_type, poll_seconds=body.poll_seconds)
+    except RuntimeError:
+        raise HTTPException(409, "Le watcher local est déjà en cours.") from None
+    except (ValueError, OSError):
+        raise HTTPException(422, "Chemin ou configuration de surveillance invalide.") from None
+
+
+@stream_router.post("/watcher/stop", summary="Arrêter le watcher local")
+async def stop_watcher():
+    return await WATCHER.stop()
 
 
 def _bounded_request(request: Request) -> Request:

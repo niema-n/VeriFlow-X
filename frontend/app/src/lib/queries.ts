@@ -4,7 +4,7 @@ import { ApiError, optional, request, requestBlob, requestText } from "./api";
 import {
   BatchItemsSchema, BatchSchema, CaptureAnalysisSchema, CaptureVideoSchema, ConnectorSchema, ConnectorsSchema, ConnectStartSchema, CorrectionResponseSchema, DisconnectSchema,
   DocumentSchema, DocumentsSchema, DocumentSearchSchema, ExportSchema, FieldsSchema, HealthSchema, LineItemsSchema, MatchingSchema, MatchingSuggestionSchema, MatchingBatchSchema, MatchingRunsSchema, MatchingRunDetailSchema, MatchingDecisionSchema, MatchingAnomaliesSchema, AnomalyListSchema, AnomalyDetailSchema, AnomalyActionSchema, AssigneesSchema, AnomalyBulkSchema, RectifyInfoSchema, RunsSchema, SavedFieldsSchema, StatsSchema,
-  ProcurementSchema, StreamSchema, SyncStartSchema, type RectifyInfo,
+  ProcurementSchema, StreamSchema, SyncStartSchema, DriveBrowseSchema, type RectifyInfo,
   TextProvenanceSchema, ReextractSchema, RecentBatchesSchema, ProcessingSchema, SummarySchema,
   AuditPageSchema, AuditVerificationSchema, DecisionSchema, PasswordChangedSchema, SessionSchema, SystemMetricsSchema, SystemStatusSchema, UserSchema, UsersSchema,
 } from "./schemas";
@@ -42,6 +42,12 @@ export const useSavedFields = (id: number) => useQuery({ queryKey: keys.saved(id
 export const useLineItems = (id: number, enabled = true) => useQuery({ queryKey: keys.lines(id), queryFn: () => request("GET", `/documents/${id}/line-items`, LineItemsSchema), enabled, retry: false });
 export const useProcurement = (id: number, enabled: boolean) => useQuery({ queryKey: ["procurement", id], queryFn: () => request("GET", `/documents/${id}/procurement-lines`, ProcurementSchema), enabled, retry: false });
 export const useStream = () => useQuery({ queryKey: keys.stream, queryFn: () => request("GET", "/stream/recent?limit=20", StreamSchema), refetchInterval: 15_000 });
+export const useDriveBrowse = (id: string, parentId: string, enabled: boolean, pageToken: string | null = null) => useQuery({
+  queryKey: ["drive-browse", id, parentId, pageToken],
+  queryFn: () => request("GET", `/connectors/${id}/browse?parent_id=${encodeURIComponent(parentId)}${pageToken ? `&page_token=${encodeURIComponent(pageToken)}` : ""}`, DriveBrowseSchema),
+  enabled, staleTime: 30_000, retry: false,
+});
+export const useLocalWatcher = () => useQuery({ queryKey: ["local-watcher"], queryFn: () => request("GET", "/stream/watcher", z.looseObject({ state: z.enum(["running", "stopped", "error"]), inbox_name: z.string().nullable(), supplier: z.string().nullable(), poll_seconds: z.number(), received: z.number(), last_error: z.string().nullable() })), refetchInterval: 3000 });
 
 export const useBatch = (id: string) => useQuery({
   queryKey: keys.batch(id), queryFn: () => request("GET", `/batches/${id}`, BatchSchema),
@@ -199,7 +205,23 @@ export function useConnectorActions() {
       mutationFn: (id: string) => request("POST", `/connectors/${id}/sync`, SyncStartSchema, { json: {} }),
       onSuccess: (_d, id) => { void refresh(); void qc.invalidateQueries({ queryKey: keys.runs(id) }); void qc.invalidateQueries({ queryKey: keys.stats(id) }); },
     }),
+    browse: (id: string, parentId: string) => request("GET", `/connectors/${id}/browse?parent_id=${encodeURIComponent(parentId)}`, DriveBrowseSchema),
+    selectFolder: useMutation({ mutationFn: ({ id, folder_id }: { id: string; folder_id: string }) => request("PUT", `/connectors/${id}/scope`, ConnectorSchema, { json: { folder_id } }), onSuccess: refresh }),
+    importFiles: useMutation({
+      mutationFn: ({ id, file_ids }: { id: string; file_ids: string[] }) => request("POST", `/connectors/${id}/import`, SyncStartSchema, { json: { file_ids } }),
+      onSuccess: (_data, vars) => { void refresh(); void qc.invalidateQueries({ queryKey: keys.runs(vars.id) }); void qc.invalidateQueries({ queryKey: keys.stats(vars.id) }); void qc.invalidateQueries({ queryKey: keys.documents }); },
+    }),
     schedule: useMutation({ mutationFn: ({ id, minutes }: { id: string; minutes: number | null }) => request("PUT", `/connectors/${id}/schedule`, ConnectorSchema, { json: { interval_minutes: minutes } }), onSuccess: refresh }),
+  };
+}
+
+export function useLocalWatcherActions() {
+  const qc = useQueryClient();
+  const state = z.looseObject({ state: z.enum(["running", "stopped", "error"]), inbox_name: z.string().nullable(), supplier: z.string().nullable(), poll_seconds: z.number(), received: z.number(), last_error: z.string().nullable() });
+  const refresh = () => void qc.invalidateQueries({ queryKey: ["local-watcher"] });
+  return {
+    start: useMutation({ mutationFn: (body: { inbox_path: string; supplier: string; document_type: string; poll_seconds: number }) => request("POST", "/stream/watcher/start", state, { json: body }), onSuccess: refresh }),
+    stop: useMutation({ mutationFn: () => request("POST", "/stream/watcher/stop", state, { json: {} }), onSuccess: refresh }),
   };
 }
 

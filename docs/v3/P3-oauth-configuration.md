@@ -72,3 +72,21 @@ Sans client enregistré, `connect` s'arrête sur l'état réel `oauth_client_not
 - **Retour OAuth lié à la session** : l'état (`state`) est lié à la session qui a lancé « Connecter ». Le navigateur doit donc être connecté à VeriFlow X, avec la même session, quand le fournisseur le renvoie vers `http://127.0.0.1:18090/api/v1/connectors/oauth/callback` ; sinon la réponse est 401 (aucune connexion enregistrée) et l'état est brûlé.
 - **Rôles** : seul l'administrateur configure, connecte, déconnecte et planifie ; l'opérateur et l'administrateur peuvent déclencher une synchronisation ; les autres rôles consultent l'état.
 - Les paramètres `code`, `state` et jetons sont masqués dans les journaux d'accès.
+
+## INTG.COR — navigation Drive et watcher local depuis le Hub
+
+### Naviguer et importer depuis Google Drive
+
+1. Créez le connecteur Drive depuis le Hub avec l'identifiant d'un dossier d'ancrage autorisé. Le dossier peut être le dossier parent qui contient les sous-dossiers à parcourir. L'ancre initiale est l'ID du dossier (fin de son URL); elle ne donne pas accès aux autres dossiers du compte.
+2. Connectez le compte de test par OAuth. Une fois l'état **Connecté** confirmé par le serveur, développez les sous-dossiers listés dans la carte Google Drive. Chaque requête reste bornée aux descendants du dossier d'ancrage.
+3. Cliquez **Utiliser ce dossier pour la synchronisation** pour fixer la portée incrémentale sur le dossier ouvert. Les fichiers proposés sont PDF, JPG, JPEG et PNG.
+4. Cliquez **Importer ce fichier** pour une pièce ou cochez plusieurs fichiers et cliquez **Importer la sélection** (20 fichiers maximum par requête). Chaque import passe par le pipeline documentaire existant, puis apparaît dans l'historique. Répéter la sélection est idempotent.
+5. **Synchroniser maintenant** traite les événements incrémentaux futurs. La première synchronisation de la portée pose une ligne de base et n'importe pas rétroactivement tous les fichiers déjà présents; utilisez la sélection pour importer un fichier existant.
+
+Aucune connexion réelle n'est démontrée par les tests du dépôt : les tests d'API Google utilisent `httpx.MockTransport` et le parcours navigateur de sélection intercepte des réponses explicitement synthétiques. Pour qualifier un compte réel, appliquer d'abord la procédure Google ci-dessus avec un compte et un dossier de test, puis vérifier le document et les reçus produits.
+
+### Démarrer la surveillance locale
+
+Dans la carte **Dossier surveillé local**, un administrateur fournit le chemin absolu du dossier côté serveur, le fournisseur métier et la cadence (1 à 60 secondes), puis démarre la surveillance. Le dossier doit exister, être local, hors du dépôt et de OneDrive, sans lien symbolique/jonction; il doit être séparé de `UPLOAD_DIR`. Seul le watcher du processus API courant est pilotable; son état et son réglage en mémoire sont perdus au redémarrage du processus. Le réglage global n'active pas de synchronisation périodique cachée.
+
+Le producteur écrit d'abord un fichier temporaire puis le renomme atomiquement en `nom.pdf.ready` (ou JPG/JPEG/PNG). Le watcher ne lit pas récursivement, prend un snapshot stable et laisse les documents métier existants intacts. Arrêter le watcher depuis la même carte avant de déplacer ou supprimer l'inbox. Un test local utilise un PDF synthétique sur PostgreSQL de test; aucun fichier métier réel n'est requis.

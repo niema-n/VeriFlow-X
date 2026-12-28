@@ -144,14 +144,16 @@ def begin_run(db, row, store, trigger="manual"):
     return run.id
 
 
-def _build(provider, http, scope):
+def _build(provider, http, scope, *, selected_ids=None):
     from backend.app.services.drive_connector import GoogleDrive
     from backend.app.services.graph_connector import GraphDrive, GraphMail
 
+    if provider == "google_drive" and selected_ids is not None:
+        return GoogleDrive(http, **scope, selected_ids=selected_ids)
     return {"google_drive": GoogleDrive, "graph_drive": GraphDrive, "graph_mail": GraphMail}[provider](http, **scope)
 
 
-async def execute_run(sessions, store, connector_id, run_id, storage, *, client_factory, oauth_client_factory=None, max_pages=5, pause=None):
+async def execute_run(sessions, store, connector_id, run_id, storage, *, client_factory, oauth_client_factory=None, max_pages=5, pause=None, selected_ids=None):
     """Exécute au plus ``max_pages`` pages, puis ferme TOUJOURS l'historique (réussite, échec classé ou interruption)."""
     max_pages = max(1, min(int(max_pages), MAX_PAGES_LIMIT))
     totals = dict(pages=0, created=0, replayed=0, rejected=0, ignored=0, bytes_received=0, more=False)
@@ -163,7 +165,7 @@ async def execute_run(sessions, store, connector_id, run_id, storage, *, client_
         supplier_token = oauth.TokenSupplier(store, provider, connector_id, oauth_client_factory or (lambda: httpx.Client(timeout=httpx.Timeout(20, connect=5), trust_env=False)))
         async with client_factory() as client:
             kwargs = {"pause": pause} if pause else {}
-            connector = _build(provider, ProviderHTTP(client, supplier_token, **kwargs), scope)
+            connector = _build(provider, ProviderHTTP(client, supplier_token, **kwargs), scope, selected_ids=selected_ids)
             for _ in range(max_pages):
                 result = await sync_page(sessions, connector, storage, supplier=supplier, document_type=doc_type)
                 totals["pages"] += 1

@@ -84,10 +84,13 @@ def test_react_app_is_served_with_spa_fallback_and_the_same_strict_headers(stack
 
 def test_connector_export_and_capture_routes_are_relayed(stack):
     for method, path in (("GET", "/api/v1/connectors"), ("GET", f"/api/v1/connectors/{CID}"), ("GET", f"/api/v1/connectors/{CID}/runs?limit=5&offset=0"),
-                         ("GET", f"/api/v1/connectors/{CID}/stats"), ("GET", "/api/v1/exports/invoices.json?limit=10"), ("GET", "/api/v1/exports/invoices.csv"),
+                         ("GET", f"/api/v1/connectors/{CID}/stats"), ("GET", f"/api/v1/connectors/{CID}/browse?parent_id=root"),
+                         ("GET", "/api/v1/stream/watcher"), ("GET", "/api/v1/exports/invoices.json?limit=10"), ("GET", "/api/v1/exports/invoices.csv"),
                          ("GET", "/api/v1/documents/3/extract"),
                          ("POST", "/api/v1/connectors"), ("POST", f"/api/v1/connectors/{CID}/connect"), ("POST", f"/api/v1/connectors/{CID}/disconnect"),
-                         ("POST", f"/api/v1/connectors/{CID}/sync"), ("PUT", f"/api/v1/connectors/{CID}/schedule"),
+                         ("POST", f"/api/v1/connectors/{CID}/sync"), ("POST", f"/api/v1/connectors/{CID}/import"),
+                         ("POST", "/api/v1/stream/watcher/start"), ("POST", "/api/v1/stream/watcher/stop"),
+                         ("PUT", f"/api/v1/connectors/{CID}/schedule"), ("PUT", f"/api/v1/connectors/{CID}/scope"),
                          ("POST", "/api/v1/captures/analyze"), ("POST", "/api/v1/captures/rectify"), ("POST", "/api/v1/captures/video")):
         r, _ = call(stack, method, path, headers={"Content-Type": "application/json"} if method != "GET" else None, body=b"{}" if method != "GET" else None)
         assert r.status == 200, (method, path)

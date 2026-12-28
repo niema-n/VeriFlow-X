@@ -159,6 +159,10 @@ export const StatsSchema = z.looseObject({
 export const ConnectStartSchema = z.looseObject({ authorization_url: z.string(), state_expires_in: z.number() });
 export const DisconnectSchema = z.looseObject({ local_token_deleted: z.boolean(), remote_revoked: z.boolean().nullable(), remote_revocation_supported: z.boolean(), connection: ConnectionState });
 export const SyncStartSchema = z.looseObject({ run_id: z.number(), status: z.literal("running"), connector_id: z.string() });
+export const DriveBrowseSchema = z.looseObject({
+  parent_id: z.string(), next_page_token: z.string().nullable().optional(),
+  items: z.array(z.looseObject({ id: z.string(), name: z.string(), mimeType: z.string(), size: z.string().nullable().optional(), modifiedTime: z.string().nullable().optional() })),
+});
 
 export const CaptureAnalysisSchema = z.looseObject({
   width: z.number(), height: z.number(), corners: z.array(z.tuple([z.number(), z.number()])).length(4).nullable(), area_ratio: z.number().nullable(),

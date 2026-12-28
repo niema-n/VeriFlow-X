@@ -220,6 +220,30 @@ def test_state_is_honest_before_during_and_after_connection(api):
     assert client.get(f"/api/v1/connectors/{connect_flow_id}").json()["connection"] == "connected"
 
 
+def test_google_drive_folder_navigation_scope_selection_and_multi_import(api):
+    client, upstream, _server, _store = api
+    connector_id = connect_flow(client)
+    listing = client.get(f"/api/v1/connectors/{connector_id}/browse", params={"parent_id": "folder-1"})
+    assert listing.status_code == 200, listing.text
+    assert {item["id"] for item in listing.json()["items"]} == {"folder-2", "one"}
+    selected_folder = client.put(f"/api/v1/connectors/{connector_id}/scope", json={"folder_id": "folder-2"})
+    assert selected_folder.status_code == 200 and selected_folder.json()["scope"]["folder_id"] == "folder-2"
+    selected_folder = client.put(f"/api/v1/connectors/{connector_id}/scope", json={"folder_id": "folder-1"})
+    assert selected_folder.status_code == 200
+
+    imported = client.post(f"/api/v1/connectors/{connector_id}/import", json={"file_ids": ["one", "two"]})
+    assert imported.status_code == 202, imported.text
+    assert imported.json()["selected"] == 2
+    run = client.get(f"/api/v1/connectors/{connector_id}/runs").json()[0]
+    assert run["trigger"] == "import" and run["created"] == 2 and run["status"] == "succeeded"
+    replay = client.post(f"/api/v1/connectors/{connector_id}/import", json={"file_ids": ["one", "two"]})
+    assert replay.status_code == 202
+    second_run = client.get(f"/api/v1/connectors/{connector_id}/runs").json()[0]
+    assert second_run["created"] == 0 and second_run["replayed"] == 2 and second_run["status"] == "succeeded"
+    assert client.post(f"/api/v1/connectors/{connector_id}/import", json={"file_ids": ["one", "one"]}).status_code == 422
+    assert len([request for request in upstream.requests if request.url.params.get("alt") == "media"]) == 2
+
+
 def test_scope_validation_and_unknown_provider(api):
     client, *_ = api
     assert client.post("/api/v1/connectors", json={**GOOGLE, "scope": {"folder_id": "../x"}}).status_code == 422

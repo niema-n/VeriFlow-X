@@ -684,3 +684,21 @@ def test_service_health_is_reserved_to_admin_and_auditor(secured, path):
 def test_anonymous_readiness_gives_no_detail(secured):
     application, _ = secured
     assert new_client(application).get("/api/v1/health/ready").json() == {"status": "ready"}
+
+
+def test_integration_navigation_import_and_local_watcher_routes_have_explicit_rbac():
+    connector = "/connectors/" + "a" * 32
+    routes = {
+        ("GET", connector + "/browse"): "connectors:read",
+        ("PUT", connector + "/scope"): "connectors:manage",
+        ("POST", connector + "/import"): "connectors:sync",
+        ("GET", "/stream/watcher"): "connectors:read",
+        ("POST", "/stream/watcher/start"): "connectors:manage",
+        ("POST", "/stream/watcher/stop"): "connectors:manage",
+    }
+    for (method, path), permission in routes.items():
+        assert rbac.classify(method, path)[1] == permission
+    assert rbac.allowed("admin", "connectors:manage")
+    assert rbac.allowed("operator", "connectors:sync") and not rbac.allowed("operator", "connectors:manage")
+    assert rbac.allowed("validator", "connectors:read") and not rbac.allowed("validator", "connectors:sync")
+    assert rbac.allowed("auditor", "connectors:read") and not rbac.allowed("auditor", "connectors:manage")
