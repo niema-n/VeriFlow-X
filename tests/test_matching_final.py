@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from backend.app.api.routes import matching as matching_routes
-from backend.app.core import matching_rules
+from backend.app.core import matching_rules, money
 from backend.app.models import AuditEvent
 from backend.app.models.matching_run import MatchingRun
 from backend.app.security import rbac
@@ -15,7 +15,7 @@ from backend.app.services import matching_history, matching_run_service
 from backend.app.services.matching_service import match_documents, similarity, supplier_key
 from test_matching_b2 import (  # noqa: F401  (local_app, local : fixtures)
     GOOD_DN, GOOD_INVOICE, delivery, dn_line, dn_pdf, inv_line, invoice, invoice_pdf, local, local_app, order,
-    po_line, po_pdf, upload,
+    po_line, po_pdf, upload, PO_FR, document, run_files,
 )
 
 
@@ -393,6 +393,85 @@ def test_a_product_is_not_mistaken_for_a_fee(description, quantity):
     assert result["lines"][1]["status"] == "unmatched" and result["status"] == "discrepancies"
 
 
+# --- SM.CLOT.02 : lignes vides ---------------------------------------------------------------------------------
+
+def blank(number=9, text="", **values):
+    return {**inv_line(number, None, None, None, None, total=None, conf="low"),
+            "source": {"page": 1, "rows": [{"page": 1, "y": 1, "text": text}]}, **values}
+
+
+@pytest.mark.parametrize("text", ["", "9", "9.", "----- | -----", "3 ."])
+def test_demonstrably_empty_line_is_set_aside_with_its_proof(text):
+    number = 3 if text == "3 ." else 9
+    result = run([inv_line(1, *A, "10", "4.00"), blank(number, text)], [po_line(1, *A, "10", "4.00")],
+                 [dn_line(1, *A, "10")])
+    assert result["status"] == "consistent" and len(result["lines"]) == 1
+    (ignored,) = result["ignored_empty_lines"]
+    assert ignored["line_number"] == number and ignored["source"]["rows"][0]["text"] == text
+
+
+@pytest.mark.parametrize("changes", [{"line_total": "40.00"}, {"quantity": "0"}, {"description": "Article"},
+                                     {"reference": "Z-1"}, {"unit_price": "2.00"}])
+def test_incomplete_article_is_never_dropped(changes):
+    result = run([inv_line(1, *A, "10", "4.00"), blank(**changes)], [po_line(1, *A, "10", "4.00")],
+                 [dn_line(1, *A, "10")])
+    assert len(result["lines"]) == 2 and result["ignored_empty_lines"] == [] and result["status"] != "consistent"
+
+
+@pytest.mark.parametrize("text", ["Net total 40,00", "illisible", "9 12"])
+def test_printed_but_uninterpreted_text_is_kept(text):
+    result = run([inv_line(1, *A, "10", "4.00"), blank(text=text)], [po_line(1, *A, "10", "4.00")],
+                 [dn_line(1, *A, "10")])
+    assert len(result["lines"]) == 2 and result["status"] != "consistent"
+
+
+# --- SM.CLOT.03 : prix unitaires fins et avoirs ----------------------------------------------------------------
+
+def fine(invoiced, ordered, currency="EUR", quantity="10000"):
+    total = str(money.round_money(Decimal(quantity) * Decimal(invoiced), currency))  # arrondi de LA devise
+    source = invoice([inv_line(1, *A, quantity, invoiced, total=total)], currency=currency)
+    return match_documents(source, order([po_line(1, *A, quantity, ordered)], currency=currency),
+                           [delivery([dn_line(1, *A, quantity)])])
+
+
+def test_unit_price_precision_is_not_the_currency_precision():
+    assert fine("1.2345", "1.2345")["status"] == "consistent"
+    result = fine("1.2390", "1.2345")  # 0,0045 : sous le demi-centime, mais 45,00 d'écart sur la ligne
+    line = result["lines"][0]
+    assert line["checks"]["unit_price"]["status"] == "discrepancy" and line["differences"]["unit_price"] == "0.0045"
+    assert line["checks"]["amount"]["expected_at_order_price"] == "12345.00"
+    assert fine("0.000125", "0.000124")["lines"][0]["checks"]["unit_price"]["status"] == "discrepancy"
+
+
+def test_three_decimal_currency_amounts_and_prices():
+    result = fine("12.345", "12.345", currency="TND", quantity="3")
+    assert result["status"] == "consistent"
+    assert result["summary"]["amounts"]["lines_amount"] == "37.035"
+    assert fine("12.346", "12.345", currency="TND", quantity="3")["status"] == "discrepancies"
+    assert fine("0.12", "0.12", currency="JPY", quantity="1000")["status"] == "consistent"
+
+
+def test_three_decimal_credit_note():
+    line = inv_line(1, *A, "-2", "12.345", total="-24.690", conf="low", issues=["out_of_range", "negative_amount"])
+    source = {**invoice([line], currency="OMR"), "kind": "credit_note"}
+    source["extraction"].update(status="partial",
+                                warnings=["Ligne 1 : confiance low (out_of_range, negative_amount)."])
+    result = match_documents(source, order([po_line(1, *A, "10", "12.345")], currency="OMR"), [],
+                             history={(2, "ref:K-77"): Decimal("10")})
+    assert result["status"] == "consistent", result["anomalies"]
+
+
+def test_ambiguous_credit_price_is_never_guessed():
+    line = inv_line(1, *A, "-2", None, total="-24.690", conf="low", issues=["ambiguous_number", "negative_amount"])
+    source = {**invoice([line], currency="OMR"), "kind": "credit_note"}
+    source["extraction"].update(status="partial",
+                                warnings=["Ligne 1 : confiance low (ambiguous_number, negative_amount)."])
+    result = match_documents(source, order([po_line(1, *A, "10", "12.345")], currency="OMR"), [],
+                             history={(2, "ref:K-77"): Decimal("10")})
+    assert result["status"] == "review_required"
+    assert result["lines"][0]["checks"]["unit_price"]["status"] == "not_checkable"
+
+
 def test_permissions_of_every_new_route():
     expected = {("POST", "/matching/suggest"): ["operator", "validator"],
                 ("POST", "/matching/batch"): ["operator", "validator"],
@@ -426,3 +505,12 @@ def test_every_matching_route_is_relayed_by_the_interface_proxy():
     for method, template in declared:
         url = "/api/v1" + template.replace("{run_id}", "12")
         assert any(rule.match(url) for rule in proxy.ROUTES.get(method, [])), (method, url)
+
+
+def test_four_decimal_unit_price_is_read_from_the_pdf(tmp_path):
+    rows = [["A-100", "Gazole non routier", "10000", "1,2345", "12345,00"]]
+    po = document(["BON DE COMMANDE N° BC-2026-0142"], PO_FR, rows, totals=[("Total HT", "12345,00 EUR")])
+    note = dn_pdf([["A-100", "Gazole non routier", "10000", "10000", "0"]])
+    result = run_files(tmp_path, invoice_pdf(rows, "12345,00 EUR"), po, [note])
+    assert result["status"] == "consistent", result["lines"][0]["justification"]
+    assert result["lines"][0]["checks"]["unit_price"]["order_net_unit_price"] == "1.2345"

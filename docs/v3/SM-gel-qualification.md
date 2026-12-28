@@ -36,3 +36,28 @@ Nouveau gel : le commit qui ajoute ce paragraphe (moteur de rapprochement inchan
 Critères C1 à C5 **inchangés**. Nouveau corpus écrit après ce gel, sans lire les nouveaux motifs de reconnaissance
 ni réutiliser les dossiers ayant orienté la correction : autres fournisseurs, articles, devises, graine et intitulés
 de colonnes courants, choisis avant toute exécution. Une seule exécution officielle.
+
+## Troisième gel et protocole (dernier lot de clôture)
+
+Gel : le commit qui ajoute ce paragraphe. Il comprend l'extraction `6c42729` du lot Documents, l'écartement des seules
+lignes entièrement vides et la précision propre aux prix unitaires. Plus aucune modification du moteur, des règles ni
+des extractions jusqu'à la fin de la qualification.
+
+**Critères (inchangés)** : C1 zéro faux « cohérent » (bloquant) ; C2 statuts exacts ≥ 90 % ; C3 anomalies attendues
+≥ 90 % ; C4 abstentions publiées et comptées contre C2 ; C5 médiane ≤ 2 s par dossier.
+
+**Protocole, fixé avant d'écrire le corpus** :
+
+1. Une seule exécution officielle de `scripts/p7/qualification3_matching.py`. Résultat conservé tel quel, quel qu'il
+   soit. Aucun dossier retiré, aucun attendu modifié après exécution, un plantage compte comme échec.
+2. 104 dossiers : les 22 scénarios de base et les 4 ajoutés lors de la première qualification, 4 tirages chacun, avec
+   les mêmes résultats attendus.
+3. Corpus neuf : autre graine, autres fournisseurs et articles, devises absentes des deux corpus précédents (dont 0 et
+   3 décimales), autres intitulés de colonnes courants, et des variations de mise en page non testées : séparateurs de
+   milliers, colonne « unité », 2 à 8 lignes, positions de colonnes différentes.
+4. Périmètre déclaré : PDF à texte natif, français et anglais, une page. L'abstention sur une valeur ambiguë est le
+   comportement voulu et compte néanmoins comme un statut non exact.
+5. Limites : corpus synthétique, écrit par l'auteur du moteur, qui connaît les causes des deux échecs précédents. Les
+   motifs de reconnaissance de l'extraction n'ont pas été relus pour l'écrire.
+
+**Validation séparée du moteur** (données structurées, sans PDF) : `scripts/p7/validation_moteur.py`.

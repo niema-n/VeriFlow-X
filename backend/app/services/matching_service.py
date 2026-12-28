@@ -32,7 +32,7 @@ from functools import lru_cache
 
 import pymupdf
 
-from backend.app.core import business_rules, matching_rules
+from backend.app.core import business_rules, matching_rules, money
 from backend.app.services import line_item_extraction_service as a1
 from backend.app.services import procurement_extraction_service as b1
 
@@ -111,6 +111,52 @@ def net_price(price, discount):
 def check(status, reason=None, **values):
     return {"status": status, **({"reason": reason} if reason else {}),
             **{k: text(v) if isinstance(v, Decimal) else v for k, v in values.items()}}
+
+
+# --- Lignes entièrement vides -----------------------------------------------------------------------------
+
+CONTENT_FIELDS = ("reference", "description", "unit", "quantity", "ordered_quantity", "delivered_quantity",
+                  "backorder_quantity", "unit_price", "discount_percent", "line_total", "vat_rate", "vat_amount")
+
+
+def is_empty_line(line):
+    """Démontrée vide : aucune valeur lue ET rien d'imprimé hormis le numéro de ligne ou des filets. Un article
+    incomplet, une ligne illisible ou un texte non interprété restent des lignes : ils sont examinés."""
+    if any(str(line.get(name) if line.get(name) is not None else "").strip() for name in CONTENT_FIELDS):
+        return False
+    source = line.get("source") or {}
+    printed = " ".join(str(row.get("text") or "") for row in [source, *(source.get("rows") or [])])
+    number = str(line.get("line_number") or "")
+    return not any(char.isalnum() for word in printed.split() if word.strip(".):-|") != number for char in word)
+
+
+def without_empty_lines(document, role, ignored):
+    """Copie du document sans ses lignes vides ; chacune est consignée avec sa source."""
+    kept = []
+    for line in document["extraction"]["lines"]:
+        if is_empty_line(line):
+            ignored.append({"role": role, "document_id": document["document_id"],
+                            "line_number": line.get("line_number"), "source": line.get("source")})
+        else:
+            kept.append(line)
+    return {**document, "extraction": {**document["extraction"], "lines": kept}}
+
+
+# --- Précision des prix unitaires --------------------------------------------------------------------------
+
+def price_tolerance(currency, order_price, *printed_prices):
+    """Tolérance d'un PRIX UNITAIRE : celle de la configuration, ramenée à la précision écrite quand un prix est
+    plus fin que la devise (carburant, énergie, visserie). Les montants restent à la précision de la devise."""
+    tolerance = business_rules.tolerance("unit_price", currency, order_price)
+    finest = max((money.significant_decimals(p) for p in printed_prices if p is not None), default=0)
+    extra = min(finest, money.UNIT_PRICE_SCALE) - money.minor_units(currency)
+    return tolerance.scaleb(-extra) if extra > 0 else tolerance
+
+
+def price_text(value):
+    """Quatre décimales au moins, davantage quand le prix en porte (jusqu'à l'échelle des prix unitaires)."""
+    places = min(max(4, money.significant_decimals(value)), money.UNIT_PRICE_SCALE)
+    return value.quantize(Decimal(1).scaleb(-places))
 
 
 # --- Rattachement documentaire -----------------------------------------------------------------------------
@@ -443,14 +489,15 @@ def evaluate(entry, article, context):
     else:
         difference = invoice_net - order_net
         currency = context["currency_check"].get("invoice")
-        within = abs(difference) <= business_rules.tolerance("unit_price", currency, order_net)
+        within = abs(difference) <= price_tolerance(
+            currency, order_net, dec(line.get("unit_price")), *[dec(l.get("unit_price")) for l in order_lines])
         checks["unit_price"] = check(
             "ok" if within else "discrepancy",
             None if within else
             "Prix facturé supérieur au prix commandé." if difference > 0 else "Prix facturé inférieur au prix commandé.",
-            invoice_net_unit_price=invoice_net.quantize(Decimal("0.0001")),
-            order_net_unit_price=order_net.quantize(Decimal("0.0001")),
-            difference=difference.quantize(Decimal("0.0001")))
+            invoice_net_unit_price=price_text(invoice_net),
+            order_net_unit_price=price_text(order_net),
+            difference=price_text(difference))
         line_total = dec(line.get("line_total"))
         if None in (invoiced, line_total):
             checks["amount"] = check("not_checkable", "Quantité ou montant absent sur la facture.")
@@ -656,7 +703,11 @@ def match_documents(invoice, purchase_order, delivery_notes, *, history=None, re
     Fonction pure, sans accès base ni fichier."""
     rules = matching_rules.load()
     history = history or {}
-    orders = purchase_order if isinstance(purchase_order, list) else [purchase_order]
+    ignored = []
+    invoice = without_empty_lines(invoice, "invoice", ignored)
+    orders = [without_empty_lines(o, "purchase_order", ignored)
+              for o in (purchase_order if isinstance(purchase_order, list) else [purchase_order])]
+    delivery_notes = [without_empty_lines(n, "delivery_note", ignored) for n in delivery_notes]
     order_extractions = [o["extraction"] for o in orders]
     numbers = [e.get("document_number") for e in order_extractions]
     invoice_reference = invoice["order_reference"]
@@ -740,7 +791,7 @@ def match_documents(invoice, purchase_order, delivery_notes, *, history=None, re
                                  f"ne sont pas sélectionnés (document {listed}) : réception non vérifiée."))
     extra = {"mode": mode, "kind": kind, "supplier": invoice.get("supplier"),
              "invoice_number": invoice.get("invoice_number"), "currency": invoice["extraction"].get("currency"),
-             "missing_documents": missing, "rules_version": rules["version"]}
+             "missing_documents": missing, "rules_version": rules["version"], "ignored_empty_lines": ignored}
 
     reasons = []
     if invoice["extraction"]["status"] == "abstained":
