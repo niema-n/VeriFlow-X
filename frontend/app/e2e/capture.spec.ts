@@ -135,6 +135,18 @@ test("transmission : OCR suivi dans la page, champs et document liés, provenanc
   await page.getByRole("button", { name: "Enregistrer la décision" }).click();
   await expect(page.getByText("Fournisseur confirmé par une personne")).toBeVisible();
   await shot(page, "cam-fournisseur-confirme");
+  // l'image d'origine est conservée avec sa provenance, et se télécharge
+  await expect(page.getByTestId("capture-origin")).toContainText("Image importée");
+  await expect(page.getByTestId("capture-origin")).toContainText("2560×1440");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Image d'origine" }).click();
+  expect((await download).suggestedFilename()).toMatch(/^original-\d+\.png$/);
+  // une relecture en cours est annoncée comme telle et ne peut pas être relancée
+  await page.getByRole("tab", { name: "Texte et provenance" }).click();
+  await page.getByRole("button", { name: "EasyOCR", exact: true }).click();
+  await expect(page.getByText("Réextraction en cours : vous pouvez continuer à travailler.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tesseract", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Tesseract", exact: true })).toBeEnabled({ timeout: 600_000 });
   await page.goBack();
   await page.goto("/capture");
   for (const width of [820, 390]) {

@@ -18,7 +18,7 @@ from backend.app.db.database import SessionLocal
 from backend.app.models.document import Document
 from backend.app.models.extraction_result import ExtractionResult
 from backend.app.schemas.document import DocumentType
-from backend.app.services import document_analysis_service
+from backend.app.services import document_analysis_service, ocr_engine_service, ocr_service
 from backend.app.services import ingestion_job_service as jobs
 from backend.app.services.document_file_service import (
     DEFAULT_UPLOAD_DIR, InvalidDocument, resolve_stored_file, validate_document_file,
@@ -182,6 +182,21 @@ def run_worker(sessions, *, worker_id, upload_dir, stop, lease_seconds=60, poll_
         stop.wait(poll_seconds)
 
 
+def _preload_ocr_model():
+    """Le premier document n'attend pas le chargement du modèle de repli (mesuré : 26 s)."""
+    if settings.DOCUMENT_ENGINE != "p7" or ocr_engine_service.policy() == "tesseract" \
+            or os.environ.get("OCR_PRELOAD", "1") != "1":
+        return
+
+    def load():
+        try:
+            ocr_service.get_ocr_reader()
+        except Exception:
+            logger.warning("Préchargement du modèle OCR impossible : il sera chargé au premier besoin.")
+
+    Thread(target=load, daemon=True).start()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Worker local d'ingestion VeriFlow X")
     parser.add_argument("--lease-seconds", type=int, default=60)
@@ -195,6 +210,7 @@ def main():
 
     signal.signal(signal.SIGINT, stop_claiming)
     signal.signal(signal.SIGTERM, stop_claiming)
+    _preload_ocr_model()
     run_worker(SessionLocal, worker_id=f"worker-{os.getpid()}-{uuid4().hex}",
                upload_dir=settings.UPLOAD_DIR or DEFAULT_UPLOAD_DIR, stop=stop, lease_seconds=args.lease_seconds)
 

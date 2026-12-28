@@ -11,6 +11,7 @@ from backend.app.models.extraction_result import ExtractionResult
 from backend.app.models.invoice import Invoice
 from backend.app.models.invoice_correction import InvoiceCorrection
 from backend.app.services.field_verification_service import is_plausible_date
+from backend.app.services.supplier_state import is_placeholder
 from backend.app.schemas.invoice_correction import (
     AMOUNT_FIELDS,
     EDITABLE_FIELDS,
@@ -37,7 +38,8 @@ def is_concurrency_error(error: DBAPIError) -> bool:
 
 
 def check_invoice_values(values: dict) -> FinancialChecks:
-    missing = [field for field in EDITABLE_FIELDS if values[field] is None or values[field] == ""]
+    missing = [field for field in EDITABLE_FIELDS
+               if values[field] is None or values[field] == "" or is_placeholder(values[field])]
     invalid = []
     normalized = {}
     for field in EDITABLE_FIELDS:

@@ -29,6 +29,8 @@ SPARSE_LONG_SIDE = 3200   # seconde lecture des images difficiles (photos, petit
 SPARSE_MAX_UPSCALE = 3.0
 SPARSE_NATIVE_LIMIT = 4200  # une photo pleine résolution (12 Mpx) n'est pas réduite avant la seconde lecture
 ARABIC_LANGUAGES = "ara+fra"
+MAX_RULE_SHARE = 0.08   # part de la page au-delà de laquelle des « filets » sont en réalité du fond
+POOR_PAGE = 0.55        # confiance moyenne sous laquelle la page est relue avec un fond aplani
 BORDER_NOISE = set("|[]{}()_—–-=~'`´‘’\".,;·•¦!")   # « : » est conservé : il suit les libellés
 
 
@@ -152,7 +154,20 @@ def words_of(page):
 
 # ------------------------------------------------------------------------------------------------- préparation image
 
-def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True, sparse=False):
+def _rules(array):
+    """Filets de tableau : longs traits horizontaux ou verticaux de l'image seuillée."""
+    import cv2
+    import numpy as np
+
+    ink = cv2.threshold(array, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)[1]
+    horizontal = cv2.morphologyEx(ink, cv2.MORPH_OPEN,
+                                  cv2.getStructuringElement(cv2.MORPH_RECT, (max(40, array.shape[1] // 20), 1)))
+    vertical = cv2.morphologyEx(ink, cv2.MORPH_OPEN,
+                                cv2.getStructuringElement(cv2.MORPH_RECT, (1, max(40, array.shape[0] // 40))))
+    return cv2.dilate(horizontal | vertical, np.ones((3, 3), np.uint8))
+
+
+def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True, sparse=False, flatten=False):
     """Niveaux de gris, rotation d'orientation, redressement, échelle de lecture et retrait des filets de tableau."""
     import cv2
     import numpy as np
@@ -175,6 +190,11 @@ def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True, sparse=F
                            Image.Resampling.LANCZOS)
         transform["scale"] = round(scale, 3)
     array = np.array(gray)
+    if flatten:  # photo à éclairage inégal : fond ramené au blanc, puis bruit léger réduit
+        background = cv2.medianBlur(cv2.dilate(array, np.ones((15, 15), np.uint8)), 31)
+        array = cv2.medianBlur(cv2.divide(array, background, scale=255), 3)
+        gray = Image.fromarray(array)
+        transform["illumination_corrected"] = True
     if sparse:  # ni inversion d'aplats (un fond à motifs y détruit la page) ni retrait de filets (texte pâle effacé)
         blurred = cv2.GaussianBlur(array, (0, 0), 1.5)
         transform["sharpened"] = True
@@ -189,12 +209,10 @@ def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True, sparse=F
             transform["inverted_areas"] = transform.get("inverted_areas", 0) + 1
     gray = Image.fromarray(array)
     if remove_rules:
-        ink = cv2.threshold(array, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)[1]
-        horizontal = cv2.morphologyEx(ink, cv2.MORPH_OPEN,
-                                      cv2.getStructuringElement(cv2.MORPH_RECT, (max(40, array.shape[1] // 20), 1)))
-        vertical = cv2.morphologyEx(ink, cv2.MORPH_OPEN,
-                                    cv2.getStructuringElement(cv2.MORPH_RECT, (1, max(40, array.shape[0] // 40))))
-        rules = cv2.dilate(horizontal | vertical, np.ones((3, 3), np.uint8))
+        rules = _rules(array)
+        if np.count_nonzero(rules) > MAX_RULE_SHARE * array.size:
+            # Ce ne sont pas des filets (fond sombre d'une photo pris pour de l'encre) : les effacer emporterait le texte.
+            rules[:] = 0
         if rules.any():
             array[rules > 0] = 255
             gray = Image.fromarray(array)
@@ -311,6 +329,16 @@ def merge_highlights(image, tokens, transform, languages):
     return tokens
 
 
+def _mean_confidence(tokens):
+    scores = [item["conf"] for item in tokens if item["conf"] is not None]
+    return sum(scores) / len(scores) if scores else 0.0
+
+
+def _legible(tokens):
+    """Quantité de texte lu avec assurance : sert à départager deux préparations d'une même page."""
+    return sum(len(item["text"]) for item in tokens if (item["conf"] or 0) >= 0.6)
+
+
 def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True, sparse=False, languages=None):
     started = time.monotonic()
     psm = "11" if sparse else psm
@@ -324,7 +352,17 @@ def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True, spa
     transform["languages"] = languages
     transform["input_size"] = [prepared.width, prepared.height]   # taille réellement donnée au moteur
     transform["source_size"] = [image.width, image.height]
-    tokens = merge_highlights(image, parse_tsv(output), transform, languages)
+    found = parse_tsv(output)
+    if _mean_confidence(found) < POOR_PAGE:   # page illisible telle quelle : une autre préparation, gardée si meilleure
+        corrected, corrected_transform = prepare_image(image, rotation=rotation, remove_rules=remove_rules,
+                                                       sparse=sparse, flatten=True)
+        again = parse_tsv(_run_tesseract(corrected, ["-l", languages, "--psm", psm, "tsv"]))
+        if _legible(again) > _legible(found):
+            prepared, found = corrected, again
+            corrected_transform.update({k: transform[k] for k in ("psm", "languages", "source_size")},
+                                       input_size=[corrected.width, corrected.height])
+            transform = corrected_transform
+    tokens = merge_highlights(image, found, transform, languages)
     result = _page(number, *prepared.size, "tesseract", tokens,
                    version=ocr_engine_service.tesseract_version(), transform=transform)
     result["turned_size"] = [image.height, image.width] if rotation in (90, 270) else [image.width, image.height]

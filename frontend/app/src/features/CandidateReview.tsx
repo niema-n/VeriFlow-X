@@ -9,7 +9,7 @@ import { useToast } from "@/components/ui/toast";
 import { CornerEditor } from "@/features/CornerEditor";
 import { defaultQuad, validateQuad, type Point } from "@/lib/geometry";
 import { CAPTURE_WARNINGS } from "@/lib/labels";
-import { rectifyImage, useSubmitBatch } from "@/lib/queries";
+import { keepCaptureOriginal, rectifyImage, useSubmitBatch } from "@/lib/queries";
 import type { Candidate } from "@/lib/capture";
 import { UNCONFIRMED_SUPPLIER } from "@/lib/supplier";
 import type { RectifyInfo } from "@/lib/schemas";
@@ -21,6 +21,7 @@ export function CandidateReview({ candidate, alreadySent = false, onTransmitted 
   const [corners, setCorners] = useState<Point[]>(initial);
   const [upscale, setUpscale] = useState(true);
   const [keepOriginal, setKeepOriginal] = useState(false);  // le téléchargement est facultatif : jamais par défaut
+  const [storeOriginal, setStoreOriginal] = useState(true); // pièce de comparaison conservée avec le document
   const [documentType, setDocumentType] = useState("invoice");
   const [supplier, setSupplier] = useState("");
   const [rectified, setRectified] = useState<{ png: Blob; url: string; info: RectifyInfo } | null>(null);
@@ -60,7 +61,9 @@ export function CandidateReview({ candidate, alreadySent = false, onTransmitted 
     const file = new File([rectified.png], `capture-${candidate.source}-${stamp}.${jpeg ? "jpg" : "png"}`, { type: jpeg ? "image/jpeg" : "image/png" });  // provenance lisible dans Documents
     if (keepOriginal) downloadBlob(candidate.blob, `capture-originale-${stamp}.${candidate.blob.type === "image/png" ? "png" : "jpg"}`);
     submit.mutate({ files: [file], documentType, supplier: supplier.trim() || UNCONFIRMED_SUPPLIER }, {
-      onSuccess: (batch) => { notify({ tone: batch.job_count ? "success" : "danger", title: batch.job_count ? "Capture transmise à l'OCR" : "Capture refusée", description: "La facture sera soumise à revue humaine ; aucune approbation automatique." }); if (batch.job_count) onTransmitted(candidate.id, batch.id, file.name); },
+      onSuccess: (batch) => { notify({ tone: batch.job_count ? "success" : "danger", title: batch.job_count ? "Capture transmise à l'OCR" : "Capture refusée", description: "La facture sera soumise à revue humaine ; aucune approbation automatique." }); if (batch.job_count) onTransmitted(candidate.id, batch.id, file.name);
+        if (batch.job_count && storeOriginal) keepCaptureOriginal(batch.id, candidate.blob, candidate.source, corners, !!candidate.fullResolution)
+          .catch((e: Error) => notify({ tone: "danger", title: "Image d'origine non conservée", description: `${e.message} La capture redressée a bien été transmise.` })); },
       onError: (e) => notify({ tone: "danger", title: "Transmission impossible", description: e.message }),
     });
   };
@@ -104,6 +107,7 @@ export function CandidateReview({ candidate, alreadySent = false, onTransmitted 
             <Button onClick={transmit} disabled={submit.isPending || !!candidate.transmitted} data-testid="transmit"><Send className="h-4 w-4" /> {submit.isPending ? "Transmission…" : candidate.transmitted ? "Déjà transmise" : "Transmettre à l'OCR"}</Button>
             <span className="text-sm">{candidate.transmitted ? <>Envoyée à la lecture : elle ne peut pas être envoyée deux fois. <Link className="text-primary underline" to="/exports" data-testid="followup">Suivre le traitement</Link></> : "Envoie la capture redressée à la lecture : un document est créé."}</span>
           </div>
+          <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={storeOriginal} disabled={!!candidate.transmitted} onChange={(e) => setStoreOriginal(e.target.checked)} data-testid="store-original" /> Conserver aussi l'image d'origine avec le document (elle montre l'arrière-plan de la photo)</label>
           <details className="rounded-lg border border-border p-3 text-sm">
             <summary className="cursor-pointer font-medium">Facultatif : garder l'image d'origine sur cet ordinateur (rien n'est envoyé)</summary>
             <div className="mt-2 flex flex-wrap items-center gap-3">

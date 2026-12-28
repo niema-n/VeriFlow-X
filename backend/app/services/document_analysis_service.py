@@ -23,7 +23,7 @@ import pymupdf
 from PIL import Image, ImageOps
 
 from backend.app.services import document_representation as representation
-from backend.app.services import ocr_engine_service, region_reading, value_location, vat_breakdown_service
+from backend.app.services import ocr_engine_service, party_blocks, reference_fields, region_reading, value_location, vat_breakdown_service
 from backend.app.services import structured_extraction_service as structured
 from backend.app.services.document_file_service import (
     MAX_IMAGE_DIMENSION, MAX_IMAGE_PIXELS, InvalidDocument, check_image_size, load_document_image,
@@ -196,11 +196,26 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
             text = re.sub(rf"(?<![\d])(?<![\d] ){mark}(?! ?\d)", " ", text)
     legacy = extract_invoice_fields(text)
     values, evidence, reasons = _merge_sources(seen, legacy)
+    # Un nom non étiqueté, présenté comme un bloc destinataire, n'est pas affirmé comme fournisseur.
+    if (values.get("supplier") and evidence.get("supplier", {}).get("source") == "text_rules"
+            and party_blocks.looks_like_recipient(pages, values["supplier"])):
+        del values["supplier"], evidence["supplier"]
     if values.get("supplier") is None and "supplier" not in reasons:
         mention = legal_mention_supplier(pages)
         if mention:
             values["supplier"] = mention
             evidence["supplier"] = {"source": "legal_mention"}
+    # Parties sans libellé : blocs d'adresse et en-têtes, avec leur zone. Le client d'abord, pour ne pas le
+    # prendre ensuite pour l'émetteur ; puis une seconde fois quand le fournisseur vient d'être établi.
+    for field in ("customer", "supplier", "customer"):
+        if values.get(field) is not None or field in reasons:
+            continue
+        other = values.get("supplier" if field == "customer" else "customer")
+        found = (party_blocks.customer if field == "customer" else party_blocks.supplier)(pages, other)
+        if found:
+            values[field] = found["value"]
+            evidence[field] = {"source": "address_block" if field == "customer" else "header_block",
+                               **{key: found[key] for key in ("page", "value_box", "confidence", "raw")}}
 
     result = dict.fromkeys(FIELD_NAMES)
     result.update(values)
@@ -260,6 +275,8 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
     # la raison sociale d'en-tête n'est pas affirmée comme fournisseur.
     if all(result.get(name) is None for name in ("invoice_number", "invoice_date", *AMOUNTS)) and not reasons:
         withhold("supplier", "no_invoice_content")
+        if evidence.get("customer", {}).get("source") == "address_block":
+            withhold("customer", "no_invoice_content")
 
     if ocr_used:
         for field in ("invoice_date", *structured.PARTIES, *AMOUNTS):
@@ -352,6 +369,11 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
     guarded["warnings"] = list(dict.fromkeys(warnings))
     guarded["requires_review"] = bool(guarded["warnings"])
     guarded["verification"]["version"] = PIPELINE_VERSION
+    controls["references"] = reference_fields.references(pages)
+    hint = party_blocks.website_hint(pages) if guarded.get("supplier") is None else None
+    if hint:
+        explanations.setdefault("supplier", []).append(
+            f"Indice lu sur le document : site « {hint} ». À confirmer, non enregistré comme fournisseur.")
     guarded["explanations"] = explanations
     guarded["controls"] = controls
     by_number = {page["number"]: page for page in pages}

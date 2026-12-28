@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from backend.app.models import Document, ExtractionResult, Invoice, InvoiceCorrection
 from backend.app.schemas.invoice_correction import EDITABLE_FIELDS
 from backend.app.services import anomaly_service
+from backend.app.services.supplier_state import UNCONFIRMED_SUPPLIER  # noqa: F401  (réexporté)
 from backend.app.services.invoice_correction_service import check_invoice_values
 from backend.app.services.invoice_validation_service import unresolved_extraction_warnings
 
@@ -36,8 +37,6 @@ def safe_cell(value) -> str:
     return "'" + text if text.startswith(FORMULA_PREFIXES) else text
 
 
-# Mention de transport quand rien n'est saisi à l'import : un ÉTAT, exclu des listes de choix et des classements.
-UNCONFIRMED_SUPPLIER = "Fournisseur à confirmer"
 
 
 def _money(value) -> str | None:

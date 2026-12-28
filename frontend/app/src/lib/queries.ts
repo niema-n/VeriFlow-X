@@ -190,6 +190,25 @@ export async function rectifyImage(blob: Blob, corners: [number, number][], upsc
   if (!info.success) throw new ApiError(200, "Réponse de redressement inattendue.");
   return { png, info: info.data };
 }
+const CaptureRecordSchema = z.looseObject({ source: z.string(), width: z.number(), height: z.number(), full_resolution: z.boolean(), recorded_at: z.string(), recorded_by: z.string() });
+export const useCaptureProvenance = (id: number) => useQuery({
+  queryKey: ["capture-provenance", id], enabled: id > 0,
+  queryFn: () => request("GET", `/documents/${id}/capture-provenance`, z.object({ document_id: z.number(), capture: CaptureRecordSchema.nullable() })),
+});
+export const downloadCaptureOriginal = (id: number) => requestBlob("GET", `/documents/${id}/capture-original`);
+/** Joint l'image d'origine au document que le lot vient de créer. Renvoie l'identifiant du document. */
+export async function keepCaptureOriginal(batchId: string, original: Blob, source: string, corners: [number, number][], fullResolution: boolean): Promise<number> {
+  const listed = await request("GET", `/batches/${batchId}/items`, z.looseObject({ items: z.array(z.looseObject({ document_id: z.number().nullable() })) }));
+  const documentId = listed.items[0]?.document_id;
+  if (!documentId) throw new Error("Document introuvable pour cette capture.");
+  const form = new FormData();
+  form.append("file", original, `original.${original.type === "image/png" ? "png" : "jpg"}`);
+  form.append("source", source);
+  form.append("corners", JSON.stringify(corners));
+  form.append("full_resolution", String(fullResolution));
+  await request("POST", `/documents/${documentId}/capture-original`, z.looseObject({ document_id: z.number() }), { form });
+  return documentId;
+}
 export const downloadDocument = (id: number) => requestBlob("GET", `/documents/${id}/download`);
 export const exportText = (format: "json" | "csv", status?: string) => requestText(`/exports/invoices.${format}?limit=5000${status ? `&status=${status}` : ""}`);
 export type { z };

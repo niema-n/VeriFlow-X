@@ -7,6 +7,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationInfo, field_validator
 
+from backend.app.services.supplier_state import is_placeholder
+
 
 CorrectionField = Literal[
     "invoice_number", "invoice_date", "supplier_name", "customer_name",
@@ -49,6 +51,8 @@ def parse_correction_value(field_name: str, value: str | None):
         if value.upper() not in ("EUR", "MAD"):
             raise ValueError("Devise autorisée : EUR ou MAD.")
         return value.upper()
+    if field_name == "supplier_name" and is_placeholder(value):
+        raise ValueError("« Fournisseur à confirmer » n'est pas un nom de fournisseur : saisissez le nom lu sur la facture.")
     limit = 100 if field_name == "invoice_number" else 200
     if len(value) > limit:
         raise ValueError(f"La valeur ne doit pas dépasser {limit} caractères.")

@@ -5,7 +5,7 @@ from typing import Literal
 from datetime import date
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, PlainTextResponse
 from sqlalchemy.orm import Session
@@ -16,7 +16,7 @@ from backend.app.models.invoice import Invoice
 from backend.app.services.invoice_persistence_service import save_invoice_extraction
 from backend.app.db.database import get_db
 from backend.app.schemas.document import DocumentCreate, DocumentResponse, DocumentType
-from backend.app.services import document_analysis_service, document_search_service, document_service, extraction_run_service
+from backend.app.services import capture_original_service, document_analysis_service, document_search_service, document_service, extraction_run_service
 from backend.app.services.document_file_service import (
     DEFAULT_UPLOAD_DIR,
     MAX_FILE_SIZE,
@@ -410,6 +410,52 @@ def download_document(document_id: int, db: Session = Depends(get_db)):
         media_type=MEDIA_TYPES[file_path.suffix.lower()],
         filename=document.filename,
     )
+
+
+@router.post("/{document_id}/capture-original", status_code=201,
+             summary="Conserver l'image d'origine d'une capture (une seule fois, jamais relue par l'OCR)")
+async def keep_capture_original(
+    document_id: int, request: Request, file: UploadFile = File(...), source: str = Form(..., max_length=10),
+    corners: str | None = Form(None, max_length=400), full_resolution: bool = Form(False), db: Session = Depends(get_db),
+):
+    _get_document(db, document_id)
+    if not await run_in_threadpool(capture_original_service.is_capture, db, document_id):
+        raise HTTPException(409, "Ce document ne provient pas d'une capture.")
+    if capture_original_service.read(UPLOAD_DIR, document_id) is not None:
+        raise HTTPException(409, "L'original de ce document est déjà enregistré.")
+    path = None
+    try:
+        points = capture_original_service.parse_corners(corners)
+        path = await store_upload(file, UPLOAD_DIR / capture_original_service.FOLDER)
+        principal = getattr(request.state, "principal", None)
+        return await run_in_threadpool(
+            capture_original_service.keep, UPLOAD_DIR, document_id, path, source=source, corners=points,
+            full_resolution=full_resolution, recorded_by=getattr(principal, "username", None) or "?")
+    except capture_original_service.AlreadyStored as error:
+        raise HTTPException(409, str(error)) from None
+    except UploadTooLarge as error:
+        raise HTTPException(413, str(error)) from None
+    except InvalidDocument as error:
+        raise HTTPException(422, str(error)) from None
+    finally:
+        if path is not None and path.exists() and not path.stem.isdigit():
+            discard_upload(path)
+
+
+@router.get("/{document_id}/capture-provenance", summary="Provenance d'une capture : source, dimensions, coins")
+def get_capture_provenance(document_id: int, db: Session = Depends(get_db)):
+    _get_document(db, document_id)
+    return {"document_id": document_id, "capture": capture_original_service.read(UPLOAD_DIR, document_id)}
+
+
+@router.get("/{document_id}/capture-original", summary="Télécharger l'image d'origine d'une capture")
+def get_capture_original(document_id: int, db: Session = Depends(get_db)):
+    _get_document(db, document_id)
+    record = capture_original_service.read(UPLOAD_DIR, document_id)
+    path = record and capture_original_service.stored_file(UPLOAD_DIR, record)
+    if not path:
+        raise HTTPException(404, "Aucune image d'origine conservée pour ce document.")
+    return FileResponse(path=path, media_type=MEDIA_TYPES[path.suffix.lower()], filename=f"original-{document_id}{path.suffix}")
 
 
 @router.get("/{document_id}/text-provenance", summary="Texte, preuves et métadonnées enregistrés (aucun OCR)")

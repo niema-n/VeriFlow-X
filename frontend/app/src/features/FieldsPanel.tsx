@@ -69,6 +69,8 @@ function VatBreakdown({ vat, currency }: { vat: NonNullable<TextProvenance["vat"
 }
 
 /** Valeurs lues et retenues, lues en base (aucune réextraction). Aucune zone n'est inventée. */
+const REFERENCE_LABELS: Record<string, string> = { client_reference: "Référence client", contract_reference: "Contrat", meter_reference: "Compteur" };
+
 export function FieldsPanel({ invoice, provenance, enteredSupplier, onShow }: { invoice: ExportedInvoiceRecord; provenance?: TextProvenance; enteredSupplier?: string; onShow: (highlight: Highlight) => void }) {
   const views = new Map<string, ProvenanceField>((provenance?.fields ?? []).map((f) => [f.name, f]));
   const computed = provenance?.run?.computed;
@@ -124,6 +126,12 @@ export function FieldsPanel({ invoice, provenance, enteredSupplier, onShow }: { 
           <p><span className="font-semibold">Autres taxes lues : {formatAmount(provenance.other_taxes.value, invoice.fields.currency)}</span> <span className="text-muted-foreground">(distinctes de la TVA)</span></p>
           <p className="text-xs text-muted-foreground">Imprimé : « {provenance.other_taxes.label ?? "—"} » → « {provenance.other_taxes.raw ?? "—"} »{provenance.other_taxes.page ? ` (page ${provenance.other_taxes.page})` : ""}</p>
           {provenance.other_taxes.explains_gap && <p className="text-xs">Elles correspondent à l'écart entre HT + TVA et le TTC. L'anomalie reste à traiter par une personne.</p>}
+        </div>
+      )}
+      {provenance?.references && provenance.references.length > 0 && (
+        <div className="rounded-lg border border-border p-3 text-sm" data-testid="references">
+          <p className="font-semibold">Autres références lues <span className="font-normal text-muted-foreground">(à titre d'information, distinctes du numéro de facture)</span></p>
+          <ul>{provenance.references.map((r) => <li key={r.kind}>{REFERENCE_LABELS[r.kind] ?? r.kind} : <strong className="tabular">{r.value}</strong> <span className="text-xs text-muted-foreground">(page {r.page})</span></li>)}</ul>
         </div>
       )}
       {provenance?.vat && provenance.vat.rates.length > 0 && <VatBreakdown vat={provenance.vat} currency={invoice.fields.currency ?? provenance.checks?.currency ?? null} />}
