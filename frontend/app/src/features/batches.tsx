@@ -26,7 +26,8 @@ export function useTrackedBatches(): TrackedBatch[] {
 
 /** Lots connus du serveur (autres navigateurs, sessions précédentes) et relance groupée de leurs échecs. */
 export function ServerBatches({ known }: { known: string[] }) {
-  const recent = useRecentBatches();
+  const [serverPage, setServerPage] = useState(0);
+  const recent = useRecentBatches(5, serverPage * 5);
   const others = (recent.data?.batches ?? []).filter((b) => !known.includes(b.id));
   const all = useBatchList((recent.data?.batches ?? []).map((b) => b.id));
   const retry = useRetryAll();
@@ -35,10 +36,13 @@ export function ServerBatches({ known }: { known: string[] }) {
   return (
     <section aria-label="Lots reçus par le serveur" className="mt-6 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-base font-semibold">Autres lots reçus par le serveur ({others.length})</h2>
+        <h2 className="mr-auto text-base font-semibold">Autres lots sur cette page ({others.length})</h2>
         {can("documents:write") && <Button size="sm" variant="outline" disabled={failed.length === 0 || retry.isPending} onClick={() => retry.mutate(failed)}>Relancer tous les échecs ({failed.length} lot(s))</Button>}
       </div>
-      <ul className="flex flex-col gap-2">{others.slice(0, 5).map((b) => <BatchRow key={b.id} detailed forgettable={false} tracked={{ id: b.id, total: b.total, submittedAt: b.created_at, label: b.label || "Lot" }} />)}</ul>
+      <ul className="flex flex-col gap-2">{others.map((b) => <BatchRow key={b.id} detailed forgettable={false} tracked={{ id: b.id, total: b.total, submittedAt: b.created_at, label: b.label || "Lot" }} />)}</ul>
+      {recent.isError && <ErrorState error={recent.error} />}
+      {retry.isError && <ErrorState error={retry.error} />}
+      <div className="flex gap-2"><Button disabled={!serverPage} onClick={()=>setServerPage(p=>p-1)}>Lots précédents</Button><Button disabled={(recent.data?.batches.length??0)<5} onClick={()=>setServerPage(p=>p+1)}>Lots suivants</Button></div>
     </section>
   );
 }
@@ -50,7 +54,7 @@ export function BatchesProgress({ ids }: { ids: string[] }) {
   const sum = (pick: (b: NonNullable<(typeof batches)[number]["data"]>) => number) => batches.reduce((n, q) => n + (q.data ? pick(q.data) : 0), 0);
   const done = sum((b) => b.counts.succeeded + b.counts.failed);
   const total = sum((b) => b.total);
-  const rejected = sum((b) => b.total - b.job_count);
+  const rejected = sum((b) => b.rejected_count ?? 0);
   const failed = sum((b) => b.counts.failed);
   return (
     <div className="flex flex-col gap-1" data-testid="import-progress" aria-live="polite">
@@ -63,7 +67,8 @@ export function BatchesProgress({ ids }: { ids: string[] }) {
 export function BatchRow({ tracked, detailed = false, forgettable = true }: { tracked: TrackedBatch; detailed?: boolean; forgettable?: boolean }) {
   const batch = useBatch(tracked.id);
   const [open, setOpen] = useState(false);
-  const items = useBatchItems(tracked.id, detailed && open);
+  const [offset, setOffset] = useState(0);
+  const items = useBatchItems(tracked.id, detailed && open, offset);
   const retry = useRetry(tracked.id);
   const { can } = useAuth();
   if (batch.isLoading) return <Skeleton className="h-16" />;
@@ -89,13 +94,16 @@ export function BatchRow({ tracked, detailed = false, forgettable = true }: { tr
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
         {data.counts.failed > 0 && data.job_count > 0 && can("documents:write") && <Button size="sm" variant="outline" disabled={retry.isPending} onClick={() => retry.mutate(null)}>Relancer les échecs du lot</Button>}
-        {detailed && open && items.data && <Button size="sm" variant="ghost" onClick={() => downloadBlob(toCsv([["position", "fichier", "etat", "tentatives", "document", "erreur"], ...items.data!.items.map((i) => [i.position, i.name, i.status, i.attempts, i.document_id, i.error])]), "bilan-lot.csv")}>Exporter le bilan (CSV)</Button>}
+        {detailed && open && items.data && <Button size="sm" variant="ghost" onClick={() => downloadBlob(toCsv([["position", "fichier", "etat", "tentatives", "document", "erreur"], ...items.data!.items.map((i) => [i.position, i.name, i.status, i.attempts, i.document_id, i.error])]), "bilan-page-lot.csv")}>Exporter cette page (CSV)</Button>}
       </div>
+      {retry.isError && <ErrorState error={retry.error} />}
       {detailed && open && (
         <div className="mt-3">
           {items.isLoading && <Skeleton className="h-10" />}
           {items.isError && <ErrorState error={items.error} />}
           {items.data && (
+            <>
+            <div className="flex gap-2"><Button disabled={!offset} onClick={()=>setOffset(n=>n-100)}>Éléments précédents</Button><span>{offset+1}–{Math.min(offset+100,items.data.total)} / {items.data.total}</span><Button disabled={offset+100>=items.data.total} onClick={()=>setOffset(n=>n+100)}>Éléments suivants</Button></div>
             <Table>
               <THead><TR><TH>#</TH><TH>Fichier</TH><TH>État</TH><TH>Tentatives</TH><TH>Document</TH></TR></THead>
               <TBody>
@@ -108,6 +116,7 @@ export function BatchRow({ tracked, detailed = false, forgettable = true }: { tr
                 ))}
               </TBody>
             </Table>
+            </>
           )}
         </div>
       )}

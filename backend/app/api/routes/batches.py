@@ -150,10 +150,10 @@ async def submit(
 
 
 @router.get("", summary="Derniers lots reçus, tous navigateurs confondus")
-def list_batches(limit: Annotated[int, Query(ge=1, le=50)] = 20, db: Session = Depends(get_db)):
+def list_batches(limit: Annotated[int, Query(ge=1, le=50)] = 20, offset: Annotated[int, Query(ge=0)] = 0, db: Session = Depends(get_db)):
     with db.begin():
         rows = db.execute(select(IngestionBatch.id, IngestionBatch.created_at, IngestionBatch.manifest)
-                          .order_by(IngestionBatch.created_at.desc()).limit(limit)).all()
+                          .order_by(IngestionBatch.created_at.desc(), IngestionBatch.id.desc()).offset(offset).limit(limit)).all()
     return {"batches": [{"id": row.id, "created_at": row.created_at, "total": len(row.manifest),
                          "label": str(row.manifest[0].get("name", ""))[:100] if row.manifest else ""} for row in rows]}
 
@@ -206,6 +206,9 @@ def read_batch(batch_id: UUID, db: Session = Depends(get_db)):
     summary = batches.read_batch(db, batch_id)
     if summary is None:
         raise HTTPException(404, "Lot introuvable.")
+    manifest = db.get(IngestionBatch, batch_id).manifest
+    summary["rejected_count"] = sum("error" in item for item in manifest)
+    summary["duplicate_count"] = sum("duplicate_of" in item and "error" not in item for item in manifest)
     return summary
 
 

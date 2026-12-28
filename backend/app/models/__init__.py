@@ -13,3 +13,4 @@ from backend.app.models.ingestion_job import IngestionJob
 from backend.app.models.connector import ConnectorConfig, ConnectorSyncRun
 
 from backend.app.models.auth import AuditEvent, AuthSession, ServiceHeartbeat, User
+from backend.app.models.export_run import ExportRun

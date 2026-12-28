@@ -384,10 +384,11 @@ def open_counts(db: Session, document_ids=None) -> Counter:
     return Counter(document_id for document_id, a in _by_document(db, document_ids) if a.status in ACTIVE)
 
 
-def annotate_export(db: Session, records: list[dict]) -> list[dict]:
+def annotate_export(db: Session, records: list[dict], *, refresh: bool = True) -> list[dict]:
     """Ajoute à chaque facture exportée ses anomalies du registre et leurs décisions. Un avertissement d'extraction
     dont l'anomalie est fermée dans le registre n'est plus exporté comme ouvert."""
-    synchronise(db)
+    if refresh:
+        synchronise(db)
     ids = [r["document_id"] for r in records]
     found: dict[int, list] = {}
     for document_id, anomaly in _by_document(db, ids):

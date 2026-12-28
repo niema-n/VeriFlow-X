@@ -69,3 +69,9 @@ Verdict : **GO avec réserves** (`v3/ANO-centre-anomalies.md`). SM.36 reste **NO
 ## INTG — clôture intégrée (28/12/2026)
 
 Parcours Drive individuels/multiples et watcher local intégrés; qualification réelle Google OAuth/Drive demeure à faire avec identifiants et compte de test. Tests Drive simulés explicitement. Verdict technique GO avec réserves, aucun GO production. Maintenir l'historique de synchronisation et la validation fournisseur réelle comme réserves. Hors de ce lot : SM.36 reste NO-GO; SM.CLOT.08 reste partiel.
+
+## EXP.FIN — Exports et suivi (28/12/2026)
+
+Fonctions finalisées sur `dev/exports` : individuel/multiple/sélection/filtres, historique SQL, lignes/provenance/corrections/anomalies/Matching dans les trois formats et pagination des lots. Tests ciblés et génération synthétique jusqu'à 10 000 ; détails : `v3/EXP-exports-suivi.md`.
+
+Reste après cette livraison locale : revue puis autorisation de migration/déploiement ; optimisation des lectures associées pour les grandes bases, charge concurrente, capacité disque temporaire, mémoire Blob navigateur et qualification dans Excel bureau. Le statut « généré » n'atteste pas la sauvegarde locale ; une génération interrompue brutalement peut rester en cours dans l'historique. Les pièces sans facture structurée ne sont pas exportées comme factures. Aucune de ces réserves ne rouvre les moteurs Documents/OCR/Capture/Matching. SM.36 reste NO-GO, SM.CLOT.08 partiel et Google réel réservé.

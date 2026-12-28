@@ -89,6 +89,7 @@ def test_mixed_batch_pagination_replay_and_restart(request, isolated_app, real_d
     # New app and client, new database sessions, no memory of the submission.
     with TestClient(fresh_app(sessions)) as restarted:
         summary = restarted.get(path).json()
+        assert summary["rejected_count"] == 2 and summary["duplicate_count"] == 1
         assert summary["status"] == "failed"
         assert summary["counts"]["succeeded"] == 3 and summary["counts"]["failed"] == 2
         items = restarted.get(path + "/items").json()["items"]

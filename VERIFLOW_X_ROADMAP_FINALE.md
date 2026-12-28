@@ -135,3 +135,7 @@ Audit des exports CSV/JSON existants : les routes et le téléchargement Blob so
 
 ## Exports et suivi — reprise EXP.COR (2026-12-28)
 CSV/JSON sont téléchargés en navigateur et le XLSX OOXML a été ajouté avec feuille facture/lignes. GO technique limité aux formats et parcours ciblés; pas de GO de finalisation complète : sélection export, historique persistant, volumes au-delà de la limite 5 000 et suivi/reprises restent réservés. SM.36 NO-GO, SM.CLOT.08 partiel et réserves Google/Anomalies inchangés. Voir docs/v3/EXP-exports-suivi.md.
+
+## EXP.FIN — finalisation Exports (28/12/2026)
+
+Sur `dev/exports`, non fusionné : exports individuels/sélection/filtres CSV, JSON, XLSX ; historique persistant, données Matching enregistrées, lignes et provenance partagées ; pagination et correction du compteur de refus des lots. Limite implicite 5 000 retirée, lecture par 100 et fichier temporaire. Tests locaux actuels et volumes synthétiques 100/1 000/5 000/10 000. **GO technique avec réserves**, aucun GO production : latence grands volumes, charge concurrente, mémoire navigateur et accusé de sauvegarde locale non qualifiés. Migration additive `e5c9f3b7a012` à autoriser avant déploiement. Voir [rapport EXP](docs/v3/EXP-exports-suivi.md). Cette entrée remplace les constats fonctionnels EXP antérieurs ; connexion Google réelle, SM.36 NO-GO et SM.CLOT.08 partiel restent inchangés.

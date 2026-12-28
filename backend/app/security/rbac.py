@@ -55,7 +55,7 @@ RULES = {
     ("PATCH", "/invoices/{invoice_id}/corrections"): "invoices:correct",
     ("POST", "/invoices/{invoice_id}/anomalies/accept"): "anomalies:accept",
     ("POST", "/invoices/{invoice_id}/approve"): "invoices:decide", ("POST", "/invoices/{invoice_id}/reject"): "invoices:decide",
-    ("GET", "/exports/invoices.csv"): "exports:read", ("GET", "/exports/invoices.json"): "exports:read", ("GET", "/exports/invoices.xlsx"): "exports:read",
+    ("GET", "/exports/invoices.csv"): "exports:read", ("GET", "/exports/invoices.json"): "exports:read", ("GET", "/exports/invoices.xlsx"): "exports:read", ("GET", "/exports/documents"): "exports:read", ("GET", "/exports/history"): "exports:read",
     ("POST", "/matching/preview"): "matching:use",
     ("POST", "/matching/runs"): "matching:use",
     ("POST", "/matching/suggest"): "matching:use", ("POST", "/matching/batch"): "matching:use",

@@ -81,9 +81,9 @@ export const useSummary = (query: string) => useQuery({
 export const useProcessing = (query: string) => useQuery({
   queryKey: ["dashboard-processing", query], queryFn: () => request("GET", `/dashboard/processing?${query}`, ProcessingSchema), refetchInterval: 20_000, placeholderData: (previous) => previous,
 });
-export const useRecentBatches = (limit = 20) => useQuery({ queryKey: ["batches", limit], queryFn: () => request("GET", `/batches?limit=${limit}`, RecentBatchesSchema), refetchInterval: 15_000 });
-export const useBatchItems = (id: string, enabled = true) => useQuery({
-  queryKey: keys.batchItems(id), enabled, queryFn: () => request("GET", `/batches/${id}/items?offset=0&limit=100`, BatchItemsSchema),
+export const useRecentBatches = (limit = 20, offset = 0) => useQuery({ queryKey: ["batches", limit, offset], queryFn: () => request("GET", `/batches?limit=${limit}&offset=${offset}`, RecentBatchesSchema), refetchInterval: 15_000 });
+export const useBatchItems = (id: string, enabled = true, offset = 0) => useQuery({
+  queryKey: [...keys.batchItems(id), offset], enabled, queryFn: () => request("GET", `/batches/${id}/items?offset=${offset}&limit=100`, BatchItemsSchema),
   refetchInterval: (q) => (q.state.data?.items.some((i) => i.status !== "succeeded" && i.status !== "failed") ? 2000 : false),
 });
 
@@ -271,7 +271,7 @@ export async function keepCaptureOriginal(batchId: string, original: Blob, sourc
   return documentId;
 }
 export const downloadDocument = (id: number) => requestBlob("GET", `/documents/${id}/download`);
-export const exportFile = (format: "json" | "csv" | "xlsx", status?: string) => requestBlob("GET", `/exports/invoices.${format}?limit=5000${status ? `&status=${status}` : ""}`);
+export const exportFile = (format: "json" | "csv" | "xlsx", status?: string) => requestBlob("GET", `/exports/invoices.${format}${status ? `?status=${encodeURIComponent(status)}` : ""}`);
 export type { z };
 
 /* ---- P5 : session, comptes, audit, état du système ----------------------------------------------------------------------------------- */

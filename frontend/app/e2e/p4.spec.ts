@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -356,26 +357,79 @@ test("exports JSON/CSV/XLSX téléchargés et suivi des traitements", async ({ b
   await page.goto("/exports");
   await expect(page.getByTestId("export-counts")).toContainText(`${exp.invoices.length} facture(s)`);
   const json = page.waitForEvent("download");
+  const jsonResponse = page.waitForResponse(r=>r.url().includes('/exports/invoices.json'));
   await page.getByTestId("export-json").click();
+  expect((await jsonResponse).status()).toBe(200);
   const jsonFile = await json;
   expect(jsonFile.suggestedFilename()).toBe("veriflow-factures.json");
   const body = JSON.parse(readFileSync((await jsonFile.path())!, "utf-8"));
   expect(body.schema_version).toBe("veriflow-export-1");
   expect(body.count).toBe(exp.invoices.length);
   const csv = page.waitForEvent("download");
+  const csvResponse = page.waitForResponse(r=>r.url().includes('/exports/invoices.csv'));
   await page.getByTestId("export-csv").click();
+  expect((await csvResponse).status()).toBe(200);
   const csvFile = await csv;
   const lines = readFileSync((await csvFile.path())!, "utf-8").trim().split(/\r?\n/);
   expect(lines.length).toBeGreaterThan(1);
   const xlsx = page.waitForEvent("download");
+  const xlsxResponse = page.waitForResponse(r=>r.url().includes('/exports/invoices.xlsx'));
   await page.getByTestId("export-xlsx").click();
+  expect((await xlsxResponse).status()).toBe(200);
   const xlsxFile = await xlsx;
   expect(xlsxFile.suggestedFilename()).toBe("veriflow-factures.xlsx");
   expect(readFileSync((await xlsxFile.path())!).subarray(0, 2).toString()).toBe("PK");
+  const py = join(process.env.LOCALAPPDATA!, 'VeriFlowX/venv/Scripts/python.exe');
+  const checked = execFileSync(py, ['-c', `import sys,zipfile,json,xml.etree.ElementTree as E
+with zipfile.ZipFile(sys.argv[1]) as z:
+ ns={'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+ sheets=[E.fromstring(z.read('xl/worksheets/sheet%s.xml'%i)) for i in (1,2)]
+ assert all(not s.findall('.//m:f',ns) for s in sheets)
+ print(json.dumps({'count':len(sheets[0].findall('.//m:row',ns))-1,'sheets':2}))`, (await xlsxFile.path())!], {encoding:'utf-8'});
+  expect(JSON.parse(checked).count).toBe(exp.invoices.length);
+  await expect(page.getByText('Historique des exports', {exact:true})).toBeVisible();
+  const first = page.getByRole('checkbox').first();
+  if (await first.count()) {
+    await first.check();
+    const selected = page.waitForEvent('download');
+    await page.getByRole('button', {name:'Sélection JSON',exact:true}).click();
+    expect(JSON.parse(readFileSync((await (await selected).path())!, 'utf-8')).count).toBe(1);
+    const checks=page.getByRole('checkbox');
+    if(await checks.count()>1){
+      await checks.nth(1).check();
+      const multi=page.waitForEvent('download');
+      await page.getByRole('button',{name:'Sélection JSON',exact:true}).click();
+      expect(JSON.parse(readFileSync((await (await multi).path())!,'utf-8')).count).toBe(2);
+    }
+  }
+  await page.getByRole('textbox', {name:'Rechercher une facture'}).fill('EXP-ABSENT-UNIQUE-777');
+  await expect(page.getByTestId('export-counts')).toContainText('0 facture(s)');
+  const empty = page.waitForEvent('download');
+  await page.getByTestId('export-json').click();
+  expect(JSON.parse(readFileSync((await (await empty).path())!, 'utf-8')).count).toBe(0);
+  await page.getByRole('textbox', {name:'Rechercher une facture'}).fill('');
   await expect(page.getByText("Historique des synchronisations").first()).toBeVisible();
   await shot(page, "13-exports-suivi");
+  await page.screenshot({path:resolve(process.cwd(),'../../docs/v3/captures-exp/01-exports-clair.png'),fullPage:true});
+  await page.evaluate(()=>document.documentElement.classList.add('dark'));
+  await page.screenshot({path:resolve(process.cwd(),'../../docs/v3/captures-exp/02-exports-sombre.png'),fullPage:true});
   await expectNoSeriousA11y(page, "exports");
   await console_.assertNone();
+  await validator.close();
+});
+
+test("exports : erreur HTTP simulée visible et nouvelle tentative possible", async ({ browser }) => {
+  const validator=await asRole(browser,'validator');
+  const {page}=validator;
+  await page.goto('/exports');
+  await page.route('**/api/v1/exports/invoices.json?**', route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'Indisponibilité simulée pour vérifier la reprise'})}));
+  await page.getByTestId('export-json').click();
+  await expect(page.getByText('Indisponibilité simulée pour vérifier la reprise')).toBeVisible();
+  await expect(page.getByTestId('export-json')).toBeEnabled();
+  await page.unroute('**/api/v1/exports/invoices.json?**');
+  const file=page.waitForEvent('download');
+  await page.getByTestId('export-json').click();
+  expect(JSON.parse(readFileSync((await (await file).path())!,'utf-8')).count).toBeGreaterThan(0);
   await validator.close();
 });
 

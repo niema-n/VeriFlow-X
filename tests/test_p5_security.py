@@ -63,6 +63,19 @@ def concrete(template):
     return re.sub(r"\{(\w+)\}", lambda m: "a" * 32 if "connector" in m.group(1) else ("2" if m.group(1) == "user_id" else "1"), template)
 
 
+def test_export_history_is_scoped_to_actor_and_formats_require_permission(secured):
+    from backend.app.models import ExportRun
+    application, factory = secured
+    with factory.begin() as db:
+        db.add_all([ExportRun(actor=actor,format='json',filters={},count=1,outcome='generated') for actor in ('validator','auditor')])
+    validator = login(application,'validator')
+    assert [r['actor'] for r in validator.get('/api/v1/exports/history').json()['items']]==['validator']
+    assert login(application,'admin').get('/api/v1/exports/history').json()['total']==2
+    operator = login(application,'operator')
+    for route in ('history','documents','invoices.json','invoices.csv','invoices.xlsx'):
+        assert operator.get('/api/v1/exports/'+route).status_code==403
+
+
 def api_routes(application):
     for path, methods in application.openapi()["paths"].items():
         if path.startswith("/api/v1"):

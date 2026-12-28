@@ -1,6 +1,6 @@
 # Registre des migrations (28/12/2026)
 
-Chaîne Alembic **linéaire**, une seule tête : `d4b8e2a6f9c1`. Généré depuis `backend/alembic/versions`.
+Chaîne Alembic **linéaire**, une seule tête sur `dev/exports` : `e5c9f3b7a012`. La branche intégrée n'est pas modifiée par cette livraison locale.
 
 | n° | Révision | Fichier | Remarque |
 | --- | --- | --- | --- |
@@ -21,7 +21,8 @@ Chaîne Alembic **linéaire**, une seule tête : `d4b8e2a6f9c1`. Généré depui
 | 15 | `a4c9e2f7b1d6` | `a4c9e2f7b1d6_create_anomaly_acceptances.py` | **état de la base de démonstration (18091)** |
 | 16 | `b8f4c2d9e1a7` | `b8f4c2d9e1a7_widen_amount_precision.py` | en attente de déploiement — Généralisation : précision des montants ; retour arrière refusé si perte |
 | 17 | `c3a7f1d9e5b2` | `c3a7f1d9e5b2_extend_matching_runs.py` | en attente de déploiement — Smart Matching : détail et décisions ; retour arrière refusé si une décision existe |
-| 18 | `d4b8e2a6f9c1` | `d4b8e2a6f9c1_create_anomaly_register.py` | en attente de déploiement — Centre des anomalies : tables nouvelles ; retour arrière refusé si une décision humaine existe (**tête**) |
+| 18 | `d4b8e2a6f9c1` | `d4b8e2a6f9c1_create_anomaly_register.py` | en attente de déploiement — Centre des anomalies : tables nouvelles ; retour arrière refusé si une décision humaine existe |
+| 19 | `e5c9f3b7a012` | `e5c9f3b7a012_export_runs.py` | branche Exports non fusionnée ; historique persistant, migration testée sur copie PostgreSQL, retour arrière refusé si historique présent (**tête locale**) |
 
 ## Déploiement (non effectué)
 
@@ -35,3 +36,9 @@ dès que des décisions existent : la voie de repli est alors la restauration de
 ## Intégration INTG (28/12/2026)
 
 Aucune migration de schéma ajoutée par INTG. La tête Alembic reste d4b8e2a6f9c1; les migrations listées plus haut restent en attente d'autorisation de déploiement. Aucun changement de statut pour SM.36 (NO-GO), SM.CLOT.08 (partiel) ou la qualification Google Drive réelle (réservée).
+
+## EXP.FIN — historique des exports (28/12/2026)
+
+Nouvelle tête sur `dev/exports` : `e5c9f3b7a012`, parent `d4b8e2a6f9c1`. Table additive `export_runs` (auteur, date, format, filtres, nombre, résultat, erreur). La branche d'intégration conserve sa tête antérieure jusqu'à fusion autorisée.
+
+Montée/descente/remontée validées sur la copie PostgreSQL `veriflow_exp_fin_copy`. Les empreintes des documents, factures, lignes, corrections, Matching et extractions sont inchangées. Retour arrière refusé dès qu'un historique existe ; restauration de sauvegarde nécessaire. Aucune modification des bases de démonstration ni déploiement. Les réserves et statuts des migrations précédentes restent applicables.

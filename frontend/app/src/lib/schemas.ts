@@ -96,6 +96,7 @@ const JobStatus = z.enum(["queued", "running", "retry_scheduled", "failed", "suc
 export const BatchSchema = z.looseObject({
   id: z.string(), status: JobStatus, total: z.number(), job_count: z.number(), created_at: z.string(), replayed: z.boolean().optional(),
   counts: z.record(JobStatus, z.number()),
+  rejected_count: z.number().optional(), duplicate_count: z.number().optional(),
 });
 export const BatchItemsSchema = z.looseObject({
   batch_id: z.string(), offset: z.number(), limit: z.number(), total: z.number(),

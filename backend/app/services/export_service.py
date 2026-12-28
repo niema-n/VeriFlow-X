@@ -131,7 +131,7 @@ def build_records(db: Session, *, status: str | None = None, limit: int = 1000,
                 "unit": line.unit, "unit_price": str(line.unit_price) if line.unit_price is not None else None,
                 "discount_percent": str(line.discount_percent) if line.discount_percent is not None else None,
                 "vat_rate": str(line.vat_rate) if line.vat_rate is not None else None,
-                "vat_amount": _money(line.vat_amount, None), "line_total": _money(line.line_total, None)})
+                "vat_amount": str(line.vat_amount) if line.vat_amount is not None else None, "line_total": str(line.line_total) if line.line_total is not None else None})
     records = []
     for invoice in invoices:
         document = db.get(Document, invoice.document_id)
@@ -156,6 +156,7 @@ def build_records(db: Session, *, status: str | None = None, limit: int = 1000,
                            "human_corrections": [{"field": c.field_name, "old": c.old_value, "new": c.new_value, "reason": c.reason,
                                                   "by": c.corrected_by, "at": c.corrected_at.isoformat()} for c in corrections]},
             "provenance": {"extraction_method": extraction.extraction_method if extraction else None,
+                           "extracted_fields": extraction.extracted_fields if extraction else None,
                            "extracted_at": extraction.created_at.isoformat() if extraction else None, **provenance,
                            "unvalidated_total": _unvalidated_total(
                                invoice, extraction.extracted_fields if extraction else None, corrections)},

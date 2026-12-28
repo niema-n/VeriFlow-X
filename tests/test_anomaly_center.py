@@ -505,7 +505,7 @@ def test_full_cycle_is_identical_in_center_document_dashboard_and_export(local, 
     assert export["open_anomalies"] == [] and export["resolved_anomalies"]
     text = local.get("/api/v1/exports/invoices.csv").text
     header, row = text.lstrip("\ufeff").splitlines()[:2]
-    assert header.endswith("register_open,register_closed") and "v : Autre taxe prévue au contrat" in row
+    assert "register_open,register_closed" in header and "v : Autre taxe prévue au contrat" in row
     # Les contrôles d'approbation restent appliqués : une anomalie fermée ne modifie aucune valeur.
     assert db.scalar(select(Invoice.total_ttc)) == Decimal("150.00")
 

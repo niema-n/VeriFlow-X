@@ -1,0 +1,98 @@
+[
+  {
+    "database": "PostgreSQL isolé",
+    "volume": 100,
+    "format": "json",
+    "count": 100,
+    "seconds": 1.202,
+    "bytes": 73431
+  },
+  {
+    "database": "PostgreSQL isolé",
+    "volume": 100,
+    "format": "csv",
+    "count": 100,
+    "seconds": 1.204,
+    "bytes": 44120
+  },
+  {
+    "database": "PostgreSQL isolé",
+    "volume": 100,
+    "format": "xlsx",
+    "count": 100,
+    "seconds": 1.469,
+    "bytes": 13823
+  },
+  {
+    "database": "PostgreSQL isolé",
+    "volume": 1000,
+    "format": "json",
+    "count": 1000,
+    "seconds": 12.198,
+    "bytes": 737636
+  },
+  {
+    "database": "PostgreSQL isolé",
+    "volume": 1000,
+    "format": "csv",
+    "count": 1000,
+    "seconds": 11.69,
+    "bytes": 441024
+  },
+  {
+    "database": "PostgreSQL isolé",
+    "volume": 1000,
+    "format": "xlsx",
+    "count": 1000,
+    "seconds": 11.686,
+    "bytes": 113624
+  },
+  {
+    "database": "PostgreSQL isolé",
+    "volume": 5000,
+    "format": "json",
+    "count": 5000,
+    "seconds": 71.372,
+    "bytes": 3705636
+  },
+  {
+    "database": "PostgreSQL isolé",
+    "volume": 5000,
+    "format": "csv",
+    "count": 5000,
+    "seconds": 64.71,
+    "bytes": 2221024
+  },
+  {
+    "database": "PostgreSQL isolé",
+    "volume": 5000,
+    "format": "xlsx",
+    "count": 5000,
+    "seconds": 68.529,
+    "bytes": 560033
+  },
+  {
+    "database": "PostgreSQL isolé",
+    "volume": 10000,
+    "format": "json",
+    "count": 10000,
+    "seconds": 169.597,
+    "bytes": 7415641
+  },
+  {
+    "database": "PostgreSQL isolé",
+    "volume": 10000,
+    "format": "csv",
+    "count": 10000,
+    "seconds": 134.531,
+    "bytes": 4446028
+  },
+  {
+    "database": "PostgreSQL isolé",
+    "volume": 10000,
+    "format": "xlsx",
+    "count": 10000,
+    "seconds": 131.269,
+    "bytes": 1116603
+  }
+]
