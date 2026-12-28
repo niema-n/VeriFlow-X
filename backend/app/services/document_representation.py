@@ -30,6 +30,7 @@ SPARSE_MAX_UPSCALE = 3.0
 SPARSE_NATIVE_LIMIT = 4200  # une photo pleine résolution (12 Mpx) n'est pas réduite avant la seconde lecture
 ARABIC_LANGUAGES = "ara+fra"
 MAX_RULE_SHARE = 0.08   # part de la page au-delà de laquelle des « filets » sont en réalité du fond
+MIN_LEGIBLE = 60       # caractères lus avec assurance sous lesquels la page est aussi tenue pour illisible
 POOR_PAGE = 0.55        # confiance moyenne sous laquelle la page est relue avec un fond aplani
 BORDER_NOISE = set("|[]{}()_—–-=~'`´‘’\".,;·•¦!")   # « : » est conservé : il suit les libellés
 
@@ -384,7 +385,8 @@ def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True, spa
     transform["source_size"] = [image.width, image.height]
     found = parse_tsv(output)
     for preparation in ("fine", "denoise"):   # page illisible : autres préparations, gardées seulement si meilleures
-        if local or _mean_confidence(found) >= POOR_PAGE:
+        # illisible : mal lue, ou presque vide (un seul mot « sûr » ne fait pas une page lue)
+        if local or (_mean_confidence(found) >= POOR_PAGE and _legible(found) >= MIN_LEGIBLE):
             break
         corrected, corrected_transform = prepare_image(image, rotation=rotation, remove_rules=remove_rules,
                                                        sparse=sparse, flatten=preparation)
