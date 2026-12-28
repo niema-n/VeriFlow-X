@@ -126,3 +126,15 @@ def test_garbled_label_reference_or_fragment_is_never_a_name():
                                              token("Horizon SARL", (114, 200, 246, 220), 0.9)])
     assert party_blocks.doubtful_name([blocks], "Horizon SARL")
     assert not party_blocks.doubtful_name(page((40, 200, "Atelier Cèdre")), "Atelier Cèdre")
+
+
+def test_an_amount_in_place_of_a_name_withholds_both_parties():
+    pages = page((40, 100, "Fournisseur : Bureau Aurora"), (40, 140, "Client : TND 773,889"),
+                 (40, 180, "Facture N° AB-2040"), (40, 220, "Total TTC 120,00 MAD"))
+    fields = document_analysis_service.analyze_fields(
+        pages, document_representation.page_text(pages[0]), ocr_used=True)
+    assert fields["customer"] is None and fields["supplier"] is None
+    for name in ("625.425 JPY", "4.062,73 USD", "USD 12"):
+        assert party_blocks.AMOUNT_IN_NAME.search(name)
+    for name in ("Route 66 SAS", "Studio 54 SARL", "3M Maroc"):
+        assert not party_blocks.AMOUNT_IN_NAME.search(name)

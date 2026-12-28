@@ -39,7 +39,7 @@ def test_an_unreadable_page_is_prepared_again_and_the_better_reading_kept(monkey
 
 def test_a_worse_second_reading_is_discarded(monkeypatch):
     result, reads = page(monkeypatch, tsv(("Total", 40), ("120", 40)), tsv(("x", 10)))
-    assert reads == 2 and "illumination_corrected" not in result["transform"]
+    assert reads == 3 and "illumination_corrected" not in result["transform"]   # les deux préparations, écartées
 
 
 def test_a_dark_side_of_the_page_is_never_erased_as_table_rules():
