@@ -1,0 +1,32 @@
+{
+ "bilan": {
+  "dossiers": 104,
+  "statut_attendu": 103,
+  "anomalie_attendue": 104,
+  "faux_coherents": 0,
+  "abstentions": 0,
+  "secondes_medianes": 0.122,
+  "secondes_max": 0.286
+ },
+ "ecarts": [
+  {
+   "scenario": "credit_note",
+   "language": "en",
+   "currency": "TND",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [],
+   "why": [
+    "Rattachement par référence exacte « VK-1931 ».",
+    "Extraction invoice au statut « partial ».",
+    "Prix unitaire : Prix unitaire absent sur la facture ou la commande.",
+    "Montant : Prix unitaire absent sur la facture ou la commande."
+   ],
+   "columns_swapped": false
+  }
+ ]
+}

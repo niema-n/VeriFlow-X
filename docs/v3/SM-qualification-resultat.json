@@ -1,0 +1,793 @@
+{
+ "bilan": {
+  "dossiers": 104,
+  "statut_attendu": 56,
+  "anomalie_attendue": 77,
+  "faux_coherents": 0,
+  "abstentions": 48,
+  "secondes_medianes": 0.11,
+  "secondes_max": 0.266
+ },
+ "ecarts": [
+  {
+   "scenario": "price_up",
+   "language": "en",
+   "currency": "KWD",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "unordered_article",
+   "language": "en",
+   "currency": "ZAR",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "note_other_order",
+   "language": "en",
+   "currency": "AED",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_other_order"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "invoice_other_order",
+   "language": "en",
+   "currency": "ZAR",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "double_invoicing",
+   "language": "en",
+   "currency": "PLN",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "currency_mismatch",
+   "language": "en",
+   "currency": "JPY",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "supplier_mismatch",
+   "language": "en",
+   "currency": "TND",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "line_amount_error",
+   "language": "en",
+   "currency": "KWD",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "duplicate_note",
+   "language": "en",
+   "currency": "ZAR",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "duplicate_delivery_note"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "different_material",
+   "language": "en",
+   "currency": "PLN",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "two_way",
+   "language": "en",
+   "currency": "AED",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "partial_delivery",
+   "language": "en",
+   "currency": "AED",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "over_delivery",
+   "language": "en",
+   "currency": "ZAR",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "freight",
+   "language": "en",
+   "currency": "KWD",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "invoice_other_order",
+   "language": "en",
+   "currency": "KWD",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "no_order_reference",
+   "language": "en",
+   "currency": "TND",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "currency_mismatch",
+   "language": "en",
+   "currency": "SEK",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "credit_note",
+   "language": "en",
+   "currency": "AED",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "line_amount_error",
+   "language": "en",
+   "currency": "KWD",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "duplicate_note",
+   "language": "en",
+   "currency": "AED",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "duplicate_delivery_note"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "cancelled_invoice",
+   "language": "en",
+   "currency": "ZAR",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "plural_description",
+   "language": "en",
+   "currency": "KWD",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "different_material",
+   "language": "en",
+   "currency": "SEK",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "partial_delivery",
+   "language": "en",
+   "currency": "ZAR",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "unordered_article",
+   "language": "en",
+   "currency": "XOF",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "note_other_order",
+   "language": "en",
+   "currency": "PLN",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_other_order"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "invoice_other_order",
+   "language": "en",
+   "currency": "ZAR",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "no_order_reference",
+   "language": "en",
+   "currency": "PLN",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "supplier_mismatch",
+   "language": "en",
+   "currency": "XOF",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "missing_delivery",
+   "language": "en",
+   "currency": "SEK",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "missing_delivery_note"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "return_note",
+   "language": "en",
+   "currency": "AED",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "duplicate_note",
+   "language": "en",
+   "currency": "PLN",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "duplicate_delivery_note"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "cancelled_invoice",
+   "language": "en",
+   "currency": "KWD",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "no_reference_column",
+   "language": "en",
+   "currency": "ZAR",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "successive_invoices",
+   "language": "en",
+   "currency": "XOF",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "plural_description",
+   "language": "en",
+   "currency": "PLN",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "split_delivery",
+   "language": "en",
+   "currency": "PLN",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "partial_delivery",
+   "language": "en",
+   "currency": "TND",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "above_delivered",
+   "language": "en",
+   "currency": "SEK",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "unordered_article",
+   "language": "en",
+   "currency": "ZAR",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "invoice_other_order",
+   "language": "en",
+   "currency": "PLN",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "no_order_reference",
+   "language": "en",
+   "currency": "AED",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "supplier_mismatch",
+   "language": "en",
+   "currency": "JPY",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "credit_note",
+   "language": "en",
+   "currency": "TND",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "cancelled_invoice",
+   "language": "en",
+   "currency": "JPY",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "price_down",
+   "language": "en",
+   "currency": "TND",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  },
+  {
+   "scenario": "plural_description",
+   "language": "en",
+   "currency": "TND",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": false
+  },
+  {
+   "scenario": "different_material",
+   "language": "en",
+   "currency": "TND",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée."
+   ],
+   "columns_swapped": true
+  }
+ ]
+}
