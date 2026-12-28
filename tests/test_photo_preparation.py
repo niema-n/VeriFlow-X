@@ -58,3 +58,12 @@ def test_real_table_rules_are_still_removed():
     prepared, transform = representation.prepare_image(Image.fromarray(array))
     scale = transform["scale"]
     assert transform["rules_removed"] and np.array(prepared)[round(301 * scale), round(300 * scale)] == 255
+
+
+def test_an_out_of_range_skew_is_measured_again_on_a_flat_background(monkeypatch):
+    from backend.app.services import image_preprocessing_service as preprocessing
+
+    answers = iter([(16.0, 3.0), (-6.0, 1.2)])
+    monkeypatch.setattr(preprocessing, "estimate_skew", lambda _: next(answers))
+    _, transform = representation.prepare_image(Image.new("L", (2400, 1700), 255))
+    assert transform["deskew_deg"] == -6.0

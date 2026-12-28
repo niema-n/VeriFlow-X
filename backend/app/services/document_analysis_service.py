@@ -37,7 +37,7 @@ from backend.app.services.field_verification_service import (
 from backend.app.services.line_item_extraction_service import extract_line_items
 from backend.app.services.ocr_table_service import preview_lines
 
-PIPELINE_VERSION = "P7.6"
+PIPELINE_VERSION = "P7.7"
 MIN_TEXT_LENGTH = 50
 MAX_PAGES = 50
 RENDER_DPI = 200
@@ -196,6 +196,10 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
             text = re.sub(rf"(?<![\d])(?<![\d] ){mark}(?! ?\d)", " ", text)
     legacy = extract_invoice_fields(text)
     values, evidence, reasons = _merge_sources(seen, legacy)
+    for field in structured.PARTIES:   # nom lu de travers ou coupé : abstention plutôt qu'un nom faux
+        if ocr_used and values.get(field) and party_blocks.doubtful_name(pages, values[field]):
+            del values[field]
+            evidence.pop(field, None)
     # Un nom non étiqueté, présenté comme un bloc destinataire, n'est pas affirmé comme fournisseur.
     if (values.get("supplier") and evidence.get("supplier", {}).get("source") == "text_rules"
             and party_blocks.looks_like_recipient(pages, values["supplier"])):

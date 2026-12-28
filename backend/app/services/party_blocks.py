@@ -124,6 +124,35 @@ def looks_like_recipient(pages: list[dict], name: str) -> bool:
     return shaped and not elsewhere and (other_issuer or foreign_site)
 
 
+def doubtful_name(pages: list[dict], name: str) -> bool:
+    """Valeur qui ne peut pas être affirmée comme nom : reste de libellé mal lu, référence, ou fragment d'une ligne
+    coupée (la suite de la raison sociale est juste à côté, sur la même rangée)."""
+    if re.search(r"[:=…|]|\.{3}|\s(?:SAR|SARI|SARt|SAR1)$", name) or re.fullmatch(r"[A-Z]{0,4}[-/]?\d[\d\-/.]{2,}", name.strip()):
+        return True
+    words = name.split()
+    for page in pages:
+        tokens = [token for line in page["lines"] for token in line]
+        for start in range(len(tokens)):
+            group = tokens[start:start + len(words)]
+            if [t["text"] for t in group] != words:
+                continue
+            last = group[-1]
+            height = max(last["box"][3] - last["box"][1], 1.0)
+            for other in tokens:
+                if other in group:
+                    continue
+                overlap = min(last["box"][3], other["box"][3]) - max(last["box"][1], other["box"][1])
+                gap = other["box"][0] - last["box"][2]
+                if overlap > 0.3 * height and 0 <= gap <= COLUMN_GAP * height and LEGAL_FORM.search(other["text"]):
+                    return True
+                if overlap > 0.3 * height and 0 <= gap <= COLUMN_GAP * height and not LEGAL_FORM.search(name):
+                    follower = [t for t in tokens if t["box"][0] >= other["box"][0]
+                                and abs(t["box"][1] - other["box"][1]) < height]
+                    if any(LEGAL_FORM.search(t["text"]) for t in follower[:3]):
+                        return True
+    return False
+
+
 def customer(pages: list[dict], supplier: str | None) -> dict | None:
     found, domains = {}, _domains(pages)
     for page in pages:

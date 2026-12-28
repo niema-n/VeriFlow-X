@@ -34,34 +34,42 @@ LINE_TOLERANCE = CENT
 
 COLUMN_PATTERNS = (  # ordre significatif : « prix unitaire » avant « unité », « montant tva » avant « montant »
     ("vat_amount", r"(montant|mt|total) (de la )?tva|tva montant|vat amount|tax amount|vat"
-                   r" total|montant taxe"),
+                   r" total|montant taxe|mwst betrag|cuota iva|importe iva|مبلغ الضريبة"),
     ("unit_price", r"p ?u( ht| hors taxes?)?|prix unit(aire)?( ht| hors taxes?)?|unit price( ht| excl vat| net)?"
-                   r"|prix( ht)?|price|rate"),
-    ("line_no", r"n ?o|#|ligne|line|pos|position|item no|no ligne"),
+                   r"|prix( ht)?|price|rate|einzelpreis|e preis|stuckpreis|preis|precio( unitario)?|p unitario"
+                   r"|سعر الوحدة|ثمن الوحدة|السعر"),
+    ("line_no", r"n ?o|#|ligne|line|pos|position|item no|no ligne|nr|num|linea|رقم"),
     ("reference", r"ref|reference|code( article| produit)?|sku|ref article|article ref|part no|item code"
-                  r"|product code"),
+                  r"|product code|artikelnr|art nr|artikelnummer|referencia|codigo|المرجع"),
     ("description", r"designation|description|libelle|article|produit|product|item|designation article"
-                    r"|description article|prestation|service"),
-    ("quantity", r"qte|qty|quantite|quantity|qt|nb|nombre"),
-    ("unit", r"unite|unit|u|uom|un"),
-    ("discount", r"remise|rem|discount|disc|rabais"),
-    ("vat_rate", r"tva|vat|tax|taux( de)?( tva)?|tax rate|vat rate|taux de tva"),
+                    r"|description article|prestation|service|beschreibung|bezeichnung|leistung|artikel"
+                    r"|descripcion|concepto|articulo|producto|الوصف|البيان|التعيين|الصنف"),
+    ("quantity", r"qte|qty|quantite|quantity|qt|nb|nombre|menge|anzahl|cantidad|cant|الكمية|العدد"),
+    ("unit", r"unite|unit|u|uom|un|einheit|me|unidad|ud|الوحدة"),
+    ("discount", r"remise|rem|discount|disc|rabais|rabatt|descuento|dto|الخصم"),
+    ("vat_rate", r"tva|vat|tax|taux( de)?( tva)?|tax rate|vat rate|taux de tva|mwst( satz)?|ust|iva|tipo iva|الضريبة"),
     ("amount", r"montant( ht| net( ht)?| hors taxes?)?|total( ht| ligne| net( ht)?| hors taxes?)?|amount"
-               r"( ht| excl vat| net)?|line total|total line|net amount|prix total( ht)?|mt ht|net|net ht"),
+               r"( ht| excl vat| net)?|line total|total line|net amount|prix total( ht)?|mt ht|net|net ht"
+               r"|betrag|gesamt(preis|betrag)?|summe|importe|importe total|المبلغ|الإجمالي|المجموع"),
 )
 NUMERIC_COLUMNS = ("quantity", "unit_price", "discount", "vat_rate", "vat_amount", "amount")
 TOTAL_LABEL = re.compile(
     r"^(sous total|subtotal|sub total|total|net a payer|montant (ht|ttc|tva|total)|tva|vat|tax|amount due"
-    r"|balance due|grand total|remise|discount|escompte|net ht|base ht|a payer)(\b|$)")
+    r"|balance due|grand total|remise|discount|escompte|net ht|base ht|a payer"
+    r"|zwischensumme|nettobetrag|summe|gesamtbetrag|gesamtsumme|rechnungsbetrag|zu zahlen|mwst|umsatzsteuer|rabatt"
+    r"|base imponible|iva|cuota iva|importe total|descuento|المجموع|الإجمالي|المبلغ الاجمالي|المبلغ دون|الضريبة|ضريبة|الخصم)(\b|$)")
 SUBTOTAL_LABEL = re.compile(
     r"^(sous total( ht)?|subtotal|sub total|total ht|montant ht|total hors taxes?|total excl vat|net ht"
-    r"|base ht|total net ht|total net)$")
-VAT_RATE_LABEL = re.compile(r"^(total )?(tva|vat|tax)\b.*?(\d+(?:[.,]\d+)?) ?%")
-VAT_TOTAL_LABEL = re.compile(r"^(total tva|montant tva|tva|vat|total vat|tax|total tax|montant total tva)$")
+    r"|base ht|total net ht|total net|zwischensumme|nettobetrag|summe netto|netto gesamt|base imponible"
+    r"|المجموع دون الرسوم|المبلغ دون الرسوم|المجموع الفرعي)$")
+VAT_RATE_LABEL = re.compile(r"^(total )?(tva|vat|tax|mwst|ust|umsatzsteuer|iva|ضريبة القيمة المضافة|الضريبة)\b.*?(\d+(?:[.,]\d+)?) ?%")
+VAT_TOTAL_LABEL = re.compile(r"^(total tva|montant tva|tva|vat|total vat|tax|total tax|montant total tva|mwst|umsatzsteuer"
+                             r"|mwst betrag|iva|cuota iva|total iva|ضريبة القيمة المضافة|الضريبة على القيمة المضافة)$")
 TTC_LABEL = re.compile(
     r"^(total ttc|montant ttc|net a payer|total a payer|a payer|amount due|total due|grand total"
-    r"|total incl vat|total|balance due|total amount|montant total( ttc)?)$")
-GLOBAL_DISCOUNT_LABEL = re.compile(r"^(remise|discount|escompte|rabais)\b")
+    r"|total incl vat|total|balance due|total amount|montant total( ttc)?|gesamtbetrag|gesamtsumme"
+    r"|rechnungsbetrag|zu zahlen|total factura|importe total|total a pagar|المبلغ الاجمالي|المجموع الكلي|الإجمالي)$")
+GLOBAL_DISCOUNT_LABEL = re.compile(r"^(remise|discount|escompte|rabais|rabatt|descuento|الخصم)\b")
 
 CURRENCY_CODES = {"EUR": "EUR", "EURO": "EUR", "EUROS": "EUR", "USD": "USD", "GBP": "GBP", "MAD": "MAD",
                   "DH": "MAD", "DHS": "MAD", "CHF": "CHF", "CAD": "CAD"}

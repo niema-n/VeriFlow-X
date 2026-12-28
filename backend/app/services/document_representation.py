@@ -154,6 +154,14 @@ def words_of(page):
 
 # ------------------------------------------------------------------------------------------------- préparation image
 
+def _flat(array):
+    """Fond ramené au blanc : efface les variations lentes d'éclairage."""
+    import cv2
+    import numpy as np
+
+    return cv2.divide(array, cv2.medianBlur(cv2.dilate(array, np.ones((15, 15), np.uint8)), 31), scale=255)
+
+
 def _rules(array):
     """Filets de tableau : longs traits horizontaux ou verticaux de l'image seuillée."""
     import cv2
@@ -179,6 +187,8 @@ def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True, sparse=F
         gray = gray.rotate(-rotation, expand=True, fillcolor=255)
     transform = {"rotation_deg": rotation, "deskew_deg": 0.0, "scale": 1.0, "rules_removed": False}
     angle, confidence = estimate_skew(np.array(gray))
+    if abs(angle) > 15:   # hors plage : le fond ombré a été pris pour de l'encre ; nouvelle mesure sur fond aplani
+        angle, confidence = estimate_skew(_flat(np.array(gray)))
     if 0.4 <= abs(angle) <= 15 and confidence >= 1.02:
         gray = deskew(gray, angle).convert("L")
         transform["deskew_deg"] = round(float(angle), 2)
@@ -191,8 +201,7 @@ def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True, sparse=F
         transform["scale"] = round(scale, 3)
     array = np.array(gray)
     if flatten:  # photo à éclairage inégal : fond ramené au blanc, puis bruit léger réduit
-        background = cv2.medianBlur(cv2.dilate(array, np.ones((15, 15), np.uint8)), 31)
-        array = cv2.medianBlur(cv2.divide(array, background, scale=255), 3)
+        array = cv2.medianBlur(_flat(array), 3)
         gray = Image.fromarray(array)
         transform["illumination_corrected"] = True
     if sparse:  # ni inversion d'aplats (un fond à motifs y détruit la page) ni retrait de filets (texte pâle effacé)

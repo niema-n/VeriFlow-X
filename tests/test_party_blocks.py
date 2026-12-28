@@ -111,3 +111,13 @@ def test_a_header_with_its_own_contacts_stays_the_supplier():
     pages = page((40, 260, "Clinique Horizon SARL"), (40, 290, "8 rue du Parc"), (40, 320, "Tél 0500 000 000"),
                  (40, 1300, "www.autre-domaine.example"))
     assert not party_blocks.looks_like_recipient(pages, "Clinique Horizon SARL")
+
+
+def test_garbled_label_reference_or_fragment_is_never_a_name():
+    pages = page((40, 200, "Relais Horizon SARL"))
+    assert party_blocks.doubtful_name(pages, "… Fournisseur : Relais Granit SARL")
+    assert party_blocks.doubtful_name(pages, "ER-34398")
+    assert party_blocks.doubtful_name(pages, "Granit SAR")             # forme juridique amputée : lecture coupée
+    assert party_blocks.doubtful_name(pages, "Relais")                 # la suite est juste à côté
+    assert not party_blocks.doubtful_name(pages, "Relais Horizon SARL")
+    assert not party_blocks.doubtful_name(page((40, 200, "Atelier Cèdre")), "Atelier Cèdre")
