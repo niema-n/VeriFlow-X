@@ -113,7 +113,7 @@ test("agrégats côté serveur : aucune liste complète chargée, mêmes anomali
   expect(calls).toContain("/api/v1/dashboard/summary");
   expect(calls.filter((c) => c === "/api/v1/invoices" || c === "/api/v1/documents/")).toEqual([]);
   await page.goto("/anomalies");
-  await expect(page.getByText(`${anomalies} anomalie(s) affichée(s) sur ${anomalies}.`)).toBeVisible();
+  await expect(page.getByText(`${anomalies} anomalie(s) · page 1 sur`)).toBeVisible();
 });
 
 test("comparaison de périodes et graphiques interactifs, sans graphique vide après actualisation", async ({ page }) => {

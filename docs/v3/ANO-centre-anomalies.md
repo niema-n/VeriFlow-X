@@ -1,5 +1,60 @@
 # Centre des anomalies — rapport (28/12/2026)
 
+## Lot de finalisation ANO.FIN.01 à 10 (à lire en premier)
+
+**Verdict : GO avec réserves.** Branche `dev/anomalies`, non fusionnée, non poussée, non déployée. SM.36 reste **NO-GO**,
+SM.CLOT.08 **partiel**, chantier d'extraction des tableaux ouvert.
+
+| n° | Sujet | Verdict | Résultat |
+| --- | --- | --- | --- |
+| 01-02 | Source de vérité, fiche document | GO | liste et fiche des documents, centre, tableau de bord et exports lisent le registre ; statut, responsable, décision et justification visibles |
+| 03 | Exports CSV et JSON | GO | colonnes `register_open` / `register_closed` et bloc `register` ; droits d'export inchangés |
+| 04 | Doublons de commandes et livraisons | GO* | même type, fournisseur et numéro ; livraisons partielles à numéros distincts jamais signalées ; PDF à texte natif seulement |
+| 05 | Cycle complet | GO | test d'API et parcours navigateur |
+| 06 | Qualification (gel `92588dc`, une exécution) | GO* | 0 fausse alerte sur 432 documents sains, 85/85 détectées, 10/10 critiques ; corpus synthétique du même auteur |
+| 07 | Tableau de bord, P7, Capture | GO* | tableau de bord 10/10 ; Capture 10/10 (endurance non demandée) ; P7 20/23 |
+| 08 | Échecs préexistants | GO* | voir ci-dessous |
+| 09 | Trois migrations sur copie | GO | effectifs, montants, empreintes des corrections et des preuves identiques, retour arrière compris |
+| 10 | Tests, rapport, sauvegarde | GO | suite serveur **2 278 réussis, 0 échec** |
+
+### Parcours navigateur non validés (hors périmètre du centre, transférés au lot Documents)
+
+| Parcours | Constat | Comparé à `12d9c91` |
+| --- | --- | --- |
+| P4 recherche de documents | attend les données du laboratoire d'origine | échoue à l'identique |
+| P5 approbation | l'approbation réussit, la correction suivante du validateur est refusée ; cause non diagnostiquée | échoue à l'identique |
+| P5 journal d'audit | dépend du parcours précédent | échoue à l'identique |
+| P7 extraction historique | suppose un document lu par l'ancien moteur | non comparé |
+| P7 import : type proposé, panneau d'import (2) | aide à l'import du module Documents | non comparé |
+
+La préparation P7 a été adaptée dans une copie (identifiant en chiffres) : l'OCR confondait les lettres du numéro
+aléatoire sur les scans. Aucun test ni moteur modifié pour cela.
+
+### Défaut d'extraction à ajouter au chantier des tableaux (TAB-03)
+
+Un pied de page d'un bon de livraison (« Copie du transporteur ») est lu comme une ligne d'article. La détection de
+doublons ignore les lignes sans quantité ; l'extraction n'a pas été modifiée.
+
+### Changements de comportement de ce lot
+
+- Liste des documents : compteur et filtre « avec anomalie » fondés sur le registre (champs obligatoires, doublons et
+  rapprochement compris) ; `test_document_search.py` adapté.
+- Export : un avertissement dont l'anomalie est fermée dans le centre passe dans les anomalies résolues.
+- Fiche document : bloc « Anomalies suivies », replié tant que rien n'a été traité. Les contrôles d'approbation
+  restent appliqués même si une anomalie est fermée.
+- Tests adaptés : `dashboard.spec.ts` (phrase de pagination), `anomalies.spec.ts`.
+
+### Réserves levées et restantes
+
+Levées : fiche document et exports alignés sur le centre ; doublons de commandes et livraisons généralisés ; suite
+tableau de bord exécutée. Restantes : qualification non indépendante ; champs des commandes et livraisons non
+contrôlés ; écart de rapprochement conservé jusqu'au nouveau rapprochement ; synchronisation à la consultation ; pas de
+séparation auteur/valideur à la fermeture.
+
+---
+
+## Rapport du lot initial (ANO.01 à 35)
+
 Branche `dev/anomalies`, partie de `integration/documents-capture-gen` (`12d9c91`). **Non fusionnée, non poussée, non
 déployée.** Moteurs Documents, Capture et Smart Matching non modifiés.
 

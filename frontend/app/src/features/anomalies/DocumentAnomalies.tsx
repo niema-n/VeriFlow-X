@@ -14,18 +14,24 @@ export const documentAnomaliesQuery = (documentId: number) => `state=all&q=%23${
 export function DocumentAnomalies({ documentId }: { documentId: number }) {
   const list = useAnomalies(documentAnomaliesQuery(documentId));
   const [open, setOpen] = useState<number | null>(null);
+  const [expanded, setExpanded] = useState<boolean | null>(null);
   if (list.isError) return <Alert tone="warning" title="Anomalies indisponibles" className="mb-4">{list.error.message}</Alert>;
   if (!list.data) return <Skeleton className="mb-4 h-16" />;
   const items = list.data.items;
   if (items.length === 0) return null;
   const active = items.filter((a) => a.status === "open" || a.status === "in_progress").length;
+  /* Résumé seul tant que rien n'a été traité : la fiche affiche déjà les alertes de lecture, sans les répéter. */
+  const shown = expanded ?? items.some((a) => a.assignee !== null || !!a.decision?.actor);
   return (
     <Card className="mb-4" data-testid="document-anomalies">
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle>Anomalies suivies : {active} ouverte(s), {items.length - active} fermée(s)</CardTitle>
-        <Button asChild size="sm" variant="ghost"><Link to={`/anomalies?state=all&q=%23${documentId}`}>Voir dans le centre</Link></Button>
+        <span className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" aria-expanded={shown} onClick={() => setExpanded(!shown)}>{shown ? "Masquer le suivi" : "Afficher le suivi"}</Button>
+          <Button asChild size="sm" variant="ghost"><Link to={`/anomalies?state=all&q=%23${documentId}`}>Voir dans le centre</Link></Button>
+        </span>
       </CardHeader>
-      <CardContent>
+      {shown && <CardContent>
         <ul className="flex flex-col divide-y divide-border">
           {items.map((a) => (
             <li key={a.id} className="flex flex-wrap items-start justify-between gap-2 py-2 text-sm" data-testid="document-anomaly">
@@ -41,7 +47,7 @@ export function DocumentAnomalies({ documentId }: { documentId: number }) {
             </li>
           ))}
         </ul>
-      </CardContent>
+      </CardContent>}
       <AnomalyDetail id={open} onClose={() => setOpen(null)} />
     </Card>
   );

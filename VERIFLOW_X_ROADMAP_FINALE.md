@@ -95,6 +95,7 @@
 | **Module Documents : consolidation (2026-12-27)** | DOC.01–43 : 42 GO, 1 avec réserve (DOC.38 : photos réelles attendues), 0 NO-GO | **GO avec réserves** | `docs/v3/P7-documents.md` |
 | **Smart Matching : finalisation (2026-12-28)** | SM.01–40 ; 2 et 3 documents, plusieurs commandes, décisions, lots, anomalies ; intégré (`25debe9`), non déployé | Fonctions **GO avec réserves** ; **SM.36 NO-GO** (78/104, 0 faux « cohérent ») ; **SM.CLOT.08 partiel** | `docs/v3/SM-smart-matching.md`, `docs/v3/INTEGRATION-2026-12-28.md` |
 | **Extraction des tableaux de lignes (chantier distinct, lot Documents)** | TAB-01 en-têtes non reconnus ; TAB-02 totaux non reconnus | **Ouvert, non commencé** | `docs/v3/CHANTIER-extraction-tableaux.md` |
+| **Centre des anomalies (2026-12-28)** | ANO.01–35 et ANO.FIN.01–10 ; registre persistant commun aux documents, tableau de bord et exports ; branche `dev/anomalies`, **non fusionnée** | **GO avec réserves** ; 6 parcours navigateur non validés hors périmètre | `docs/v3/ANO-centre-anomalies.md` |
 | P7.B3–B6 | Non commencés | — | — |
 
 ## Tâches restantes

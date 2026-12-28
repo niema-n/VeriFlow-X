@@ -15,6 +15,7 @@ formulation courante des en-têtes. Aujourd'hui la reconnaissance repose sur des
 | --- | --- | --- | --- | --- |
 | TAB-01 | 17 | facture non lue (abstention) | en-tête « Stock code / Goods description / Qty / Price / Value » non reconnu ; l'intitulé fautif n'est pas isolé | `SM-qualification3-resultat.json` (`abstained: true`) |
 | TAB-02 | 9 | dossier sain « à examiner » | totaux « Total amount » et « Montant total HT » non reconnus comme total HT : extraction « partielle » | même fichier ; contrôles `not_checkable` observés sur 3 dossiers, même signature sur les 9 |
+| TAB-03 | — | pied de page d'un bon de livraison lu comme ligne d'article | non diagnostiquée (« Copie du transporteur ») | `tests/test_anomaly_center.py` (`note_pdf`) |
 
 ## Défauts déjà corrigés (à conserver par des tests)
 

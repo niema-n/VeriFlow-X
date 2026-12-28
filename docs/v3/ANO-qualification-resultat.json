@@ -1,0 +1,11 @@
+{
+ "documents": 552,
+ "sains": 432,
+ "injectees": 85,
+ "Q1_fausses_alertes": 0,
+ "Q2_detectees": "85/85",
+ "Q3_critiques": "10/10",
+ "Q4_seconde_synchro": "aucun changement",
+ "exemples_fausses_alertes": [],
+ "manquees": []
+}

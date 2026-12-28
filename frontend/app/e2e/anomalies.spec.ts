@@ -83,6 +83,16 @@ test("validateur : résolution justifiée, historique, tableau de bord et redire
   await expect(page.getByTestId("anomaly-row")).toHaveCount(0);
   await page.getByLabel("Statut").selectOption("resolved");
   await expect(page.getByTestId("anomaly-row")).toHaveCount(1);
+  // ANO.FIN.02 / 05 : la fiche du document montre le même statut, le responsable et la justification.
+  await page.getByTestId("anomaly-row").getByRole("link").first().click();
+  const panel = page.getByTestId("document-anomalies");
+  await expect(panel).toContainText("1 fermée(s)");
+  await expect(panel).toContainText("Autre taxe confirmée par le contrat fournisseur");
+  await expect(panel).toContainText("Responsable : e2e_operator");
+  await expect(panel).toContainText("Résolue par e2e_validator");
+  const exported = (await (await page.request.get("/api/v1/exports/invoices.json")).json()) as { invoices: { register: { status: string; decision: { reason: string } | null }[] }[] };
+  expect(exported.invoices.flatMap((i) => i.register).some((a) => a.status === "resolved" && a.decision?.reason.startsWith("Autre taxe"))).toBe(true);
+  await shot(page, "7-fiche");
   const listed = (await (await page.request.get("/api/v1/anomalies")).json()) as { total: number };
   await page.goto("/");
   const kpi = page.getByRole("link", { name: /Anomalies actives/ });
