@@ -261,6 +261,17 @@ def detect_orientation(image) -> int:
     return angle if angle in (90, 180, 270) and confidence >= 1.0 else 0
 
 
+def detect_script(image) -> str | None:
+    """Écriture dominante d'après l'analyse de page de Tesseract ; None si incertain ou indisponible."""
+    try:
+        output = _run_tesseract(image.convert("L"), ["--psm", "0"])
+        values = dict(line.split(":", 1) for line in output.splitlines() if ":" in line)
+        script, confidence = values["Script"].strip(), float(values["Script confidence"].strip())
+    except (ocr_engine_service.TesseractUnavailable, OSError, ValueError, KeyError, subprocess.SubprocessError):
+        return None
+    return script if confidence >= 1.0 else None
+
+
 def parse_tsv(output):
     tokens = []
     for row in csv.DictReader(io.StringIO(output), delimiter="\t", quoting=csv.QUOTE_NONE):

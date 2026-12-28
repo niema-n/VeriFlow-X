@@ -789,6 +789,21 @@ def check_engine(file_path: Path, engine: str) -> None:
         raise EngineNotApplicable("Tesseract n'est pas installé sur ce serveur.")
 
 
+UNSUPPORTED_SCRIPT = "Écriture non prise en charge détectée : vérifiez et saisissez à la main les champs concernés."
+NON_LATIN = re.compile(r"[\u0370-\u03ff\u0400-\u04ff\u0590-\u06ff\u0750-\u077f\u0900-\u097f\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]")
+
+
+def unsupported_script(fields, native, images) -> bool:
+    """Périmètre V3 : écriture latine (fr, en, de, es). Ailleurs, la personne est prévenue ; rien n'est deviné."""
+    letters = "".join(text for _, text in native.values())
+    found = len(NON_LATIN.findall(letters))
+    if found >= 15 and found >= 0.15 * sum(c.isalpha() for c in letters):
+        return True
+    if not images or not insufficient(fields):   # une lecture complète n'a pas besoin de ce contrôle
+        return False
+    return any(representation.detect_script(image) not in (None, "Latin") for image in images.values())
+
+
 def analyze(file_path: Path, *, engine: str | None = None) -> dict:
     """engine : « tesseract » ou « easyocr » impose ce moteur, sans repli (réextraction explicite)."""
     started = time.monotonic()
@@ -854,10 +869,10 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
                 if found(sparse_fields) > found(fields):  # la preuve texte suit la lecture la plus complète
                     pages, texts, traces, text, table = sparse_pages, sparse_texts, sparse_traces, sparse_text, sparse_table
                 fields = merged
-        # Arabe : jamais systématique. Seulement si la lecture reste insuffisante, et gardée seulement si la page
+        # Arabe : HORS PÉRIMÈTRE de la V3 (décision du 28/12). La lecture reste activable (OCR_ARABIC=1) : jamais systématique. Seulement si la lecture reste insuffisante, et gardée seulement si la page
         # contient réellement de l'arabe (un document latin n'est donc pas affecté par cette lecture).
         if (engine == "tesseract" and active == "hybrid" and insufficient(fields)
-                and "ara" in ocr_engine_service.tesseract_languages()
+                and os.environ.get("OCR_ARABIC") == "1" and "ara" in ocr_engine_service.tesseract_languages()
                 and not printed_inconsistency(fields, pages, images) and not second_reading_useless(fields, pages)):
             rotation = {page["number"]: page["transform"].get("rotation_deg", 0)
                         for page in pages if page["method"] == "tesseract"}
@@ -918,6 +933,9 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
                 if found(other_fields) > found(fields):  # la preuve texte suit la lecture la plus complète
                     pages, texts, traces, text, table = other_pages, other_texts, other_traces, other_text, other_table
                 fields = merged
+    if unsupported_script(fields, native, images):
+        fields["warnings"] = [*fields["warnings"], UNSUPPORTED_SCRIPT]
+        fields["requires_review"] = True
     if images and engine == "tesseract" and active == "hybrid":
         confirmation = time.monotonic()
         confirm_by_region(fields, readings, images, "\n".join(
