@@ -1,0 +1,21 @@
+{
+ "fige_le": "2026-12-28",
+ "pipeline": "P7.7",
+ "empreintes_fins_de_ligne_LF": {
+  "backend/app/services/document_analysis_service.py": "99068382e3613924eed17981308a253152f173d7b19fdd96bfbfe205298105e0",
+  "backend/app/services/document_representation.py": "a2b34504ebc7803a0629c6dbe493681801765146316779d0a86108f067d5b543",
+  "backend/app/services/party_blocks.py": "5a9e62d53edef6f2634fe04509f02b1ae91b8342e9b576a90bb712cddaa93b2d",
+  "backend/app/services/reference_fields.py": "5bf752ed65025f4a77970c975fc2873c6d48ccebe25910f4fb5c1ddee55d847d",
+  "backend/app/services/region_reading.py": "9efd474c523b46cc0cd1558f9ccd6c5badbbf43b8d386ee3ab401db57767158c",
+  "backend/app/services/structured_extraction_service.py": "efbbe4043affa79de048b4bfca07bc0cd7f62cd82719ae1e18478f578c96e635",
+  "backend/app/services/field_extraction_service.py": "4fea5e258d6ab1e01e8607f1bbc2078864828035cc2b4a4b268580fe94f3ce20",
+  "backend/app/services/field_verification_service.py": "9d7d7711cb6ab39b355eaf5dc9396ff4bb011f54addee5f1a8056c885711e276",
+  "backend/app/services/line_item_extraction_service.py": "2afad66be11e0ea54d3074938504e79aecd6a1f43ed9d2dcd2daee01ef2375a8",
+  "backend/app/services/value_location.py": "6881abd5738f334097199566a6a0e72ddad47a96c7e60fb011d49e9fe41b3029",
+  "backend/app/services/vat_breakdown_service.py": "afce7bffe793aadb839a9a7584a0325339a7d1d581388b01263cd489d0cc4ac7",
+  "backend/app/services/ocr_service.py": "6f6f4e8404c0531a522a617a0a862027158493e285215a755c148e60f2367698",
+  "backend/app/services/ocr_engine_service.py": "1d5576fea9a688c8122d8deb07dc3a02156ebc1d7e4d3c5710d5012de6121bc9",
+  "backend/app/services/image_preprocessing_service.py": "4e5a722f3ae7b58b35f8a824b1784ed99e3c1b37bf35fd37c82e25c25399b75e",
+  "backend/app/services/document_file_service.py": "2c02d3ea7ecebf9d5a4c69f69df40df83f867c12ea89288c7b9c67e9cf8e77b8"
+ }
+}

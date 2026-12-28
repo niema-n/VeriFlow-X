@@ -116,3 +116,104 @@ rogner, lumière normale) :
 
 À déposer dans `%LOCALAPPDATA%\VeriFlowX-P7\photos\recues\`. Le moteur est figé avant leur lecture ; ces documents ne
 servent ensuite plus à le régler.
+
+## 6. Lot CAP.FIN (28/12, après la version `67f83c4`)
+
+### 6.1 Changements et mesures
+
+| Sujet | Avant | Après |
+|---|---|---|
+| Photos ombrées simulées (168 champs, repli compris) | 146 exacts (`67f83c4`), 7 (`4553365`) | 166 exacts, 0 faux |
+| Inclinaison 8° simulée (42 champs, Tesseract seul) | 23 exacts, 2 faux | 41 exacts, 0 faux |
+| Perspective simulée | 31 exacts, 2 faux | 33 exacts, 0 faux |
+| Flou simulé | 30 exacts, 1 faux | 28 exacts, 0 faux |
+| Reflet simulé | 21 exacts | 21 exacts : **non traité** |
+| Faible contraste, fond texturé | 42/42 | 42/42 |
+| Noms tronqués, références ou libellés pris pour un fournisseur | affirmés (aussi dans `4553365`) | refusés |
+| Tableaux de lignes allemands et espagnols (PDF natifs fictifs) | non reconnus | lignes, totaux et taux lus |
+| En-têtes de colonnes arabes | non reconnus | reconnus ; tableaux arabes en image **non mesurés** |
+| Corpus de contrôle (30 documents) | 190 exacts, 0 faux | 191 exacts, 0 faux |
+| Fournisseur et client avec pièges (2 × 80 documents) | 0 faux | 0 faux |
+
+Essayé puis retiré faute de gain : lecture arabe en parallèle de la seconde lecture (179 s contre 180 s sur 30
+documents, processeur 739 contre 780 s).
+
+### 6.2 Profil de latence (30 documents de contrôle, poste sur secteur, charge des autres conteneurs 117 %)
+
+Médiane 1,6 s ; P95 16 s ; maximum 18 s ; mémoire de pointe 2,5 Go. Sur 179 s : OCR 153 s, relecture de zone 7,5 s,
+prétraitement 4 s, chargement 1,4 s, validation 0,3 s, extraction 0,1 s. La persistance n'est pas mesurée. La photo
+réelle #25 reste à 48 s. **Aucune optimisation de calcul n'est démontrée.**
+
+### 6.3 Chiffres arabo-indiens : troisième moteur
+
+PaddleOCR (`arabic_PP-OCRv5_mobile_rec`, local et gratuit), relecture des seules lignes repérées par Tesseract,
+100 valeurs fictives :
+
+| Lecture | Exactes | Fausses | Vides |
+|---|---|---|---|
+| EasyOCR arabe | 56 | 25 | 19 |
+| PaddleOCR | 6 à 8 | 11 à 12 | 81 à 82 |
+| Accord EasyOCR + PaddleOCR | 4 à 6 | 0 | 94 à 96 |
+
+**Stratégie retenue : abstention.** Aucune lecture testée n'atteint à la fois une couverture utile et l'absence de
+valeur fausse. NO-GO maintenu. Pistes non essayées : modèle PaddleOCR serveur, modèle spécialisé aux chiffres
+(demande un entraînement, hors périmètre).
+
+### 6.4 Verdicts CAP.FIN
+
+| Id | Verdict | Preuve ou manque |
+|---|---|---|
+| 01 audit et correspondance | GO | §3 (par point, avec les anciens identifiants) et le présent tableau |
+| 02 suite après correction | §6.5 | — |
+| 03 coordination | GO | répartition des fichiers convenue ; aucun fichier de Généralisation modifié hors blocs de libellés convenus |
+| 04 comparaison de modèles | GO | Tesseract (4 variantes), EasyOCR, PaddleOCR |
+| 05 stratégie multilingue | Réserve | abstention retenue sur mesures ; aucune intégration ne satisfait les critères |
+| 06 chiffres occidentaux, arabes, persans | **NO-GO** | normalisés dans le texte (lot Généralisation) ; reconnaissance OCR insuffisante |
+| 07 tableaux fr, en, ar, de, es | Réserve | de et es sur PDF natifs ; arabe : en-têtes seulement |
+| 08 fournisseur et client | Réserve | 0 faux sur 160 documents piégés ; logo seul : aucune identité déduite ; pas de document réel neuf |
+| 09 fournisseur absent ou logo | GO | abstention et indice de site, client jamais retenu comme fournisseur (corpus piégé) |
+| 10 prétraitement | Réserve | ombre, inclinaison, perspective, contraste, texture mesurés ; reflets non traités, flou fort partiel |
+| 11 sélection adaptative et original | GO | seconde préparation seulement si la page est illisible ; original conservé, jamais modifié |
+| 12 natifs, scans, photos, multipages, vidéo | §6.5 | tests et parcours existants |
+| 13 contours | Réserve | non retravaillé : 27 à 79 px sur fond chargé |
+| 14 profil | Réserve | §6.2, persistance non mesurée |
+| 15 charge contrôlée | Réserve | charge des autres projets non maîtrisable ; ancien et nouveau alternés sur les mêmes documents |
+| 16 optimisation | Réserve | pistes essayées sans gain ; préchargement du modèle seul (18 s au premier document) |
+| 17 médiane, P95, CPU, mémoire | GO | §6.2 |
+| 18 capture automatique webcam et iPhone | Réserve | **essai matériel** |
+| 19 flux, reconnexions, doublons | §6.5 | simulé ; réseau réel : essai matériel |
+| 20 haute définition, redressement, transmission | Réserve | **essai matériel** |
+| 21 ergonomie | Réserve | **validation visuelle par l'autrice** |
+| 22 sécurité de la passerelle | §6.5 | tests automatiques ; exposition sur réseau réel non essayée |
+| 23 matrice | GO | [P7-qualification](P7-qualification.md) |
+| 24 séparation et gel | Réserve | critères fixés ; **à approuver**, puis gel avant la première lecture |
+| 25 six documents | GO (préparation) | liste dans P7-qualification ; photos **à fournir** |
+| 26 tests | §6.5 | — |
+| 27 compatibilité Généralisation | §6.5 | fusion d'essai |
+| 28 réserves autonomes | Réserve | reflets, contours, lecture régionale restent réalisables |
+| 29 rapports | GO | ce document, roadmap |
+| 30 commit et sauvegarde | §6.5 | — |
+
+### 6.5 Tests de ce lot
+
+| Passage | Résultat | Verdicts |
+|---|---|---|
+| Backend complet, PostgreSQL jetable | **1300 réussis**, 0 échec, 0 ignoré | 02 GO, 26 GO |
+| Fusion d'essai avec le lot Généralisation (non commité), suite complète | **2032 réussis** ; 2 conflits, uniquement des lignes d'import | 27 GO pour l'état lu à 12 h 24, à refaire après leur commit |
+| Parcours Capture (caméra et téléphone simulés) | 10/10 | 12 GO, sur documents fictifs |
+| Parcours P4 et P5, P7, tableau de bord | 28/28, 23/23, 10/10 | 26 GO |
+| Passerelle téléphone : tests de jeton, origine, expiration, isolation, rôles ; port 18443 fermé | réussis | 22 Réserve : réseau réel non essayé |
+| Flux vidéo long (11 minutes) | exécuté sur la version précédente, partie vidéo inchangée ; non relancé | 19 Réserve : réseau réel |
+| Commit local et sauvegarde restaurée | voir la sauvegarde `cap-fin-*` | 30 GO |
+
+**Documents : 42/43 (DOC.38 ouvert). Capture : non clôturé.** Un point en NO-GO parmi les CAP.FIN (chiffres
+arabo-indiens) et la qualification sur documents réels non exécutée.
+
+## 7. Actions attendues
+
+1. **Approuver ou corriger les critères** de [P7-qualification](P7-qualification.md), avant toute lecture.
+2. **Fournir les six photos** listées dans ce même document.
+3. **Essais en direct** webcam et iPhone, à la même occasion (environ 30 minutes).
+4. **Décider pour les chiffres arabo-indiens** : les exclure du périmètre annoncé, ou autoriser un travail
+   d'entraînement ou un autre modèle.
+5. **Autoriser ou non** le déploiement de ce travail sur 18091.
