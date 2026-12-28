@@ -612,7 +612,12 @@ def test_http_refuses_wrong_types_and_bad_bodies(local, selection):
     response = local.post(url, json=swapped)
     assert response.status_code == 422 and "n'est pas une facture" in response.json()["detail"]
     assert local.post(url, json={**selection, "unit_price": "0.01"}).status_code == 422  # aucune valeur financière
-    assert local.post(url, json={**selection, "delivery_note_document_ids": []}).status_code == 422
+    # Lot de finalisation (SM.03) : sans bon de livraison, le rapprochement à deux documents est accepté.
+    two_way = local.post(url, json={**selection, "delivery_note_document_ids": []})
+    assert two_way.status_code == 200 and two_way.json()["mode"] == "two_way"
+    # Un bon cite pourtant la commande : la réception n'est pas tenue pour vérifiée.
+    assert two_way.json()["status"] == "review_required"
+    assert "delivery_note_not_selected" in {a["code"] for a in two_way.json()["anomalies"]}
     duplicate = {**selection, "delivery_note_document_ids": [selection["invoice_document_id"]]}
     assert local.post(url, json=duplicate).status_code == 422
     assert local.post(url, json={**selection, "delivery_note_document_ids": [99999]}).status_code == 404

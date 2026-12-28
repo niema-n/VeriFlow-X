@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ApiError, optional, request, requestBlob, requestText } from "./api";
 import {
   BatchItemsSchema, BatchSchema, CaptureAnalysisSchema, CaptureVideoSchema, ConnectorSchema, ConnectorsSchema, ConnectStartSchema, CorrectionResponseSchema, DisconnectSchema,
-  DocumentSchema, DocumentsSchema, DocumentSearchSchema, ExportSchema, FieldsSchema, HealthSchema, LineItemsSchema, MatchingSchema, RectifyInfoSchema, RunsSchema, SavedFieldsSchema, StatsSchema,
+  DocumentSchema, DocumentsSchema, DocumentSearchSchema, ExportSchema, FieldsSchema, HealthSchema, LineItemsSchema, MatchingSchema, MatchingSuggestionSchema, MatchingBatchSchema, MatchingRunsSchema, MatchingRunDetailSchema, MatchingDecisionSchema, MatchingAnomaliesSchema, RectifyInfoSchema, RunsSchema, SavedFieldsSchema, StatsSchema,
   ProcurementSchema, StreamSchema, SyncStartSchema, type RectifyInfo,
   TextProvenanceSchema, ReextractSchema, RecentBatchesSchema, ProcessingSchema, SummarySchema,
   AuditPageSchema, AuditVerificationSchema, DecisionSchema, PasswordChangedSchema, SessionSchema, SystemMetricsSchema, SystemStatusSchema, UserSchema, UsersSchema,
@@ -130,7 +130,28 @@ export function useCorrectInvoice() {
 export const useMatchingPreview = () => useMutation({
   mutationFn: (selection: MatchingSelection) => request("POST", "/matching/preview", MatchingSchema, { json: selection }),
 });
-export interface MatchingSelection { invoice_document_id: number; purchase_order_document_id: number; delivery_note_document_ids: number[] }
+export interface MatchingSelection { invoice_document_id: number; purchase_order_document_id: number; delivery_note_document_ids: number[]; additional_purchase_order_document_ids?: number[] }
+export const useMatchingSuggestion = () => useMutation({
+  mutationFn: (invoice_document_id: number) => request("POST", "/matching/suggest", MatchingSuggestionSchema, { json: { invoice_document_id } }),
+});
+export function useMatchingBatch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => request("POST", "/matching/batch", MatchingBatchSchema, { json: {} }),
+    onSuccess: () => void qc.invalidateQueries(),
+  });
+}
+export const useMatchingRuns = (query: string) => useQuery({ queryKey: ["matching-runs", query], queryFn: () => request("GET", `/matching/runs?${query}`, MatchingRunsSchema), placeholderData: keepPreviousData });
+export const useMatchingRun = (id: number | null) => useQuery({ queryKey: ["matching-run", id], queryFn: () => request("GET", `/matching/runs/${id}`, MatchingRunDetailSchema), enabled: id !== null });
+export function useMatchingDecision() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ runId, ...body }: { runId: number; action: "approve" | "reject" | "cancel"; reason: string; expected_version: number }) =>
+      request("POST", `/matching/runs/${runId}/decision`, MatchingDecisionSchema, { json: body }),
+    onSettled: () => void qc.invalidateQueries(),
+  });
+}
+export const useMatchingAnomalies = () => useQuery({ queryKey: ["matching-anomalies"], queryFn: () => request("GET", "/matching/anomalies", MatchingAnomaliesSchema), retry: false });
 /* Enregistre le résultat : le serveur le recalcule à partir des mêmes identifiants (rien du navigateur n'est stocké). */
 export function useRecordMatching() {
   const qc = useQueryClient();

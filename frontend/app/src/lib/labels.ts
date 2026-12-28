@@ -77,6 +77,10 @@ export const MATCHING_CODES: Record<string, string> = {
   invoiced_vs_delivered_discrepancy: "Facturé différent du livré", delivered_vs_ordered_discrepancy: "Livré différent du commandé",
   invoiced_vs_ordered_discrepancy: "Facturé différent du commandé",
   price_discrepancy: "Écart de prix", unit_price_discrepancy: "Écart de prix unitaire", delivery_discrepancy: "Écart de livraison",
+  amount_discrepancy: "Écart de montant", additional_charge: "Frais ou remise hors commande", supplier_mismatch: "Fournisseur incohérent",
+  duplicate_invoice: "Facture en double", duplicate_delivery_note: "Bon de livraison en double", duplicate_delivery_number: "Numéro de livraison réutilisé",
+  delivery_note_not_selected: "Bon de livraison non sélectionné", document_cancelled: "Document annulé", missing_delivery_note: "Bon de livraison manquant", invoice_subtotal_gap: "Total HT différent des lignes",
+  invoice_totals_inconsistent: "Totaux de la facture incohérents",
 };
 export const matchingCodeLabel = (v: string) => pick(MATCHING_CODES, v);
 export const durationLabel = (ms: number | null | undefined) =>

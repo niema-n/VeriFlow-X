@@ -218,7 +218,9 @@ with {FACTS},
 {_scoped("current", ":date_from", ":date_to")},
 {_scoped("previous", ":previous_from", ":previous_to")},
 latest_matching as (
-  select distinct on (invoice_document_id) * from matching_runs order by invoice_document_id, id desc)
+  select * from (select distinct on (invoice_document_id) * from matching_runs
+                 order by invoice_document_id, id desc) as last_run
+  where decision is distinct from 'cancelled')
 select json_build_object(
   'current', {_aggregate("current")},
   'previous', case when cast(:previous_from as date) is not null and exists(select 1 from previous)

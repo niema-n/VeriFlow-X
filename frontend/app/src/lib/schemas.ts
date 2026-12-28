@@ -108,14 +108,23 @@ export const StreamSchema = z.looseObject({
   items: z.array(z.looseObject({ batch_id: z.string(), received_at: z.string(), name: z.string(), status: JobStatus, document_id: z.number().nullable(), attempts: z.number(), error: nullableString, result: z.record(z.string(), z.unknown()).nullable() })),
 });
 
+const optionalText = z.string().nullable().optional();
 export const MatchingSchema = z.looseObject({
   version: z.string(), status: z.string(), requires_review: z.boolean(), financial_approval: z.boolean(), notice: z.string(),
-  documents: z.array(z.looseObject({ role: z.string(), document_id: z.number(), extraction_status: z.string().optional(), document_number: z.string().optional(), order_reference: z.string().optional(), link: z.string().optional(), link_reason: z.string().optional() })),
-  summary: z.looseObject({ quantity_consistency: z.string(), price_consistency: z.string(), document_link: z.looseObject({ quality: z.string() }) }),
+  mode: z.string().optional(), kind: z.string().optional(), score: z.number().optional(), currency: optionalText, supplier: optionalText,
+  missing_documents: z.array(z.string()).optional(), reasons: z.array(z.string()).optional(),
+  documents: z.array(z.looseObject({ role: z.string(), document_id: z.number(), extraction_status: optionalText, document_number: optionalText, order_reference: optionalText, link: optionalText, link_reason: optionalText, supplier: optionalText, is_return: z.boolean().optional() })),
+  summary: z.looseObject({
+    quantity_consistency: z.string(), price_consistency: z.string(), document_link: z.looseObject({ quality: z.string() }),
+    amounts: z.looseObject({ currency: optionalText, lines_amount: optionalText, amount_at_order_price: optionalText, difference: optionalText }).optional(),
+  }).nullable(),
   lines: z.array(z.looseObject({
     match_method: z.string().nullable().optional(), status: z.string(), justification: z.array(z.string()), requires_review: z.boolean(),
+    score: z.number().optional(), score_factors: z.array(z.looseObject({ label: z.string(), points: z.number() })).optional(),
+    checks: z.record(z.string(), z.looseObject({ status: z.string(), expected_at_order_price: optionalText })).optional(),
     invoice_line: z.looseObject({ line_number: z.number(), reference: nullableString.optional(), description: nullableString.optional(), quantity: nullableString.optional(), unit_price: nullableString.optional(), line_total: nullableString.optional() }),
     order_lines: z.array(z.looseObject({ line_number: z.number().optional(), ordered_quantity: nullableString.optional(), unit_price: nullableString.optional() })),
+    suggested_order_lines: z.array(z.looseObject({ reference: optionalText, description: optionalText, ordered_quantity: optionalText, unit_price: optionalText })).optional(),
     delivery_lines: z.array(z.looseObject({ document_id: z.number().optional(), delivered_quantity: nullableString.optional() })),
     quantities: z.record(z.string(), z.unknown()).optional(),
     differences: z.record(z.string(), z.unknown()).optional(),
@@ -303,3 +312,29 @@ export const SummarySchema = z.looseObject({
   previous: z.object({ date_from: z.string(), date_to: z.string(), documents: z.number(), invoices: z.number(), anomalies: z.number(), billed: Cents, approved_amount: Cents, pending_amount: Cents }).nullable(),
 });
 export type Summary = z.infer<typeof SummarySchema>;
+
+export const MatchingSuggestionSchema = z.looseObject({
+  status: z.string(), reason: z.string(), purchase_order_document_ids: z.array(z.number()), delivery_note_document_ids: z.array(z.number()),
+  candidates: z.array(z.looseObject({ document_id: z.number(), document_number: z.string().nullable().optional(), common_references: z.number().optional() })),
+});
+export type MatchingSuggestion = z.infer<typeof MatchingSuggestionSchema>;
+export const MatchingBatchSchema = z.object({
+  items: z.array(z.looseObject({ invoice_document_id: z.number(), outcome: z.string(), reason: z.string(), run_id: z.number().nullable(), status: z.string().nullable(), score: z.number().nullable() })),
+  counts: z.object({ recorded: z.number(), unchanged: z.number(), skipped: z.number(), error: z.number() }),
+});
+const MatchingRunSummary = z.looseObject({
+  run_id: z.number(), invoice_document_id: z.number(), purchase_order_document_ids: z.array(z.number()), delivery_note_document_ids: z.array(z.number()),
+  status: z.string(), mode: z.string().nullable(), score: z.number().nullable(), supplier: z.string().nullable(), invoice_number: z.string().nullable(),
+  lines_total: z.number(), lines_matched: z.number(), lines_discrepancy: z.number(), origin: z.string().nullable(), actor: z.string().nullable(), created_at: z.string().nullable(),
+  decision: z.string().nullable(), decision_reason: z.string().nullable(), decided_by: z.string().nullable(), decided_at: z.string().nullable(), version: z.number(), latest: z.boolean(),
+});
+export type MatchingRunSummary = z.infer<typeof MatchingRunSummary>;
+export const MatchingRunsSchema = z.object({ items: z.array(MatchingRunSummary), total: z.number(), page: z.number(), size: z.number() });
+export const MatchingRunDetailSchema = MatchingRunSummary.extend({
+  result: MatchingSchema.nullable(), history: z.array(MatchingRunSummary),
+  events: z.array(z.looseObject({ action: z.string(), actor: z.string().nullable(), reason: z.string().nullable(), at: z.string(), derogation: z.boolean() })),
+});
+export const MatchingDecisionSchema = MatchingRunSummary;
+export const MatchingAnomaliesSchema = z.object({
+  items: z.array(z.looseObject({ run_id: z.number(), document_id: z.number(), code: z.string(), kind: z.string(), message: z.string(), invoice_line: z.number().nullable(), supplier: z.string().nullable() })),
+});

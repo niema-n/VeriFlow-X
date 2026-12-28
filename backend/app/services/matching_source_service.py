@@ -23,14 +23,14 @@ from backend.app.models.invoice_correction import InvoiceCorrection
 from backend.app.models.invoice_item import InvoiceItem
 from backend.app.schemas.invoice_correction import EDITABLE_FIELDS
 from backend.app.services import line_item_extraction_service as a1
-from backend.app.services import line_review_service, matching_service
+from backend.app.services import line_review_service, matching_history, matching_service
 from backend.app.services import procurement_extraction_service as b1
 from backend.app.services.invoice_line_item_service import COMPARED_FIELDS, DECIMAL_FIELDS
 
 
 PERSISTED, TEMPORARY, REVIEWED = "persisted_a2", "a1_extraction_temporary", "human_line_review"
-LIMITATION = ("Rapprochement d'une seule facture : les quantités déjà facturées par d'autres factures sur la même "
-              "commande ne sont pas prises en compte (rapprochement multi-factures non pris en charge).")
+LIMITATION = ("Contrôle multi-factures : seules les autres factures dont le rapprochement a été enregistré sont "
+              "déduites des quantités de la commande.")
 
 
 def _text(value):
@@ -233,12 +233,16 @@ def _extract_invoice(path):
     return a1.extract_line_items(path)
 
 
-def preview_matching_from_sources(db: Session, invoice, purchase_order, delivery_notes) -> dict:
-    """invoice, purchase_order : (document_id, chemin) ; delivery_notes : liste de (document_id, chemin)."""
+def collect(db: Session, invoice, purchase_order, delivery_notes, extra_orders=(), unselected=()) -> dict:
+    """Lecture des sources (partie lente, sans verrou) : entrées du moteur, sans historique.
+    invoice, purchase_order : (document_id, chemin) ; delivery_notes, extra_orders : listes de tels couples."""
     invoice_id, invoice_path = invoice
-    paths = [invoice_path, purchase_order[1], *[path for _, path in delivery_notes]]
+    orders = [purchase_order, *extra_orders]
+    paths = [invoice_path, *[path for _, path in orders], *[path for _, path in delivery_notes]]
     before = take_snapshot(db, invoice_id)
     reviewed = line_review_service.matching_lines(db, invoice_id)
+    ids = [invoice_id, *[i for i, _ in orders], *[i for i, _ in delivery_notes]]
+    declared = matching_history.declared_suppliers(db, ids)
     db.rollback()  # aucune transaction ouverte pendant les extractions
     digests_before = file_digests(paths)
     current, current_error = None, False
@@ -247,10 +251,20 @@ def preview_matching_from_sources(db: Session, invoice, purchase_order, delivery
     except Exception:
         current_error = True
     order_reference = matching_service.read_invoice_order_reference(invoice_path)
-    order = {"document_id": purchase_order[0],
-             "extraction": b1.extract_procurement_document(purchase_order[1], b1.PURCHASE_ORDER)}
-    deliveries = [{"document_id": i, "extraction": b1.extract_procurement_document(p, b1.DELIVERY_NOTE)}
-                  for i, p in delivery_notes]
+    order_inputs = []
+    for document_id, path in orders:
+        extraction = matching_history.procurement(path, b1.PURCHASE_ORDER)
+        order_inputs.append({"document_id": document_id, "extraction": extraction,
+                             "supplier": extraction.get("supplier"), "declared_supplier": declared.get(document_id),
+                             "cancelled": matching_history.document_marks(path)["cancelled"]})
+    deliveries = []
+    for document_id, path in delivery_notes:
+        extraction = matching_history.procurement(path, b1.DELIVERY_NOTE)
+        marks = matching_history.document_marks(path)
+        deliveries.append({"document_id": document_id, "extraction": extraction,
+                           "supplier": extraction.get("supplier"), "declared_supplier": declared.get(document_id),
+                           "cancelled": marks["cancelled"], "kind": "return" if marks["return"] else "delivery"})
+    marks = matching_history.document_marks(invoice_path)
     digests_after = file_digests(paths)
     after = take_snapshot(db, invoice_id)
     db.rollback()
@@ -258,4 +272,33 @@ def preview_matching_from_sources(db: Session, invoice, purchase_order, delivery
                                         stable=before["fingerprint"] == after["fingerprint"],
                                         files_unchanged=digests_before == digests_after,
                                         current_error=current_error, reviewed=reviewed)
-    return matching_service.match_documents(invoice_input, order, deliveries)
+    record = before["invoice"] or {}
+    negative = record.get("total_ttc") is not None and Decimal(record["total_ttc"]) < 0
+    invoice_input.update(
+        supplier=record.get("supplier_name"), invoice_number=record.get("invoice_number"),
+        kind="credit_note" if marks["credit_note"] or negative else "invoice", cancelled=marks["cancelled"],
+        totals={k: _text(record.get(k)) for k in ("subtotal_ht", "vat_amount", "total_ttc")} if record else None)
+    return {"invoice": invoice_input, "orders": order_inputs, "deliveries": deliveries,
+            "unselected_deliveries": list(unselected)}
+
+
+def evaluate(db: Session, inputs: dict, *, require_delivery: bool = False) -> dict:
+    """Partie rapide : historique multi-factures et doublons lus maintenant, puis moteur pur."""
+    invoice = inputs["invoice"]
+    order_ids = [o["document_id"] for o in inputs["orders"]]
+    history = matching_history.consumption(db, order_ids, invoice["document_id"])
+    invoice = {**invoice, "duplicate_of": matching_history.duplicate_invoices(db, invoice)}
+    orders = inputs["orders"]
+    result = matching_service.match_documents(invoice, orders if len(orders) > 1 else orders[0], inputs["deliveries"],
+                                              history=history, require_delivery=require_delivery,
+                                              unselected_deliveries=inputs.get("unselected_deliveries", ()))
+    result["history"] = [{"purchase_order_document_id": order_id, "article_key": key, "quantity": str(quantity)}
+                         for (order_id, key), quantity in sorted(history.items())]
+    return result
+
+
+def preview_matching_from_sources(db: Session, invoice, purchase_order, delivery_notes, extra_orders=(),
+                                  unselected=()) -> dict:
+    result = evaluate(db, collect(db, invoice, purchase_order, delivery_notes, extra_orders, unselected))
+    db.rollback()
+    return result

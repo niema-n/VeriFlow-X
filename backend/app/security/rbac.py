@@ -7,7 +7,7 @@ PERMISSIONS = {
               "documents:read", "exports:read"},
     "operator": {"invoices:read", "documents:read", "documents:write", "documents:ocr", "invoices:correct", "matching:use", "captures:use",
                  "connectors:read", "connectors:sync"},
-    "validator": {"invoices:read", "documents:read", "invoices:correct", "invoices:decide", "anomalies:accept", "lines:validate", "exports:read", "matching:use", "connectors:read"},
+    "validator": {"invoices:read", "documents:read", "invoices:correct", "invoices:decide", "anomalies:accept", "lines:validate", "exports:read", "matching:use", "matching:decide", "connectors:read"},
     "auditor": {"invoices:read", "documents:read", "exports:read", "connectors:read", "audit:read", "system:read"},
 }
 ROLES = tuple(PERMISSIONS)
@@ -56,6 +56,10 @@ RULES = {
     ("GET", "/exports/invoices.csv"): "exports:read", ("GET", "/exports/invoices.json"): "exports:read",
     ("POST", "/matching/preview"): "matching:use",
     ("POST", "/matching/runs"): "matching:use",
+    ("POST", "/matching/suggest"): "matching:use", ("POST", "/matching/batch"): "matching:use",
+    ("GET", "/matching/runs"): "invoices:read", ("GET", "/matching/runs/{run_id}"): "invoices:read",
+    ("GET", "/matching/anomalies"): "invoices:read",
+    ("POST", "/matching/runs/{run_id}/decision"): "matching:decide",
     ("POST", "/captures/pairing"): "captures:use", ("GET", "/captures/pairing/{session_id}"): "captures:use",
     ("POST", "/captures/pairing/{session_id}/answer"): "captures:use", ("GET", "/captures/pairing/{session_id}/photo"): "captures:use", ("POST", "/captures/pairing/{session_id}/close"): "captures:use",
     ("POST", "/captures/preview"): "captures:use", ("POST", "/captures/analyze"): "captures:use", ("POST", "/captures/rectify"): "captures:use", ("POST", "/captures/video"): "captures:use",

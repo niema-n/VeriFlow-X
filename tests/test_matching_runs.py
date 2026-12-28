@@ -38,8 +38,11 @@ def test_client_cannot_supply_a_result(local, isolated_app, docs):  # noqa: F811
 
 
 def test_statistics_count_the_latest_run_of_each_invoice_in_scope(local, isolated_app, docs):  # noqa: F811
-    local.post(URL, json=docs)
-    local.post(URL, json=docs)
+    assert local.post(URL, json=docs).status_code == 201
+    # SM.33 : relancer le même dossier inchangé n'ajoute rien ; un dossier différent ajoute un enregistrement.
+    assert local.post(URL, json=docs).status_code == 200
+    assert len(rows(isolated_app)) == 1
+    assert local.post(URL, json={**docs, "delivery_note_document_ids": []}).status_code == 201
     invoice = docs["invoice_document_id"]
     with isolated_app["sessions"]() as db:
         counted = matching_run_service.statistics(db, [invoice])

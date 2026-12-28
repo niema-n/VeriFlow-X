@@ -1,4 +1,4 @@
-import { anomalyLabel } from "@/lib/labels";
+import { anomalyLabel, matchingCodeLabel } from "@/lib/labels";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ShieldCheck } from "lucide-react";
@@ -12,7 +12,7 @@ import { PageHeader, SeverityBadge, Stat } from "@/components/status";
 import { deriveAnomalies, type Anomaly } from "@/lib/analytics";
 import { inScope, readScope } from "@/lib/anomalyScope";
 import { documentTypeLabel, textSourceLabel, validationLabel } from "@/lib/labels";
-import { useDocuments, useExport } from "@/lib/queries";
+import { useDocuments, useExport, useMatchingAnomalies } from "@/lib/queries";
 
 const KINDS: Record<Anomaly["kind"], string> = { field: "Champ manquant ou ambigu (OCR / extraction)", financial: "Financière", duplicate: "Doublon", unanalysed: "Document non analysé", review: "Revue" };
 const ORDER = { high: 0, medium: 1, low: 2 };
@@ -20,6 +20,7 @@ const ORDER = { high: 0, medium: 1, low: 2 };
 export function Anomalies() {
   const docs = useDocuments();
   const exp = useExport();
+  const matching = useMatchingAnomalies();
   const [params, setParams] = useSearchParams();
   const [kind, setKind] = useState(() => (Object.hasOwn(KINDS, params.get("kind") ?? "") ? params.get("kind")! : ""));
   const [severity, setSeverity] = useState(() => (Object.hasOwn(ORDER, params.get("severity") ?? "") ? params.get("severity")! : ""));
@@ -33,6 +34,11 @@ export function Anomalies() {
   const scopeText = [scope.from && `depuis le ${scope.from}`, scope.to && `jusqu'au ${scope.to}`, scope.supplier && `fournisseur ${scope.supplier}`,
     scope.type && documentTypeLabel(scope.type), scope.currency, scope.status && validationLabel(scope.status), scope.source && textSourceLabel(scope.source)].filter(Boolean).join(" · ");
   const shown = all.filter((a) => (!kind || a.kind === kind) && (!severity || a.severity === severity) && (!q || a.message.toLowerCase().includes(q.toLowerCase()) || String(a.documentId) === q.replace("#", ""))).sort((a, b) => ORDER[a.severity] - ORDER[b.severity] || a.documentId - b.documentId);
+  // Section distincte : les compteurs ci-dessus restent ceux du tableau de bord.
+  const matchingShown = useMemo(() => {
+    const kept = new Set(inScope(exp.data?.invoices ?? [], docs.data ?? [], scope).documents.map((d) => d.id));
+    return (matching.data?.items ?? []).filter((a) => kept.has(a.document_id));
+  }, [matching.data, exp.data, docs.data, scope]);
   const loading = docs.isLoading || exp.isLoading;
   const error = docs.error ?? exp.error;
   return (
@@ -68,6 +74,18 @@ export function Anomalies() {
                 ))}</TBody>
               </Table>
               <p className="border-t border-border p-3 text-xs text-muted-foreground">{shown.length} anomalie(s) affichée(s) sur {all.length}.</p>
+            </Card>
+          )}
+          {matchingShown.length > 0 && (
+            <Card className="mt-4">
+              <h2 className="p-4 pb-2 text-base font-semibold">Anomalies de rapprochement ({matchingShown.length})</h2>
+              <p className="px-4 pb-2 text-xs text-muted-foreground">Dernier rapprochement enregistré de chaque facture, tant qu'il n'est pas validé, rejeté ou annulé.</p>
+              <Table aria-label="Anomalies de rapprochement">
+                <THead><TR><TH>Gravité</TH><TH>Type</TH><TH>Description</TH><TH>Facture</TH></TR></THead>
+                <TBody>{matchingShown.map((a, i) => (
+                  <TR key={`${a.run_id}-${i}`} data-testid="matching-anomaly-row"><TD><SeverityBadge severity={a.kind === "discrepancy" ? "high" : "medium"} /></TD><TD className="text-sm">{matchingCodeLabel(a.code)}</TD><TD>{a.message}{a.invoice_line ? ` (ligne ${a.invoice_line})` : ""}</TD><TD><Button asChild size="sm" variant="outline"><Link to={`/matching?run=${a.run_id}`}>#{a.document_id}</Link></Button></TD></TR>
+                ))}</TBody>
+              </Table>
             </Card>
           )}
         </>
