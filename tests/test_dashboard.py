@@ -116,9 +116,10 @@ def test_summary_figures_currencies_and_anomaly_rules(client, records):
     assert (body["needs_correction"], body["awaiting_approval"]) == (1, 3)
     assert body["amounts"]["billed"] == {"EUR": 40, "MAD": 1200} and body["amounts"]["approved"] == {"EUR": 10}
     found = body["anomalies"]
-    assert (found["duplicates"], found["financial"]) == (2, 1)
-    assert {item["name"]: item["value"] for item in found["by_kind"]} == {"duplicate": 2, "field": 1, "financial": 1}
-    assert found["total"] == 4 and found["high"] == 3
+    # ANO.04 / ANO.28 : un ensemble de doublons compte UNE anomalie (et non une par document), lue dans le registre.
+    assert (found["duplicates"], found["financial"]) == (1, 1)
+    assert {item["name"]: item["value"] for item in found["by_kind"]} == {"duplicate": 1, "field": 1, "financial": 1}
+    assert found["total"] == 3 and found["high"] == 2
     assert sum(point["documents"] for point in body["timeline"]["points"]) == 5
 
 

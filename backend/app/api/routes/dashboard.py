@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from backend.app.db.database import get_db
 from backend.app.schemas.document import DocumentType
 from backend.app.services import dashboard_service, dashboard_summary
+from backend.app.services import anomaly_center_service
 
 router = APIRouter(prefix="/dashboard", tags=["Tableau de bord"])
 
@@ -28,7 +29,16 @@ def filters(date_from: date | None = None, date_to: date | None = None,
 
 @router.get("/summary", summary="Indicateurs métier, anomalies, montants par devise et comparaison de périodes")
 def summary(chosen: dashboard_summary.Filters = Depends(filters), db: Session = Depends(get_db)):
-    return dashboard_summary.summary(db, chosen)
+    anomaly_center_service.synchronise(db)
+    result = dashboard_summary.summary(db, chosen)
+    # ANO.28 : les compteurs d'anomalies viennent du registre, comme ceux du centre des anomalies.
+    scope = {name: getattr(chosen, name) for name in (
+        "date_from", "date_to", "supplier", "document_type", "currency", "status", "source", "offset_minutes")}
+    result["anomalies"] = anomaly_center_service.dashboard_block(db, scope)
+    if result.get("previous"):
+        before = {**scope, "date_from": result["previous"]["date_from"], "date_to": result["previous"]["date_to"]}
+        result["previous"]["anomalies"] = anomaly_center_service.dashboard_block(db, before)["total"]
+    return result
 
 
 @router.get("/processing", summary="Traitements, durées, moteurs, complétude et événements récents")

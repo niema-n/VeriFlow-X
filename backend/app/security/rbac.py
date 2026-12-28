@@ -5,9 +5,9 @@ import re
 PERMISSIONS = {
     "admin": {"invoices:read", "connectors:read", "connectors:sync", "connectors:manage", "users:manage", "audit:read", "system:read",
               "documents:read", "exports:read"},
-    "operator": {"invoices:read", "documents:read", "documents:write", "documents:ocr", "invoices:correct", "matching:use", "captures:use",
+    "operator": {"invoices:read", "documents:read", "documents:write", "documents:ocr", "invoices:correct", "matching:use", "captures:use", "anomalies:manage",
                  "connectors:read", "connectors:sync"},
-    "validator": {"invoices:read", "documents:read", "invoices:correct", "invoices:decide", "anomalies:accept", "lines:validate", "exports:read", "matching:use", "matching:decide", "connectors:read"},
+    "validator": {"invoices:read", "documents:read", "invoices:correct", "invoices:decide", "anomalies:accept", "lines:validate", "exports:read", "matching:use", "matching:decide", "anomalies:manage", "connectors:read"},
     "auditor": {"invoices:read", "documents:read", "exports:read", "connectors:read", "audit:read", "system:read"},
 }
 ROLES = tuple(PERMISSIONS)
@@ -59,6 +59,9 @@ RULES = {
     ("POST", "/matching/suggest"): "matching:use", ("POST", "/matching/batch"): "matching:use",
     ("GET", "/matching/runs"): "invoices:read", ("GET", "/matching/runs/{run_id}"): "invoices:read",
     ("GET", "/matching/anomalies"): "invoices:read",
+    ("GET", "/anomalies"): "invoices:read", ("GET", "/anomalies/{anomaly_id}"): "invoices:read",
+    ("GET", "/anomalies/assignees"): "anomalies:manage",
+    ("POST", "/anomalies/{anomaly_id}/action"): "anomalies:manage", ("POST", "/anomalies/bulk"): "anomalies:manage",
     ("POST", "/matching/runs/{run_id}/decision"): "matching:decide",
     ("POST", "/captures/pairing"): "captures:use", ("GET", "/captures/pairing/{session_id}"): "captures:use",
     ("POST", "/captures/pairing/{session_id}/answer"): "captures:use", ("GET", "/captures/pairing/{session_id}/photo"): "captures:use", ("POST", "/captures/pairing/{session_id}/close"): "captures:use",

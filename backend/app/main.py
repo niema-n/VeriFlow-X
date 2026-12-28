@@ -3,7 +3,7 @@ import logging
 from fastapi import Depends, FastAPI
 
 from backend.app.core.config import settings
-from backend.app.api.routes import audit_log, auth, batches, captures, connectors, dashboard, documents, exports, health, invoices, line_items, line_reviews, matching, procurement, users
+from backend.app.api.routes import anomalies, audit_log, auth, batches, captures, connectors, dashboard, documents, exports, health, invoices, line_items, line_reviews, matching, procurement, users
 from backend.app.security.audit import RedactingFilter
 from backend.app.security.deps import authorize
 from backend.app.security.middleware import RequestContextMiddleware
@@ -42,7 +42,7 @@ def create_app(local: bool | None = None) -> FastAPI:
 
     prefix = settings.API_PREFIX
     for router in (health.router, auth.router, users.router, audit_log.router, documents.router, dashboard.router, line_reviews.router, batches.router,
-                   batches.stream_router, line_items.router, procurement.router):  # procurement : B1, lecture seule
+                   batches.stream_router, line_items.router, procurement.router, anomalies.router):  # procurement : B1, lecture seule
         application.include_router(router, prefix=prefix, dependencies=SECURED)
 
     # Absentes de l'API et de Swagger par défaut, y compris en production.

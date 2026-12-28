@@ -1,0 +1,22 @@
+{
+  "version": "2026-12-28.1",
+  "required_fields": {"total_ttc": "high", "currency": "high", "supplier": "high", "invoice_number": "high",
+                      "invoice_date": "medium"},
+  "future_date_tolerance_days": 1,
+  "critical_amount_gap_ratio": "0.05",
+  "bulk_forbidden_severities": ["critical"],
+  "severities": {
+    "duplicate_exact": "critical", "duplicate_probable": "high", "duplicate_possible": "medium",
+    "totals_mismatch": "high", "inconsistent_sign": "high", "invalid_currency": "high",
+    "amount_precision": "medium", "vat_exceeds_subtotal": "high", "lines_subtotal_gap": "medium",
+    "line_arithmetic": "medium", "invalid_discount": "medium", "zero_total": "medium", "ocr_amount": "medium",
+    "field_invalid": "medium", "field_missing_optional": "low", "future_date": "medium",
+    "supplier_entry_mismatch": "medium", "supplier_unconfirmed": "medium", "extraction_warning": "low",
+    "review_without_detail": "low", "unanalysed": "low", "processing_failed": "high",
+    "matching_currency": "critical", "matching_duplicate": "critical", "matching_supplier": "high",
+    "matching_price": "high", "matching_quantity": "high", "matching_not_ordered": "high",
+    "matching_link": "high", "matching_cancelled": "high", "matching_charge": "medium",
+    "matching_missing_document": "medium", "matching_delivery": "medium", "matching_source": "medium",
+    "matching_other": "medium"
+  }
+}
