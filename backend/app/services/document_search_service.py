@@ -9,6 +9,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from backend.app.services import anomaly_center_service
 from backend.app.models import Document, Invoice
 from backend.app.services import dashboard_sql
 from backend.app.services.export_service import UNCONFIRMED_SUPPLIER, build_records
@@ -49,14 +50,9 @@ _ACCEPTED = """(exists(select 1 from accepted x where x.invoice_id = r.invoice_i
     or (exists(select 1 from accepted x where x.invoice_id = r.invoice_id and x.message = :inconsistent)
         and ({m} = any(:amount_warnings) or ({m} like 'Champs non détectés ou non fiables : %'
              and regexp_replace(substr({m}, 37), '(subtotal_ht|vat_amount|total_ttc|[ ,.])', '', 'g') = ''))))"""
-_OPEN = f"""(case when r.invoice_id is null then 0
-    when exists(select 1 from corrected c where c.invoice_id = r.invoice_id)
-      then (select count(*) from open_corrected o where o.invoice_id = r.invoice_id
-            and not {_ACCEPTED.format(m="o.message")})
-    else coalesce((select count(*) from jsonb_array_elements_text(
-            case when jsonb_typeof(l.warnings) = 'array' then l.warnings else '[]'::jsonb end) w(message)
-          where not (l.warnings ? :inconsistent and w.message = any(:amount_warnings))
-            and not {_ACCEPTED.format(m="w.message")}), 0) end)"""
+# ANO.FIN.01 : anomalies ouvertes du registre (celles du centre, du tableau de bord et des exports).
+_OPEN = """(select count(*) from anomalies n where n.status in ('open', 'in_progress')
+    and (n.document_id = r.id or n.related_document_ids::jsonb @> to_jsonb(r.id)))"""
 _SOURCE = "coalesce(l.fields -> 'verification' ->> 'text_source', 'unknown')"
 _ENGINES = """(case when jsonb_typeof(l.fields -> 'provenance' -> 'pages') = 'array'
     then l.fields -> 'provenance' -> 'pages' else '[]'::jsonb end)"""
@@ -107,11 +103,12 @@ def _query(filters: dict) -> tuple[str, dict, bool]:
             " and coalesce(nullif(p ->> 'ocr_engine', ''), p ->> 'method') = :engine)", engine=filters["engine"])
     if filters.get("anomalies") in ("0", "1"):
         latest = True
-        add(f"r.invoice_id is not null and {_OPEN} {'>' if filters['anomalies'] == '1' else '='} 0")
+        add(f"{_OPEN} > 0" if filters["anomalies"] == "1" else f"r.invoice_id is not null and {_OPEN} = 0")
     return " and ".join(where) or "true", parameters, latest
 
 
 def search_sql(db: Session, filters: dict, sort: str, page: int, size: int, facets: bool = True) -> dict:
+    anomaly_center_service.synchronise(db)
     clause, parameters, latest = _query(filters)
     common = {**dashboard_sql.SUMMARY_PARAMETERS, "amount_warnings": list(AMOUNT_WARNINGS)}
     db.execute(dashboard_sql.SETTINGS)
@@ -146,13 +143,15 @@ def search_sql(db: Session, filters: dict, sort: str, page: int, size: int, face
 def _page(db, rows, total, page, size, summary, options) -> dict:
     ids = [row.id for row in rows]
     records = {r["document_id"]: r for r in build_records(db, document_ids=ids)} if ids else {}
+    counts = anomaly_center_service.open_counts(db, [row.id for row in rows]) if rows else {}
     return {"total": total, "page": page, "size": size, "summary": summary, "options": options,
-            "items": [{"document": _document(row), "invoice": records.get(row.id)} for row in rows]}
+            "items": [{"document": _document(row), "invoice": records.get(row.id),
+                       "open_anomaly_count": counts.get(row.id, 0)} for row in rows]}
 
 
 # --------------------------------------------------------------------------------------------- référence
 
-def _matches(document, record, filters: dict) -> bool:
+def _matches(document, record, filters: dict, opened: int = 0) -> bool:
     fields = record["fields"] if record else {}
     validation = record["validation"] if record else {}
     provenance = record["provenance"] if record else {}
@@ -174,21 +173,23 @@ def _matches(document, record, filters: dict) -> bool:
         not filters.get("date_to") or day <= filters["date_to"],
         not filters.get("source") or (record is not None and provenance.get("text_source") == filters["source"]),
         not filters.get("engine") or filters["engine"] in (provenance.get("ocr_engines") or []),
-        filters.get("anomalies") != "1" or bool(record and record["open_anomalies"]),
-        filters.get("anomalies") != "0" or (record is not None and not record["open_anomalies"]),
+        filters.get("anomalies") != "1" or opened > 0,
+        filters.get("anomalies") != "0" or (record is not None and not opened),
     )
     return all(checks)
 
 
 def search_python(db: Session, filters: dict, sort: str, page: int, size: int, facets: bool = True) -> dict:
+    anomaly_center_service.synchronise(db)
     documents = list(db.scalars(select(Document)))
     ids = [d.id for d in documents]
+    counts = anomaly_center_service.open_counts(db)
     records = {r["document_id"]: r for start in range(0, len(ids), 500)
                for r in build_records(db, document_ids=ids[start:start + 500])}
-    chosen = [d for d in documents if _matches(d, records.get(d.id), filters)]
+    chosen = [d for d in documents if _matches(d, records.get(d.id), filters, counts.get(d.id, 0))]
     recent = sorted(chosen, key=lambda d: (d.created_at, d.id), reverse=True)
     totals = dict(db.execute(select(Invoice.document_id, Invoice.total_ttc)).all())
-    opened = lambda d: len(records[d.id]["open_anomalies"]) if d.id in records else 0
+    opened = lambda d: counts.get(d.id, 0)
     if sort == "oldest":
         recent.reverse()
     elif sort == "supplier":
@@ -203,15 +204,17 @@ def search_python(db: Session, filters: dict, sort: str, page: int, size: int, f
     summary = {"documents": len(documents),
                "to_correct": sum(r["validation"]["status"] == "pending" and r["validation"]["requires_review"] for r in values),
                "to_approve": sum(r["validation"]["status"] == "pending" and not r["validation"]["requires_review"] for r in values),
-               "with_anomaly": sum(bool(r["open_anomalies"]) for r in values)}
+               "with_anomaly": sum(counts.get(d.id, 0) > 0 for d in documents)}
     options = {"suppliers": sorted({d.supplier for d in documents} - {UNCONFIRMED_SUPPLIER}),
                "currencies": sorted({r["fields"]["currency"] for r in values if r["fields"]["currency"]}),
                "engines": sorted({e for r in values for e in r["provenance"]["ocr_engines"] or []})}
     rows = recent[(page - 1) * size:page * size]
     if not facets:
         summary = options = None
+    counts = anomaly_center_service.open_counts(db, [row.id for row in rows]) if rows else {}
     return {"total": total, "page": page, "size": size, "summary": summary, "options": options,
-            "items": [{"document": _document(row), "invoice": records.get(row.id)} for row in rows]}
+            "items": [{"document": _document(row), "invoice": records.get(row.id),
+                       "open_anomaly_count": counts.get(row.id, 0)} for row in rows]}
 
 
 def search(db: Session, filters: dict, sort: str, page: int, size: int, facets: bool = True) -> dict:

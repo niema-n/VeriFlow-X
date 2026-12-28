@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.api.routes.invoices import require_local_corrections
 from backend.app.db.database import get_db
-from backend.app.services import export_service
+from backend.app.services import anomaly_center_service, export_service
 
 # Même garde que les routes locales de correction : APP_ENV=local, drapeau explicite, boucle locale, même origine.
 router = APIRouter(prefix="/exports", tags=["Export (local)"], dependencies=[Depends(require_local_corrections)])
@@ -12,7 +12,8 @@ router = APIRouter(prefix="/exports", tags=["Export (local)"], dependencies=[Dep
 
 def _records(db: Session, status: str | None, limit: int):
     try:
-        return export_service.build_records(db, status=status, limit=limit)
+        records = export_service.build_records(db, status=status, limit=limit)
+        return anomaly_center_service.annotate_export(db, records)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 

@@ -9,6 +9,7 @@ d'approbation.
 
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
+from types import SimpleNamespace
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
@@ -42,6 +43,15 @@ class Refused(ValueError):
 
 def now():
     return datetime.now(timezone.utc)
+
+
+def document_path(filename: str):
+    """Chemin lisible d'un document enregistré (mêmes contrôles que le téléchargement), sinon None."""
+    from backend.app.api.routes import documents  # import tardif : la route lit elle-même ce registre
+    try:
+        return documents._file_path(SimpleNamespace(filename=filename))
+    except Exception:
+        return None
 
 
 # --- Synchronisation (ANO.10, ANO.15) -----------------------------------------------------------------------------
@@ -99,7 +109,7 @@ def synchronise(db: Session, *, force: bool = False) -> dict:
         if state.watermark == current and not force:
             db.commit()
             return dict(counts)
-        findings = {f["fingerprint"]: f for f in anomaly_detection.detect(db)}
+        findings = {f["fingerprint"]: f for f in anomaly_detection.detect(db, path_of=document_path)}
         # Lignes verrouillées : une décision humaine simultanée attend, elle n'est jamais écrasée.
         existing = {a.fingerprint: a for a in db.scalars(select(Anomaly).order_by(Anomaly.id).with_for_update()
                                                          .execution_options(populate_existing=True))}
@@ -152,8 +162,19 @@ def synchronise(db: Session, *, force: bool = False) -> dict:
 
 # --- Lecture (ANO.20 à ANO.26, ANO.30) ----------------------------------------------------------------------------
 
-def view(anomaly: Anomaly) -> dict:
-    return {"id": anomaly.id, "origin": anomaly.origin, "category": anomaly.category, "rule": anomaly.rule,
+def decisions(db: Session, ids) -> dict:
+    """Dernière décision (résolution, rejet, réouverture) de chaque anomalie : qui, quand, pourquoi."""
+    found = {}
+    if ids:
+        for e in db.scalars(select(AnomalyEvent).where(
+                AnomalyEvent.anomaly_id.in_(ids),
+                AnomalyEvent.action.in_(("resolved", "rejected", "reopened", "auto_resolved"))).order_by(AnomalyEvent.id)):
+            found[e.anomaly_id] = {"action": e.action, "actor": e.actor, "reason": e.reason, "at": e.at.isoformat()}
+    return found
+
+
+def view(anomaly: Anomaly, decision: dict | None = None) -> dict:
+    return {"decision": decision, "id": anomaly.id, "origin": anomaly.origin, "category": anomaly.category, "rule": anomaly.rule,
             "qualification": anomaly.qualification, "severity": anomaly.severity, "title": anomaly.title,
             "message": anomaly.message, "document_id": anomaly.document_id,
             "related_document_ids": anomaly.related_document_ids, "run_id": anomaly.run_id,
@@ -244,8 +265,9 @@ def search(db: Session, *, q="", severity="", category="", origin="", state="act
     ids = [f.id for f in kept[(page - 1) * size:page * size]]
     rows = {a.id: a for a in db.scalars(select(Anomaly).where(Anomaly.id.in_(ids))
                                         .execution_options(populate_existing=True))}
+    decided = decisions(db, ids)
     active = [f for f in facts if f.status in ACTIVE]
-    return {"items": [view(rows[i]) for i in ids], "total": len(kept), "page": page, "size": size,
+    return {"items": [view(rows[i], decided.get(i)) for i in ids], "total": len(kept), "page": page, "size": size,
             "stats": {
                 "open": sum(f.status == "open" for f in facts),
                 "in_progress": sum(f.status == "in_progress" for f in facts),
@@ -264,7 +286,7 @@ def detail(db: Session, anomaly_id: int) -> dict | None:
     if anomaly is None:
         return None
     events = db.scalars(select(AnomalyEvent).where(AnomalyEvent.anomaly_id == anomaly_id).order_by(AnomalyEvent.id))
-    return {**view(anomaly), "events": [{"action": e.action, "actor": e.actor, "reason": e.reason,
+    return {**view(anomaly, decisions(db, [anomaly_id]).get(anomaly_id)), "events": [{"action": e.action, "actor": e.actor, "reason": e.reason,
                                          "detail": e.detail, "at": e.at.isoformat()} for e in events]}
 
 
@@ -346,6 +368,44 @@ def act_many(db: Session, ids: list[int], action: str, **options) -> dict:
         except Refused as error:
             results.append({"id": anomaly_id, "ok": False, "message": str(error)})
     return {"results": results, "done": sum(r["ok"] for r in results), "refused": sum(not r["ok"] for r in results)}
+
+
+# --- Documents et exports (ANO.FIN.01 à 03) ----------------------------------------------------------------------
+
+def _by_document(db: Session, document_ids=None):
+    wanted = None if document_ids is None else set(document_ids)
+    for anomaly in db.scalars(select(Anomaly).order_by(Anomaly.id).execution_options(populate_existing=True)):
+        for document_id in anomaly.related_document_ids or [anomaly.document_id]:
+            if document_id is not None and (wanted is None or document_id in wanted):
+                yield document_id, anomaly
+
+
+def open_counts(db: Session, document_ids=None) -> Counter:
+    return Counter(document_id for document_id, a in _by_document(db, document_ids) if a.status in ACTIVE)
+
+
+def annotate_export(db: Session, records: list[dict]) -> list[dict]:
+    """Ajoute à chaque facture exportée ses anomalies du registre et leurs décisions. Un avertissement d'extraction
+    dont l'anomalie est fermée dans le registre n'est plus exporté comme ouvert."""
+    synchronise(db)
+    ids = [r["document_id"] for r in records]
+    found: dict[int, list] = {}
+    for document_id, anomaly in _by_document(db, ids):
+        found.setdefault(document_id, []).append(anomaly)
+    decided = decisions(db, [a.id for items in found.values() for a in items])
+    for record in records:
+        items = found.get(record["document_id"], [])
+        closed = {m for a in items if a.status in CLOSED for m in a.details.get("sources", [])}
+        closed -= {m for a in items if a.status in ACTIVE for m in a.details.get("sources", [])}
+        record["resolved_anomalies"] = list(dict.fromkeys(
+            [*record["resolved_anomalies"], *[m for m in record["open_anomalies"] if m in closed]]))
+        record["open_anomalies"] = [m for m in record["open_anomalies"] if m not in closed]
+        record["register"] = [{
+            "id": a.id, "rule": a.rule, "category": a.category, "severity": a.severity,
+            "qualification": a.qualification, "title": a.title, "message": a.message, "status": a.status,
+            "assignee": a.assignee, "documents": a.related_document_ids or [a.document_id],
+            "decision": decided.get(a.id)} for a in items]
+    return records
 
 
 # --- Tableau de bord (ANO.28) -----------------------------------------------------------------------------------

@@ -44,6 +44,7 @@ export const DocumentSearchSchema = z.object({
   items: z.array(z.object({
     document: z.looseObject({ id: z.number(), filename: z.string(), supplier: z.string(), document_type: z.enum(["invoice", "purchase_order", "delivery_note"]), status: z.string(), created_at: z.string() }),
     invoice: ExportedInvoiceSchema.nullable(),
+    open_anomaly_count: z.number().optional(),
   })),
 });
 export type DocumentSearch = z.infer<typeof DocumentSearchSchema>;
@@ -343,7 +344,8 @@ const AnomalyRecord = z.object({
   id: z.number(), origin: z.string(), category: z.string(), rule: z.string(), qualification: z.string(), severity: z.string(),
   title: z.string(), message: z.string(), document_id: z.number().nullable(), related_document_ids: z.array(z.number()), run_id: z.number().nullable(),
   supplier: z.string().nullable(),
-  details: z.looseObject({ field: z.string().optional(), expected: z.string().optional(), observed: z.string().optional(), difference: z.string().optional(), evidence: z.string().optional() }),
+  details: z.looseObject({ field: z.string().optional(), expected: z.string().optional(), observed: z.string().optional(), difference: z.string().optional(), evidence: z.string().optional(), sources: z.array(z.string()).optional() }),
+  decision: z.object({ action: z.string(), actor: z.string().nullable(), reason: z.string().nullable(), at: z.string() }).nullable().optional(),
   status: z.string(), resolution: z.string().nullable(), assignee: z.string().nullable(), created_at: z.string(), updated_at: z.string(), closed_at: z.string().nullable(), version: z.number(),
 });
 export type AnomalyItem = z.infer<typeof AnomalyRecord>;

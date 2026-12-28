@@ -3,8 +3,10 @@ import { Alert } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import { Field, Textarea } from "@/components/ui/form";
 import { useAuth } from "@/lib/auth";
+import { documentAnomaliesQuery } from "@/features/anomalies/DocumentAnomalies";
+import { STATE } from "@/features/anomalies/meta";
 import { anomalyLabel } from "@/lib/labels";
-import { useAcceptAnomaly } from "@/lib/queries";
+import { useAcceptAnomaly, useAnomalies } from "@/lib/queries";
 import type { ExportedInvoiceRecord } from "@/lib/schemas";
 import { formatDateTime } from "@/lib/utils";
 
@@ -12,6 +14,12 @@ import { formatDateTime } from "@/lib/utils";
 export function AnomalyList({ invoice }: { invoice: ExportedInvoiceRecord }) {
   const { can } = useAuth();
   const accept = useAcceptAnomaly();
+  const register = useAnomalies(documentAnomaliesQuery(invoice.document_id)).data?.items ?? [];
+  /** Statut dans le centre d'un avertissement qui n'y est plus ouvert : la fiche ne le contredit pas. */
+  const closedAs = (message: string) => {
+    const linked = register.filter((a) => a.details.sources?.includes(message));
+    return linked.length > 0 && linked.every((a) => a.status === "resolved" || a.status === "rejected") ? STATE[linked[0]!.status]?.label : undefined;
+  };
   const [target, setTarget] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const open = invoice.open_anomalies ?? invoice.anomalies;
@@ -26,6 +34,7 @@ export function AnomalyList({ invoice }: { invoice: ExportedInvoiceRecord }) {
             {open.map((message) => (
               <li key={message}>
                 {anomalyLabel(message)}
+                {closedAs(message) && <span className="ml-1 text-xs font-semibold" data-testid="closed-in-center">({closedAs(message)} dans le centre des anomalies ; ce contrôle reste appliqué à l'approbation)</span>}
                 {mayAccept && target !== message && <Button size="sm" variant="ghost" onClick={() => { setTarget(message); setReason(""); accept.reset(); }}>Accepter avec justification</Button>}
                 {target === message && (
                   <form className="my-2 flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); accept.mutate({ invoiceId: invoice.invoice_id, message, reason: reason.trim() }, { onSuccess: () => setTarget(null) }); }}>

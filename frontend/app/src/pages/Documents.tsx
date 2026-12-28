@@ -22,7 +22,7 @@ import { formatAmount } from "@/lib/money";
 import { downloadBlob, formatDateTime } from "@/lib/utils";
 
 const PAGE_SIZES = [10, 25, 50];
-type Row = { doc: DocumentSearch["items"][number]["document"]; inv?: NonNullable<DocumentSearch["items"][number]["invoice"]> };
+type Row = { doc: DocumentSearch["items"][number]["document"]; inv?: NonNullable<DocumentSearch["items"][number]["invoice"]>; anomalies?: number };
 
 function filenameFrom(headers: Headers, fallback: string) {
   const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(headers.get("Content-Disposition") ?? "");
@@ -70,7 +70,7 @@ export function Documents() {
   const list = useDocumentSearch(query.toString());
   const facets = useDocumentFacets().data;
   const data = list.data;
-  const visible = (data?.items ?? []).map((item) => ({ doc: item.document, inv: item.invoice ?? undefined }));
+  const visible = (data?.items ?? []).map((item) => ({ doc: item.document, inv: item.invoice ?? undefined, anomalies: item.open_anomaly_count ?? 0 }));
   const total = data?.total ?? 0;
   const current = data?.page ?? page;
   const pages = Math.max(1, Math.ceil(total / size));
@@ -146,7 +146,7 @@ export function Documents() {
             <Table aria-label="Documents">
               <THead><TR><TH><input type="checkbox" aria-label="Sélectionner la page" checked={allVisible} onChange={(e) => toggle(visible, e.target.checked)} /></TH><TH>N°</TH><TH>Type</TH><TH>Fournisseur</TH><TH>N° de facture</TH><TH className="text-right">Total TTC</TH><TH>Validation</TH><TH>Importé</TH><TH><span className="sr-only">Actions</span></TH></TR></THead>
               <TBody>
-                {visible.map(({ doc, inv }) => (
+                {visible.map(({ doc, inv, anomalies }) => (
                   <TR key={doc.id} data-testid="document-row">
                     <TD><input type="checkbox" aria-label={`Sélectionner le document ${doc.id}`} checked={picked.has(doc.id)} onChange={(e) => toggle([{ doc, inv }], e.target.checked)} /></TD>
                     <TD className="tabular font-medium"><Link className="text-primary hover:underline" to={`/documents/${doc.id}`}>#{doc.id}</Link></TD>
@@ -156,7 +156,7 @@ export function Documents() {
                       : <>{doc.supplier}{!inv?.validation.supplier_confirmed && supplierDiverges(doc.supplier, inv?.fields.supplier) && <Badge tone="warning">Lu : {inv?.fields.supplier}</Badge>}</>}</TD>
                     <TD>{inv?.fields.invoice_number ?? <span className="text-muted-foreground">—</span>}</TD>
                     <TD className="tabular text-right"><TotalCell inv={inv} /></TD>
-                    <TD>{inv ? <div className="flex flex-wrap items-center gap-1"><ValidationBadge status={inv.validation.status} />{inv.validation.requires_review && <Badge tone="warning">À revoir</Badge>}{openAnomalies(inv).length > 0 && <Badge tone="danger">{openAnomalies(inv).length} anomalie(s)</Badge>}</div> : <span className="text-muted-foreground">{doc.document_type === "invoice" ? "Non analysée" : "Sans objet"}</span>}</TD>
+                    <TD>{inv ? <div className="flex flex-wrap items-center gap-1"><ValidationBadge status={inv.validation.status} />{inv.validation.requires_review && <Badge tone="warning">À revoir</Badge>}{!!anomalies && <Badge tone="danger">{anomalies} anomalie(s)</Badge>}</div> : <span className="flex flex-wrap items-center gap-1 text-muted-foreground">{doc.document_type === "invoice" ? "Non analysée" : "Sans objet"}{!!anomalies && <Badge tone="danger">{anomalies} anomalie(s)</Badge>}</span>}</TD>
                     <TD className="text-xs text-muted-foreground">{formatDateTime(doc.created_at)}</TD>
                     <TD><div className="flex justify-end gap-1"><Button asChild size="sm" variant="outline"><Link to={`/documents/${doc.id}`}>Ouvrir</Link></Button><Button size="icon" variant="ghost" aria-label={`Télécharger l'original du document ${doc.id}`} title="Télécharger l'original" onClick={() => void download(doc.id)}><Download className="h-4 w-4" /></Button></div></TD>
                   </TR>

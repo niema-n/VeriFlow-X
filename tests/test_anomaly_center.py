@@ -23,6 +23,10 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.app.api.routes import dashboard as dashboard_routes
+from backend.app.api.routes import documents as document_routes
+from backend.app.api.routes import exports as export_routes
+from test_matching_b2 import upload
+from test_procurement_extraction import DN_FR, PO_FR, document
 from backend.app.core.config import settings
 from backend.app.db.database import get_db
 from backend.app.main import app
@@ -33,7 +37,7 @@ def local(isolated_app, monkeypatch):
     monkeypatch.setattr(settings, "APP_ENV", "local")
     monkeypatch.setattr(settings, "ENABLE_LOCAL_INVOICE_CORRECTIONS", True)
     application = FastAPI()
-    for router in (anomaly_routes.router, dashboard_routes.router):
+    for router in (anomaly_routes.router, dashboard_routes.router, document_routes.router, export_routes.router):
         application.include_router(router, prefix="/api/v1")
     application.dependency_overrides[get_db] = app.dependency_overrides[get_db]
     with TestClient(application, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
@@ -425,3 +429,87 @@ def test_every_anomaly_route_is_relayed_by_the_interface_proxy():
     for method, template in declared:
         url = "/api/v1" + template.replace("{anomaly_id}", "12")
         assert any(rule.match(url) for rule in proxy.ROUTES.get(method, [])), (method, url)
+
+
+# --- ANO.FIN.04 : doublons de commandes et de livraisons ------------------------------------------------------------
+
+ORDER_ROWS = [["A-100", "Vis inox M6 x 20", "250", "0,12", "30,00"]]
+
+
+def order_pdf(number="BC-2026-0142", rows=ORDER_ROWS):
+    return document([f"BON DE COMMANDE N° {number}", "Fournisseur : Atelier Nord"], PO_FR, rows,
+                    totals=[("Total HT", "30,00 EUR")])
+
+
+def note_pdf(number, quantity="100", footer="Nombre de colis : 1"):
+    return document([f"BON DE LIVRAISON N° {number}", "Votre commande : BC-2026-0142", "Fournisseur : Atelier Nord"],
+                    DN_FR, [["A-100", "Vis inox M6 x 20", "250", quantity, "150"]], footer=[footer])
+
+
+def documents_register(local, db, *files):
+    ids = [upload(local, content, kind) for content, kind in files]
+    center.synchronise(db)
+    return ids, db.scalars(select(Anomaly).execution_options(populate_existing=True)).all()
+
+
+def test_partial_and_successive_deliveries_are_not_duplicates(local, db):
+    _, found = documents_register(local, db, (order_pdf(), "purchase_order"), (note_pdf("BL-1"), "delivery_note"),
+                                  (note_pdf("BL-2"), "delivery_note"),                  # mêmes quantités, autre numéro
+                                  (note_pdf("BL-3", "50"), "delivery_note"), (order_pdf("BC-2026-0200"), "purchase_order"))
+    assert [a.rule for a in found if a.category == "duplicate"] == []
+
+
+def test_same_reference_orders_and_notes_are_grouped(local, db):
+    ids, found = documents_register(
+        local, db, (order_pdf(), "purchase_order"), (order_pdf("BC-2026-142"), "purchase_order"),
+        (note_pdf("BL-7"), "delivery_note"), (note_pdf("BL-7", footer="Copie du transporteur"), "delivery_note"),
+        (note_pdf("BL-8"), "delivery_note"), (note_pdf("BL-8", "40"), "delivery_note"))
+    by_rule = {a.rule: a for a in found if a.category == "duplicate"}
+    assert sorted(by_rule) == ["duplicate_delivery_exact", "duplicate_order_exact", "duplicate_reference_conflict"], \
+        [(a.rule, a.related_document_ids, a.message) for a in found]
+    assert by_rule["duplicate_order_exact"].related_document_ids == ids[:2]
+    assert by_rule["duplicate_delivery_exact"].qualification == "confirmed"
+    assert by_rule["duplicate_reference_conflict"].qualification == "suspicion"
+    assert by_rule["duplicate_reference_conflict"].related_document_ids == ids[4:]
+
+
+# --- ANO.FIN.01 à 05 : une seule vérité, de la détection à l'export --------------------------------------------------
+
+def test_full_cycle_is_identical_in_center_document_dashboard_and_export(local, db):
+    document_id, invoice_id = add_invoice(db, total="150.00",
+                                          warnings=["Incohérence : HT + TVA différent du TTC."])
+    db.add(User(username="op", role="operator", password_hash="x", is_active=True))
+    db.commit()
+
+    def state():
+        register = local.get("/api/v1/anomalies", params={"state": "all", "q": f"#{document_id}"}).json()["items"]
+        listed = local.get("/api/v1/documents/search", params={"size": 5}).json()
+        export = local.get("/api/v1/exports/invoices.json").json()["invoices"][0]
+        dashboard = local.get("/api/v1/dashboard/summary").json()["anomalies"]["total"]
+        return register, listed, export, dashboard
+
+    register, listed, export, dashboard = state()
+    assert [a["status"] for a in register] == ["open"] and dashboard == 1
+    assert listed["items"][0]["open_anomaly_count"] == 1 == listed["summary"]["with_anomaly"]
+    assert [a["status"] for a in export["register"]] == ["open"] and export["open_anomalies"]
+    target = register[0]
+    center.act(db, target["id"], "assign", actor="v", assignee="op")
+    center.act(db, target["id"], "resolve", actor="v", reason="Autre taxe prévue au contrat")
+    register, listed, export, dashboard = state()
+    assert register[0]["status"] == "resolved" and dashboard == 0
+    assert (register[0]["assignee"], register[0]["decision"]["actor"], register[0]["decision"]["reason"]) == \
+        ("op", "v", "Autre taxe prévue au contrat")
+    assert listed["items"][0]["open_anomaly_count"] == 0 == listed["summary"]["with_anomaly"]
+    assert local.get("/api/v1/documents/search", params={"anomalies": "1"}).json()["total"] == 0
+    assert export["register"][0]["decision"]["reason"] == "Autre taxe prévue au contrat"
+    assert export["open_anomalies"] == [] and export["resolved_anomalies"]
+    text = local.get("/api/v1/exports/invoices.csv").text
+    header, row = text.lstrip("\ufeff").splitlines()[:2]
+    assert header.endswith("register_open,register_closed") and "v : Autre taxe prévue au contrat" in row
+    # Les contrôles d'approbation restent appliqués : une anomalie fermée ne modifie aucune valeur.
+    assert db.scalar(select(Invoice.total_ttc)) == Decimal("150.00")
+
+
+def test_export_permission_is_unchanged():
+    permission = rbac.classify("GET", "/exports/invoices.json")[1]
+    assert [r for r in rbac.ROLES if rbac.allowed(r, permission)] == ["admin", "validator", "auditor"]

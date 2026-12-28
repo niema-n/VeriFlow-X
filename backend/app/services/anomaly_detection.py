@@ -22,6 +22,7 @@ from backend.app.models import (
 )
 from backend.app.schemas.invoice_correction import EDITABLE_FIELDS
 from backend.app.services import line_item_extraction_service as a1
+from backend.app.services import matching_history
 from backend.app.services.export_service import (
     INCONSISTENT_TOTALS, UNCONFIRMED_SUPPLIER, _open_anomalies, merge_root_causes, supplier_confirmed,
 )
@@ -52,9 +53,10 @@ def text(value):
 
 def finding(fingerprint, rule, origin, category, qualification, severity, title, message, *, document_id=None,
             related=(), run_id=None, supplier=None, expected=None, observed=None, difference=None, evidence=None,
-            field=None, signature=None):
+            field=None, signature=None, sources=None):
     details = {k: v for k, v in (("expected", expected), ("observed", observed), ("difference", difference),
-                                 ("evidence", evidence), ("field", field)) if v is not None}
+                                 ("evidence", evidence), ("field", field), ("sources", sources or None))
+               if v is not None}
     return {"fingerprint": fingerprint, "rule": rule, "origin": origin, "category": category,
             "qualification": qualification, "severity": severity, "title": title, "message": message,
             "document_id": document_id, "related_document_ids": list(related), "run_id": run_id,
@@ -184,8 +186,9 @@ def _grouped(db, model, key):
 
 
 class Detector:
-    def __init__(self, db: Session, today: date | None = None):
+    def __init__(self, db: Session, today: date | None = None, path_of=None):
         self.db, self.rules, self.today = db, anomaly_rules.load(), today or date.today()
+        self.path_of = path_of
         self.found: dict[str, dict] = {}
 
     def add(self, item):
@@ -196,7 +199,8 @@ class Detector:
 
     def run(self) -> list[dict]:
         db = self.db
-        documents = {row.id: row for row in db.execute(select(Document.id, Document.supplier, Document.document_type))}
+        documents = {row.id: row for row in db.execute(select(Document.id, Document.supplier, Document.document_type,
+                                                              Document.filename))}
         invoices = {i.document_id: i for i in db.scalars(select(Invoice).execution_options(populate_existing=True))}
         extractions = _latest_extractions(db)
         corrections = _grouped(db, InvoiceCorrection, "invoice_id")
@@ -225,6 +229,7 @@ class Detector:
                                    "date": invoice.invoice_date})
         duplicated = self.duplicates(identities)
         self.identical_files(documents, duplicated)
+        self.procurement_duplicates(documents, duplicated)
         self.matching(documents, duplicated)
         self.failures(documents)
         return list(self.found.values())
@@ -279,7 +284,7 @@ class Detector:
             elif "sans détail des anomalies" in message:
                 rule, qualification, title = "review_without_detail", "insufficient", "Revue demandée"
             self.add(finding(f"doc:{document_id}:warn:{digest(message)[:16]}", rule, origin, category, qualification,
-                             self.severity(rule), title, french(message), **common))
+                             self.severity(rule), title, french(message), sources=[message], **common))
 
         for name, severity in self.rules["required_fields"].items():
             column = COLUMN.get(name, name)
@@ -295,6 +300,7 @@ class Detector:
                              incomplete[names[0]][1], f"Champ{'s' if len(names) > 1 else ''} à compléter",
                              f"À compléter ou vérifier sur le document : {listed}.",
                              field=", ".join(LABELS.get(n, n) for n in names),
+                             sources=[m for m in messages if m.startswith((AMBIGUOUS, MISSING))],
                              evidence="; ".join(f"{LABELS.get(n, n)} : {evidence[n]}" for n in names if n in evidence)
                              or None, **common))
 
@@ -340,7 +346,11 @@ class Detector:
         currency = values["currency"]
         financial_accepted = any(FINANCIAL.search(m) for m in accepted_text)
 
+        read = [INCONSISTENT_TOTALS] if INCONSISTENT_TOTALS in messages else []
+
         def add(rule, qualification, title, message, key=None, severity=None, **details):
+            if rule == "totals_mismatch":
+                details["sources"] = read
             self.add(finding(f"doc:{document_id}:{key or rule}", rule, "finance", "financial", qualification,
                              severity or self.severity(rule), title, message, **details, **common))
 
@@ -444,6 +454,59 @@ class Detector:
                                  + ", ".join(f"#{i}" for i in ids) + ".", document_id=ids[0], related=ids,
                                  supplier=documents[ids[0]].supplier))
 
+    # --- Commandes et livraisons (ANO.FIN.04) ---
+    PROCUREMENT = {"purchase_order": ("Bons de commande", "duplicate_order_exact", "ordered_quantity"),
+                   "delivery_note": ("Bons de livraison", "duplicate_delivery_exact", "delivered_quantity")}
+
+    def procurement_duplicates(self, documents, covered):
+        """Doublons par les données métier : même type, même fournisseur et MÊME NUMÉRO. Des livraisons partielles
+        ou successives portent des numéros distincts : même à quantités identiques, elles ne sont pas des doublons."""
+        if self.path_of is None:
+            return
+        groups = defaultdict(list)
+        for document_id, document in documents.items():
+            if document.document_type not in self.PROCUREMENT:
+                continue
+            path = self.path_of(document.filename)
+            if path is None or path.suffix.lower() != ".pdf":
+                continue
+            try:
+                extraction = matching_history.procurement(path, document.document_type)
+            except Exception:
+                continue
+            number = number_key(extraction.get("document_number"))[1]
+            name = extraction.get("supplier") or document.supplier
+            base, _ = identity(None if name == UNCONFIRMED_SUPPLIER else name)
+            if not number or not base:
+                continue
+            quantity = self.PROCUREMENT[document.document_type][2]
+            # La référence identifie l'article quand elle existe : une désignation bruitée (pied de page lu à la
+            # suite) ne fait pas un autre contenu.
+            lines = sorted((str(l.get("reference") or "").casefold() or a1.normalize(str(l.get("description") or "")),
+                            str(l.get(quantity)), str(l.get("unit_price"))) for l in extraction.get("lines", [])
+                           if l.get(quantity) is not None)  # un pied de page lu comme ligne n'a pas de quantité
+            groups[(document.document_type, base, number)].append(
+                (document_id, lines, extraction.get("purchase_order_reference"), extraction.get("document_date"),
+                 extraction.get("document_number"), name))
+        for (kind, _, _), members in groups.items():
+            ids = sorted(m[0] for m in members)
+            if len(ids) < 2 or set(ids) <= covered:
+                continue
+            label, exact_rule, _ = self.PROCUREMENT[kind]
+            first = members[0]
+            same = bool(first[1]) and all(m[1] == first[1] and m[2] == first[2] and m[3] == first[3] for m in members)
+            rule = exact_rule if same else "duplicate_reference_conflict"
+            listed = ", ".join(f"#{i}" for i in ids)
+            covered.update(ids)
+            self.add(finding(
+                f"dup-{'po' if kind == 'purchase_order' else 'dn'}:{ids[0]}", rule, "documents", "duplicate",
+                "confirmed" if same else "suspicion", self.severity(rule),
+                f"{label} {'en double' if same else 'de même numéro'} : {len(ids)} documents",
+                (f"Doublon avéré (même fournisseur, numéro {first[4]}, date et lignes) entre les documents {listed}."
+                 if same else f"Même fournisseur et même numéro {first[4]} avec un contenu différent (révision ou "
+                              f"erreur) : documents {listed}."),
+                document_id=ids[0], related=ids, supplier=first[5], observed=str(first[4])))
+
     # --- Smart Matching (ANO.07) ---
     GROUPS = {"unit_price_discrepancy": "price", "amount_discrepancy": "price",
               "invoiced_vs_delivered_discrepancy": "quantity", "invoiced_vs_ordered_discrepancy": "quantity",
@@ -534,5 +597,5 @@ class Detector:
                              supplier=documents[document_id].supplier if document_id in documents else None))
 
 
-def detect(db: Session, today: date | None = None) -> list[dict]:
-    return Detector(db, today).run()
+def detect(db: Session, today: date | None = None, path_of=None) -> list[dict]:
+    return Detector(db, today, path_of).run()

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { PageHeader, ValidationBadge } from "@/components/status";
+import { DocumentAnomalies } from "@/features/anomalies/DocumentAnomalies";
 import { CaptureOrigin } from "@/features/CaptureOrigin";
 import { DocumentViewer } from "@/features/DocumentViewer";
 import { FieldsPanel, type Highlight } from "@/features/FieldsPanel";
@@ -66,6 +67,7 @@ export function DocumentDetail() {
       />
       {invoice && <SupplierResolution invoice={invoice} entered={d.supplier} read={provenance.data?.fields.find((f) => f.name === "supplier")?.read_value ?? invoice.fields.supplier} />}
       <CaptureOrigin documentId={id} />
+      <DocumentAnomalies documentId={id} />
       {/* le tableau des lignes a besoin de toute la largeur */}
       <div className={tab === "lines" ? "grid gap-6" : "grid gap-6 xl:grid-cols-2"}>
         <section aria-label="Document original"><DocumentViewer documentId={id} lineItems={lines.data ?? null} highlight={highlight} onClearHighlight={() => setHighlight(null)} /></section>

@@ -33,11 +33,12 @@ def test_api_filters_sorts_and_paginates(client, isolated_app):
     get = lambda **params: client.get("/api/v1/documents/search", params=params)
     everything = get(size=10).json()
     assert everything["total"] == 3 and everything["summary"] == {"documents": 3, "to_correct": 1, "to_approve": 2,
-                                                                 "with_anomaly": 1}
+                                                                 "with_anomaly": 3}
+    # ANO.FIN.01 : compteurs du registre, comme le centre (aucune de ces factures ne porte de date obligatoire).
     assert everything["options"]["suppliers"] == ["Atlas", "Borealis"]
     numbers = lambda body: [item["invoice"]["fields"]["invoice_number"] for item in body["items"]]
     assert numbers(get(currency="EUR", sort="total").json()) == ["N-3", "N-2"]
-    assert numbers(get(anomalies="1").json()) == ["N-2"]
+    assert sorted(numbers(get(anomalies="1").json())) == ["N-1", "N-2", "N-3"]  # les trois ont un champ obligatoire absent
     assert numbers(get(q="n-1").json()) == ["N-1"] and get(q="%").json()["total"] == 0
     page = get(sort="oldest", size=2, page=2).json()
     assert page["total"] == 3 and numbers(page) == ["N-3"]

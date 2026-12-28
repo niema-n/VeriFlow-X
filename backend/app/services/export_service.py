@@ -29,6 +29,7 @@ CSV_COLUMNS = (
     "total_ttc", "currency", "validation_status", "requires_review", "amounts_consistent", "extraction_method", "text_source",
     "ocr_engines", "withheld_fields", "warnings", "corrections_count", "corrected_fields", "extracted_at",
     "open_anomalies", "accepted_anomalies", "resolved_anomalies",
+    "register_open", "register_closed",  # registre des anomalies (ajoutées en fin : colonnes existantes inchangées)
 )
 
 
@@ -160,6 +161,16 @@ def to_json_document(records: list[dict]) -> dict:
             "count": len(records), "invoices": records}
 
 
+def _register_text(anomaly: dict) -> str:
+    """« n° · gravité · statut · titre [responsable ; décision : justification] » pour une cellule de tableur."""
+    decision = anomaly.get("decision") or {}
+    notes = "; ".join(filter(None, [
+        anomaly["assignee"] and f"responsable {anomaly['assignee']}",
+        decision and f"{decision.get('actor') or 'automatique'} : {decision.get('reason') or ''}".strip()]))
+    return (f"#{anomaly['id']} · {anomaly['severity']} · {anomaly['status']} · {anomaly['title']}"
+            + (f" [{notes}]" if notes else ""))
+
+
 def to_csv(records: list[dict]) -> str:
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\r\n")
@@ -176,5 +187,9 @@ def to_csv(records: list[dict]) -> str:
             safe_cell(" | ".join(r["open_anomalies"])),
             safe_cell(" | ".join(f'{a["message"]} [{a["reason"]} ; {a["by"] or ""}]' for a in r["accepted_anomalies"])),
             safe_cell(" | ".join(r["resolved_anomalies"])),
+            safe_cell(" | ".join(_register_text(a) for a in r.get("register", []) if a["status"] in
+                                 ("open", "in_progress"))),
+            safe_cell(" | ".join(_register_text(a) for a in r.get("register", []) if a["status"] in
+                                 ("resolved", "rejected"))),
         ])
     return "\ufeff" + buffer.getvalue()
