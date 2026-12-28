@@ -131,6 +131,8 @@ NAME_LABEL = re.compile(r"(?i)fournisseur|vendeur|[eé]metteur|client|acheteur|d
 def doubtful_name(pages: list[dict], name: str) -> bool:
     """Valeur qui ne peut pas être affirmée comme nom : reste de libellé mal lu, référence, ou fragment d'une ligne
     coupée (la suite de la raison sociale est juste à côté, sur la même rangée)."""
+    if sum(c.isalpha() for c in name) < 3:      # « ae » : bruit de lecture, pas un nom
+        return True
     if re.search(r"[:=…|]|\.{3}|\s(?:SAR|SARI|SARt|SAR1)$", name) or re.fullmatch(r"[A-Z]{0,4}[-/]?\d[\d\-/.]{2,}", name.strip()):
         return True
     words = name.split()
