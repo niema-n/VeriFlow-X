@@ -135,12 +135,17 @@ def doubtful_name(pages: list[dict], name: str) -> bool:
         return True
     if re.search(r"[:=…|]|\.{3}|\s(?:SAR|SARI|SARt|SAR1)$", name) or re.fullmatch(r"[A-Z]{0,4}[-/]?\d[\d\-/.]{2,}", name.strip()):
         return True
-    words = name.split()
+    wanted = " ".join(name.split())
     for page in pages:
         tokens = [token for line in page["lines"] for token in line]
         for start in range(len(tokens)):
-            group = tokens[start:start + len(words)]
-            if [t["text"] for t in group] != words:
+            group, joined = [], ""
+            for token in tokens[start:]:   # un jeton vaut un mot (Tesseract) ou un bloc de mots (EasyOCR)
+                group.append(token)
+                joined = f"{joined} {token['text']}".strip()
+                if len(joined) >= len(wanted):
+                    break
+            if joined != wanted:
                 continue
             first, last = group[0], group[-1]
             height = max(last["box"][3] - last["box"][1], 1.0)
