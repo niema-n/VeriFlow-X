@@ -23,7 +23,7 @@ import pymupdf
 from PIL import Image, ImageOps
 
 from backend.app.services import document_representation as representation
-from backend.app.services import ocr_engine_service, value_location, vat_breakdown_service
+from backend.app.services import ocr_engine_service, region_reading, value_location, vat_breakdown_service
 from backend.app.services import structured_extraction_service as structured
 from backend.app.services.document_file_service import (
     MAX_IMAGE_DIMENSION, MAX_IMAGE_PIXELS, InvalidDocument, check_image_size, load_document_image,
@@ -37,7 +37,7 @@ from backend.app.services.field_verification_service import (
 from backend.app.services.line_item_extraction_service import extract_line_items
 from backend.app.services.ocr_table_service import preview_lines
 
-PIPELINE_VERSION = "P7.5"
+PIPELINE_VERSION = "P7.6"
 MIN_TEXT_LENGTH = 50
 MAX_PAGES = 50
 RENDER_DPI = 200
@@ -171,7 +171,7 @@ def _token_confidence(pages, value):
 
 def _single_symbol(currency, text):
     """Vrai si la devise ne repose que sur un symbole isolé : un glyphe mal lu (« $ » en « £ ») suffirait."""
-    if currency in {ALIASES.get(code, code) for code in CURRENCY_CODES.findall(text)}:
+    if currency in {ALIASES.get(code.upper(), code.upper()) for code in CURRENCY_CODES.findall(text)}:
         return False
     return sum(text.count(symbol) for symbol, code in CURRENCY_SYMBOLS.items()
                if code == currency or (currency == "USD" and symbol == "$")) < 2
@@ -190,8 +190,17 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
     """Fonction pure : champs contrôlés, preuves et motifs à partir de la représentation."""
     seen = structured.observe(pages)
     text = text.translate(structured.ARABIC_DIGITS)   # chiffres arabes-indiens lus comme des chiffres occidentaux
+    if ocr_used and CURRENCY_CODES.findall(text):     # un « $ » isolé est du bruit de lecture, pas une seconde devise
+        for symbol in CURRENCY_SYMBOLS:
+            mark = re.escape(symbol)
+            text = re.sub(rf"(?<![\d])(?<![\d] ){mark}(?! ?\d)", " ", text)
     legacy = extract_invoice_fields(text)
     values, evidence, reasons = _merge_sources(seen, legacy)
+    if values.get("supplier") is None and "supplier" not in reasons:
+        mention = legal_mention_supplier(pages)
+        if mention:
+            values["supplier"] = mention
+            evidence["supplier"] = {"source": "legal_mention"}
 
     result = dict.fromkeys(FIELD_NAMES)
     result.update(values)
@@ -401,12 +410,15 @@ def merge_passes(first, second):
     return merged
 
 
-# Page floue ou photo difficile : entre ces scores Tesseract, EasyOCR n'a gagné aucun champ (3 documents DEV et
-# 3 captures réelles) et coûte environ une minute. Preuve limitée : à réviser si de nouvelles mesures la contredisent.
+# Image de FAIBLE résolution (vidéo) et score moyen : EasyOCR n'y a gagné aucun champ (3 documents DEV, 2 captures) et
+# coûte environ une minute. Au-delà de LOW_RESOLUTION il lit beaucoup mieux que Tesseract sur photo : toujours lancé.
 NO_BENEFIT_BAND = (0.50, 0.80)
+LOW_RESOLUTION = 2000   # grand côté, en pixels
 
 
-def easyocr_has_never_helped(pages) -> bool:
+def easyocr_has_never_helped(pages, images) -> bool:
+    if any(max(image.size) >= LOW_RESOLUTION for image in images.values()):
+        return False
     scores = [page["mean_conf"] for page in pages if page["method"] == "tesseract" and page.get("mean_conf")]
     return bool(scores) and NO_BENEFIT_BAND[0] <= min(scores) < NO_BENEFIT_BAND[1]
 
@@ -440,6 +452,144 @@ def corroborate_total(guarded, report, pages, taxes, evidence):
     guarded["total_ttc"] = entry["extracted"]
     guarded["verification"]["withheld"] = [name for name in guarded["verification"]["withheld"] if name != "total_ttc"]
     guarded["warnings"] = [w for w in guarded["warnings"] if w != "Champ ambigu ou invalide : total_ttc."]
+
+
+# Dates qui, par leur libellé, ne sont PAS la date de facturation : période de consommation, échéance, passage…
+_ANY_DATE = r"(?<![\d/.-])\d{1,2}[/.-]\d{1,2}[/.-]\d{4}(?![\d/.-])"
+_EXPLAINED = re.compile(
+    r"(?:p[ée]riode|consommation|abonnement|relev[ée])[^\n]{0,60}?(" + _ANY_DATE + r")\s*(?:au|à|a|-|–)\s*(" + _ANY_DATE + r")"
+    r"|(?:[ée]ch[ée]ance|limite|payer\s+avant|due|prochain)[^\n]{0,60}?(" + _ANY_DATE + r")", re.IGNORECASE)
+
+
+def unexplained_dates(text: str) -> set[str]:
+    """Dates imprimées qu'aucun libellé n'attribue à autre chose qu'à la facture."""
+    explained = {value for match in _EXPLAINED.finditer(text) for value in match.groups() if value}
+    return set(re.findall(_ANY_DATE, text)) - explained
+
+
+OVERRIDABLE = {"ocr_uncorroborated_identifier", "ocr_confusable_character_in_number", "ocr_engines_disagree"}
+
+
+def _candidates(readings, name):
+    """Toutes les lectures d'un champ, avec la zone de chacune (images non tournées : positions exactes)."""
+    found = []
+    for pages in readings:
+        by_number = {page["number"]: page for page in pages}
+        for item in structured.observe(pages)["observations"]:
+            if item["field"] != name:
+                continue
+            page = by_number.get(item.get("page"))
+            if not item.get("value") or not item.get("value_box") or page is None \
+                    or page["method"] == "pymupdf" or page["transform"].get("rotation_deg") \
+                    or page["transform"].get("deskew_deg"):
+                continue
+            value = region_reading.compact(item["value"]) if name == "invoice_number" else item["value"]
+            scale = page["transform"].get("scale", 1.0) if page["method"] == "tesseract" else 1.0
+            found.append({"value": value, "engine": page["method"], "scale": scale, "item": item, "page": page,
+                          "score": item.get("value_confidence") or 0})
+    return found
+
+
+def _parse_identifier(text):
+    """La zone peut inclure la fin du libellé (« Invoice No: ») : seule la valeur est comparée."""
+    value = region_reading.compact(re.split(r"[:°]", text or "")[-1]).lstrip(">») ")
+    return re.sub(r"^[a-z]{1,3}(?=[A-Z])", "", value) or None   # « eDOC26… » : reste du libellé « Invoice »
+
+
+def _parse_day(text):
+    found = re.search(_ANY_DATE, text or "")
+    return structured._date(found.group(0), "dmy") if found else None
+
+
+def confirm_by_region(fields, readings, images, text):
+    """CAP.OCR.06 : numéro ambigu ou date douteuse, tranchés par une relecture de la seule zone — ou abstention."""
+    report = fields["verification"]["fields"]
+    for name, parse in (("invoice_number", _parse_identifier), ("invoice_date", _parse_day)):
+        current, reasons = fields.get(name), set((report.get(name) or {}).get("reasons") or [])
+        candidates = _candidates(readings, name)
+        if name == "invoice_number":
+            needed = (region_reading.ambiguous_identifier(current) if current else
+                      bool(reasons) and reasons <= OVERRIDABLE
+                      and any(region_reading.ambiguous_identifier(c["value"]) for c in candidates))
+        else:  # seule la présence d'autres dates, toutes expliquées par leur libellé, justifie une relecture
+            needed = (not current and reasons == {"ocr_multiple_dates"} and len(unexplained_dates(text)) == 1)
+        if not needed or not candidates:
+            continue
+        page_reads = {c["value"] for c in candidates}   # ce qui a été lu sur la page entière, par l'un des moteurs
+        if name == "invoice_number":   # le libellé peut avoir été mal lu (« Faclure ») : la chaîne, elle, est là
+            page_reads |= {region_reading.compact(token["text"]) for pages in readings for page in pages
+                           if page["method"] == "easyocr" for line in page["lines"] for token in line}
+        seen = {c["value"] for c in candidates}
+        agreed = current is not None and seen == {current}
+        if agreed and {c["engine"] for c in candidates} >= {"tesseract", "easyocr"}:
+            continue                                   # deux moteurs, même valeur, aucune lecture contraire
+        best = max(candidates, key=lambda c: (c["engine"] == "tesseract", c["score"]))
+        image = images[best["item"]["page"]]
+        read = {"tesseract": [], "easyocr": None, "score": 0.0}
+        chosen = None
+        try:
+            read["tesseract"] = region_reading.read_tesseract(image, best["item"]["value_box"], best["scale"], parse)
+            if (name == "invoice_number" and agreed and best["score"] >= region_reading.TRUSTED_SCORE
+                    and region_reading.stable(read["tesseract"]) == current):
+                continue                               # aucune raison de douter : rien n'est changé
+            read["easyocr"], read["score"] = region_reading.read_easyocr(image, best["item"]["value_box"],
+                                                                         best["scale"], parse)
+            chosen = region_reading.decide(read["tesseract"], read["easyocr"], read["score"], page_reads)
+        except Exception:
+            logger.exception("Relecture de zone en échec : abstention.")
+        if chosen and name == "invoice_date" and chosen != (report.get(name) or {}).get("extracted"):
+            chosen = None   # la zone ne dit pas la même chose que la page : abstention
+        readings_seen = {"page_readings": sorted({f'{c["engine"]} : {c["value"]}' for c in candidates}), "region": read}
+        warning = f"Champ ambigu ou invalide : {name}."
+        if chosen:
+            fields[name] = chosen
+            report[name] = {"status": "accepted", "extracted": chosen, "reasons": [],
+                            "corroboration": "region_reread", "readings": readings_seen}
+            item, page = best["item"], best["page"]
+            fields["evidence"][name] = {
+                "source": "layout", "page": item["page"], "label": item.get("label"), "where": item.get("where"),
+                "label_box": item.get("label_box"), "value_box": item.get("value_box"),
+                "confidence": read["score"], "engine": "easyocr", "raw": chosen if name == "invoice_number" else item.get("raw"),
+                "label_area": representation.to_source(page, item.get("label_box")),
+                "value_area": representation.to_source(page, item.get("value_box")), "kind": "printed", "reread": True}
+            fields["verification"]["withheld"] = [n for n in fields["verification"]["withheld"] if n != name]
+            fields["warnings"] = [w for w in fields["warnings"] if w != warning]
+        else:
+            fields[name] = None
+            fields["evidence"].pop(name, None)
+            report[name] = {"status": "withheld", "extracted": current or (report.get(name) or {}).get("extracted"),
+                            "reasons": sorted(reasons) or ["ocr_confusable_character_in_number"],
+                            "readings": readings_seen}
+            if name not in fields["verification"]["withheld"]:
+                fields["verification"]["withheld"].append(name)
+            if warning not in fields["warnings"]:
+                fields["warnings"].append(warning)
+    warnings = [w for w in fields["warnings"] if not w.startswith("Champs non détectés")]
+    missing = [n for n in FIELD_NAMES if fields.get(n) is None]
+    if missing:
+        warnings.append("Champs non détectés ou non fiables : " + ", ".join(missing) + ".")
+    fields["warnings"] = warnings
+    fields["requires_review"] = bool(warnings)
+
+
+# Raison sociale écrite en mention légale : « <Nom> SA - Siège social… » (l'émetteur, pas le client).
+LEGAL_MENTION = re.compile(r"^(?P<name>[A-ZÀÂÉÈ][\w'&.\- ]{5,90}?\s(?:SARL|S\.A\.R\.L\.|SAS|SA|S\.A\.))(?![\w])"
+                           r".{0,16}?(?i:si[eè]ge\s+social|capital\s+social)")
+
+
+def legal_mention_supplier(pages) -> str | None:
+    found = set()
+    for page in pages:
+        for line in page["lines"]:
+            text = representation.line_text(line)
+            match = LEGAL_MENTION.search(text)
+            if not match:
+                continue
+            name = " ".join(match.group("name").split())
+            words = [t for t in line if t["text"] in name.split()]
+            if words and min((t["conf"] if t["conf"] is not None else 1.0) for t in words) >= 0.85:
+                found.add(name)
+    return found.pop() if len(found) == 1 else None
 
 
 def insufficient(fields):
@@ -714,7 +864,7 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
             decisions.append({"engine": "tesseract", "reason": "printed_inconsistency_confirmed" if confirmed_gap
                               else "second_reading_would_not_help"})
         elif (engine == "tesseract" and active == "hybrid" and insufficient(fields)
-                and easyocr_has_never_helped(readings[0])):
+                and easyocr_has_never_helped(readings[0], images)):
             decisions.append({"engine": "tesseract", "reason": "second_engine_no_measured_benefit"})
         elif engine == "tesseract" and active == "hybrid" and insufficient(fields):
             rotation = {page["number"]: page["transform"].get("rotation_deg", 0)
@@ -742,6 +892,11 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
                 if found(other_fields) > found(fields):  # la preuve texte suit la lecture la plus complète
                     pages, texts, traces, text, table = other_pages, other_texts, other_traces, other_text, other_table
                 fields = merged
+    if images and engine == "tesseract" and active == "hybrid":
+        confirmation = time.monotonic()
+        confirm_by_region(fields, readings, images, "\n".join(
+            representation.page_text(page) for read in readings for page in read))
+        timings["region_ms"] = round((time.monotonic() - confirmation) * 1000)
     # chaque tentative OCR reste consultable : moteur, motif, score natif, champs trouvés
     attempts = []
     for read, decision in zip(readings, [d for d in decisions if "insufficient" in d]):

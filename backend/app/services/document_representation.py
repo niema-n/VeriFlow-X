@@ -341,6 +341,9 @@ def easyocr_page(image, number, *, rotation=0, max_edge=1800):
     _, rows = ocr_service.recognize_spatial_image(rotated, max_edge=max_edge)
     tokens = [token(block["text"], block["layout_box"], block["confidence"]) for row in rows for block in row]
     result = _page(number, *rotated.size, "easyocr", tokens, version="easyocr==1.7.2",
-                   transform={"rotation_deg": rotation, "max_edge": max_edge})
+                   transform={"rotation_deg": rotation, "max_edge": max_edge, "languages": "fr+en",
+                              "source_size": [image.width, image.height],
+                              "input_size": [round(rotated.width * min(1.0, max_edge / max(rotated.size))),
+                                             round(rotated.height * min(1.0, max_edge / max(rotated.size)))]})
     result["timings"] = {"ocr_ms": round((time.monotonic() - started) * 1000)}
     return result

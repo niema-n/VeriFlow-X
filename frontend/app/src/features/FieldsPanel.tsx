@@ -12,7 +12,7 @@ export interface Highlight { page: number; areas: number[][]; label: string }
 
 const AMOUNTS = new Set(["subtotal_ht", "vat_amount", "total_ttc"]);
 const TONES: Record<string, "success" | "warning" | "danger" | "neutral" | "info"> = {
-  corroborated: "success", extracted: "success", corrected: "info", absent: "neutral", ambiguous: "warning", unreliable: "warning", invalid: "danger",
+  corroborated: "success", extracted: "success", corrected: "info", absent: "neutral", ambiguous: "warning", unreliable: "warning", invalid: "danger", not_applicable: "neutral",
 };
 
 function display(key: string, value: string | null, currency: string | null) {

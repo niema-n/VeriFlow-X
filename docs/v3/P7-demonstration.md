@@ -22,13 +22,15 @@ N'importez pas ces trois factures dans la pile P7 avant la soutenance : un secon
 | 5–6 | opérateur | Onglet Texte et provenance | Texte relu sans nouvel OCR, moteur, durées, export TXT |
 | 6–8 | opérateur | Onglet Lignes → « Ouvrir la revue des lignes » → motif, corriger une désignation, Enregistrer | Valeur lue conservée, historique |
 | 8–9 | validateur | Même facture, onglet Lignes → « Valider les lignes » | Séparation des tâches : l'auteur d'une correction ne valide pas |
-| 9–11 | opérateur | Importer la facture 3 en saisissant le fournisseur `Qualitex Industrie` (aucune proposition pour celle-ci) et l'ouvrir | Encadré « Les montants lus ne concordent pas » : TTC imprimé, TTC attendu, écart ; aucune correction automatique ; une seule alerte |
+| 9–11 | opérateur | Importer la facture 3 en saisissant le fournisseur `Qualitex Industrie` (aucune proposition pour celle-ci) et l'ouvrir | Encadré « Les montants lus ne concordent pas » : TTC imprimé, TTC attendu, écart ; aucune correction automatique ; deux alertes liées au même écart (« HT + TVA » et « ventilation de TVA ») et le fournisseur non lu |
 | 11–12 | opérateur | Smart Matching : facture #13, commande #7, livraison #8 (données existantes), « Enregistrer ce résultat » ; Tableau de bord → panneau Smart Matching ; puis clic sur le graphique des anomalies | Rapprochement sans approbation automatique, statistiques réelles, liste filtrée |
 
 Ne pas lancer une réextraction **EasyOCR** en direct : environ une minute ou plus. Tesseract répond en quelques secondes.
 
 ## En cas de problème
 
+- Si la lecture d'un document se comporte mal le jour même, revenir à la version précédente du moteur (même base) : `docker tag veriflowx-demo:p7-repli-soutenance veriflowx-demo:p7-20261226` puis `.\scripts\p7_demo.ps1 start`.
+- Ne pas transmettre de photo de téléphone en direct : la lecture d'une photo pleine résolution prend environ deux minutes. L'importer avant, ou ne pas la montrer.
 - La page ne répond pas : `.\scripts\p7_demo.ps1 status`, puis `start`.
 - Retour à la démonstration stable : `.\scripts\p7_demo.ps1 rollback` puis http://127.0.0.1:18084/.
 - Arrêt : `.\scripts\p7_demo.ps1 stop`. Ne jamais utiliser `down -v`.

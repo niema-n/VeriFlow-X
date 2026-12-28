@@ -340,6 +340,9 @@ test("capture : image, vidéo MP4, webcam simulée, coins modifiables, transmiss
   await shot(page, "17-capture-redresse");
   await expect(page.getByTestId("transmit")).toBeEnabled(); // fournisseur facultatif (CAM.FIX.21)
   await page.getByTestId("rectified").getByLabel("Fournisseur", { exact: true }).fill("Synthetix Fournitures P2");
+  // le téléchargement de l'original est facultatif (CAP.OCR.22) : il n'a lieu que si on le demande
+  await page.getByText("Facultatif : garder l'image d'origine").click();
+  await page.getByLabel(/Conserver la capture originale/).check();
   const original = page.waitForEvent("download");
   await page.getByTestId("transmit").click();
   expect((await original).suggestedFilename()).toMatch(/^capture-originale-.*\.(png|jpg)$/); // capture originale conservée

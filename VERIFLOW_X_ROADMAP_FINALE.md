@@ -89,6 +89,7 @@
 | **Tableau de bord : refonte et qualification (2026-12-26, clos le 27)** | DASH.01–54 : 54 GO. Rapprochements enregistrables (migration `f1b7d3a9c5e2`), liste d'anomalies filtrée | **GO** | `docs/v3/P7-dashboard.md` |
 | **Capture caméra, téléphone et vidéo (2026-12-27)** | CAM.01–20 : 8 GO, 11 avec réserve (matériel réel non essayé), 1 NO-GO (CAM.18, photos) | **GO avec réserves** | `docs/v3/P7-camera.md` |
 | **Capture : corrections après essais physiques (2026-12-27)** | CAM.FIX.01–36 : 23 GO, 13 avec réserve ; modèle arabe intégré ; chaîne P7.5 (échecs réels : total lu, numéro et date non). Captures réelles d'essai encore illisibles ; photo pleine résolution à essayer | **GO avec réserves** | `docs/v3/P7-camera.md` |
+| **OCR sur documents physiques (2026-12-28)** | CAP.OCR.01–27 : 16 GO, 8 avec réserve, 3 NO-GO (chiffres arabo-indiens, client, qualification physique). Chaîne P7.6 : un numéro faux corrigé par relecture de zone | **GO avec réserves** | `docs/v3/P7-camera.md` |
 | **Module Documents : consolidation (2026-12-27)** | DOC.01–43 : 42 GO, 1 avec réserve (DOC.38 : photos réelles attendues), 0 NO-GO | **GO avec réserves** | `docs/v3/P7-documents.md` |
 | P7.B3–B6 | Non commencés | — | — |
 

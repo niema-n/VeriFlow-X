@@ -246,3 +246,86 @@ GO : 1, 3, 5, 6, 9, 10, 11, 12, 13, 14, 17, 18, 19, 20, 21. Réserve : **2** (ph
 | 31 réserves CAM | Réserve | CAM.18 et DOC.38 ouverts |
 
 **Preuves :** backend 1227 réussis, 0 échec ; 30 documents de non-régression, **aucun champ différent** (190 exacts, 0 faux ; 223 s contre 175 s à l'origine) ; capture 10/10 ; P4 et P5 28/28 ; P7 23/23 ; tableau de bord 10/10 après adaptation d'un test qui choisissait « Fournisseur à confirmer » dans le filtre. Moteur figé à nouveau : `gel-recette-physique.json` (P7.5).
+
+## Correction OCR sur documents physiques (CAP.OCR.01 à 27, 2026-12-27/28, chaîne P7.6)
+
+**Bilan : 16 GO, 8 GO avec réserve, 3 NO-GO** (07 chiffres arabo-indiens, 12 identification du client, 26 qualification physique). #22 à #25 sont des cas de **développement**, pas une preuve de généralisation.
+
+### Audit (#22 à #25 et exécution EasyOCR #36)
+
+- #22 à #24 : images extraites de la vidéo (feuille à environ 97 DPI). **#25 : première photo haute définition**, arrivée à 2663×3644 jusqu'au moteur.
+- **#25 a enregistré un numéro faux** : `16358568245Y` au lieu de `1635856824SY` (« S » lu « 5 »), accepté parce que seuls O, I et l étaient contrôlés. La valeur reste en base : à corriger par une personne.
+- La règle qui sautait EasyOCR (ajoutée en P7.5) aurait été nuisible sur photo : elle ne vaut plus que pour les images de moins de 2000 px.
+- #36 : EasyOCR à **1800 px** (et non 1600), 55 s ; il lisait le numéro, la date et « Net à payer ».
+
+### Résolution, netteté, moteurs
+
+| Image | Taille | Netteté (laplacien, à 1600 px) |
+|---|---|---|
+| #25 photo HD | 2663×3644 | 524 |
+| #24, #22 (vidéo) | 1208×1665, 1287×1824 | 124, 155 |
+
+| #25, 14 lignes imprimées retranscrites | Lignes exactes | CER | WER |
+|---|---|---|---|
+| Tesseract, 1754×2400 | 9 | 0,110 | 0,155 |
+| Tesseract épars, pleine taille | 9 | 0,082 | 0,141 |
+| Tesseract avec arabe | 10 | 0,058 | 0,127 |
+| EasyOCR, 1315×1800 | 12 | 0,023 | 0,056 |
+
+Sur les 30 documents synthétiques, l'ordre s'inverse : Tesseract 190 champs exacts (CER 0,041, médiane 0,85 s, 482 Mo), EasyOCR 114 (CER 0,089, médiane 13,6 s, 2,7 Go).
+
+EasyOCR selon la résolution (repères sur 11, #25, PC branché) : 1200 px : 9, 49 s, 1,5 Go ; 1800 px : 8, 59 s, 2,5 Go ; 2400 px : 8, 80 s, 3,9 Go. Monter la résolution n'apporte rien : 1800 px est conservé.
+
+La netteté et l'exposition ont été mesurées sur les images transmises ; la photo d'origine non redressée n'est pas conservée par le serveur.
+
+### Corrections, génériques
+
+Relecture de la seule zone à pleine résolution pour un numéro mêlant lettres et chiffres confondables ou une date douteuse, avec abstention en cas de désaccord ; dates expliquées par leur libellé (période, échéance) ; montant suivi d'un débris ; « Dhs » en toute casse ; symbole de devise isolé ignoré ; raison sociale de mention légale (lue avec confiance ≥ 0,85) ; total à payer corroboré ; libellés d'état « Illisible ou non fiable » et « Non applicable » ; mention correcte pendant une réextraction ; téléchargement de l'original facultatif et décoché.
+
+### Avant et après
+
+| #25 | Avant (P7.5, en base) | Après (P7.6, lecture sans écriture, version déployée) |
+|---|---|---|
+| Numéro | `16358568245Y` **faux** | `1635856824SY` juste |
+| Date | retenue | 08/11/2026 juste |
+| Total à payer | absent | 116,30 juste |
+| Devise | absente | MAD juste |
+| Durée | 21 s | **132 s** (chargement du modèle compris) |
+
+#24 : total et devise en 25 s. Fournisseur et client : non lus sur aucune capture. HT et TVA : non imprimés, donc vides.
+
+### Verdicts individuels
+
+| Id | Verdict | Preuve ou manque |
+|---|---|---|
+| 01 audit | GO | ci-dessus |
+| 02 comparaison d'images | Réserve | photo d'origine non conservée par le serveur |
+| 03 résolution EasyOCR | GO | 3 résolutions (une seule photo), lecture de zone à pleine résolution |
+| 04 prétraitements | Réserve | variantes mesurées ; pas de correction adaptative d'ombre ou de bruit ajoutée |
+| 05 comparaison des moteurs | GO | tableaux ci-dessus |
+| 06 sélection par champ | GO | numéro récupéré, aucune régression |
+| 07 langues, chiffres arabo-indiens | **NO-GO** | 0 valeur sur 5 ; aucun gain, autre modèle nécessaire |
+| 08 libellé-valeur, lignes | GO | débris et lignes coupées |
+| 09 identifiants | Réserve | jamais confondus avec le numéro ; pas de champ « référence client », « contrat », « compteur » |
+| 10 dates | GO | période, échéance, date de facture |
+| 11 fournisseur | Réserve | mention légale testée sur texte synthétique ; non lu sur les captures |
+| 12 client | **NO-GO** | un bloc d'adresse sans libellé n'est pas reconnu |
+| 13 devises | GO | |
+| 14 montants et taxes | GO | |
+| 15 types de factures | Réserve | une vraie facture d'eau (développement) et des fictives |
+| 16 états des champs | GO | |
+| 17 preuves | GO | zones de #25 découpées : elles désignent les bonnes valeurs |
+| 18 « en cours / Réussi » | Réserve | corrigé, non exercé par un parcours dédié |
+| 19 métadonnées | GO | EasyOCR enregistre aussi tailles et langues |
+| 20 latence, mémoire | Réserve | 132 s et environ 5 Go sur photo HD |
+| 21 ergonomie | Réserve | étapes et avertissements ; pas de réorganisation profonde |
+| 22 transmission et téléchargement | GO | parcours P4 et capture |
+| 23 réserves | GO | ci-dessous |
+| 24 non-régression | GO | ci-dessous |
+| 25 gel | GO | `gel-recette-physique.json` (P7.6) |
+| 26 CAM.18 et DOC.38 | **NO-GO** | 6 documents physiques nouveaux nécessaires |
+| 27 livraison | GO | |
+
+**13 réserves précédentes :** 02 (photo native) passe en **GO** : #25 est arrivée à 2663×3644 jusqu'au moteur. Restent en réserve : 03 original conservé par téléchargement seul ; 04 contours ; 05 fonds ; 06 netteté et bruit ; 08 capture automatique ; 11 chiffres arabo-indiens ; 15 fournisseur et client non extraits ; 16 un seul cas réel ; 19 latence ; 29 ergonomie ; 30 flux iPhone sur la durée ; 31 CAM.18 et DOC.38.
+
+**Preuves :** backend 1250 réussis, 0 échec (puis 24 tests ciblés après ajout d'un test) ; 30 documents : 190 exacts, 47 abstentions, 0 faux, **aucun champ différent** ; 96 images DEV (Tesseract) : identiques avant et après, 0 faux ; capture 10/10 ; P4 et P5 28/28 ; P7 23/23 ; tableau de bord 10/10 ; données de 18091 identiques avant et après déploiement.

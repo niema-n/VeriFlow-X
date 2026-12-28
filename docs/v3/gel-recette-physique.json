@@ -1,27 +1,28 @@
 {
- "fige_le": "2026-12-27 21:02",
+ "fige_le": "2026-12-28 00:30",
  "usage": "recette physique CAM.18 / DOC.38 : moteur et modèle figés avant toute photo de recette",
  "criteres": "scripts/p7/criteres_doc35.json ; aucune valeur fausse affirmée sur les montants, la date et le numéro",
  "sha256": {
   "backend/app/services/capture_service.py": "3d33e49f1ce803f1bcba4c7927d199c5c40d2ea03eb9cb521c0195b5f97d588d",
-  "backend/app/services/ocr_engine_service.py": "1d5576fea9a688c8122d8deb07dc3a02156ebc1d7e4d3c5710d5012de6121bc9",
-  "backend/app/services/ocr_service.py": "6f6f4e8404c0531a522a617a0a862027158493e285215a755c148e60f2367698",
-  "backend/app/services/document_analysis_service.py": "5acd1173cdffacce967764633b01bfadbfde37e8dd2984b9dab6eca5d14420d6",
+  "backend/app/services/document_analysis_service.py": "c8b90a904af42b66214088d52cd6e935f9233fca1ea18f972122e6f7a33d7768",
   "backend/app/services/document_file_service.py": "2c02d3ea7ecebf9d5a4c69f69df40df83f867c12ea89288c7b9c67e9cf8e77b8",
   "backend/app/services/document_layout_service.py": "9031cc6a952d506031aa64fc1f7693273a67c73b3e70ea3ef7476c0ace64a9f8",
-  "backend/app/services/document_representation.py": "3a82d1ede0f0e97f57b0ee1f5b54f322cb8b0ae281fc70e0d48a13d7dd96fcfc",
+  "backend/app/services/document_representation.py": "5e4ab57086981c4f23717c8789ffe4ed93dad515b92f0063f78d600aa9ec3f52",
   "backend/app/services/document_search_service.py": "e483367c8a767a3816ed20da92e4f17419e090d40e3047f5d740edba4008eb43",
   "backend/app/services/document_service.py": "b0c199211fe19dfe2861eb8c1224acbc0768f42034c8b8cc1ca16a5b83f40848",
-  "backend/app/services/extraction_run_service.py": "3af8e12184be1c58e2a110ec960319537b85c1a1f872a40a4ffc22c548e4b579",
+  "backend/app/services/extraction_run_service.py": "146d2451276e097ad2974cd66313cf8d13ba4dd150b13f1f418e7a013031ca01",
   "backend/app/services/field_extraction_service.py": "4fea5e258d6ab1e01e8607f1bbc2078864828035cc2b4a4b268580fe94f3ce20",
-  "backend/app/services/field_verification_service.py": "d9aa58411cddd006ba3acff5bd1c34c3502da73486c126dbf12ebe23eedde485",
+  "backend/app/services/field_verification_service.py": "9d7d7711cb6ab39b355eaf5dc9396ff4bb011f54addee5f1a8056c885711e276",
   "backend/app/services/hybrid_extraction_service.py": "6e2654770c37d0c0f462bc30931364cfc28090c8c287cd2eb915eafa7f034796",
   "backend/app/services/line_item_extraction_service.py": "ec806abb6e4512667b20187e206771949be616ec8dd1533544378a257f5c88b3",
+  "backend/app/services/ocr_engine_service.py": "1d5576fea9a688c8122d8deb07dc3a02156ebc1d7e4d3c5710d5012de6121bc9",
+  "backend/app/services/ocr_service.py": "6f6f4e8404c0531a522a617a0a862027158493e285215a755c148e60f2367698",
   "backend/app/services/pdf_extraction_service.py": "39f24f3469bac6f429a71f4acbef1242a01c5f6c0b6742cf65c1687ee44a587f",
   "backend/app/services/procurement_extraction_service.py": "4a266842949fd2bfd5b9ff9d58c12c15c62399dd0583abf7490d9d1151f32b9f",
-  "backend/app/services/structured_extraction_service.py": "e0dec1b64f8fb745f9d45930fdb801baa87beed1f35ad3252eec320353c9cb87",
+  "backend/app/services/region_reading.py": "9efd474c523b46cc0cd1558f9ccd6c5badbbf43b8d386ee3ab401db57767158c",
+  "backend/app/services/structured_extraction_service.py": "efbbe4043affa79de048b4bfca07bc0cd7f62cd82719ae1e18478f578c96e635",
   "docker/tessdata/ara.traineddata": "e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729"
  },
- "remplace_le_gel_du": "2026-12-27 20:12",
- "chaine": "P7.5"
+ "remplace_le_gel_du": "2026-12-27 21:02",
+ "chaine": "P7.6"
 }

@@ -57,10 +57,10 @@ FRENCH_MARKERS = re.compile(
 )
 # Codes en majuscules seulement : « mad » ou « cad » en minuscules sont des mots, pas des devises.
 CURRENCY_CODES = re.compile(
-    r"(?<![A-Za-z])(EUR|MAD|DHS?|USD|GBP|ZAR|NAD|ZMW|BWP|CHF|CAD|AUD|NZD|JPY|CNY|XOF|XAF|TND|DZD|درهم|د\.م\.?)(?![A-Za-z])"
+    r"(?<![A-Za-z])(EUR|MAD|(?i:DHS?|DIRHAMS?)|USD|GBP|ZAR|NAD|ZMW|BWP|CHF|CAD|AUD|NZD|JPY|CNY|XOF|XAF|TND|DZD|درهم|د\.م\.?)(?![A-Za-z])"
 )
 CURRENCY_SYMBOLS = {"€": "EUR", "£": "GBP", "$": "$", "¥": "¥"}
-ALIASES = {"DH": "MAD", "DHS": "MAD", "درهم": "MAD", "د.م": "MAD", "د.م.": "MAD"}
+ALIASES = {"DH": "MAD", "DHS": "MAD", "DIRHAM": "MAD", "DIRHAMS": "MAD", "درهم": "MAD", "د.م": "MAD", "د.م.": "MAD"}
 
 
 MIN_PLAUSIBLE_YEAR = 2000
@@ -85,7 +85,7 @@ def _normalize(text: str) -> str:
 
 
 def currency_evidence(text: str) -> list[str]:
-    found = {ALIASES.get(code, code) for code in CURRENCY_CODES.findall(text)}
+    found = {ALIASES.get(code.upper(), code.upper()) for code in CURRENCY_CODES.findall(text)}
     found |= {code for symbol, code in CURRENCY_SYMBOLS.items() if symbol in text}
     if "$" in found and ("USD" in found or US_ADDRESS.search(text)):
         found.discard("$")  # « $ » avec preuve américaine (code USD ou adresse US) vaut USD ; sinon il reste ambigu

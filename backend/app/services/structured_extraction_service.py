@@ -315,6 +315,11 @@ def _inline(line, field, label, next_start):
         numeric = [s for s in segments if any(c.isdigit() for c in s[2])]
         if numeric:
             segments = [s for s in segments if numeric[0][0] <= s[0] <= numeric[-1][0]]
+            # « 116,30  *JJ+al3 » : le montant suivi d'un débris. Un SECOND montant sur la ligne reste une ambiguïté.
+            if len(segments) > 1 and parse_money(" ".join(s[2] for s in segments)) is None \
+                    and parse_money(numeric[0][2].strip("*")) is not None \
+                    and not any(re.search(r"\d[.,]\d{2}(?!\d)", s[2]) for s in segments[1:]):
+                segments = [(numeric[0][0], numeric[0][1], numeric[0][2].strip("*"))]
         return segments[0][0], segments[-1][1], " ".join(t for _, _, t in segments)
     a, b, text = segments[0]
     if box_of(line.support(a, b))[0] - label_right > 25 * line.height:

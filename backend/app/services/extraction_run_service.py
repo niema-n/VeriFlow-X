@@ -25,7 +25,8 @@ FIELDS = ("invoice_number", "invoice_date", "supplier", "customer", "subtotal_ht
           "currency")
 CORRECTION_NAMES = {"supplier_name": "supplier", "customer_name": "customer"}
 STATE_LABELS = {"corrected": "Corrigé manuellement", "corroborated": "Extrait et corroboré", "extracted": "Extrait",
-                "absent": "Non détecté", "ambiguous": "Ambigu", "invalid": "Détecté mais invalide", "unreliable": "Non fiable"}
+                "absent": "Non détecté", "ambiguous": "Ambigu", "invalid": "Détecté mais invalide", "unreliable": "Illisible ou non fiable",
+                "not_applicable": "Non applicable (exonération mentionnée)"}
 AMBIGUOUS = ("conflict", "disagree", "ambiguous", "multiple", "shared_with", "same_supplier")
 INVALID = ("implausible", "invalid", "negative", "mismatch", "contradicted", "inconsistent", "unsupported")
 
@@ -144,7 +145,7 @@ def finish_reextraction(bind, run_id: int, file_path: Path, engine: str) -> None
         db.commit()
 
 
-def field_state(entry: dict | None, value, correction) -> str:
+def field_state(entry: dict | None, value, correction, *, exempt: bool = False) -> str:
     if correction is not None:
         return "corrected"
     status = (entry or {}).get("status")
@@ -154,7 +155,7 @@ def field_state(entry: dict | None, value, correction) -> str:
             return "corroborated"
         return "unreliable" if status == "unverified" else "extracted"
     if status in (None, "absent") and not reasons:
-        return "absent"
+        return "not_applicable" if exempt else "absent"
     if any(word in reasons for word in AMBIGUOUS):
         return "ambiguous"
     if any(word in reasons for word in INVALID):
@@ -205,7 +206,10 @@ def field_views(db: Session, row: ExtractionResult) -> list[dict]:
     read, pages = read_values(stored), (row.ocr_run or {}).get("pages") or []
     for name in FIELDS:
         entry, value, correction = report.get(name), stored.get(name), corrections.get(name)
-        state = field_state(entry, value, correction)
+        controls = stored.get("controls") or {}
+        # « non applicable » : seulement la TVA, quand le document mentionne une exonération et n'imprime aucun taux
+        state = field_state(entry, value, correction, exempt=name == "vat_amount"
+                            and bool(controls.get("vat_exemption_mentioned")) and not controls.get("vat_rates"))
         evidence = (stored.get("evidence") or {}).get(name)
         reasons = (stored.get("explanations") or {}).get(name) or (entry or {}).get("reasons") or []
         views.append({

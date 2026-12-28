@@ -20,7 +20,7 @@ export function CandidateReview({ candidate, alreadySent = false, onTransmitted 
   const initial = (candidate.corners ?? defaultQuad(candidate.width, candidate.height)) as Point[];
   const [corners, setCorners] = useState<Point[]>(initial);
   const [upscale, setUpscale] = useState(true);
-  const [keepOriginal, setKeepOriginal] = useState(true);
+  const [keepOriginal, setKeepOriginal] = useState(false);  // le téléchargement est facultatif : jamais par défaut
   const [documentType, setDocumentType] = useState("invoice");
   const [supplier, setSupplier] = useState("");
   const [rectified, setRectified] = useState<{ png: Blob; url: string; info: RectifyInfo } | null>(null);
@@ -99,13 +99,18 @@ export function CandidateReview({ candidate, alreadySent = false, onTransmitted 
             <Field label="Type de document">{(p) => <Select {...p} value={documentType} onChange={(e) => setDocumentType(e.target.value)}><option value="invoice">Facture</option><option value="purchase_order">Bon de commande</option><option value="delivery_note">Bon de livraison</option></Select>}</Field>
             <Field label="Fournisseur" hint="Facultatif : le nom lu sur le document vous sera proposé à confirmer.">{(p) => <Input {...p} value={supplier} maxLength={200} onChange={(e) => setSupplier(e.target.value)} />}</Field>
           </div>
-          <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={keepOriginal} onChange={(e) => setKeepOriginal(e.target.checked)} /> Conserver la capture originale (téléchargée sur cet ordinateur lors de la transmission)</label>
           {alreadySent && !candidate.transmitted && <Alert tone="warning" title="Document peut-être déjà transmis">Cette image ressemble à une capture déjà envoyée. Vérifiez avant de la transmettre : elle créerait un doublon.</Alert>}
-          <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={transmit} disabled={submit.isPending || !!candidate.transmitted} data-testid="transmit"><Send className="h-4 w-4" /> {submit.isPending ? "Transmission…" : "Transmettre à l'OCR"}</Button>
-            <Button variant="outline" onClick={() => downloadBlob(candidate.blob, `capture-originale.${candidate.blob.type === "image/png" ? "png" : "jpg"}`)}><Download className="h-4 w-4" /> Télécharger l'original</Button>
-            {candidate.transmitted && <Link className="text-sm text-primary underline" to="/exports" data-testid="followup">Transmise : suivre le traitement</Link>}
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-primary/40 p-3">
+            <Button onClick={transmit} disabled={submit.isPending || !!candidate.transmitted} data-testid="transmit"><Send className="h-4 w-4" /> {submit.isPending ? "Transmission…" : candidate.transmitted ? "Déjà transmise" : "Transmettre à l'OCR"}</Button>
+            <span className="text-sm">{candidate.transmitted ? <>Envoyée à la lecture : elle ne peut pas être envoyée deux fois. <Link className="text-primary underline" to="/exports" data-testid="followup">Suivre le traitement</Link></> : "Envoie la capture redressée à la lecture : un document est créé."}</span>
           </div>
+          <details className="rounded-lg border border-border p-3 text-sm">
+            <summary className="cursor-pointer font-medium">Facultatif : garder l'image d'origine sur cet ordinateur (rien n'est envoyé)</summary>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <Button size="sm" variant="outline" onClick={() => downloadBlob(candidate.blob, `capture-originale.${candidate.blob.type === "image/png" ? "png" : "jpg"}`)}><Download className="h-4 w-4" /> Télécharger l'original</Button>
+              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={keepOriginal} onChange={(e) => setKeepOriginal(e.target.checked)} /> Conserver la capture originale en même temps que la transmission</label>
+            </div>
+          </details>
           <p className="text-xs text-muted-foreground">Le traitement OCR est asynchrone. La facture créée restera « en attente » : elle exige une revue humaine et n'est jamais approuvée automatiquement.</p>
         </div>
       )}

@@ -101,7 +101,7 @@ export function TextPanel({ doc, onShow }: { doc: DocumentRecord; onShow: (highl
               <dt className="text-muted-foreground">Nature</dt><dd>{run.kind === "reextraction" ? "Réextraction (essai, facture inchangée)" : "Analyse de référence"}</dd>
               <dt className="text-muted-foreground">Mode</dt><dd>{extractionMethodLabel(run.method)}</dd>
               <dt className="text-muted-foreground">Traité le</dt><dd>{formatDateTime(run.processed_at ?? run.created_at)}</dd>
-              <dt className="text-muted-foreground">Statut</dt><dd>{run.status === "failed" ? `Échec (${run.error})` : run.status === "empty" ? "Aucun texte" : run.status ? "Réussi" : "Non enregistré"}</dd>
+              <dt className="text-muted-foreground">Statut</dt><dd>{run.status === "failed" ? `Échec (${run.error})` : run.status === "empty" ? "Aucun texte" : !run.status ? "Non enregistré" : state === "processing" && run.status !== "running" ? "Réussi (résultat précédent) — une nouvelle lecture est en cours" : run.status === "running" ? "Lecture en cours" : "Réussi"}</dd>
               <dt className="text-muted-foreground">Durée du traitement</dt><dd data-testid="run-duration">{durationLabel(run.duration_ms)}{run.from_cache ? " (calcul initial, résultat mémorisé)" : ""}</dd>
               <dt className="text-muted-foreground">Détail</dt><dd>{Object.entries(run.timings).length ? Object.entries(run.timings).map(([k, v]) => `${STEPS[k] ?? k} ${durationLabel(v)}`).join(" · ") : "non mesuré"}</dd>
               <dt className="text-muted-foreground">Attente en file</dt><dd>{durationLabel(run.wait_ms)}</dd>

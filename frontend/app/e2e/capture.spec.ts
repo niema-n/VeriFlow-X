@@ -114,7 +114,7 @@ test("transmission : OCR suivi dans la page, champs et document liés, provenanc
   await expect(page.getByTestId("rectified")).toBeVisible({ timeout: 30_000 });
   // le fournisseur est facultatif : rien n'est saisi
   await expect(page.getByTestId("rectified").getByLabel("Fournisseur", { exact: true })).toHaveValue("");
-  await page.getByLabel(/Conserver la capture originale/).uncheck();
+  await expect(page.getByLabel(/Conserver la capture originale/)).not.toBeChecked();  // jamais par défaut
   await page.getByTestId("transmit").click();
   const result = page.getByTestId("capture-result");
   await expect(result).toContainText(/capture-image-/);
