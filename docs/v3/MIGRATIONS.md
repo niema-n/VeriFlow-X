@@ -27,7 +27,7 @@ Chaîne Alembic **linéaire**, une seule tête sur `dev/exports` : `e5c9f3b7a012
 ## Déploiement (non effectué)
 
 1. Sauvegarder la base et vérifier la restauration.
-2. `alembic upgrade head` : applique `b8f4c2d9e1a7`, `c3a7f1d9e5b2`, `d4b8e2a6f9c1`.
+2. `alembic upgrade head` : applique `b8f4c2d9e1a7`, `c3a7f1d9e5b2`, `e5c9f3b7a012`.
 
 Vérifié le 28/12 sur une **copie** de la base de démonstration : effectifs, totaux des montants, empreintes des
 corrections et des preuves identiques après montée, retour arrière et remontée. Le retour arrière n'est plus possible
@@ -39,6 +39,8 @@ Aucune migration de schéma ajoutée par INTG. La tête Alembic reste d4b8e2a6f9
 
 ## EXP.FIN — historique des exports (28/12/2026)
 
-Nouvelle tête sur `dev/exports` : `e5c9f3b7a012`, parent `d4b8e2a6f9c1`. Table additive `export_runs` (auteur, date, format, filtres, nombre, résultat, erreur). La branche d'intégration conserve sa tête antérieure jusqu'à fusion autorisée.
+Nouvelle tête sur `dev/exports` : `e5c9f3b7a012`, parent `e5c9f3b7a012`. Table additive `export_runs` (auteur, date, format, filtres, nombre, résultat, erreur). La branche d'intégration conserve sa tête antérieure jusqu'à fusion autorisée.
 
 Montée/descente/remontée validées sur la copie PostgreSQL `veriflow_exp_fin_copy`. Les empreintes des documents, factures, lignes, corrections, Matching et extractions sont inchangées. Retour arrière refusé dès qu'un historique existe ; restauration de sauvegarde nécessaire. Aucune modification des bases de démonstration ni déploiement. Les réserves et statuts des migrations précédentes restent applicables.
+
+Après fast-forward de 3beb483, e5c9f3b7a012 est l'unique tête Alembic intégrée. Vérifié par lembic heads. Aucune migration appliquée à une base de démonstration.

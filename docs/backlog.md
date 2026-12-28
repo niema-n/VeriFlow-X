@@ -75,3 +75,6 @@ Parcours Drive individuels/multiples et watcher local intégrés; qualification 
 Fonctions finalisées sur `dev/exports` : individuel/multiple/sélection/filtres, historique SQL, lignes/provenance/corrections/anomalies/Matching dans les trois formats et pagination des lots. Tests ciblés et génération synthétique jusqu'à 10 000 ; détails : `v3/EXP-exports-suivi.md`.
 
 Reste après cette livraison locale : revue puis autorisation de migration/déploiement ; optimisation des lectures associées pour les grandes bases, charge concurrente, capacité disque temporaire, mémoire Blob navigateur et qualification dans Excel bureau. Le statut « généré » n'atteste pas la sauvegarde locale ; une génération interrompue brutalement peut rester en cours dans l'historique. Les pièces sans facture structurée ne sont pas exportées comme factures. Aucune de ces réserves ne rouvre les moteurs Documents/OCR/Capture/Matching. SM.36 reste NO-GO, SM.CLOT.08 partiel et Google réel réservé.
+
+## Intégration EXP — branche intégrée (28/12/2026)
+EXP.FIN 3beb483 intégré en fast-forward. GO technique avec réserves. Migration e5c9f3b7a012 est tête unique, non appliquée aux bases de démonstration. Réserves volume/concurrence/mémoire/Excel bureau/reprise brutale dans v3/EXP-exports-suivi.md. SM.36 NO-GO, SM.CLOT.08 partiel, Google réel réservé, Capture physique reste non qualifiée.
