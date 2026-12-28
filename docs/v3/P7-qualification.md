@@ -23,24 +23,42 @@ annule la qualification.
 
 Une abstention n'est pas une réussite : elle compte contre la couverture.
 
-## Matrice
+## Les six documents (priorité au français)
 
-| # | Document | Ce qu'il éprouve | Capture |
-|---|---|---|---|
-| 1 | facture d'eau ou d'électricité | logo, bloc client sans libellé, taxes multiples, net à payer | iPhone, à plat |
-| 2 | facture de téléphone ou internet, autre émetteur | références client, mentions légales, pied de page | iPhone, légère inclinaison |
-| 3 | facture commerciale avec tableau d'articles | lignes, totaux, contours avec tableau interne | webcam |
-| 4 | ticket ou petit format | résolution faible, structure sans colonnes | iPhone |
-| 5 | facture en allemand ou en espagnol (à défaut : en anglais) | libellés et formats de nombres d'une autre langue | iPhone, ombre portée |
-| 6 | facture dont le client est une société | ne pas confondre fournisseur et client | iPhone, fond chargé |
+Six factures réelles, jamais importées dans VeriFlow X, d'émetteurs différents, en français.
 
-Périmètre : écriture latine (français, anglais, allemand, espagnol). L'arabe est HORS PÉRIMÈTRE : ne pas en photographier.
-Couvert seulement si les documents le permettent : devises autres que MAD, PDF natif,
-document de plusieurs pages. Ce qui n'est pas couvert reste **non mesuré** et le rapport le dit.
+| Nom | Document | Comment le photographier |
+|---|---|---|
+| q1 | facture d'eau ou d'électricité | à plat, de face, lumière normale |
+| q2 | facture de téléphone ou d'internet | légèrement de biais (inclinaison) |
+| q3 | facture commerciale avec tableau d'articles | à plat, de face |
+| q4 | ticket ou facture de petit format | de près, la feuille remplit l'image |
+| q5 | facture avec remise ou plusieurs taux de TVA | avec votre ombre portée sur la moitié de la page |
+| q6 | facture dont le client est une société | sur un fond chargé (nappe, bois veiné) |
 
-## Ce qu'il faut fournir
+Anglais, allemand et espagnol restent dans le périmètre mais **non mesurés** par cette recette. L'arabe est hors périmètre.
 
-Six photos (une par ligne ci-dessus), prises avec l'appareil photo du téléphone, sans rognage ni filtre, déposées dans
-`%LOCALAPPDATA%\VeriFlowX-P7\photos\recues\`, nommées `q1` à `q6`. Masquer au besoin les données personnelles sur le
-papier avant la photo (pas sur l'image). Pour les lignes 3 et 6, l'essai webcam et l'essai iPhone en direct
-(flux, coupure du Wi-Fi, verrouillage de l'écran, reprise) se font à la même occasion.
+## Protocole
+
+1. **Approuver les critères** ci-dessus, ou les modifier, avant toute photo lue.
+2. **Photographier** avec l'appareil photo du téléphone : feuille entière avec un peu de fond autour, sans rognage,
+   sans filtre, sans zoom, sans flash. Masquer au besoin les données personnelles sur le papier.
+3. **Copier** les six fichiers dans `%LOCALAPPDATA%\VeriFlowX-P7\photos\recues\` (noms `q1` à `q6`).
+4. **Remplir `verite.csv`** dans ce même dossier, à partir du papier et avant de voir un résultat. Écrire `absent`
+   quand la valeur n'est pas imprimée.
+5. **Lecture** : moteur figé, hors démonstration, sans import. Une seule passe ; aucune retouche du moteur ensuite.
+6. **Verdict** par critère. Un échec reste un échec ; les documents rejoignent alors le développement.
+
+## Essai en direct (environ 30 minutes, à faire ensemble)
+
+Sur une pile de test séparée (port 18092), sans toucher à 18091. Le téléphone et le PC sur le même Wi-Fi privé.
+
+| Essai | Réussi si |
+|---|---|
+| Webcam : une facture présentée à la main puis posée | une seule capture, contour sur la feuille |
+| iPhone : appairage par QR code | vidéo affichée en moins de 20 s |
+| iPhone : 10 minutes de flux | aucune image figée présentée comme active, aucun refus « trop de requêtes » |
+| iPhone : écran verrouillé puis rouvert ; Wi-Fi coupé 30 s | reprise ou message clair, sans recharger le PC |
+| Photo haute définition puis transmission | mention « pleine résolution », original téléchargeable |
+| Même facture transmise deux fois | la seconde est signalée |
+| Terminer l'appairage | le téléphone est déconnecté et le port fermé |

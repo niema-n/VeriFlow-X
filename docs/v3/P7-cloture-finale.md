@@ -226,3 +226,39 @@ format latin (codes ISO, « DH », « MAD »…).
 - Une écriture non latine détectée (texte natif, ou page dont la lecture est incomplète) ajoute un avertissement et
   laisse la facture à revoir. Sur les documents arabes fictifs : 0 valeur inventée, avertissement affiché ; documents
   français, anglais et bilingues : 4/4, sans avertissement.
+
+## 9. Bilan final du 28/12, branche `integration/documents-capture-gen`
+
+L'intégration réunit ce lot et le lot Généralisation (état de 09 h 17). Elle n'est ni déployée ni poussée.
+
+### 9.1 Dernière vérification
+
+| Passage | Résultat |
+|---|---|
+| Suite backend complète, PostgreSQL | **2037 réussis**, 0 échec |
+| Scans simulés fr, en, de, es (192 champs, Tesseract seul) | 171 exacts, **0 faux**, 21 vides ; français 45/48 |
+| Photos simulées fortement dégradées (192 champs) | 104 exacts, **0 faux**, 88 vides ; français 29/48 |
+| Corpus de contrôle (30 documents) | 192 exacts, 45 abstentions, 0 faux |
+| Parcours navigateur : Capture, P4/P5, P7, tableau de bord | 10/10, 28/28, 23/23, 10/10 |
+
+Les parcours navigateur et le corpus des pièges fournisseur et client (0 faux) ont été exécutés **avant** les derniers
+correctifs du moteur (noms coupés, montant à la place d'un nom, page presque vide). Ces correctifs sont couverts par la
+suite complète, pas par une nouvelle passe de ces deux bancs.
+
+Ces mesures portent sur des documents fictifs et des dégradations simulées : elles ne qualifient pas le moteur.
+
+### 9.2 Blocages indispensables à la clôture
+
+| # | Blocage | Qui | Ferme |
+|---|---|---|---|
+| 1 | Approuver les critères de [P7-qualification](P7-qualification.md) | autrice | préalable |
+| 2 | Six photos réelles neuves et `verite.csv` | autrice | DOC.38, CAM.18 |
+| 3 | Essai en direct webcam et iPhone sur une pile de test séparée | autrice et assistant | réserves matérielles de Capture |
+
+Risque connu : sur photos dégradées simulées, la couverture reste inférieure au seuil proposé de 70 %. La
+qualification peut donc échouer ; elle ne sera pas déclarée réussie dans ce cas.
+
+### 9.3 Réserves non bloquantes conservées
+
+Contours sur fond chargé, latence des documents difficiles, raison sociale sur photo réelle peu nette, anglais,
+allemand et espagnol non mesurés sur documents réels, ergonomie à valider visuellement.
