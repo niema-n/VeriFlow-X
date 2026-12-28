@@ -1,5 +1,5 @@
 {
- "fige_le": "2026-12-28 16h",
+ "fige_le": "2026-12-28 17h (en-t\u00eates de colonnes, DOC.SM)",
  "pipeline": "P7.7",
  "empreintes_fins_de_ligne_LF": {
   "backend/app/services/document_analysis_service.py": "48b001d3e237a4cdcc2d4dbb3ee26cb0b47c4673a652b4943cb1766430e5b0da",
@@ -10,7 +10,7 @@
   "backend/app/services/structured_extraction_service.py": "c1a4408f97be08c4b7de820c8dbe9febf4f837dc353a5c32fa9d3aaa641943a8",
   "backend/app/services/field_extraction_service.py": "e57555e008459feb18ac44112f5121e5c43ca8dd3865a9498010cc7f381d755c",
   "backend/app/services/field_verification_service.py": "ed52f82e98eafabe1aab63cdc979bf507c388bb65d2a26c2e35731552aedb5e4",
-  "backend/app/services/line_item_extraction_service.py": "43039f89f9a92fab6bbb7bff4321a12a8bb18fdb8b23c5ffaed337b6aa2387ff",
+  "backend/app/services/line_item_extraction_service.py": "967fdd5cfbb8d8f92be4290705d61c6e5d6ccb3f9196386242eb3b0937a1dd6f",
   "backend/app/services/value_location.py": "c82b7a034445d0f5fb720771ccf079ea135ff720969adf7226acaa29ca695b22",
   "backend/app/services/vat_breakdown_service.py": "a650fc1d7a9479ce03f928350f12cf18074b0b2426687d24a68607d248acaa02",
   "backend/app/services/ocr_service.py": "6f6f4e8404c0531a522a617a0a862027158493e285215a755c148e60f2367698",
