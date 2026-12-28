@@ -53,3 +53,15 @@ Les tâches sont rattachées aux éléments existants pour ne pas développer de
 | TAB-01, TAB-02 (en-têtes et totaux non reconnus) | DOC.SM, lot Documents | voir `v3/CHANTIER-extraction-tableaux.md` |
 | SM.36 (qualification) | TAB-01, TAB-02 | **NO-GO** : corpus neuf après le chantier |
 | SM.CLOT.08 (suite complète) | — | **partiel** : 4 parcours P4/P5 ; P7, tableau de bord, capture, conteneurs |
+
+## Centre des anomalies, intégration du 2026-12-28
+
+Verdict : **GO avec réserves** (`v3/ANO-centre-anomalies.md`). SM.36 reste **NO-GO**, SM.CLOT.08 **partiel**.
+
+| Tâches | Regroupées avec | Reste à faire |
+|---|---|---|
+| DOC-NAV-01 à 06 (parcours P4, P5, P7 non validés) | SM.CLOT.08, chantier Documents | `v3/CHANTIER-documents-parcours.md` |
+| TAB-03 (pied de page lu comme ligne) | TAB-01, TAB-02, extraction avancée des tableaux | `v3/CHANTIER-extraction-tableaux.md` |
+| Champs des commandes et livraisons non contrôlés | Centre des anomalies | non planifié |
+| Qualification des anomalies par un tiers, sur documents réels | GEN.12 | non planifié |
+| Migrations `b8f4c2d9e1a7`, `c3a7f1d9e5b2`, `d4b8e2a6f9c1` | déploiement | `v3/MIGRATIONS.md` ; autorisation requise |

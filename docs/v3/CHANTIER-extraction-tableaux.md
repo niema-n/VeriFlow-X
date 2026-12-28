@@ -1,4 +1,4 @@
-# Chantier technique — extraction des tableaux de lignes (ouvert le 28/12/2026)
+# Chantier technique — extraction avancée des tableaux de lignes (ouvert le 28/12/2026)
 
 **Rattachement : lot Documents.** Distinct de Smart Matching, dont le moteur seul obtient 3 300/3 300 sur données
 structurées (`scripts/p7/validation_moteur.py`). Statut : **ouvert, non commencé**.
@@ -9,7 +9,9 @@ Factures, bons de commande et bons de livraison en PDF à texte natif : lire les
 formulation courante des en-têtes. Aujourd'hui la reconnaissance repose sur des listes d'intitulés
 (`line_item_extraction_service.py`, `procurement_extraction_service.py`).
 
-## Défauts ouverts (qualification 3, moteur gelé `4f78958`, 104 dossiers)
+## Défauts ouverts
+
+TAB-01 et 02 : qualification 3 (moteur gelé `4f78958`, 104 dossiers). TAB-03 : transféré du Centre des anomalies.
 
 | id | Dossiers | Symptôme | Cause établie | Preuve |
 | --- | --- | --- | --- | --- |

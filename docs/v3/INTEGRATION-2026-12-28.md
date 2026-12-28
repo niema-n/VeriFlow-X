@@ -47,3 +47,12 @@ terminé.
 - Réserves SM.01 à SM.40 : `SM-smart-matching.md`.
 - Le dossier principal (`sauvegarde/soutenance-2026-12-26`) contient une ligne de roadmap et deux documents sur la
   clôture Capture **non commités** : ils ne sont pas dans cette branche.
+
+## Intégration du Centre des anomalies (`dev/anomalies`, avance rapide de `12d9c91` à `e5b594d`)
+
+- Verdict conservé : **GO avec réserves**. SM.36 **NO-GO** et SM.CLOT.08 **partiel** inchangés.
+- Aucun fichier supprimé ni renommé ; aucun moteur OCR, Capture, extraction ou Smart Matching modifié ; `git fsck` sans
+  erreur ; aucun commit manquant des branches Documents/Capture, Généralisation, Smart Matching, Anomalies, `main`.
+- Suite serveur complète : 2 278 réussis, 0 échec (code serveur et tests identiques à `e5b594d`).
+- Transferts : `CHANTIER-documents-parcours.md` (six parcours), `CHANTIER-extraction-tableaux.md` (TAB-03).
+- Migrations : `MIGRATIONS.md`. Non poussé, non déployé ; 18084 et 18091 inchangés.
