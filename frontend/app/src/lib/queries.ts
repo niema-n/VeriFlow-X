@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { ApiError, optional, request, requestBlob, requestText } from "./api";
+import { ApiError, optional, request, requestBlob } from "./api";
 import {
   BatchItemsSchema, BatchSchema, CaptureAnalysisSchema, CaptureVideoSchema, ConnectorSchema, ConnectorsSchema, ConnectStartSchema, CorrectionResponseSchema, DisconnectSchema,
   DocumentSchema, DocumentsSchema, DocumentSearchSchema, ExportSchema, FieldsSchema, HealthSchema, LineItemsSchema, MatchingSchema, MatchingSuggestionSchema, MatchingBatchSchema, MatchingRunsSchema, MatchingRunDetailSchema, MatchingDecisionSchema, MatchingAnomaliesSchema, AnomalyListSchema, AnomalyDetailSchema, AnomalyActionSchema, AssigneesSchema, AnomalyBulkSchema, RectifyInfoSchema, RunsSchema, SavedFieldsSchema, StatsSchema,
@@ -271,7 +271,7 @@ export async function keepCaptureOriginal(batchId: string, original: Blob, sourc
   return documentId;
 }
 export const downloadDocument = (id: number) => requestBlob("GET", `/documents/${id}/download`);
-export const exportText = (format: "json" | "csv", status?: string) => requestText(`/exports/invoices.${format}?limit=5000${status ? `&status=${status}` : ""}`);
+export const exportFile = (format: "json" | "csv" | "xlsx", status?: string) => requestBlob("GET", `/exports/invoices.${format}?limit=5000${status ? `&status=${status}` : ""}`);
 export type { z };
 
 /* ---- P5 : session, comptes, audit, état du système ----------------------------------------------------------------------------------- */

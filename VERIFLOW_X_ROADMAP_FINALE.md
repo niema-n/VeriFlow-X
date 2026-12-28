@@ -132,3 +132,6 @@ Intégration fast-forwardée sur 26c0019. Verdict technique **GO avec réserves*
 
 ## Exports et suivi — EXP (2026-12-28)
 Audit des exports CSV/JSON existants : les routes et le téléchargement Blob sont câblés; le relais exact et les E2E préexistants les couvrent. Le défaut signalé n'a pas été reproduit statiquement; aucune correction spéculative. XLSX absent et non requis par les contrats connus. GO technique CSV/JSON avec réserves : export de sélection/historique dédié/mesures volumétriques restent partiels. Voir docs/v3/EXP-exports-suivi.md. SM.36 NO-GO et SM.CLOT.08 partiel conservés.
+
+## Exports et suivi — reprise EXP.COR (2026-12-28)
+CSV/JSON sont téléchargés en navigateur et le XLSX OOXML a été ajouté avec feuille facture/lignes. GO technique limité aux formats et parcours ciblés; pas de GO de finalisation complète : sélection export, historique persistant, volumes au-delà de la limite 5 000 et suivi/reprises restent réservés. SM.36 NO-GO, SM.CLOT.08 partiel et réserves Google/Anomalies inchangés. Voir docs/v3/EXP-exports-suivi.md.

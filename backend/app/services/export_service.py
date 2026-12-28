@@ -7,6 +7,8 @@ une tabulation ou un retour chariot est préfixée d'une apostrophe. Les montant
 
 import csv
 import io
+import html
+import zipfile
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 
@@ -14,7 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.app.core import money
-from backend.app.models import Document, ExtractionResult, Invoice, InvoiceCorrection
+from backend.app.models import Document, ExtractionResult, Invoice, InvoiceCorrection, InvoiceItem
 from backend.app.schemas.invoice_correction import EDITABLE_FIELDS
 from backend.app.services import anomaly_service
 from backend.app.services.supplier_state import UNCONFIRMED_SUPPLIER  # noqa: F401  (réexporté)
@@ -120,8 +122,18 @@ def build_records(db: Session, *, status: str | None = None, limit: int = 1000,
         query = query.where(Invoice.document_id.in_(document_ids))
     if status:
         query = query.where(Invoice.validation_status == status)
+    invoices = list(db.scalars(query))
+    line_map: dict[int, list[dict]] = {}
+    if invoices:
+        for line in db.scalars(select(InvoiceItem).where(InvoiceItem.invoice_id.in_([i.id for i in invoices])).order_by(InvoiceItem.invoice_id, InvoiceItem.line_number)):
+            line_map.setdefault(line.invoice_id, []).append({"line_number": line.line_number, "reference": line.reference,
+                "description": line.description, "quantity": str(line.quantity) if line.quantity is not None else None,
+                "unit": line.unit, "unit_price": str(line.unit_price) if line.unit_price is not None else None,
+                "discount_percent": str(line.discount_percent) if line.discount_percent is not None else None,
+                "vat_rate": str(line.vat_rate) if line.vat_rate is not None else None,
+                "vat_amount": _money(line.vat_amount, None), "line_total": _money(line.line_total, None)})
     records = []
-    for invoice in db.scalars(query):
+    for invoice in invoices:
         document = db.get(Document, invoice.document_id)
         extraction = db.scalar(select(ExtractionResult).where(ExtractionResult.document_id == invoice.document_id,
                                        ExtractionResult.run_kind == "analysis")
@@ -134,6 +146,7 @@ def build_records(db: Session, *, status: str | None = None, limit: int = 1000,
         raised = merge_root_causes(list((extraction.warnings if extraction else None) or []))
         records.append({
             "invoice_id": invoice.id, "document_id": invoice.document_id, "filename": document.filename if document else None,
+            "items": line_map.get(invoice.id, []),
             "fields": {"invoice_number": invoice.invoice_number, "invoice_date": invoice.invoice_date.isoformat() if invoice.invoice_date else None,
                        "supplier": invoice.supplier_name, "customer": invoice.customer_name, "subtotal_ht": _money(invoice.subtotal_ht, invoice.currency),
                        "vat_amount": _money(invoice.vat_amount, invoice.currency),
@@ -159,6 +172,36 @@ def build_records(db: Session, *, status: str | None = None, limit: int = 1000,
 def to_json_document(records: list[dict]) -> dict:
     return {"schema_version": SCHEMA_VERSION, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "count": len(records), "invoices": records}
+
+
+def to_xlsx(records: list[dict]) -> bytes:
+    """XLSX OOXML minimal et sans dépendance, en deux feuilles factures/lignes."""
+    invoice_rows = [["invoice_id", "document_id", "filename", "reference", "date", "supplier", "customer", "currency", "subtotal_ht", "vat", "total_ttc", "status", "requires_review"]]
+    item_rows = [["invoice_id", "line_number", "reference", "description", "quantity", "unit", "unit_price", "discount_percent", "vat_rate", "vat_amount", "line_total"]]
+    for record in records:
+        fields, validation = record["fields"], record["validation"]
+        invoice_rows.append([record["invoice_id"], record["document_id"], record["filename"], fields["invoice_number"], fields["invoice_date"], fields["supplier"], fields["customer"], fields["currency"], fields["subtotal_ht"], fields["vat_amount"], fields["total_ttc"], validation["status"], validation["requires_review"]])
+        for item in record.get("items", []):
+            item_rows.append([record["invoice_id"], *[item[k] for k in ("line_number", "reference", "description", "quantity", "unit", "unit_price", "discount_percent", "vat_rate", "vat_amount", "line_total")]])
+    def sheet(rows):
+        cols = "".join(f'<c r="{chr(65 + j)}1" t="inlineStr"><is><t>{html.escape(str(v))}</t></is></c>' for j, v in enumerate([]))
+        out = []
+        for ri, row in enumerate(rows, 1):
+            cells = []
+            for ci, value in enumerate(row):
+                if value is None: value = ""
+                ref = f'{chr(64 + ci)}{ri}'
+                cells.append(f'<c r="{ref}" t="inlineStr"><is><t>{html.escape(str(value))}</t></is></c>')
+            out.append(f'<row r="{ri}">{"".join(cells)}</row>')
+        return '<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + "".join(out) + "</sheetData></worksheet>"
+    mem = io.BytesIO()
+    with zipfile.ZipFile(mem, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>')
+        zf.writestr("_rels/.rels", '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')
+        zf.writestr("xl/workbook.xml", '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Factures" sheetId="1" r:id="rId1"/><sheet name="Lignes" sheetId="2" r:id="rId2"/></sheets></workbook>')
+        zf.writestr("xl/_rels/workbook.xml.rels", '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>')
+        zf.writestr("xl/worksheets/sheet1.xml", sheet(invoice_rows)); zf.writestr("xl/worksheets/sheet2.xml", sheet(item_rows))
+    return mem.getvalue()
 
 
 def _register_text(anomaly: dict) -> str:

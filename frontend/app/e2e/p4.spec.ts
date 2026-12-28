@@ -348,7 +348,7 @@ test("navigation et import Drive simulés : sélection individuelle et multiple"
   }
 });
 
-test("exports JSON/CSV et suivi des traitements", async ({ browser }, info) => {
+test("exports JSON/CSV/XLSX téléchargés et suivi des traitements", async ({ browser }, info) => {
   const validator = await asRole(browser, "validator"); // P5 : l'export téléchargeable exige exports:read (validateur, auditeur, administrateur)
   const { page, request } = validator;
   const console_ = watchConsole(page, info);
@@ -367,6 +367,11 @@ test("exports JSON/CSV et suivi des traitements", async ({ browser }, info) => {
   const csvFile = await csv;
   const lines = readFileSync((await csvFile.path())!, "utf-8").trim().split(/\r?\n/);
   expect(lines.length).toBeGreaterThan(1);
+  const xlsx = page.waitForEvent("download");
+  await page.getByTestId("export-xlsx").click();
+  const xlsxFile = await xlsx;
+  expect(xlsxFile.suggestedFilename()).toBe("veriflow-factures.xlsx");
+  expect(readFileSync((await xlsxFile.path())!).subarray(0, 2).toString()).toBe("PK");
   await expect(page.getByText("Historique des synchronisations").first()).toBeVisible();
   await shot(page, "13-exports-suivi");
   await expectNoSeriousA11y(page, "exports");

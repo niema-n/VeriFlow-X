@@ -11,7 +11,7 @@ import { JobBadge, PageHeader } from "@/components/status";
 import { BatchRow, ServerBatches, useTrackedBatches } from "@/features/batches";
 import { RunsTable } from "@/features/RunsTable";
 import { useAuth } from "@/lib/auth";
-import { exportText, useConnectors, useExport, useStream } from "@/lib/queries";
+import { exportFile, useConnectors, useExport, useStream } from "@/lib/queries";
 import { providerLabel } from "@/lib/labels";
 import { downloadBlob, formatDateTime } from "@/lib/utils";
 
@@ -23,14 +23,14 @@ export function Exports() {
   const tracked = useTrackedBatches();
   const { notify } = useToast();
   const [status, setStatus] = useState("");
-  const [busy, setBusy] = useState<"json" | "csv" | null>(null);
+  const [busy, setBusy] = useState<"json" | "csv" | "xlsx" | null>(null);
   const count = (s: string) => exp.data?.invoices.filter((i) => !s || i.validation.status === s).length ?? 0;
 
-  const download = async (format: "json" | "csv") => {
+  const download = async (format: "json" | "csv" | "xlsx") => {
     setBusy(format);
     try {
-      const text = await exportText(format, status || undefined);
-      downloadBlob(new Blob([text], { type: format === "json" ? "application/json" : "text/csv;charset=utf-8" }), `veriflow-factures${status ? `-${status}` : ""}.${format}`);
+      const { blob } = await exportFile(format, status || undefined);
+      downloadBlob(blob, `veriflow-factures${status ? `-${status}` : ""}.${format}`);
       notify({ tone: "success", title: `Export ${format.toUpperCase()} téléchargé`, description: format === "csv" ? "Les cellules pouvant être interprétées comme des formules sont neutralisées." : undefined });
     } catch (e) {
       notify({ tone: "danger", title: "Export impossible", description: e instanceof Error ? e.message : "Erreur" });
@@ -53,6 +53,7 @@ export function Exports() {
               <div><label htmlFor="export-status" className="mb-1 block text-sm font-medium">Statut</label><Select id="export-status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Tous</option><option value="pending">En attente</option><option value="approved">Approuvées</option><option value="rejected">Rejetées</option></Select></div>
               <Button onClick={() => void download("json")} disabled={busy !== null || !exp.data || !can("exports:read")} data-testid="export-json"><FileJson className="h-4 w-4" /> {busy === "json" ? "Export…" : "Télécharger JSON"}</Button>
               <Button variant="outline" onClick={() => void download("csv")} disabled={busy !== null || !exp.data || !can("exports:read")} data-testid="export-csv"><FileSpreadsheet className="h-4 w-4" /> {busy === "csv" ? "Export…" : "Télécharger CSV"}</Button>
+              <Button variant="outline" onClick={() => void download("xlsx")} disabled={busy !== null || !exp.data || !can("exports:read")} data-testid="export-xlsx"><FileSpreadsheet className="h-4 w-4" /> {busy === "xlsx" ? "Export…" : "Télécharger Excel"}</Button>
             </div>
           </CardContent>
         </Card>

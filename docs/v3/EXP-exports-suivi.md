@@ -1,21 +1,32 @@
-﻿# EXP — Exports et suivi
+﻿# EXP — Exports et suivi (reprise fonctionnelle)
 
-Date : 2026-12-28. Branche `dev/exports`, base `29d2153`.
+Date : 2026-12-28. Branche `dev/exports`, base `52f06a2`.
 
-## Audit et verdicts
+## Verdict général
 
-| ID | Verdict | Preuve / réserve |
+GO technique limité pour les téléchargements CSV/JSON/XLSX ciblés et testés. **Pas de GO fonctionnel complet ni de qualification volumétrique** : sélection de documents, historique persistant d'exports, suppression de la borne 5 000 et reprise/historique de lots ne sont pas finalisés dans cette passe. Les statuts, données humaines et anomalies conservent leur source persistante existante. Lignes d'articles incluses au JSON et en feuille XLSX dédiée. Aucune modification des moteurs OCR, Capture ou Smart Matching; SM.36 reste NO-GO et SM.CLOT.08 partiel.
+
+| ID | Verdict de cette reprise | Preuve / limite |
 |---|---|---|
-| EXP.01–03 | Fait | Worktree isolé créé; audit routes `/exports`, service `export_service`, écran `Exports.tsx` et E2E P4 existants. |
-| EXP.04 | Non reproduit comme défaut dans le code | UI appelle `requestText` sur `/exports/invoices.csv|json`, crée un Blob et déclenche le téléchargement; relais local autorise exactement ces routes. Les routes renvoient attachment, no-store et erreurs HTTP explicites. Le parcours navigateur existant vérifie JSON/CSV. Aucune correction spéculative appliquée. |
-| EXP.05 | CSV/JSON disponibles; XLSX absent | Aucun générateur XLSX ni dépendance Excel existants. Aucune nécessité fonctionnelle établie dans les contrats actuels; pas de format ajouté sans spécification. |
-| EXP.06, .15 | Partiel | Filtre de statut à l'export, pagination/recherche/tri dans l'écran Documents, mais export multiple/filtré par sélection et historique dédié d'exports non observés. |
-| EXP.07–11 | Partiel à vérifié par contrat existant | JSON/CSV incluent fournisseur/client/référence/date/devise/montants, statut, provenance, corrections, anomalies; lignes d'articles non incluses au schéma. Registre persistant annoté par service anomalies. Cohérence couverte par tests existants. |
-| EXP.08–09 | Vérifié par code/tests existants | Décimaux sérialisés en chaînes, currency ISO, UTF-8 BOM CSV, neutralisation des formules; absences et corrections explicites. Valeurs contestées via anomalies. |
-| EXP.12–14 | Partiel | Suivi lots et synchronisations existe; historique par export individuel absent. Compteurs écran calculés depuis la liste factures (limite 5000), progression par lots. |
-| EXP.16–17 | Vérifié par architecture existante | Design system français/thèmes; export protégé par garde locale et RBAC `exports:read`, lecture seule, CSV neutralisé. |
-| EXP.18–20 | Réserve de qualification | Construction actuelle charge jusqu'à 5000 factures avec lectures associées; pas de mesure volumétrique dans cette passe. CSV/JSON testés par suites existantes; pas de nouveau navigateur exécuté. XLSX non applicable. |
-| EXP.21 | Non relancé | Consigne d'absence de campagne lourde; l'E2E P4 et tests d'export préexistants sont référencés, pas requalifiés ici. |
-| EXP.22 | Rapport/roadmap faits; commit et bundle en clôture | Capture P4 historique référencée; aucune nouvelle capture navigateur, car aucune campagne n'a été lancée. |
+| EXP.01 | Fait | Worktree `dev/exports` depuis `29d2153`, base de reprise `52f06a2`. |
+| EXP.02 | Fait | Python 3.11 issu du runtime P4 validé; Node 26 et npm ci depuis lock; PostgreSQL de test et stack P4 réutilisés. |
+| EXP.03 | Fait | Revue du service, routes, UI, RBAC, relais same-origin et E2E. |
+| EXP.04 | Corrigé et vérifié | Le navigateur conserve maintenant le corps Blob reçu au lieu du détour texte→Blob. CSV/JSON téléchargés et relus en Playwright. |
+| EXP.05 | Fait partiel | XLSX OOXML standard ajouté sans dépendance; endpoint autorisé RBAC et relais same-origin. |
+| EXP.06 | Partiel | Filtre de statut existant maintenu; sélection individuelle/multiple dédiée non ajoutée. |
+| EXP.07 | Partiel | Champs facture existants + lignes persistées ajoutées au JSON; feuille Lignes XLSX inclut quantité, unité, prix, remise, taxe et total. CSV reste résumé sans détail tabulaire des lignes. |
+| EXP.08 | Vérifié par code et suites ciblées | Décimaux gardés en chaînes, devises conservées, UTF-8 CSV/BOM, XLSX inline strings, accentuation XML échappée. |
+| EXP.09 | Vérifié par données existantes | Provenance, champs retenus/absents, corrections humaines et anomalies maintenus dans le JSON; XLSX ne présente pas toute cette provenance. |
+| EXP.10 | Partiel | JSON et CSV continuent d'utiliser l'annotation persistante Centre des anomalies; Smart Matching n'est pas ajouté comme export dédié. |
+| EXP.11 | Partiel | Sources persistantes communes réutilisées; pas de campagne de comparaison de chaque vue métier. |
+| EXP.12 | Non fait | Aucun nouvel historique persistant d'exports ni utilisateur/résultat d'export stocké. |
+| EXP.13–14 | Partiel | Suivi existant conservé; pas de changement des reprises/compteurs de lots. |
+| EXP.15 | Partiel | Filtre de statut seulement dans l'export; recherche/tri/pagination restent dans Documents, pas reliés à la sélection d'export. |
+| EXP.16–17 | Vérifié | Design system existant; RBAC `exports:read`, garde locale, relais fermé, endpoints GET et formules CSV neutralisées. XLSX cellules inline textuelles. |
+| EXP.18 | Non qualifié | Les routes et le client gardent une limite `limit=5000`; aucune mesure multi-volume. Pas de preuve d'absence de troncature au-delà. |
+| EXP.19 | Vérifié sur pile locale | Playwright a reçu CSV/JSON/XLSX; CSV relu, JSON parsé, XLSX signature ZIP `PK`; route XLSX testée avec workbook/feuilles. |
+| EXP.20 | Partiel | Tests existants CSV/JSON plus nouveau test XLSX; pas de matrice complète multidevise/corrections/lignes et cas vides depuis navigateur. |
+| EXP.21 | Ciblé exécuté | Pytest `test_exports.py` 17 passés; Vitest 49/49, lint, typecheck, build; Playwright P4 ciblé 5 passés. Pas de suite complète. |
+| EXP.22 | En clôture | Capture 13 renouvelée; rapport/roadmap, commit et bundle à terminer. |
 
-Décision : GO technique avec réserves pour CSV/JSON existants; aucun GO de volumétrie ni de XLSX. Aucun moteur OCR, Capture ou Smart Matching modifié. Les NO-GO et réserves des autres modules restent en vigueur.
+Aucun fichier ne rend les réserves précédentes des autres modules obsolètes. Aucun déploiement, push ou fusion.

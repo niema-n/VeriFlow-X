@@ -3,6 +3,7 @@
 import csv
 import io
 import json
+import zipfile
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -67,6 +68,18 @@ def test_csv_neutralises_formulas_in_every_text_cell(export_client):
     for name, cell in row.items():
         if name not in {"vat_amount"} and cell and cell[0] in "=+-@\t\r":
             pytest.fail(f"formula trigger left in {name}: {cell!r}")
+
+
+def test_xlsx_download_is_a_valid_workbook_with_invoice_and_line_sheets(export_client):
+    response = export_client.get("/api/v1/exports/invoices.xlsx")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    assert "attachment" in response.headers["content-disposition"]
+    with zipfile.ZipFile(io.BytesIO(response.content)) as workbook:
+        assert "xl/worksheets/sheet1.xml" in workbook.namelist()
+        assert "xl/worksheets/sheet2.xml" in workbook.namelist()
+        assert "Factures" in workbook.read("xl/workbook.xml").decode()
+        assert "Lignes" in workbook.read("xl/workbook.xml").decode()
 
 
 def test_status_filter_and_validation(export_client):

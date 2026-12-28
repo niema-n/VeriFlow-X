@@ -49,7 +49,7 @@ ROUTES = {  # liste fermée : toute autre route renvoie 404 sans être relayée
         DOC + r"/fields", DOC + r"/line-items", DOC + r"/line-items/saved", DOC + r"/saved-fields",
         DOC + r"/procurement-lines", DOC + r"/download", DOC + r"/extract",
         DOC + r"/text-provenance", DOC + r"/text-provenance/export", DOC + r"/capture-original", DOC + r"/capture-provenance", DOC + r"/line-review", BATCH, BATCH + r"/items", r"/api/v1/stream/recent", r"/api/v1/stream/watcher",
-        r"/api/v1/exports/invoices\.json", r"/api/v1/exports/invoices\.csv",
+        r"/api/v1/exports/invoices\.json", r"/api/v1/exports/invoices\.csv", r"/api/v1/exports/invoices\.xlsx",
         r"/api/v1/connectors", CONNECTOR, CONNECTOR + r"/runs", CONNECTOR + r"/stats", CONNECTOR + r"/browse", r"/api/v1/batches", r"/api/v1/dashboard/processing", r"/api/v1/dashboard/summary", r"/api/v1/documents/search",
         r"/api/v1/captures/pairing/[0-9a-f]{16}", r"/api/v1/captures/pairing/[0-9a-f]{16}/photo",
         r"/api/v1/invoices", r"/api/v1/auth/me", r"/api/v1/health/ready", r"/api/v1/system/status", r"/api/v1/system/metrics",   # P5
