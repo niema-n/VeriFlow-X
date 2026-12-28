@@ -196,6 +196,11 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
             text = re.sub(rf"(?<![\d])(?<![\d] ){mark}(?! ?\d)", " ", text)
     legacy = extract_invoice_fields(text)
     values, evidence, reasons = _merge_sources(seen, legacy)
+    # Un montant à la place d'un nom : les lignes sont décalées, aucune des deux parties n'est alors fiable.
+    if ocr_used and any(party_blocks.AMOUNT_IN_NAME.search(values.get(field) or "") for field in structured.PARTIES):
+        for field in structured.PARTIES:
+            values.pop(field, None)
+            evidence.pop(field, None)
     for field in structured.PARTIES:   # nom lu de travers ou coupé : abstention plutôt qu'un nom faux
         if ocr_used and values.get(field) and party_blocks.doubtful_name(pages, values[field]):
             del values[field]

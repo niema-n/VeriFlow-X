@@ -128,6 +128,10 @@ NAME_LABEL = re.compile(r"(?i)fournisseur|vendeur|[eé]metteur|client|acheteur|d
                         r"from|to|lieferant|kunde|proveedor|cliente|soci[eé]t[eé]|facture|invoice|rechnung|factura")
 
 
+_CODES = r"(?:EUR|USD|MAD|TND|JPY|CHF|GBP|CAD|DZD|EGP|SAR|AED|DHS?)"
+AMOUNT_IN_NAME = re.compile(rf"\d[.,]\d{{2,3}}(?!\d)|\b{_CODES}\s*\d|\d\s*{_CODES}\b|€\s*\d|\d\s*€")
+
+
 def doubtful_name(pages: list[dict], name: str) -> bool:
     """Valeur qui ne peut pas être affirmée comme nom : reste de libellé mal lu, référence, ou fragment d'une ligne
     coupée (la suite de la raison sociale est juste à côté, sur la même rangée)."""
