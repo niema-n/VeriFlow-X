@@ -120,6 +120,7 @@ def test_garbled_label_reference_or_fragment_is_never_a_name():
     assert party_blocks.doubtful_name(pages, "Granit SAR")             # forme juridique amputée : lecture coupée
     assert party_blocks.doubtful_name(pages, "Relais")                 # la suite est juste à côté
     assert not party_blocks.doubtful_name(pages, "Relais Horizon SARL")
+    assert party_blocks.doubtful_name(page((40, 200, "Maison Cypres")), "Maison")   # la fin du nom est à droite
     assert party_blocks.doubtful_name(pages, "Horizon SARL")           # le début du nom est juste à gauche
     assert not party_blocks.doubtful_name(page((40, 200, "Fournisseur Horizon SARL")), "Horizon SARL")
     blocks = _page(1, 1000, 1400, "easyocr", [token("Relais", (40, 200, 106, 220), 0.9),
