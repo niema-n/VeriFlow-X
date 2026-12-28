@@ -27,7 +27,8 @@ def page(monkeypatch, *outputs):
 
 
 def test_a_readable_page_is_read_once_and_left_untouched(monkeypatch):
-    result, reads = page(monkeypatch, tsv(("FACTURE", 95), ("2040", 92)))
+    result, reads = page(monkeypatch, tsv(("FACTURE", 95), ("Comptoir-des-Trois-Ports-et-de-la-Vallée", 93),
+                                          ("Numéro-de-facture-AB-2040", 92)))
     assert reads == 1 and "illumination_corrected" not in result["transform"]
 
 
@@ -67,3 +68,8 @@ def test_an_out_of_range_skew_is_measured_again_on_a_flat_background(monkeypatch
     monkeypatch.setattr(preprocessing, "estimate_skew", lambda _: next(answers))
     _, transform = representation.prepare_image(Image.new("L", (2400, 1700), 255))
     assert transform["deskew_deg"] == -6.0
+
+
+def test_a_single_confident_word_is_not_a_read_page(monkeypatch):
+    result, reads = page(monkeypatch, tsv(("FACTURE", 96)), tsv(("FACTURE", 95), ("AB-2040-du-Comptoir", 93)))
+    assert reads >= 2 and representation.page_text(result).startswith("FACTURE AB-2040")
