@@ -1,0 +1,789 @@
+{
+ "bilan": {
+  "dossiers": 104,
+  "statut_attendu": 78,
+  "anomalie_attendue": 93,
+  "faux_coherents": 0,
+  "abstentions": 17,
+  "secondes_medianes": 0.136,
+  "secondes_max": 0.343
+ },
+ "ecarts": [
+  {
+   "scenario": "two_way",
+   "language": "en",
+   "currency": "SAR",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [],
+   "why": [
+    "Rattachement par référence exacte « BX-1647 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Rattachement par référence exacte « FH-6611 »."
+   ],
+   "index": 1,
+   "columns": [
+    "Product code",
+    "Item",
+    "Quantity",
+    "Rate",
+    "Amount"
+   ],
+   "shape": "a",
+   "thousands": false,
+   "font": 8.0,
+   "lines": 6
+  },
+  {
+   "scenario": "split_delivery",
+   "language": "en",
+   "currency": "EGP",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 2,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "a",
+   "thousands": true,
+   "font": 8.0,
+   "lines": 7
+  },
+  {
+   "scenario": "freight",
+   "language": "en",
+   "currency": "VND",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 8,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "unit",
+   "thousands": true,
+   "font": 9.0,
+   "lines": 4
+  },
+  {
+   "scenario": "credit_note",
+   "language": "en",
+   "currency": "HUF",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [],
+   "why": [
+    "Rattachement par référence exacte « RF-9942 ».",
+    "Extraction purchase_order au statut « partial »."
+   ],
+   "index": 16,
+   "columns": [
+    "Product code",
+    "Item",
+    "Quantity",
+    "Rate",
+    "Amount"
+   ],
+   "shape": "unit",
+   "thousands": true,
+   "font": 8.0,
+   "lines": 6
+  },
+  {
+   "scenario": "return_note",
+   "language": "en",
+   "currency": "SGD",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 17,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "unit",
+   "thousands": false,
+   "font": 8.0,
+   "lines": 7
+  },
+  {
+   "scenario": "successive_invoices",
+   "language": "fr",
+   "currency": "HUF",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [],
+   "why": [
+    "Rattachement par référence exacte « TT-1373 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Rattachement par référence exacte « DD-6383 »."
+   ],
+   "index": 22,
+   "columns": [
+    "N° article",
+    "Désignation",
+    "Qté",
+    "P.U.",
+    "Montant"
+   ],
+   "shape": "b",
+   "thousands": true,
+   "font": 9.0,
+   "lines": 7
+  },
+  {
+   "scenario": "nominal",
+   "language": "en",
+   "currency": "VND",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 26,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "unit",
+   "thousands": true,
+   "font": 10.0,
+   "lines": 6
+  },
+  {
+   "scenario": "split_delivery",
+   "language": "en",
+   "currency": "EGP",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [],
+   "why": [
+    "Rattachement par référence exacte « NF-1208 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Rattachement par référence exacte « AS-585 »."
+   ],
+   "index": 28,
+   "columns": [
+    "Product code",
+    "Item",
+    "Quantity",
+    "Rate",
+    "Amount"
+   ],
+   "shape": "a",
+   "thousands": true,
+   "font": 10.0,
+   "lines": 6
+  },
+  {
+   "scenario": "over_delivery",
+   "language": "en",
+   "currency": "JOD",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 32,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "b",
+   "thousands": true,
+   "font": 8.0,
+   "lines": 5
+  },
+  {
+   "scenario": "double_invoicing",
+   "language": "en",
+   "currency": "ISK",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 38,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "a",
+   "thousands": true,
+   "font": 9.0,
+   "lines": 5
+  },
+  {
+   "scenario": "nominal",
+   "language": "en",
+   "currency": "INR",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [],
+   "why": [
+    "Rattachement par référence exacte « VH-7844 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Rattachement par référence exacte « SV-2661 »."
+   ],
+   "index": 52,
+   "columns": [
+    "Product code",
+    "Item",
+    "Quantity",
+    "Rate",
+    "Amount"
+   ],
+   "shape": "unit",
+   "thousands": true,
+   "font": 9.0,
+   "lines": 3
+  },
+  {
+   "scenario": "partial_delivery",
+   "language": "en",
+   "currency": "EGP",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [],
+   "why": [
+    "Rattachement par référence exacte « XN-1963 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Quantité livrée / commandée : Livraison partielle : situation possible, pas une anomalie en soi."
+   ],
+   "index": 55,
+   "columns": [
+    "Product code",
+    "Item",
+    "Quantity",
+    "Rate",
+    "Amount"
+   ],
+   "shape": "a",
+   "thousands": false,
+   "font": 10.0,
+   "lines": 3
+  },
+  {
+   "scenario": "price_up",
+   "language": "en",
+   "currency": "EGP",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 56,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "a",
+   "thousands": true,
+   "font": 10.0,
+   "lines": 3
+  },
+  {
+   "scenario": "unordered_article",
+   "language": "en",
+   "currency": "VND",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 59,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "b",
+   "thousands": false,
+   "font": 10.0,
+   "lines": 4
+  },
+  {
+   "scenario": "invoice_other_order",
+   "language": "en",
+   "currency": "INR",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 62,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "unit",
+   "thousands": true,
+   "font": 8.0,
+   "lines": 3
+  },
+  {
+   "scenario": "currency_mismatch",
+   "language": "en",
+   "currency": "JOD",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 65,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "a",
+   "thousands": false,
+   "font": 9.0,
+   "lines": 8
+  },
+  {
+   "scenario": "credit_note",
+   "language": "en",
+   "currency": "JOD",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 68,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "b",
+   "thousands": true,
+   "font": 9.0,
+   "lines": 2
+  },
+  {
+   "scenario": "duplicate_note",
+   "language": "en",
+   "currency": "JOD",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 71,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "unit",
+   "thousands": false,
+   "font": 10.0,
+   "lines": 2
+  },
+  {
+   "scenario": "successive_invoices",
+   "language": "en",
+   "currency": "INR",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 74,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "a",
+   "thousands": true,
+   "font": 10.0,
+   "lines": 2
+  },
+  {
+   "scenario": "different_material",
+   "language": "en",
+   "currency": "SGD",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 77,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "b",
+   "thousands": false,
+   "font": 8.0,
+   "lines": 4
+  },
+  {
+   "scenario": "two_way",
+   "language": "en",
+   "currency": "ISK",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [],
+   "why": [
+    "Rattachement par référence exacte « RV-4371 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Rattachement par référence exacte « NS-4236 »."
+   ],
+   "index": 79,
+   "columns": [
+    "Product code",
+    "Item",
+    "Quantity",
+    "Rate",
+    "Amount"
+   ],
+   "shape": "unit",
+   "thousands": false,
+   "font": 8.0,
+   "lines": 3
+  },
+  {
+   "scenario": "split_delivery",
+   "language": "en",
+   "currency": "JOD",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 80,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "unit",
+   "thousands": true,
+   "font": 9.0,
+   "lines": 4
+  },
+  {
+   "scenario": "no_order_reference",
+   "language": "en",
+   "currency": "ISK",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 89,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "unit",
+   "thousands": false,
+   "font": 10.0,
+   "lines": 3
+  },
+  {
+   "scenario": "credit_note",
+   "language": "en",
+   "currency": "ISK",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [],
+   "why": [
+    "Rattachement par référence exacte « CX-7525 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Prix unitaire : Prix unitaire absent sur la facture ou la commande."
+   ],
+   "index": 94,
+   "columns": [
+    "Product code",
+    "Item",
+    "Quantity",
+    "Rate",
+    "Amount"
+   ],
+   "shape": "b",
+   "thousands": true,
+   "font": 8.0,
+   "lines": 5
+  },
+  {
+   "scenario": "return_note",
+   "language": "en",
+   "currency": "INR",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "index": 95,
+   "columns": [
+    "Stock code",
+    "Goods description",
+    "Qty",
+    "Price",
+    "Value"
+   ],
+   "shape": "b",
+   "thousands": false,
+   "font": 9.0,
+   "lines": 5
+  },
+  {
+   "scenario": "successive_invoices",
+   "language": "fr",
+   "currency": "SGD",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [],
+   "why": [
+    "Rattachement par référence exacte « MD-8499 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Rattachement par référence exacte « VV-529 »."
+   ],
+   "index": 100,
+   "columns": [
+    "N° article",
+    "Désignation",
+    "Qté",
+    "P.U.",
+    "Montant"
+   ],
+   "shape": "a",
+   "thousands": true,
+   "font": 10.0,
+   "lines": 4
+  }
+ ]
+}
