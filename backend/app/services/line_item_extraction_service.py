@@ -46,7 +46,10 @@ COLUMN_PATTERNS = (  # ordre significatif : « prix unitaire » avant « unité 
     ("unit_price", r"p ?u( ht| hors taxes?)?|prix unit(aire)?( ht| hors taxes?)?|unit price( ht| excl vat| net)?"
                    r"|prix( ht)?|price|rate|einzelpreis|e preis|stuckpreis|preis|precio( unitario)?|p unitario"
                    r"|سعر الوحدة|ثمن الوحدة|السعر|unit cost|price each|prix unit(?:aire)? net|precio unit"
-                   r"|unit price (?:excl(?:uding)?|net of) (?:vat|tax)|einzelpreis netto|preis je einheit"),
+                   r"|unit price (?:excl(?:uding)?|net of) (?:vat|tax)|einzelpreis netto|preis je einheit"
+                   r"|(?:(?:net|gross) )?(?:unit )?price(?: (?:net|gross))?(?: (?:ht|ttc))?"
+                   r"|(?:p ?u|prix(?: unit(?:aire)?)?)(?: (?:net|brut))?(?: (?:ht|ttc|hors taxes?))?"
+                   r"|precio(?: unit(?:ario)?)?(?: (?:neto|bruto))?|(?:netto|brutto)? ?(?:einzel|stuck)preis(?: (?:netto|brutto))?"),
     ("line_no", r"n ?o|#|ligne|line|pos|position|item no|no ligne|nr|num|linea|رقم"),
     ("reference", ITEM_REFERENCE),
     ("description", r"designation|description|libelle|article|produit|product|item|designation article"
@@ -67,7 +70,10 @@ COLUMN_PATTERNS = (  # ordre significatif : « prix unitaire » avant « unité 
                r"( ht| excl vat| net)?|line total|total line|net amount|prix total( ht)?|mt ht|net|net ht"
                r"|betrag|gesamt(preis|betrag)?|summe|importe|importe total|المبلغ|الإجمالي|المجموع"
                r"|line amount|total price|extended (?:price|amount)|total amount|montant net ht|total ligne ht"
-               r"|gesamtpreis netto|importe neto|(?:total|importe) linea|amount excl(?:uding)? (?:vat|tax)"),
+               r"|gesamtpreis netto|importe neto|(?:total|importe) linea|amount excl(?:uding)? (?:vat|tax)"
+               r"|(?:(?:net|gross) )?(?:line )?(?:amount|total)(?: (?:net|gross))?(?: (?:ht|ttc))?"
+               r"|montant(?: (?:net|brut))?(?: (?:ht|ttc))?|total(?: (?:net|brut))?(?: (?:ht|ttc))?"
+               r"|importe(?: (?:neto|bruto))?|(?:netto|brutto)? ?(?:betrag|gesamtpreis)(?: (?:netto|brutto))?"),
 )
 NUMERIC_COLUMNS = ("quantity", "unit_price", "discount", "vat_rate", "vat_amount", "amount")
 TOTAL_LABEL = re.compile(
@@ -77,7 +83,7 @@ TOTAL_LABEL = re.compile(
     r"|base imponible|iva|cuota iva|importe total|descuento|المجموع|الإجمالي|المبلغ الاجمالي|المبلغ دون|الضريبة|ضريبة|الخصم)(\b|$)")
 SUBTOTAL_LABEL = re.compile(
     r"^(sous total( ht)?|subtotal|sub total|total ht|montant ht|total hors taxes?|total excl vat|net ht"
-    r"|base ht|total net ht|total net|zwischensumme|nettobetrag|summe netto|netto gesamt|base imponible"
+    r"|base ht|total net ht|total net|net total|total net amount|gesamt netto|zwischensumme|nettobetrag|summe netto|netto gesamt|base imponible"
     r"|المجموع دون الرسوم|المبلغ دون الرسوم|المجموع الفرعي)$")
 VAT_RATE_LABEL = re.compile(r"^(total )?(tva|vat|tax|mwst|ust|umsatzsteuer|iva|ضريبة القيمة المضافة|الضريبة)\b.*?(\d+(?:[.,]\d+)?) ?%")
 VAT_TOTAL_LABEL = re.compile(r"^(total tva|montant tva|tva|vat|total vat|tax|total tax|montant total tva|mwst|umsatzsteuer"
@@ -85,7 +91,7 @@ VAT_TOTAL_LABEL = re.compile(r"^(total tva|montant tva|tva|vat|total vat|tax|tot
 TTC_LABEL = re.compile(
     r"^(total ttc|montant ttc|net a payer|total a payer|a payer|amount due|total due|grand total"
     r"|total incl vat|total|balance due|total amount|montant total( ttc)?|gesamtbetrag|gesamtsumme"
-    r"|rechnungsbetrag|zu zahlen|total factura|importe total|total a pagar|المبلغ الاجمالي|المجموع الكلي|الإجمالي)$")
+    r"|rechnungsbetrag|gross total|total gross|gesamt brutto|zu zahlen|total factura|importe total|total a pagar|المبلغ الاجمالي|المجموع الكلي|الإجمالي)$")
 GLOBAL_DISCOUNT_LABEL = re.compile(r"^(remise|discount|escompte|rabais|rabatt|descuento|الخصم)\b")
 
 # Référentiel unique : codes ISO 4217 (hors codes qui sont aussi des mots) et écritures usuelles.
@@ -146,6 +152,17 @@ class Row:
     @property
     def text(self):
         return " ".join(w.text for w in self.words)
+
+    def groups(self):
+        """Mots de chaque cellule (mêmes coupures que « cells »)."""
+        gap = max(3.5, 0.45 * self.height)
+        groups = [[self.words[0]]]
+        for word in self.words[1:]:
+            if word.x0 - groups[-1][-1].x1 > gap:
+                groups.append([word])
+            else:
+                groups[-1].append(word)
+        return groups
 
     def cells(self):
         """Groupes de mots séparés par un espacement nettement supérieur à une espace typographique."""
@@ -270,13 +287,75 @@ def classify_header_cell(text):
     return None, percent, currency
 
 
+def _joined(words):
+    return Word(words[0].x0, min(w.y0 for w in words), words[-1].x1, max(w.y1 for w in words),
+                " ".join(w.text for w in words))
+
+
+def _split(words, known):
+    """Découpe une cellule inconnue en intitulés tous connus (le plus long d'abord) ; None si impossible."""
+    for end in range(len(words), 0, -1):
+        head = _joined(words[:end])
+        if not known(head.text):
+            continue
+        if end == len(words):
+            return [head]
+        rest = _split(words[end:], known)
+        if rest is not None:
+            return [head, *rest]
+    return None
+
+
+def header_cells(row, classify):
+    """Cellules d'un en-tête : des intitulés trop proches, lus comme un seul, sont séparés à une limite de mot."""
+    found = []
+    for group in row.groups():
+        cell = _joined(group)
+        if classify(cell.text)[0] is None and 1 < len(group) <= 8:
+            found.extend(_split(group, lambda text: classify(text)[0] is not None) or [cell])
+        else:
+            found.append(cell)
+    return found
+
+
+def merge_header_rows(upper, lower):
+    """Intitulés écrits sur deux lignes : chaque mot du bas rejoint la cellule du haut qu'il chevauche."""
+    cells = [[cell] for cell in upper.cells()]
+    for cell in lower.cells():
+        over = next((c for c in cells if min(c[0].x1, cell.x1) - max(c[0].x0, cell.x0) > 0), None)
+        if over is not None:
+            over.append(cell)
+        else:
+            cells.append([cell])
+    words = [Word(min(w.x0 for w in c), min(w.y0 for w in c), max(w.x1 for w in c), max(w.y0 for w in c) + upper.height,
+                  " ".join(w.text for w in c)) for c in sorted(cells, key=lambda c: c[0].x0)]
+    return Row(upper.page, [Word(w.x0, upper.y0, w.x1, upper.y1, w.text) for w in words])
+
+
+_SECONDARY = re.compile(r"\b(?:ttc|gross|brut|bruto|brutto|incl)\b")
+
+
+def distinct_columns(columns, labels):
+    """Deux colonnes de même nature (brut et net, HT et TTC) : la brute est gardée à part, la nette sert au calcul."""
+    for kind in ("unit_price", "amount"):
+        same = [i for i, c in enumerate(columns) if c.kind == kind]
+        if len(same) == 2:
+            gross = [i for i in same if _SECONDARY.search(normalize(labels[i]))]
+            if len(gross) == 1:
+                columns[gross[0]].kind = f"{kind}_gross"
+    return len({c.kind for c in columns}) == len(columns)
+
+
 def detect_header(row):
-    columns = []
-    for cell in row.cells():
+    columns, labels = [], []
+    for cell in header_cells(row, classify_header_cell):
         kind, percent, currency = classify_header_cell(cell.text)
-        if kind is None or any(c.kind == kind for c in columns):
+        if kind is None:
             return None
         columns.append(Column(kind, cell.x0, cell.x1, percent, currency))
+        labels.append(cell.text)
+    if not distinct_columns(columns, labels):
+        return None
     kinds = {c.kind for c in columns}
     if {"description", "amount"} <= kinds and kinds & {"quantity", "unit_price"} and len(kinds) >= 3:
         return columns
@@ -444,11 +523,29 @@ def split_label_value(row):
     return " ".join(words[:start]), value
 
 
+_TOTAL_WORDS = frozenset((
+    "total subtotal sub sous net netto gross brut bruto brutto grand ht ttc taxes tax vat tva excl incl amount montant due "
+    "balance order invoice facture commande general global a payer to pay gesamt gesamtbetrag gesamtsumme summe "
+    "zwischensumme importe neto factura pedido hors").split())
+_TOTAL_CORE = frozenset("total subtotal summe zwischensumme gesamtbetrag gesamtsumme payer due".split())
+
+
+def is_total_label(label):
+    """Libellé fait uniquement de vocabulaire de totaux, dont au moins un mot qui annonce un total."""
+    words = normalize(label).split()
+    return bool(TOTAL_LABEL.match(" ".join(words))) or bool(
+        words and set(words) <= _TOTAL_WORDS and set(words) & _TOTAL_CORE)
+
+
 def is_total_row(row, columns):
     label, _ = split_label_value(row)
-    quantity = assign(row, columns).get("quantity")
-    # Un libellé de total placé sous la colonne « quantité » n'est pas une quantité : elle commence par un chiffre.
-    return bool(TOTAL_LABEL.match(normalize(label))) and not (quantity and quantity[:1].isdigit())
+    values = assign(row, columns)
+    quantity = values.get("quantity")
+    # Un article porte une quantité chiffrée ET un prix ou un montant. Une valeur seule, même tombée sous la colonne
+    # « quantité » quand les colonnes sont permutées, est celle du total.
+    article = bool(quantity and quantity[:1].isdigit()
+                   and any(re.search(r"\d", values.get(k) or "") for k in ("unit_price", "amount")))
+    return is_total_label(label) and not article
 
 
 # --- Interprétation --------------------------------------------------------------------------------------
@@ -506,8 +603,16 @@ class Extraction:
     def scan(self, pages, *, ocr_headers=None):
         for page_number, rows in pages:
             columns, previous, in_table, totals = None, None, False, False
+            skip = None
             for i, row in enumerate(rows):
+                if i == skip:
+                    continue
                 header = detect_header(row) if ocr_headers is None else ocr_headers.get(i)
+                if (header is None and ocr_headers is None and not in_table and i + 1 < len(rows)
+                        and rows[i + 1].y0 - row.y1 <= 0.8 * row.height and not re.search(r"\d", row.text + rows[i + 1].text)):
+                    header = detect_header(merge_header_rows(row, rows[i + 1]))
+                    if header:
+                        skip, row = i + 1, rows[i + 1]
                 if header:
                     columns, in_table, totals, previous = header, True, False, row
                     self.columns_seen = [c.kind for c in header]
@@ -523,8 +628,13 @@ class Extraction:
                     # ligne ou une référence : du texte qui déborde sur ces colonnes n'en est pas une.
                     numeric = any(re.search(r"\d", values.get(k) or "") for k in NUMERIC_COLUMNS) \
                         or re.fullmatch(r"\d{1,6}", values.get("line_no") or "") or values.get("reference")
-                    if numeric:
+                    identified = any(values.get(k) for k in ("description", "reference", "unit_price", "line_no")) or any(
+                        values.get(k) for k in values if k.endswith("quantity"))
+                    if numeric and identified:
                         self.add_item(row, columns)
+                    elif numeric:   # un montant seul n'est pas une ligne d'article : signalé, jamais ajouté à vide
+                        self.warn(f"Ligne sans désignation, référence ni quantité non retenue (page {row.page}) : "
+                                  f"« {row.text[:80]} ».")
                     elif (self.lines and self.lines[-1]["row"].page == row.page and values.get("description")
                           and set(k for k, v in values.items() if v) == {"description"}
                           and row.y0 - previous.y1 <= 1.2 * max(row.height, 1.0)):
@@ -556,6 +666,18 @@ class Extraction:
 
         quantity, unit_price, line_total = number("quantity"), number("unit_price"), number("amount")
         discount, vat_rate, vat_amount = number("discount"), number("vat_rate"), number("vat_amount")
+        if quantity and discount is None:
+            def candidates(kind):
+                cell = cells.get(kind)
+                reading = cell.number if isinstance(cell, Cell) else None
+                return set((reading.candidates or {}).values()) if reading is not None and reading.value is None else set()
+
+            prices, totals_ = candidates("unit_price") or {unit_price}, candidates("amount") or {line_total}
+            if (unit_price is None or line_total is None) and None not in prices | totals_:
+                fits = [(p, t) for p in prices for t in totals_ if quantity * p == t]
+                if len(fits) == 1:
+                    unit_price, line_total = fits[0]
+                    issues[:] = [i for i in issues if i != "ambiguous_number"]
         unit = cells.get("unit") or None
         quantity_cell = cells.get("quantity")
         if isinstance(quantity_cell, Cell) and quantity_cell.extra:
@@ -584,7 +706,8 @@ class Extraction:
                 currencies |= cell.currencies
         if len(currencies) > 1:
             issues.append("currency_conflict")
-        if quantity is not None and quantity <= 0:
+        # avoir : quantité négative admise quand le montant de la ligne l'est aussi
+        if quantity is not None and (quantity == 0 or (quantity < 0 and not (line_total is not None and line_total < 0))):
             issues.append("out_of_range")
         for value in (discount, vat_rate):
             if value is not None and not (0 <= value <= HUNDRED):

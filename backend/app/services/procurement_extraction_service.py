@@ -116,7 +116,7 @@ def classify(text):
 
 def detect_header(row, document_type):
     columns = []
-    for cell in row.cells():
+    for cell in a1.header_cells(row, classify):
         kind, percent, currency = classify(cell.text)
         if kind is None or any(c.kind == kind for c in columns):
             return None
@@ -182,7 +182,7 @@ class ProcurementExtraction(Extraction):
     def is_end(self, row, columns):
         label, _ = split_label_value(row)
         text = normalize(label)
-        if not (a1.TOTAL_LABEL.match(text) or END_LABEL.match(text)):
+        if not (a1.is_total_label(text) or END_LABEL.match(text)):
             return False
         values = assign(row, columns)
         # Le libellé d'un total peut tomber dans la zone d'une colonne quantité : seule une quantité chiffrée
@@ -213,8 +213,13 @@ class ProcurementExtraction(Extraction):
                 values = assign(row, columns)
                 item = any(re.search(r"\d", values.get(k) or "") for k in NUMERIC_KINDS) \
                     or re.fullmatch(r"\d{1,6}", values.get("line_no") or "") or values.get("reference")
-                if item:
+                identified = any(values.get(k) for k in ("description", "reference", "unit_price", "line_no")
+                                 ) or any(values.get(k) for k in QUANTITY_KINDS)
+                if item and identified:
                     self.add_item(row, columns)
+                elif item:   # un montant seul n'est pas une ligne d'article : signalé, jamais ajouté à vide
+                    self.warn(f"Ligne sans désignation, référence ni quantité non retenue (page {row.page}) : "
+                              f"« {row.text[:80]} ».")
                 elif (self.lines and self.lines[-1]["row"].page == row.page and values.get("description")
                       and {k for k, v in values.items() if v} == {"description"}
                       and row.y0 - previous.y1 <= CONTINUATION_GAP * max(row.height, 1.0)):
