@@ -68,7 +68,7 @@ export function ResultView({ result }: { result: MatchingResponse }) {
         <Badge tone="neutral">Approbation financière : {result.financial_approval ? "oui" : "aucune"}</Badge>
         {result.requires_review && <Badge tone="warning">Revue humaine requise</Badge>}
       </div>
-      <Alert tone="info">{result.notice}</Alert>
+      <Alert tone="info">{result.persisted ? "Résultat enregistré : aucune approbation comptable ni paiement. Une extraction de confiance élevée n'est pas une validation financière." : result.notice}</Alert>
       {!!result.missing_documents?.length && <Alert tone="warning" title="Document manquant">Aucun {result.missing_documents.map((m) => MISSING[m] ?? m).join(" ni ")} exploitable dans ce dossier.</Alert>}
       {!!result.reasons?.length && <Alert tone="warning" title="Rapprochement impossible"><ul className="list-disc pl-5">{result.reasons.map((r) => <li key={r}>{r}</li>)}</ul></Alert>}
       {result.summary && (

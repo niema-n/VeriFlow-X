@@ -1,9 +1,12 @@
 """Finalisation de Smart Matching (SM.02 à SM.33). Données synthétiques, SQLite isolé, aucune valeur de document réel."""
 
+import importlib.util
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
+from backend.app.api.routes import matching as matching_routes
 from backend.app.core import matching_rules
 from backend.app.models import AuditEvent
 from backend.app.models.matching_run import MatchingRun
@@ -411,3 +414,15 @@ def test_invalid_selections_are_refused(local):
     assert local.post("/api/v1/matching/batch", json={"invoice_document_ids": list(range(1, 52))}).status_code == 422
     skipped = local.post("/api/v1/matching/batch", json={"invoice_document_ids": [999999, order_id]}).json()
     assert [i["outcome"] for i in skipped["items"]] == ["error", "error"]
+
+
+def test_every_matching_route_is_relayed_by_the_interface_proxy():
+    path = Path(__file__).resolve().parents[1] / "frontend" / "serveur_local.py"
+    spec = importlib.util.spec_from_file_location("serveur_local_matching", path)
+    proxy = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(proxy)
+    declared = [(method, route.path) for route in matching_routes.router.routes for method in route.methods]
+    assert len(declared) >= 8
+    for method, template in declared:
+        url = "/api/v1" + template.replace("{run_id}", "12")
+        assert any(rule.match(url) for rule in proxy.ROUTES.get(method, [])), (method, url)

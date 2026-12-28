@@ -32,7 +32,8 @@ export const DecisionBadge = ({ decision }: { decision: string | null }) => {
 export const scoreTone = (score: number) => (score >= 90 ? "bg-success" : score >= 60 ? "bg-warning" : "bg-danger");
 export function ScoreBar({ score }: { score: number }) {
   return (
-    <div className="flex items-center gap-2" title="Confiance dans le rattachement des lignes aux articles commandés">
+    <div className="flex flex-wrap items-center gap-2" title="Fiabilité du lien entre les lignes et les articles commandés ; ce n'est pas un score de conformité">
+      <span className="text-xs text-muted-foreground">Fiabilité du rattachement</span>
       <div role="meter" aria-label="Score de confiance" aria-valuemin={0} aria-valuemax={100} aria-valuenow={score} className="h-2 w-24 overflow-hidden rounded-full bg-muted">
         <div className={`h-full rounded-full ${scoreTone(score)}`} style={{ width: `${score}%` }} />
       </div>

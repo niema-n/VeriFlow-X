@@ -92,14 +92,14 @@ export function History({ selected, onSelect }: { selected: number | null; onSel
         <Field label="Recherche" className="min-w-56 flex-1">{(p) => <Input {...p} type="search" value={q} maxLength={100} placeholder="Fournisseur, n° de facture ou #document" onChange={(e) => filter(setQ)(e.target.value)} />}</Field>
         <Field label="Résultat">{(p) => <Select {...p} value={status} onChange={(e) => filter(setStatus)(e.target.value)}><option value="">Tous</option>{Object.entries(DOSSIER).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</Select>}</Field>
         <Field label="Décision">{(p) => <Select {...p} value={decision} onChange={(e) => filter(setDecision)(e.target.value)}><option value="">Toutes</option><option value="pending">En attente</option>{Object.entries(DECISIONS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</Select>}</Field>
-        <Field label="Tri">{(p) => <Select {...p} value={sort} onChange={(e) => filter(setSort)(e.target.value)}><option value="recent">Plus récents</option><option value="oldest">Plus anciens</option><option value="score">Score croissant</option><option value="supplier">Fournisseur</option><option value="status">Résultat</option></Select>}</Field>
+        <Field label="Tri">{(p) => <Select {...p} value={sort} onChange={(e) => filter(setSort)(e.target.value)}><option value="recent">Plus récents</option><option value="oldest">Plus anciens</option><option value="score">Rattachement le moins fiable</option><option value="supplier">Fournisseur</option><option value="status">Résultat</option></Select>}</Field>
       </div>
       {runs.isError ? <ErrorState error={runs.error} onRetry={() => void runs.refetch()} /> : !runs.data ? <Skeleton className="h-40" /> : runs.data.total === 0 ? (
         <EmptyState icon={<HistoryIcon className="h-8 w-8" />} title="Aucun rapprochement">Aucun rapprochement enregistré ne correspond.</EmptyState>
       ) : (
         <Card>
           <Table aria-label="Historique des rapprochements">
-            <THead><TR><TH>Facture</TH><TH>Fournisseur</TH><TH>Résultat</TH><TH className="text-right">Score</TH><TH className="text-right">Lignes conformes</TH><TH>Décision</TH><TH>Date</TH><TH /></TR></THead>
+            <THead><TR><TH>Facture</TH><TH>Fournisseur</TH><TH>Résultat</TH><TH className="text-right">Rattachement</TH><TH className="text-right">Lignes conformes</TH><TH>Décision</TH><TH>Date</TH><TH /></TR></THead>
             <TBody>{runs.data.items.map((r) => (
               <TR key={r.run_id} data-testid="matching-run-row" className={r.run_id === selected ? "bg-muted" : ""}>
                 <TD className="font-medium">#{r.invoice_document_id}{r.invoice_number ? ` · ${r.invoice_number}` : ""}</TD>

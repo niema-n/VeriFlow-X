@@ -53,11 +53,14 @@ ROUTES = {  # liste fermée : toute autre route renvoie 404 sans être relayée
         r"/api/v1/connectors", CONNECTOR, CONNECTOR + r"/runs", CONNECTOR + r"/stats", r"/api/v1/batches", r"/api/v1/dashboard/processing", r"/api/v1/dashboard/summary", r"/api/v1/documents/search",
         r"/api/v1/captures/pairing/[0-9a-f]{16}", r"/api/v1/captures/pairing/[0-9a-f]{16}/photo",
         r"/api/v1/invoices", r"/api/v1/auth/me", r"/api/v1/health/ready", r"/api/v1/system/status", r"/api/v1/system/metrics",   # P5
-        r"/api/v1/audit/events", r"/api/v1/audit/verify", r"/api/v1/users")],
+        r"/api/v1/audit/events", r"/api/v1/audit/verify", r"/api/v1/users",
+        r"/api/v1/matching/runs", r"/api/v1/matching/runs/[1-9][0-9]{0,8}", r"/api/v1/matching/anomalies")],
     "POST": [re.compile(p + r"\Z") for p in (
         r"/api/v1/documents/upload", DOC + r"/analyze-and-save", DOC + r"/line-items/save", DOC + r"/reextract", DOC + r"/capture-original",
         DOC + r"/line-review", DOC + r"/line-review/lines", DOC + r"/line-review/validate", DOC + r"/line-review/reopen",
-        r"/api/v1/matching/preview", r"/api/v1/matching/runs", r"/api/v1/batches", r"/api/v1/batches/inspect", BATCH + r"/retry",
+        r"/api/v1/matching/preview", r"/api/v1/matching/runs", r"/api/v1/batches",
+        r"/api/v1/matching/suggest", r"/api/v1/matching/batch",
+        r"/api/v1/matching/runs/[1-9][0-9]{0,8}/decision",  # décision humaine, protégée côté API (rôle validateur) r"/api/v1/batches/inspect", BATCH + r"/retry",
         r"/api/v1/connectors", CONNECTOR + r"/connect", CONNECTOR + r"/disconnect", CONNECTOR + r"/sync",
         r"/api/v1/captures/preview", r"/api/v1/captures/analyze", r"/api/v1/captures/rectify", r"/api/v1/captures/video",
         r"/api/v1/captures/pairing", r"/api/v1/captures/pairing/[0-9a-f]{16}/(?:answer|close)",
