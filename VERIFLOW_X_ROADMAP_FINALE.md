@@ -129,3 +129,6 @@ Décision : **fonctionnalités ciblées complétées et tests locaux/simulés pa
 ### Vérification d'intégration INTG (2026-12-28)
 
 Intégration fast-forwardée sur 26c0019. Verdict technique **GO avec réserves** : parcours locaux et simulés vérifiés, connexion OAuth/Drive réelle non qualifiée faute d'identifiants; aucun GO production. Suite backend de la passe précédente : 2 280 passés, 2 ignorés. Les deux skips sont 	ests/test_anomaly_pg.py et 	ests/test_matching_pg.py, tous deux conditionnés par VERIFLOW_P11_TEST_POSTGRES_URL; ces tests PostgreSQL optionnels n'étaient pas configurés lors de cette exécution. Ils concernent les modules Anomalies et Smart Matching, pas les intégrations. Les réserves SM.36 (NO-GO) et SM.CLOT.08 (partiel) restent inchangées.
+
+## Exports et suivi — EXP (2026-12-28)
+Audit des exports CSV/JSON existants : les routes et le téléchargement Blob sont câblés; le relais exact et les E2E préexistants les couvrent. Le défaut signalé n'a pas été reproduit statiquement; aucune correction spéculative. XLSX absent et non requis par les contrats connus. GO technique CSV/JSON avec réserves : export de sélection/historique dédié/mesures volumétriques restent partiels. Voir docs/v3/EXP-exports-suivi.md. SM.36 NO-GO et SM.CLOT.08 partiel conservés.
