@@ -160,6 +160,13 @@ def doubtful_name(pages: list[dict], name: str) -> bool:
                         and re.fullmatch(r"[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÿ'’\-]{2,}", other["text"])
                         and not NAME_LABEL.fullmatch(other["text"])):
                     return True
+            for other in tokens:   # un mot collé à droite, qui n'est pas un libellé : la fin du nom manque
+                overlap = min(last["box"][3], other["box"][3]) - max(last["box"][1], other["box"][1])
+                gap = other["box"][0] - last["box"][2]
+                if (other not in group and overlap > 0.5 * height and -0.2 * height <= gap <= 0.8 * height
+                        and re.fullmatch(r"[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÿ'’\-]{2,}", other["text"])
+                        and not NAME_LABEL.fullmatch(other["text"])):
+                    return True
             for other in tokens:
                 if other in group:
                     continue

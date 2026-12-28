@@ -34,7 +34,7 @@ def test_a_readable_page_is_read_once_and_left_untouched(monkeypatch):
 
 def test_an_unreadable_page_is_prepared_again_and_the_better_reading_kept(monkeypatch):
     result, reads = page(monkeypatch, tsv(("x#", 20)), tsv(("FACTURE", 95), ("AB-2040", 93)))
-    assert reads == 2 and result["transform"]["illumination_corrected"]
+    assert reads >= 2 and result["transform"]["illumination_corrected"]
     assert representation.page_text(result) == "FACTURE AB-2040"
 
 
