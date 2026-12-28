@@ -34,25 +34,40 @@ MAX_PAGES = 50
 CENT = Decimal("0.01")
 HUNDRED = Decimal("100")
 
+_ID = r"(?:ref(?:erence)?|referencia|code|codigo|cod|sku|no|nr|num(?:ero)?|number|nummer)"
+_ITEM = r"(?:article|art|item|product|prod|produit|articulo|producto|artikel|material|stock|part)"
+# « ref commande », « invoice no » ou « votre ref » ne désignent pas un article : sans mot d'article, ils sont refusés.
+ITEM_REFERENCE = (rf"ref|reference|referencia|code|codigo|cod|sku(?: ?#)?|p ?n|{_ID}(?: (?:de l|de la|de|del|d))? {_ITEM}"
+                  rf"|{_ITEM} ?{_ID}(?: (?:no|nr|number))?|المرجع")
+
 COLUMN_PATTERNS = (  # ordre significatif : « prix unitaire » avant « unité », « montant tva » avant « montant »
     ("vat_amount", r"(montant|mt|total) (de la )?tva|tva montant|vat amount|tax amount|vat"
                    r" total|montant taxe|mwst betrag|cuota iva|importe iva|مبلغ الضريبة"),
     ("unit_price", r"p ?u( ht| hors taxes?)?|prix unit(aire)?( ht| hors taxes?)?|unit price( ht| excl vat| net)?"
                    r"|prix( ht)?|price|rate|einzelpreis|e preis|stuckpreis|preis|precio( unitario)?|p unitario"
-                   r"|سعر الوحدة|ثمن الوحدة|السعر"),
+                   r"|سعر الوحدة|ثمن الوحدة|السعر|unit cost|price each|prix unit(?:aire)? net|precio unit"
+                   r"|unit price (?:excl(?:uding)?|net of) (?:vat|tax)|einzelpreis netto|preis je einheit"),
     ("line_no", r"n ?o|#|ligne|line|pos|position|item no|no ligne|nr|num|linea|رقم"),
-    ("reference", r"ref|reference|code( article| produit)?|sku|ref article|article ref|part no|item code"
-                  r"|product code|artikelnr|art nr|artikelnummer|referencia|codigo|المرجع"),
+    ("reference", ITEM_REFERENCE),
     ("description", r"designation|description|libelle|article|produit|product|item|designation article"
                     r"|description article|prestation|service|beschreibung|bezeichnung|leistung|artikel"
-                    r"|descripcion|concepto|articulo|producto|الوصف|البيان|التعيين|الصنف"),
-    ("quantity", r"qte|qty|quantite|quantity|qt|nb|nombre|menge|anzahl|cantidad|cant|الكمية|العدد"),
-    ("unit", r"unite|unit|u|uom|un|einheit|me|unidad|ud|الوحدة"),
-    ("discount", r"remise|rem|discount|disc|rabais|rabatt|descuento|dto|الخصم"),
-    ("vat_rate", r"tva|vat|tax|taux( de)?( tva)?|tax rate|vat rate|taux de tva|mwst( satz)?|ust|iva|tipo iva|الضريبة"),
+                    r"|descripci[a-z]n|concepto|articulo|producto|الوصف|البيان|التعيين|الصنف"
+                    r"|(?:item|product) description|description of goods(?: and services)?|details?|produit service"
+                    r"|(?:libelle|designation|description) (?:de l |des |de |d )?(?:articles?|produits?|prestations?)"
+                    r"|nature des prestations|artikel(?:bezeichnung|beschreibung)|descripcion del (?:articulo|producto)"),
+    ("quantity", r"qte|qty|q ty|quantite|quantity|qt|nb|nombre|menge|anzahl|cantidad|cant|الكمية|العدد"
+                 r"|(?:qte|quantite) facturee|(?:billed|invoiced) (?:qty|quantity)|cantidad facturada"),
+    ("unit", r"unite|unit|u|uom|u o m|un|einheit|me|unidad|ud|الوحدة|unit of measure|unite de mesure"
+             r"|mengeneinheit|unidad de medida"),
+    ("discount", r"remise|rem|discount|disc|rabais|rabatt|descuento|dto|الخصم|line discount|remise ligne"
+                 r"|discount rate"),
+    ("vat_rate", r"tva|vat|tax|taux( de)?( tva)?|tax rate|vat rate|taux de tva|mwst( satz)?|ust|iva|tipo iva|الضريبة"
+                 r"|tx tva|taux (?:de )?taxe|tipo de iva"),
     ("amount", r"montant( ht| net( ht)?| hors taxes?)?|total( ht| ligne| net( ht)?| hors taxes?)?|amount"
                r"( ht| excl vat| net)?|line total|total line|net amount|prix total( ht)?|mt ht|net|net ht"
-               r"|betrag|gesamt(preis|betrag)?|summe|importe|importe total|المبلغ|الإجمالي|المجموع"),
+               r"|betrag|gesamt(preis|betrag)?|summe|importe|importe total|المبلغ|الإجمالي|المجموع"
+               r"|line amount|total price|extended (?:price|amount)|total amount|montant net ht|total ligne ht"
+               r"|gesamtpreis netto|importe neto|(?:total|importe) linea|amount excl(?:uding)? (?:vat|tax)"),
 )
 NUMERIC_COLUMNS = ("quantity", "unit_price", "discount", "vat_rate", "vat_amount", "amount")
 TOTAL_LABEL = re.compile(
