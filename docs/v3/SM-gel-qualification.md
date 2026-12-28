@@ -25,3 +25,14 @@ Le corpus de qualification emploie une graine, des fournisseurs, des articles, d
 des formats de numéro et des tailles de dossier absents du corpus de développement. Il est néanmoins **écrit par le
 même auteur que le moteur**, sur des PDF à texte natif générés par programme : ce n'est pas une qualification par un
 tiers ni sur des documents réels d'entreprise.
+
+## Second gel (après correction de l'extraction par le lot Documents)
+
+La première exécution (moteur `d309eab`) reste le résultat officiel de ce gel-là : NO-GO, conservé tel quel dans
+`SM-qualification-resultat.json`. Le lot Documents a ensuite modifié l'extraction des lignes de facture
+(`524ee39`, fusionné ici) : le gel précédent ne décrit plus le produit.
+
+Nouveau gel : le commit qui ajoute ce paragraphe (moteur de rapprochement inchangé, extraction A1 mise à jour).
+Critères C1 à C5 **inchangés**. Nouveau corpus écrit après ce gel, sans lire les nouveaux motifs de reconnaissance
+ni réutiliser les dossiers ayant orienté la correction : autres fournisseurs, articles, devises, graine et intitulés
+de colonnes courants, choisis avant toute exécution. Une seule exécution officielle.
