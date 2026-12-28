@@ -65,3 +65,7 @@ Verdict : **GO avec réserves** (`v3/ANO-centre-anomalies.md`). SM.36 reste **NO
 | Champs des commandes et livraisons non contrôlés | Centre des anomalies | non planifié |
 | Qualification des anomalies par un tiers, sur documents réels | GEN.12 | non planifié |
 | Migrations `b8f4c2d9e1a7`, `c3a7f1d9e5b2`, `d4b8e2a6f9c1` | déploiement | `v3/MIGRATIONS.md` ; autorisation requise |
+
+## INTG — clôture intégrée (28/12/2026)
+
+Parcours Drive individuels/multiples et watcher local intégrés; qualification réelle Google OAuth/Drive demeure à faire avec identifiants et compte de test. Tests Drive simulés explicitement. Verdict technique GO avec réserves, aucun GO production. Maintenir l'historique de synchronisation et la validation fournisseur réelle comme réserves. Hors de ce lot : SM.36 reste NO-GO; SM.CLOT.08 reste partiel.

@@ -31,3 +31,7 @@ Chaîne Alembic **linéaire**, une seule tête : `d4b8e2a6f9c1`. Généré depui
 Vérifié le 28/12 sur une **copie** de la base de démonstration : effectifs, totaux des montants, empreintes des
 corrections et des preuves identiques après montée, retour arrière et remontée. Le retour arrière n'est plus possible
 dès que des décisions existent : la voie de repli est alors la restauration de la sauvegarde.
+
+## Intégration INTG (28/12/2026)
+
+Aucune migration de schéma ajoutée par INTG. La tête Alembic reste d4b8e2a6f9c1; les migrations listées plus haut restent en attente d'autorisation de déploiement. Aucun changement de statut pour SM.36 (NO-GO), SM.CLOT.08 (partiel) ou la qualification Google Drive réelle (réservée).

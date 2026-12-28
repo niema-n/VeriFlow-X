@@ -125,3 +125,7 @@ Identifiants OAuth absents (validations V3–V5, à votre charge) ; résultats C
 | Rapport et preuve d'interface | `docs/v3/INTG-integrations.md`; captures neuves dans `docs/v3/captures-intg/` | Capture Drive étiquetée simulée |
 
 Décision : **fonctionnalités ciblées complétées et tests locaux/simulés passés; qualification Google réelle en attente; aucun GO production**. Cette entrée ne modifie aucune réserve ni décision antérieure. Voir [rapport INTG](docs/v3/INTG-integrations.md).
+
+### Vérification d'intégration INTG (2026-12-28)
+
+Intégration fast-forwardée sur 26c0019. Verdict technique **GO avec réserves** : parcours locaux et simulés vérifiés, connexion OAuth/Drive réelle non qualifiée faute d'identifiants; aucun GO production. Suite backend de la passe précédente : 2 280 passés, 2 ignorés. Les deux skips sont 	ests/test_anomaly_pg.py et 	ests/test_matching_pg.py, tous deux conditionnés par VERIFLOW_P11_TEST_POSTGRES_URL; ces tests PostgreSQL optionnels n'étaient pas configurés lors de cette exécution. Ils concernent les modules Anomalies et Smart Matching, pas les intégrations. Les réserves SM.36 (NO-GO) et SM.CLOT.08 (partiel) restent inchangées.
