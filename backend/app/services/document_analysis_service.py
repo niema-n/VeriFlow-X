@@ -741,7 +741,10 @@ def _pass(native, images, engine, reason):
         pages.append(page)
         texts[number] = text
     for number, image in images.items():
-        if engine == "tesseract" and reason.get("sparse"):
+        if engine == "tesseract" and reason.get("local"):
+            page = representation.tesseract_page(image, number, local=True,
+                                                 rotation=reason.get("rotation", {}).get(number, 0))
+        elif engine == "tesseract" and reason.get("sparse"):
             page = representation.tesseract_page(image, number, sparse=True, languages=reason.get("languages"),
                                                  rotation=reason.get("rotation", {}).get(number, 0))
         elif engine == "tesseract":
@@ -868,6 +871,28 @@ def analyze(file_path: Path, *, engine: str | None = None) -> dict:
                 found = lambda result: sum(result.get(name) is not None for name in FIELD_NAMES)
                 if found(sparse_fields) > found(fields):  # la preuve texte suit la lecture la plus complète
                     pages, texts, traces, text, table = sparse_pages, sparse_texts, sparse_traces, sparse_text, sparse_table
+                fields = merged
+        # Reflet : troisième préparation, à seuil local, seulement si la lecture reste incomplète.
+        if (engine == "tesseract" and active == "hybrid" and insufficient(fields)
+                and not printed_inconsistency(fields, pages, images) and not second_reading_useless(fields, pages)):
+            rotation = {page["number"]: page["transform"].get("rotation_deg", 0)
+                        for page in pages if page["method"] == "tesseract"}
+            try:
+                local_pages, local_texts, local_traces = _pass(
+                    native, images, "tesseract", {"code": "local_threshold_reading", "rotation": rotation, "local": True})
+                readings.append(local_pages)
+                local_text, local_fields, local_table = _evaluate(
+                    file_path, local_pages, local_texts, ocr_used=True, timings=timings)
+            except Exception:
+                logger.exception("Lecture à seuil local en échec : lecture précédente conservée.")
+                decisions.append({"engine": "tesseract", "reason": "local_failed"})
+            else:
+                decisions.append({"engine": "tesseract", "reason": "local_threshold_reading",
+                                  "insufficient": insufficient(local_fields)})
+                merged = merge_passes(fields, local_fields)
+                found = lambda result: sum(result.get(name) is not None for name in FIELD_NAMES)
+                if found(local_fields) > found(fields):
+                    pages, texts, traces, text, table = local_pages, local_texts, local_traces, local_text, local_table
                 fields = merged
         # Arabe : HORS PÉRIMÈTRE de la V3 (décision du 28/12). La lecture reste activable (OCR_ARABIC=1) : jamais systématique. Seulement si la lecture reste insuffisante, et gardée seulement si la page
         # contient réellement de l'arabe (un document latin n'est donc pas affecté par cette lecture).
