@@ -33,7 +33,7 @@ code OCR.
 
 ## GEN — Généralisation (audit du 28/12, lot GEN.01–13)
 
-Branche `dev/generalisation-devises`, non fusionnée. Détail, périmètre et preuves : `v3/GEN-generalisation.md`.
+Intégré dans `integration/documents-capture-gen` (`622582e`). Détail, périmètre et preuves : `v3/GEN-generalisation.md`.
 Les tâches sont rattachées aux éléments existants pour ne pas développer deux fois.
 
 | Tâches | Regroupées avec | Reste à faire |
@@ -45,3 +45,11 @@ Les tâches sont rattachées aux éléments existants pour ne pas développer de
 | GEN.10 (latence) | CAP.OCR.20, CAM.FIX.19 | branche `dev/cloture-documents-capture` |
 | GEN.12 (matrice, qualification) | CAP.OCR.26, CAM.18, DOC.38 | **NO-GO** : documents nouveaux réunis par une autre personne, protocole §5 |
 | Nouveau : photos à éclairage inégal | CAM.FIX (netteté, bruit) | **NO-GO** : 0 champ lu sur 24 photos simulées (Tesseract seul), avant comme après ce lot |
+
+## Extraction des tableaux et Smart Matching (2026-12-28)
+
+| Tâches | Regroupées avec | Reste à faire |
+|---|---|---|
+| TAB-01, TAB-02 (en-têtes et totaux non reconnus) | DOC.SM, lot Documents | voir `v3/CHANTIER-extraction-tableaux.md` |
+| SM.36 (qualification) | TAB-01, TAB-02 | **NO-GO** : corpus neuf après le chantier |
+| SM.CLOT.08 (suite complète) | — | **partiel** : 4 parcours P4/P5 ; P7, tableau de bord, capture, conteneurs |

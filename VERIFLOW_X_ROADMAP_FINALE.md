@@ -93,6 +93,8 @@
 | **Module 03 — Capture caméra et vidéo : clôture (2026-12-28)** | Développement arrêté pour la soutenance, moteur figé à `4553365` ; réserves et NO-GO conservés au backlog | **Clôturé avec réserves (pas à 100 %)** | `docs/v3/CLOTURE-03-capture.md` |
 | **Documents et Capture : reprise des réserves (2026-12-28, branche d'intégration)** | Périmètre V3 : écriture latine (fr, en, de, es) ; arabe et chiffres arabo-indiens **HORS PÉRIMÈTRE** ; détail dans [P7-cloture-finale](docs/v3/P7-cloture-finale.md) | **Non clôturé** : qualification sur documents réels neufs et essais matériels à faire ; non déployé |
 | **Module Documents : consolidation (2026-12-27)** | DOC.01–43 : 42 GO, 1 avec réserve (DOC.38 : photos réelles attendues), 0 NO-GO | **GO avec réserves** | `docs/v3/P7-documents.md` |
+| **Smart Matching : finalisation (2026-12-28)** | SM.01–40 ; 2 et 3 documents, plusieurs commandes, décisions, lots, anomalies ; intégré (`25debe9`), non déployé | Fonctions **GO avec réserves** ; **SM.36 NO-GO** (78/104, 0 faux « cohérent ») ; **SM.CLOT.08 partiel** | `docs/v3/SM-smart-matching.md`, `docs/v3/INTEGRATION-2026-12-28.md` |
+| **Extraction des tableaux de lignes (chantier distinct, lot Documents)** | TAB-01 en-têtes non reconnus ; TAB-02 totaux non reconnus | **Ouvert, non commencé** | `docs/v3/CHANTIER-extraction-tableaux.md` |
 | P7.B3–B6 | Non commencés | — | — |
 
 ## Tâches restantes
