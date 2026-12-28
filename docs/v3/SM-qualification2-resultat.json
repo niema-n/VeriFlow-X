@@ -1,0 +1,1203 @@
+{
+ "bilan": {
+  "dossiers": 104,
+  "statut_attendu": 58,
+  "anomalie_attendue": 80,
+  "faux_coherents": 0,
+  "abstentions": 30,
+  "secondes_medianes": 0.231,
+  "secondes_max": 0.698
+ },
+ "ecarts": [
+  {
+   "scenario": "nominal",
+   "language": "en",
+   "currency": "DKK",
+   "expected": "consistent",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Rattachement par référence exacte « EC-1117 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Rattachement par référence exacte « FF-6895 »."
+   ],
+   "columns": [
+    "Part number",
+    "Item description",
+    "Qty",
+    "Unit cost",
+    "Line total"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "two_way",
+   "language": "en",
+   "currency": "BHD",
+   "expected": "consistent",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Rattachement par référence exacte « PP-7459 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Rattachement par référence exacte « DV-6295 »."
+   ],
+   "columns": [
+    "SKU",
+    "Product",
+    "Quantity",
+    "Price each",
+    "Extended amount"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "partial_delivery",
+   "language": "en",
+   "currency": "NOK",
+   "expected": "consistent",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Rattachement par référence exacte « ED-1058 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Quantité livrée / commandée : Livraison partielle : situation possible, pas une anomalie en soi."
+   ],
+   "columns": [
+    "Part number",
+    "Item description",
+    "Qty",
+    "Unit cost",
+    "Line total"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "above_delivered",
+   "language": "en",
+   "currency": "OMR",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "freight",
+   "language": "en",
+   "currency": "DKK",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "credit_note",
+   "language": "fr",
+   "currency": "BHD",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [],
+   "why": [
+    "Rattachement par référence exacte « KF-4364 ».",
+    "Extraction invoice au statut « partial ».",
+    "Prix unitaire : Prix unitaire absent sur la facture ou la commande.",
+    "Montant : Prix unitaire absent sur la facture ou la commande."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "return_note",
+   "language": "en",
+   "currency": "OMR",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "duplicate_note",
+   "language": "fr",
+   "currency": "CLP",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "no_reference_column",
+   "language": "en",
+   "currency": "NOK",
+   "expected": "review_required",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Suggestion par désignation normalisée identique : validation humaine obligatoire.",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Quantité facturée / livrée : Livraison rattachée par désignation seulement."
+   ],
+   "columns": [
+    "Part number",
+    "Item description",
+    "Qty",
+    "Unit cost",
+    "Line total"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "successive_invoices",
+   "language": "fr",
+   "currency": "CLP",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Rattachement par référence exacte « DN-3498 ».",
+    "Bon(s) de livraison exclu(s) des preuves : document 10.",
+    "Quantité facturée / livrée : Aucune livraison de cet article dans les bons sélectionnés : situation à examiner (sélection éventuellement incomplète).",
+    "Quantité livrée / commandée : Quantité livrée ou commandée inconnue."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "price_down",
+   "language": "en",
+   "currency": "NOK",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "different_material",
+   "language": "fr",
+   "currency": "MXN",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "nominal",
+   "language": "en",
+   "currency": "DKK",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "split_delivery",
+   "language": "fr",
+   "currency": "MXN",
+   "expected": "consistent",
+   "got": "review_required",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Rattachement par référence exacte « PS-962 ».",
+    "Bon(s) de livraison exclu(s) des preuves : document 10, document 11.",
+    "Quantité facturée / livrée : Aucune livraison de cet article dans les bons sélectionnés : situation à examiner (sélection éventuellement incomplète).",
+    "Quantité livrée / commandée : Quantité livrée ou commandée inconnue."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "above_delivered",
+   "language": "fr",
+   "currency": "KRW",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "note_other_order",
+   "language": "en",
+   "currency": "CZK",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "no_order_reference",
+   "language": "fr",
+   "currency": "CLP",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "double_invoicing",
+   "language": "en",
+   "currency": "KRW",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "missing_delivery",
+   "language": "en",
+   "currency": "KRW",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "missing_delivery_note"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "credit_note",
+   "language": "en",
+   "currency": "OMR",
+   "expected": "consistent",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Rattachement par référence exacte « AX-1138 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Prix unitaire : Prix unitaire absent sur la facture ou la commande."
+   ],
+   "columns": [
+    "Part number",
+    "Item description",
+    "Qty",
+    "Unit cost",
+    "Line total"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "line_amount_error",
+   "language": "en",
+   "currency": "KRW",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "duplicate_note",
+   "language": "en",
+   "currency": "NOK",
+   "expected": "review_required",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "duplicate_delivery_note",
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Rattachement par référence exacte « BR-697 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Bon(s) de livraison exclu(s) des preuves : document 11."
+   ],
+   "columns": [
+    "Part number",
+    "Item description",
+    "Qty",
+    "Unit cost",
+    "Line total"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "no_reference_column",
+   "language": "en",
+   "currency": "CZK",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "price_down",
+   "language": "fr",
+   "currency": "OMR",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "nominal",
+   "language": "en",
+   "currency": "KRW",
+   "expected": "consistent",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Rattachement par référence exacte « NN-2869 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Rattachement par référence exacte « HT-3103 »."
+   ],
+   "columns": [
+    "SKU",
+    "Product",
+    "Quantity",
+    "Price each",
+    "Extended amount"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "partial_delivery",
+   "language": "fr",
+   "currency": "CLP",
+   "expected": "consistent",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "price_up",
+   "language": "en",
+   "currency": "CZK",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "freight",
+   "language": "en",
+   "currency": "OMR",
+   "expected": "review_required",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "additional_charge",
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Rattachement par référence exacte « KN-2206 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Prix unitaire : Prix unitaire absent sur la facture ou la commande."
+   ],
+   "columns": [
+    "Part number",
+    "Item description",
+    "Qty",
+    "Unit cost",
+    "Line total"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "invoice_other_order",
+   "language": "en",
+   "currency": "BHD",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "currency_mismatch",
+   "language": "en",
+   "currency": "CLP",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "missing_delivery",
+   "language": "fr",
+   "currency": "BHD",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "missing_delivery_note"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "no_reference_column",
+   "language": "en",
+   "currency": "NOK",
+   "expected": "review_required",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Suggestion par désignation normalisée identique : validation humaine obligatoire.",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Quantité facturée / livrée : Livraison rattachée par désignation seulement."
+   ],
+   "columns": [
+    "SKU",
+    "Product",
+    "Quantity",
+    "Price each",
+    "Extended amount"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "different_material",
+   "language": "en",
+   "currency": "CZK",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "nominal",
+   "language": "en",
+   "currency": "BHD",
+   "expected": "consistent",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Rattachement par référence exacte « SC-9498 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Rattachement par référence exacte « HE-2111 »."
+   ],
+   "columns": [
+    "Part number",
+    "Item description",
+    "Qty",
+    "Unit cost",
+    "Line total"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "two_way",
+   "language": "en",
+   "currency": "OMR",
+   "expected": "consistent",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Rattachement par référence exacte « AA-7885 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Rattachement par référence exacte « PP-5951 »."
+   ],
+   "columns": [
+    "SKU",
+    "Product",
+    "Quantity",
+    "Price each",
+    "Extended amount"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "partial_delivery",
+   "language": "en",
+   "currency": "OMR",
+   "expected": "consistent",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Rattachement par référence exacte « DP-3830 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Quantité livrée / commandée : Livraison partielle : situation possible, pas une anomalie en soi."
+   ],
+   "columns": [
+    "Part number",
+    "Item description",
+    "Qty",
+    "Unit cost",
+    "Line total"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "above_delivered",
+   "language": "en",
+   "currency": "MXN",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "unordered_article",
+   "language": "fr",
+   "currency": "CLP",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "freight",
+   "language": "en",
+   "currency": "CLP",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "currency_mismatch",
+   "language": "fr",
+   "currency": "DKK",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "supplier_mismatch",
+   "language": "en",
+   "currency": "BHD",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "return_note",
+   "language": "en",
+   "currency": "DKK",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "duplicate_note",
+   "language": "fr",
+   "currency": "KRW",
+   "expected": "review_required",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [
+    "delivery_note_not_readable"
+   ],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Référence article",
+    "Libellé",
+    "Quantité",
+    "PU HT",
+    "Total HT"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "cancelled_invoice",
+   "language": "en",
+   "currency": "BHD",
+   "expected": "blocked",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": false
+  },
+  {
+   "scenario": "successive_invoices",
+   "language": "en",
+   "currency": "CZK",
+   "expected": "consistent",
+   "got": "discrepancies",
+   "status_ok": false,
+   "code_ok": true,
+   "false_consistent": false,
+   "abstained": false,
+   "codes": [
+    "invoiced_not_ordered"
+   ],
+   "why": [
+    "Rattachement par référence exacte « KV-9354 ».",
+    "Extraction invoice au statut « partial ».",
+    "Extraction purchase_order au statut « partial ».",
+    "Rattachement par référence exacte « XS-6305 »."
+   ],
+   "columns": [
+    "SKU",
+    "Product",
+    "Quantity",
+    "Price each",
+    "Extended amount"
+   ],
+   "swapped": true
+  },
+  {
+   "scenario": "price_down",
+   "language": "en",
+   "currency": "BHD",
+   "expected": "discrepancies",
+   "got": "not_matchable",
+   "status_ok": false,
+   "code_ok": false,
+   "false_consistent": false,
+   "abstained": true,
+   "codes": [],
+   "why": [
+    "Lignes de facture non extraites : Aucun en-tête de tableau de lignes reconnu (désignation, quantité ou prix unitaire, montant) : extraction non tentée.",
+    "Bon de commande non extrait : Aucun en-tête de tableau reconnu (désignation et quantité au minimum) : extraction non tentée."
+   ],
+   "columns": [
+    "Article No.",
+    "Description",
+    "Quantity",
+    "Net price",
+    "Net amount"
+   ],
+   "swapped": true
+  }
+ ]
+}

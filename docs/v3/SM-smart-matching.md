@@ -47,6 +47,35 @@ corpus.
 
 Données brutes : `SM-qualification-resultat.json` et `SM-qualification-diagnostic.json`.
 
+## Seconde qualification, après correction de l'extraction — toujours **NO-GO**
+
+Le lot Documents a corrigé l'extraction (`524ee39`, fusionné). Second gel : `abefd57` (moteur inchangé, critères
+inchangés), corpus neuf, une seule exécution.
+
+| Critère | Résultat | Verdict |
+| --- | --- | --- |
+| C1 faux « cohérent » (0) | 0 | atteint |
+| C2 statut attendu (≥ 90 %) | 58/104 (56 %) | **non atteint** |
+| C3 anomalie attendue (≥ 90 %) | 80/104 (77 %) | **non atteint** |
+| C4 abstentions | 30 | — |
+| C5 temps médian (≤ 2 s) | 0,23 s | atteint |
+
+Les 46 écarts, côté extraction des documents (lot Documents) :
+
+| Dossiers | Constat |
+| --- | --- |
+| 20 | facture, en-têtes « Article No. / Description / Quantity / Net price / Net amount » non reconnus : abstention |
+| 10 | facture, en-têtes « Référence article / Libellé / Quantité / PU HT / Total HT » non reconnus : abstention |
+| 13 | **ligne fantôme vide** ajoutée à la facture : fausse alerte « facturé sans commande ». Vérifié sur un dossier (même signature sur les 13) ; cause probable : libellé de total « Net total » non reconnu |
+| 2 | bon de livraison « Référence article / Libellé / Quantité livrée » (colonnes inversées) illisible |
+| 1 | avoir en BHD, prix à 3 décimales ambigu : abstention prudente |
+
+La ligne fantôme produit des **fausses alertes sur des dossiers sains** : à corriger dans l'extraction, ou à écarter
+dans le moteur (ligne sans référence, désignation ni quantité). Non fait : délai de développement dépassé.
+Données brutes : `SM-qualification2-resultat.json`. Ce corpus a maintenant servi au diagnostic.
+
+La suite serveur complète (2 094) a été exécutée **avant** la fusion de `524ee39` et n'a pas été rejouée après.
+
 ## SM.01 à SM.40
 
 GO = réalisé et testé. GO* = réalisé et testé, avec réserve.
