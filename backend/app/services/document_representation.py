@@ -204,8 +204,13 @@ def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True, sparse=F
         array = cv2.adaptiveThreshold(cv2.medianBlur(array, 3), 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 41, 12)
         transform["local_threshold"] = True
         return Image.fromarray(array), transform
-    if flatten:  # photo à éclairage inégal : fond ramené au blanc, puis bruit léger réduit
-        array = cv2.medianBlur(_flat(array), 3)
+    if flatten:  # photo à éclairage inégal : fond ramené au blanc et bruit réduit
+        if flatten == "denoise":   # bruit fort : réduit AVANT l'aplanissement (la division l'amplifie), fond lissé
+            array = cv2.medianBlur(array, 3)
+            paper = cv2.medianBlur(cv2.dilate(cv2.medianBlur(array, 5), np.ones((15, 15), np.uint8)), 31)
+            array = cv2.divide(array, cv2.GaussianBlur(paper, (0, 0), 9), scale=255)
+        else:                      # bruit léger : le texte fin est mieux préservé
+            array = cv2.medianBlur(_flat(array), 3)
         gray = Image.fromarray(array)
         transform["illumination_corrected"] = True
     if sparse:  # ni inversion d'aplats (un fond à motifs y détruit la page) ni retrait de filets (texte pâle effacé)
@@ -378,9 +383,11 @@ def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True, spa
     transform["input_size"] = [prepared.width, prepared.height]   # taille réellement donnée au moteur
     transform["source_size"] = [image.width, image.height]
     found = parse_tsv(output)
-    if not local and _mean_confidence(found) < POOR_PAGE:   # page illisible telle quelle : une autre préparation, gardée si meilleure
+    for preparation in ("fine", "denoise"):   # page illisible : autres préparations, gardées seulement si meilleures
+        if local or _mean_confidence(found) >= POOR_PAGE:
+            break
         corrected, corrected_transform = prepare_image(image, rotation=rotation, remove_rules=remove_rules,
-                                                       sparse=sparse, flatten=True)
+                                                       sparse=sparse, flatten=preparation)
         again = parse_tsv(_run_tesseract(corrected, ["-l", languages, "--psm", psm, "tsv"]))
         if _legible(again) > _legible(found):
             prepared, found = corrected, again

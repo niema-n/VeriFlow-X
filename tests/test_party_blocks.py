@@ -122,4 +122,7 @@ def test_garbled_label_reference_or_fragment_is_never_a_name():
     assert not party_blocks.doubtful_name(pages, "Relais Horizon SARL")
     assert party_blocks.doubtful_name(pages, "Horizon SARL")           # le début du nom est juste à gauche
     assert not party_blocks.doubtful_name(page((40, 200, "Fournisseur Horizon SARL")), "Horizon SARL")
+    blocks = _page(1, 1000, 1400, "easyocr", [token("Relais", (40, 200, 106, 220), 0.9),
+                                             token("Horizon SARL", (114, 200, 246, 220), 0.9)])
+    assert party_blocks.doubtful_name([blocks], "Horizon SARL")
     assert not party_blocks.doubtful_name(page((40, 200, "Atelier Cèdre")), "Atelier Cèdre")
