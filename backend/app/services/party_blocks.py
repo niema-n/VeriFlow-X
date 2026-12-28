@@ -124,6 +124,10 @@ def looks_like_recipient(pages: list[dict], name: str) -> bool:
     return shaped and not elsewhere and (other_issuer or foreign_site)
 
 
+NAME_LABEL = re.compile(r"(?i)fournisseur|vendeur|[eé]metteur|client|acheteur|destinataire|supplier|vendor|seller|customer|buyer|"
+                        r"from|to|lieferant|kunde|proveedor|cliente|soci[eé]t[eé]|facture|invoice|rechnung|factura")
+
+
 def doubtful_name(pages: list[dict], name: str) -> bool:
     """Valeur qui ne peut pas être affirmée comme nom : reste de libellé mal lu, référence, ou fragment d'une ligne
     coupée (la suite de la raison sociale est juste à côté, sur la même rangée)."""
@@ -136,8 +140,15 @@ def doubtful_name(pages: list[dict], name: str) -> bool:
             group = tokens[start:start + len(words)]
             if [t["text"] for t in group] != words:
                 continue
-            last = group[-1]
+            first, last = group[0], group[-1]
             height = max(last["box"][3] - last["box"][1], 1.0)
+            for other in tokens:   # un mot collé à gauche, qui n'est pas un libellé : le début du nom manque
+                overlap = min(first["box"][3], other["box"][3]) - max(first["box"][1], other["box"][1])
+                gap = first["box"][0] - other["box"][2]
+                if (other not in group and overlap > 0.5 * height and -0.2 * height <= gap <= 0.8 * height
+                        and re.fullmatch(r"[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÿ'’\-]{2,}", other["text"])
+                        and not NAME_LABEL.fullmatch(other["text"])):
+                    return True
             for other in tokens:
                 if other in group:
                     continue

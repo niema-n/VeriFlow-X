@@ -175,7 +175,7 @@ def _rules(array):
     return cv2.dilate(horizontal | vertical, np.ones((3, 3), np.uint8))
 
 
-def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True, sparse=False, flatten=False):
+def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True, sparse=False, flatten=False, local=False):
     """Niveaux de gris, rotation d'orientation, redressement, échelle de lecture et retrait des filets de tableau."""
     import cv2
     import numpy as np
@@ -200,6 +200,10 @@ def prepare_image(image: Image.Image, *, rotation=0, remove_rules=True, sparse=F
                            Image.Resampling.LANCZOS)
         transform["scale"] = round(scale, 3)
     array = np.array(gray)
+    if local:    # reflet : le texte pâli reste plus sombre que son voisinage immédiat ; seuil calculé zone par zone
+        array = cv2.adaptiveThreshold(cv2.medianBlur(array, 3), 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 41, 12)
+        transform["local_threshold"] = True
+        return Image.fromarray(array), transform
     if flatten:  # photo à éclairage inégal : fond ramené au blanc, puis bruit léger réduit
         array = cv2.medianBlur(_flat(array), 3)
         gray = Image.fromarray(array)
@@ -359,10 +363,11 @@ def _legible(tokens):
     return sum(len(item["text"]) for item in tokens if (item["conf"] or 0) >= 0.6)
 
 
-def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True, sparse=False, languages=None):
+def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True, sparse=False, languages=None,
+                   local=False):
     started = time.monotonic()
     psm = "11" if sparse else psm
-    prepared, transform = prepare_image(image, rotation=rotation, remove_rules=remove_rules, sparse=sparse)
+    prepared, transform = prepare_image(image, rotation=rotation, remove_rules=remove_rules, sparse=sparse, local=local)
     prepared_at = time.monotonic()
     languages = languages or os.environ.get("TESSERACT_LANGS", ocr_engine_service.DEFAULT_LANGS)
     if not all(part.isalpha() for part in languages.split("+")) or psm not in {"3", "4", "6", "11"}:
@@ -373,7 +378,7 @@ def tesseract_page(image, number, *, rotation=0, psm="4", remove_rules=True, spa
     transform["input_size"] = [prepared.width, prepared.height]   # taille réellement donnée au moteur
     transform["source_size"] = [image.width, image.height]
     found = parse_tsv(output)
-    if _mean_confidence(found) < POOR_PAGE:   # page illisible telle quelle : une autre préparation, gardée si meilleure
+    if not local and _mean_confidence(found) < POOR_PAGE:   # page illisible telle quelle : une autre préparation, gardée si meilleure
         corrected, corrected_transform = prepare_image(image, rotation=rotation, remove_rules=remove_rules,
                                                        sparse=sparse, flatten=True)
         again = parse_tsv(_run_tesseract(corrected, ["-l", languages, "--psm", psm, "tsv"]))
