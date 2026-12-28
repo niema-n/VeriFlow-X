@@ -110,3 +110,17 @@
 
 ## Blocages
 Identifiants OAuth absents (validations V3–V5, à votre charge) ; résultats Colab P2.15 absents (reporté) ; validation humaine P2.12 toujours PENDING ; SROIE : droits non établis.
+
+## Intégrations — audit INTG (2026-12-28)
+
+| Volet | État audité | Réserve restante |
+| --- | --- | --- |
+| OAuth Google Drive, PKCE, chiffrement des jetons, état honnête, RBAC | Implémentés côté application et testables avec transport simulé | Aucun client OAuth Google réel installé; aucune connexion réelle qualifiée |
+| Portée Drive et ingestion incrémentale | Dossier configuré par `folder_id` (+ `drive_id` facultatif), événements bornés au dossier et pipeline documentaire commun | Pas de navigateur de dossiers; première synchronisation = ligne de base; pas d'action de sélection/import unitaire ou multiple |
+| Déduplication, reprises, suppressions, historique, concurrence | Contrats présents dans les services et suites automatisées existantes | Cette passe n'a pas exécuté les suites : environnement Python/Node incomplet; pas de preuve contre un fournisseur réel |
+| Surveillance des dossiers locaux | Service CLI de réception `.ready`, chemins isolés, snapshots sûrs et idempotence | Le Hub affiche les réceptions mais ne configure ni ne pilote le service |
+| Synchronisation manuelle et périodique | Bouton et intervalle configurables; double verrou conservé et périodique désactivé par défaut | Pas de synchronisation fournisseur réelle observée |
+| Hugging Face | CLI de jeux publics, explicitement séparée des connecteurs documentaires | Aucun changement de statut |
+| Rapport et preuve d'interface | `docs/v3/INTG-integrations.md`; capture P4 historique 12 référencée | Capture navigateur fraîche non produite dans cette passe |
+
+Décision : **audit seulement, qualification réelle en attente, aucun GO production**. Cette entrée ne modifie aucune réserve ni décision antérieure. Voir [rapport INTG](docs/v3/INTG-integrations.md).
