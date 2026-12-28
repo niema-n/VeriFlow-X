@@ -20,7 +20,8 @@
 ## Ce qui reste ouvert
 
 - Six documents physiques nouveaux à qualifier (CAM.18, DOC.38).
-- Chiffres arabo-indiens, identification du fournisseur et du client, latence.
+- Chiffres arabo-indiens : sortis du périmètre le 28/12 (ni GO, ni NO-GO).
+- Identification du fournisseur et du client, latence.
 - Webcam physique, réseaux et téléphones Android non essayés.
 
 Liste complète : `BACKLOG-capture-apres-soutenance.md`.

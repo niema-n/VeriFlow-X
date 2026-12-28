@@ -15,8 +15,8 @@ règles : cela prouve la non-régression et le fonctionnement sur ces cas, pas l
 | Symboles partagés | `$`, `¥`, `kr`, `CFA`, `ريال`, `دينار` levés par une autre mention de la devise (`$` : aussi par une adresse américaine) | sinon devise non affirmée |
 | Position | marque avant ou après le montant | |
 | Nombres | virgule ou point décimal ; milliers par espace (dont insécables), point, virgule, apostrophe ; groupement indien ; chiffres arabo-indiens et persans dans le **texte** | « 1,234 » sans preuve de convention : non interprété |
-| Langues, champs d'en-tête | français, anglais, allemand, espagnol (deux moteurs) ; arabe (moteur P7 seulement) | autres langues |
-| Langues, tableaux de lignes | français, anglais | allemand, espagnol, arabe |
+| Langues, champs d'en-tête | français, anglais, allemand, espagnol (à qualifier) | arabe : HORS PÉRIMÈTRE (décision du 28/12) ; autres langues |
+| Langues, tableaux de lignes | français, anglais, allemand, espagnol (PDF natifs fictifs) | arabe : HORS PÉRIMÈTRE |
 | Précision stockée | montants 4 décimales ; prix unitaires et quantités 6 | au-delà : refus, jamais d'arrondi |
 | Ventilation de TVA | devises à 2 ou 3 décimales | devises sans décimales : non contrôlée |
 
@@ -50,7 +50,7 @@ validées par un comptable** et sont à ajuster si besoin.
 | GEN.05 | moteurs, API, correction, export, tableau de bord, frontend | réalisé, tests backend et frontend ; **parcours navigateur non rejoués** |
 | GEN.06 | tolérances configurables versionnées | réalisé, testé |
 | GEN.07 | libellés FR, EN, AR, DE, ES | réalisé pour l'en-tête ; tableaux DE/ES/AR **non faits** |
-| GEN.08 | chiffres arabo-indiens | texte : réalisé ; **lecture OCR : NO-GO** (CAP.OCR.07 inchangé) |
+| GEN.08 | chiffres arabo-indiens | texte : réalisé et conservé ; lecture OCR : **HORS PÉRIMÈTRE** (décision du 28/12 : ni GO, ni NO-GO ; aucun travail prévu) |
 | GEN.09 | fournisseur, client | **traité par la branche `dev/cloture-documents-capture`**, non vérifié ici |
 | GEN.10 | latence OCR | **traité par la même branche**, non vérifié ici |
 | GEN.11 | inconnus et non supportés | réalisé sur le moteur P7 ; le moteur historique s'abstient sans motif détaillé |
@@ -105,7 +105,7 @@ accepté là où il était refusé, « dirhams UAE » reconnu comme AED, prix un
 |---|---|
 | Audit : devises limitées, deux décimales, tolérances en dur | traités |
 | Audit : « total TTC perdu » avec l'USD avant le montant | **constat erroné** (erreur de la sonde, l'ancien moteur le lisait) |
-| CAP.OCR.07, CAM.FIX.11 (chiffres arabo-indiens) | NO-GO inchangé : il faut un autre modèle OCR |
+| CAP.OCR.07, CAM.FIX.11 (chiffres arabo-indiens) | **HORS PÉRIMÈTRE** (décision du 28/12 : ni GO, ni NO-GO ; aucun travail prévu) |
 | CAP.OCR.11, 12 (fournisseur, client) ; OCR-01 | branche de clôture |
 | CAP.OCR.20, CAM.FIX.19 (latence) | branche de clôture |
 | CAP.OCR.26, CAM.18, DOC.38 (documents physiques nouveaux) | NO-GO inchangé : documents à fournir |

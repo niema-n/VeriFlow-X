@@ -16,7 +16,7 @@
 
 | Sujet | Constat | Ce qu'il faut | Références |
 |---|---|---|---|
-| Chiffres arabo-indiens | 0 valeur exacte sur 5 | un autre modèle (téléchargement à autoriser), puis mesure | CAP.OCR.07, CAM.FIX.11 |
+| Chiffres arabo-indiens | **HORS PÉRIMÈTRE** (décision du 28/12 : ni GO, ni NO-GO ; aucun travail prévu) | — | CAP.OCR.07, CAM.FIX.11 |
 | Fournisseur | non lu sur les captures réelles | développement, puis test sur documents nouveaux | CAP.OCR.11 |
 | Client | bloc d'adresse sans libellé non reconnu | développement | CAP.OCR.12 |
 | Latence | 132 s sur une photo haute définition, environ 5 Go | profilage et développement | CAP.OCR.20, CAM.FIX.19 |
@@ -26,7 +26,7 @@
 
 | Id | Verdict | Manque |
 |---|---|---|
-| 07 | NO-GO | chiffres arabo-indiens |
+| 07 | **HORS PÉRIMÈTRE** (décision du 28/12 : ni GO, ni NO-GO ; aucun travail prévu) | chiffres arabo-indiens |
 | 12 | NO-GO | identification du client |
 | 26 | NO-GO | qualification physique |
 | 02 | Réserve | photo d'origine non conservée par le serveur : comparaison original/redressé impossible |

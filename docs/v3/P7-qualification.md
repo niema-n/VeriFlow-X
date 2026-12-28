@@ -31,10 +31,11 @@ Une abstention n'est pas une réussite : elle compte contre la couverture.
 | 2 | facture de téléphone ou internet, autre émetteur | références client, mentions légales, pied de page | iPhone, légère inclinaison |
 | 3 | facture commerciale avec tableau d'articles | lignes, totaux, contours avec tableau interne | webcam |
 | 4 | ticket ou petit format | résolution faible, structure sans colonnes | iPhone |
-| 5 | facture bilingue français-arabe | langues mêlées, chiffres tels qu'imprimés | iPhone, ombre portée |
+| 5 | facture en allemand ou en espagnol (à défaut : en anglais) | libellés et formats de nombres d'une autre langue | iPhone, ombre portée |
 | 6 | facture dont le client est une société | ne pas confondre fournisseur et client | iPhone, fond chargé |
 
-Couvert seulement si les documents le permettent : anglais, allemand, espagnol, devises autres que MAD, PDF natif,
+Périmètre : écriture latine (français, anglais, allemand, espagnol). L'arabe est HORS PÉRIMÈTRE : ne pas en photographier.
+Couvert seulement si les documents le permettent : devises autres que MAD, PDF natif,
 document de plusieurs pages. Ce qui n'est pas couvert reste **non mesuré** et le rapport le dit.
 
 ## Ce qu'il faut fournir

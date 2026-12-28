@@ -58,7 +58,7 @@ montants faux pourraient être affichés. L'intégration demande ce recoupement,
 |---|---|---|
 | Client sans libellé (CAP.OCR.12) | Réserve (était NO-GO) | prouvé sur fictif et sur la facture de développement, pas sur des documents réels nouveaux |
 | Fournisseur (CAP.OCR.11, P7.B.2, 36) | Réserve | non lu sur la facture réelle : texte trop peu net (confiance 0,13 à 0,79) |
-| Chiffres arabo-indiens (CAP.OCR.07, CAM.FIX.11) | **NO-GO** | modèle choisi, non intégré |
+| Chiffres arabo-indiens et arabe (CAP.OCR.07, CAM.FIX.11) | **HORS PÉRIMÈTRE** (décision du 28/12 : ni GO, ni NO-GO ; aucun travail prévu) | comparaisons conservées au §2 et au §6.3 |
 | Latence et mémoire (CAP.OCR.20, CAM.FIX.19) | Réserve | 48 s sur la photo #25, environ 5 Go ; la lecture par zones n'est pas développée |
 | Prétraitements (CAP.OCR.04, CAM.FIX.05, 06) | Réserve | éclairage inégal corrigé sur simulations ; aucune photo réelle ombrée |
 | Original conservé et provenance (CAP.OCR.02, CAM.FIX.03, CAM.08, CAM.15) | **GO** | voir §4 |
@@ -167,9 +167,9 @@ valeur fausse. NO-GO maintenu. Pistes non essayées : modèle PaddleOCR serveur,
 | 02 suite après correction | §6.5 | — |
 | 03 coordination | GO | répartition des fichiers convenue ; aucun fichier de Généralisation modifié hors blocs de libellés convenus |
 | 04 comparaison de modèles | GO | Tesseract (4 variantes), EasyOCR, PaddleOCR |
-| 05 stratégie multilingue | Réserve | abstention retenue sur mesures ; aucune intégration ne satisfait les critères |
-| 06 chiffres occidentaux, arabes, persans | **NO-GO** | normalisés dans le texte (lot Généralisation) ; reconnaissance OCR insuffisante |
-| 07 tableaux fr, en, ar, de, es | Réserve | de et es sur PDF natifs ; arabe : en-têtes seulement |
+| 05 stratégie multilingue | GO pour fr, en ; de, es : §8 | arabe hors périmètre |
+| 06 chiffres arabes et persans | **HORS PÉRIMÈTRE** (décision du 28/12 : ni GO, ni NO-GO ; aucun travail prévu) | la normalisation du texte natif reste en place |
+| 07 tableaux fr, en, de, es | Réserve | de et es sur PDF natifs seulement ; arabe hors périmètre |
 | 08 fournisseur et client | Réserve | 0 faux sur 160 documents piégés ; logo seul : aucune identité déduite ; pas de document réel neuf |
 | 09 fournisseur absent ou logo | GO | abstention et indice de site, client jamais retenu comme fournisseur (corpus piégé) |
 | 10 prétraitement | Réserve | ombre, inclinaison, perspective, contraste, texture mesurés ; reflets non traités, flou fort partiel |
@@ -206,14 +206,23 @@ valeur fausse. NO-GO maintenu. Pistes non essayées : modèle PaddleOCR serveur,
 | Flux vidéo long (11 minutes) | exécuté sur la version précédente, partie vidéo inchangée ; non relancé | 19 Réserve : réseau réel |
 | Commit local et sauvegarde restaurée | voir la sauvegarde `cap-fin-*` | 30 GO |
 
-**Documents : 42/43 (DOC.38 ouvert). Capture : non clôturé.** Un point en NO-GO parmi les CAP.FIN (chiffres
-arabo-indiens) et la qualification sur documents réels non exécutée.
+**Documents : 42/43 (DOC.38 ouvert). Capture : non clôturé** tant que la qualification sur documents réels et les essais
+physiques ne sont pas faits.
 
 ## 7. Actions attendues
 
 1. **Approuver ou corriger les critères** de [P7-qualification](P7-qualification.md), avant toute lecture.
 2. **Fournir les six photos** listées dans ce même document.
 3. **Essais en direct** webcam et iPhone, à la même occasion (environ 30 minutes).
-4. **Décider pour les chiffres arabo-indiens** : les exclure du périmètre annoncé, ou autoriser un travail
-   d'entraînement ou un autre modèle.
-5. **Autoriser ou non** le déploiement de ce travail sur 18091.
+4. **Autoriser ou non** le déploiement de ce travail sur 18091.
+
+## 8. Changement de périmètre (28/12) : écriture latine seulement
+
+L'arabe et les chiffres arabo-indiens sont **hors périmètre** : ni GO, ni NO-GO. Langues à qualifier : français,
+anglais, allemand, espagnol. Les devises des pays arabes restent prises en charge quand elles sont écrites dans un
+format latin (codes ISO, « DH », « MAD »…).
+
+- La lecture arabe n'est plus lancée ; le réglage `OCR_ARABIC=1` la réactive. Les données existantes sont inchangées.
+- Une écriture non latine détectée (texte natif, ou page dont la lecture est incomplète) ajoute un avertissement et
+  laisse la facture à revoir. Sur les documents arabes fictifs : 0 valeur inventée, avertissement affiché ; documents
+  français, anglais et bilingues : 4/4, sans avertissement.
