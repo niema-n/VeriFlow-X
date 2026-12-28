@@ -22,9 +22,9 @@ export function bucketRange(bucket: string): { from: string; to: string } {
   return { from: `${bucket}-01`, to: localDay(new Date(year!, month!, 0)) };
 }
 
-export const ANOMALY_KINDS: Record<string, string> = { field: "Champ manquant ou ambigu", financial: "Financière", duplicate: "Doublon probable", unanalysed: "Non analysé", review: "Revue" };
+export const ANOMALY_KINDS: Record<string, string> = { field: "Champ manquant ou ambigu", financial: "Financière", duplicate: "Doublon", unanalysed: "Non analysé", matching: "Rapprochement", technical: "Erreur technique", review: "Revue" };
 export const MATCHING_STATUS: Record<string, string> = { consistent: "Conforme", review_required: "Partiel ou à revoir", discrepancies: "Avec écart", blocked: "Bloqué", not_matchable: "Non rapprochable" };
-export const SEVERITIES: Record<string, string> = { high: "Élevée", medium: "Moyenne", low: "Faible" };
+export const SEVERITIES: Record<string, string> = { critical: "Critique", high: "Élevée", medium: "Moyenne", low: "Faible" };
 
 /** Écart avec la période précédente ; nul si aucune comparaison n'est disponible. */
 export const delta = (current: number, previous: number | undefined) => (previous === undefined ? null : current - previous);

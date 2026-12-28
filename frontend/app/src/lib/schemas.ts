@@ -338,3 +338,23 @@ export const MatchingDecisionSchema = MatchingRunSummary;
 export const MatchingAnomaliesSchema = z.object({
   items: z.array(z.looseObject({ run_id: z.number(), document_id: z.number(), code: z.string(), kind: z.string(), message: z.string(), invoice_line: z.number().nullable(), supplier: z.string().nullable() })),
 });
+
+const AnomalyRecord = z.object({
+  id: z.number(), origin: z.string(), category: z.string(), rule: z.string(), qualification: z.string(), severity: z.string(),
+  title: z.string(), message: z.string(), document_id: z.number().nullable(), related_document_ids: z.array(z.number()), run_id: z.number().nullable(),
+  supplier: z.string().nullable(),
+  details: z.looseObject({ field: z.string().optional(), expected: z.string().optional(), observed: z.string().optional(), difference: z.string().optional(), evidence: z.string().optional() }),
+  status: z.string(), resolution: z.string().nullable(), assignee: z.string().nullable(), created_at: z.string(), updated_at: z.string(), closed_at: z.string().nullable(), version: z.number(),
+});
+export type AnomalyItem = z.infer<typeof AnomalyRecord>;
+const Counts = z.record(z.string(), z.number());
+export const AnomalyListSchema = z.object({
+  items: z.array(AnomalyRecord), total: z.number(), page: z.number(), size: z.number(),
+  stats: z.object({ open: z.number(), in_progress: z.number(), critical: z.number(), resolved: z.number(), rejected: z.number(), to_review: z.number(), duplicate_groups: z.number(), by_severity: Counts, by_category: Counts, by_origin: Counts }),
+});
+export const AnomalyDetailSchema = AnomalyRecord.extend({
+  events: z.array(z.object({ action: z.string(), actor: z.string().nullable(), reason: z.string().nullable(), detail: z.record(z.string(), z.unknown()).nullable(), at: z.string() })),
+});
+export const AnomalyActionSchema = AnomalyRecord;
+export const AssigneesSchema = z.object({ items: z.array(z.string()) });
+export const AnomalyBulkSchema = z.object({ done: z.number(), refused: z.number(), results: z.array(z.object({ id: z.number(), ok: z.boolean(), message: z.string().nullable() })) });

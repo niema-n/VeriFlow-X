@@ -16,7 +16,9 @@ from backend.app.models import (
 )
 from backend.app.security import rbac
 from backend.app.services import anomaly_center_service as center
+from backend.app.schemas.invoice_correction import InvoiceCorrectionRequest
 from backend.app.services import anomaly_detection as detection
+from backend.app.services.invoice_correction_service import correct_invoice
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -130,14 +132,14 @@ def test_each_financial_or_field_rule(db, values, rule):
     assert rule in rules_of(register(db), document_id)
 
 
-def test_missing_and_ambiguous_fields_are_one_anomaly_each_in_french(db):
+def test_missing_and_ambiguous_fields_are_one_anomaly_per_invoice_in_french(db):
     document_id, _ = add_invoice(db, number=None, total=None, warnings=[
         "Champs non détectés ou non fiables : invoice_number, total_ttc.",
         "Champ ambigu ou invalide : total_ttc."])
     found = register(db)
-    fields = [a for a in found if a.category == "field"]
-    assert sorted(a.details["field"] for a in fields) == ["numéro de facture", "total TTC"]
-    assert {a.qualification for a in fields} == {"insufficient"}
+    (fields,) = [a for a in found if a.category == "field"]
+    assert fields.details["field"] == "numéro de facture, total TTC" and fields.severity == "high"
+    assert fields.qualification == "insufficient" and "(non lu)" in fields.message
     text = " ".join(f"{a.title} {a.message}" for a in found)
     assert "invoice_number" not in text and "total_ttc" not in text
 
@@ -172,6 +174,7 @@ def test_three_copies_are_one_group(db):
      "duplicate_probable"),
     ({"number": "INV-12O45"}, {"number": "INV-12045"}, "duplicate_possible"),
     ({"number": "K-1"}, {"number": None}, "duplicate_possible"),
+    ({"number": "M-77"}, {"number": "M-77", "day": date(2026, 12, 3)}, "duplicate_probable"),
 ])
 def test_probable_and_possible_duplicates(db, first, second, rule):
     add_invoice(db, **first)
@@ -276,6 +279,20 @@ def test_correction_resolves_and_a_new_error_reopens(db):
         ["detected", "auto_resolved", "reopened"]
 
 
+def test_real_correction_service_resolves_the_anomaly(db):
+    """ANO.15 / ANO.16 : la correction humaine du module Documents suffit ; son historique est conservé."""
+    anomaly = one_anomaly(db)
+    invoice_id = db.scalar(select(Invoice.id))
+    db.rollback()
+    correct_invoice(db, invoice_id, InvoiceCorrectionRequest(field_name="total_ttc", new_value="120.00",
+                                                             reason="Relu sur l'original"))
+    db.rollback()
+    center.synchronise(db)
+    found = db.get(Anomaly, anomaly.id, populate_existing=True)
+    assert (found.status, found.resolution) == ("resolved", "auto")
+    assert db.query(InvoiceCorrection).count() == 1
+
+
 def test_manual_decision_survives_resynchronisation_until_values_change(db):
     anomaly = one_anomaly(db)
     with pytest.raises(center.Refused) as short:
@@ -289,6 +306,19 @@ def test_manual_decision_survives_resynchronisation_until_values_change(db):
     center.synchronise(db, force=True)
     assert db.get(Anomaly, anomaly.id, populate_existing=True).status == "open"
     assert any(e.actor == "v" and e.action == "rejected" for e in db.scalars(select(AnomalyEvent)))
+
+
+def test_identical_error_coming_back_after_a_manual_closing_is_reported_again(db):
+    anomaly = one_anomaly(db)
+    center.act(db, anomaly.id, "resolve", actor="v", reason="Correction demandée au fournisseur")
+    invoice = db.scalar(select(Invoice))
+    def set_total(old, new):
+        invoice.total_ttc = Decimal(new)
+        db.add(InvoiceCorrection(invoice_id=invoice.id, field_name="total_ttc", old_value=old, new_value=new,
+                                 reason="relu"))
+        return register(db)[0]
+    assert set_total("150.00", "120.00").status == "resolved"
+    assert set_total("120.00", "150.00").status == "open"
 
 
 def test_lifecycle_assignment_version_and_permissions(db):

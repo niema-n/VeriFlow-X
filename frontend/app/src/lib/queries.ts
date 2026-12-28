@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ApiError, optional, request, requestBlob, requestText } from "./api";
 import {
   BatchItemsSchema, BatchSchema, CaptureAnalysisSchema, CaptureVideoSchema, ConnectorSchema, ConnectorsSchema, ConnectStartSchema, CorrectionResponseSchema, DisconnectSchema,
-  DocumentSchema, DocumentsSchema, DocumentSearchSchema, ExportSchema, FieldsSchema, HealthSchema, LineItemsSchema, MatchingSchema, MatchingSuggestionSchema, MatchingBatchSchema, MatchingRunsSchema, MatchingRunDetailSchema, MatchingDecisionSchema, MatchingAnomaliesSchema, RectifyInfoSchema, RunsSchema, SavedFieldsSchema, StatsSchema,
+  DocumentSchema, DocumentsSchema, DocumentSearchSchema, ExportSchema, FieldsSchema, HealthSchema, LineItemsSchema, MatchingSchema, MatchingSuggestionSchema, MatchingBatchSchema, MatchingRunsSchema, MatchingRunDetailSchema, MatchingDecisionSchema, MatchingAnomaliesSchema, AnomalyListSchema, AnomalyDetailSchema, AnomalyActionSchema, AssigneesSchema, AnomalyBulkSchema, RectifyInfoSchema, RunsSchema, SavedFieldsSchema, StatsSchema,
   ProcurementSchema, StreamSchema, SyncStartSchema, type RectifyInfo,
   TextProvenanceSchema, ReextractSchema, RecentBatchesSchema, ProcessingSchema, SummarySchema,
   AuditPageSchema, AuditVerificationSchema, DecisionSchema, PasswordChangedSchema, SessionSchema, SystemMetricsSchema, SystemStatusSchema, UserSchema, UsersSchema,
@@ -148,6 +148,24 @@ export function useMatchingDecision() {
   return useMutation({
     mutationFn: ({ runId, ...body }: { runId: number; action: "approve" | "reject" | "cancel"; reason: string; expected_version: number }) =>
       request("POST", `/matching/runs/${runId}/decision`, MatchingDecisionSchema, { json: body }),
+    onSettled: () => void qc.invalidateQueries(),
+  });
+}
+export const useAnomalies = (query: string) => useQuery({ queryKey: ["anomalies", query], queryFn: () => request("GET", `/anomalies?${query}`, AnomalyListSchema), placeholderData: keepPreviousData, refetchInterval: 30_000 });
+export const useAnomaly = (id: number | null) => useQuery({ queryKey: ["anomaly", id], queryFn: () => request("GET", `/anomalies/${id}`, AnomalyDetailSchema), enabled: id !== null });
+export const useAssignees = (enabled: boolean) => useQuery({ queryKey: ["anomaly-assignees"], queryFn: () => request("GET", "/anomalies/assignees", AssigneesSchema), enabled });
+export function useAnomalyAction() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: number; action: string; reason: string; expected_version: number; assignee?: string | null }) =>
+      request("POST", `/anomalies/${id}/action`, AnomalyActionSchema, { json: body }),
+    onSettled: () => void qc.invalidateQueries(),
+  });
+}
+export function useAnomalyBulk() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { ids: number[]; action: string; reason: string; assignee?: string | null }) => request("POST", "/anomalies/bulk", AnomalyBulkSchema, { json: body }),
     onSettled: () => void qc.invalidateQueries(),
   });
 }

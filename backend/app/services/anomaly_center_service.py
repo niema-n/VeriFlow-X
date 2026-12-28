@@ -26,6 +26,7 @@ from backend.app.services.export_service import UNCONFIRMED_SUPPLIER
 
 ACTIVE, CLOSED = ("open", "in_progress"), ("resolved", "rejected")
 MIN_REASON, MAX_BULK = 10, 100
+GONE = "disparue"
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 DETAIL_FIELDS = ("rule", "origin", "category", "qualification", "severity", "title", "message", "document_id",
                  "related_document_ids", "run_id", "supplier", "details", "signature")
@@ -99,7 +100,9 @@ def synchronise(db: Session, *, force: bool = False) -> dict:
             db.commit()
             return dict(counts)
         findings = {f["fingerprint"]: f for f in anomaly_detection.detect(db)}
-        existing = {a.fingerprint: a for a in db.scalars(select(Anomaly).execution_options(populate_existing=True))}
+        # Lignes verrouillées : une décision humaine simultanée attend, elle n'est jamais écrasée.
+        existing = {a.fingerprint: a for a in db.scalars(select(Anomaly).order_by(Anomaly.id).with_for_update()
+                                                         .execution_options(populate_existing=True))}
         created = []
         for fingerprint, found in findings.items():
             values = {name: found[name] for name in DETAIL_FIELDS}
@@ -137,6 +140,8 @@ def synchronise(db: Session, *, force: bool = False) -> dict:
                 _event(db, anomaly, "auto_resolved", reason="N'est plus constatée : correction, nouvelle analyse, "
                                                             "décision ou document retiré du périmètre.")
                 counts["auto_resolved"] += 1
+            elif fingerprint not in findings and anomaly.status in CLOSED and anomaly.signature != GONE:
+                anomaly.signature = GONE  # la cause a disparu : si elle revient, même à l'identique, on le signale
         state.watermark = current
         db.commit()
     except Exception:

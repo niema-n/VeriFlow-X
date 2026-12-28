@@ -226,10 +226,10 @@ test("centre des anomalies : filtres et navigation vers le document", async ({ p
   await expect.poll(async () => (await apiJson<Export>(request, "/api/v1/invoices?limit=5000")).invoices.length, { timeout: 120_000, intervals: [2000] }).toBeGreaterThanOrEqual(8);
   await page.goto("/anomalies");
   await expect(page.getByTestId("anomaly-row").first()).toBeVisible();
-  await expect(page.getByText(/Doublon probable/).first()).toBeVisible();
+  await expect(page.getByText(/Doublon (avéré|probable|possible)/).first()).toBeVisible();
   const total = await page.getByTestId("anomaly-row").count();
-  await page.getByLabel("Gravité").selectOption("high");
-  await expect(page.getByText(/Doublon probable|ncoh/).first()).toBeVisible();
+  await page.getByLabel("Gravité").selectOption("urgent"); // quatre niveaux : critiques et élevées
+  await expect(page.getByText(/Doublon (avéré|probable|possible)|HT \+ TVA|ncoh/).first()).toBeVisible();
   const high = await page.getByTestId("anomaly-row").count();
   expect(high).toBeGreaterThan(0);
   expect(high).toBeLessThanOrEqual(total);

@@ -40,6 +40,7 @@ export default defineConfig({
     { name: "dashboard", testMatch: /dashboard\.spec\.ts/ },
     // Smart Matching : pile isolée ; VERIFLOW_MATCHING_E2E = dossier des PDF synthétiques et du mot de passe de test
     { name: "matching", testMatch: /matching\.spec\.ts/ },
+    { name: "anomalies", testMatch: /anomalies\.spec\.ts/ },
     // CAM : caméra simulée et passerelle téléphone sur 127.0.0.1:18443 (pile isolée)
     { name: "capture", testMatch: /capture\.spec\.ts/, dependencies: ["setup"] },
   ],

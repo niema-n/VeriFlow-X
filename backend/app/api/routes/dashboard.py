@@ -1,5 +1,6 @@
 """Tableau de bord : agrégats de traitement, en lecture seule (documents:read)."""
 
+import logging
 from datetime import date
 from typing import Literal
 
@@ -29,7 +30,10 @@ def filters(date_from: date | None = None, date_to: date | None = None,
 
 @router.get("/summary", summary="Indicateurs métier, anomalies, montants par devise et comparaison de périodes")
 def summary(chosen: dashboard_summary.Filters = Depends(filters), db: Session = Depends(get_db)):
-    anomaly_center_service.synchronise(db)
+    try:
+        anomaly_center_service.synchronise(db)
+    except Exception:  # le tableau de bord reste disponible : compteurs de la dernière synchronisation réussie
+        logging.getLogger(__name__).error("Synchronisation des anomalies impossible.")
     result = dashboard_summary.summary(db, chosen)
     # ANO.28 : les compteurs d'anomalies viennent du registre, comme ceux du centre des anomalies.
     scope = {name: getattr(chosen, name) for name in (

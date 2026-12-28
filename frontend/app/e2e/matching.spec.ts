@@ -69,8 +69,8 @@ test("opérateur : lot automatique, écarts expliqués, anomalies, pas de décis
   await expect(page.getByTestId("matching-anomalies")).toContainText("Facturé différent du livré");
   await expect(page.getByText(/réservés au rôle « validateur »/)).toBeVisible();
   await expect(page.getByTestId("approve-matching")).toHaveCount(0);
-  await page.goto("/anomalies");
-  await expect(page.getByTestId("matching-anomaly-row").first()).toBeVisible();
+  await page.goto("/anomalies?kind=matching");
+  await expect(page.getByTestId("anomaly-row").first()).toBeVisible();
   await shot(page, "3-anomalies");
   await console_.assertNone();
 });
@@ -96,7 +96,8 @@ test("validateur : recherche, dérogation justifiée, traçabilité ; le tableau
   await shot(page, "4-derogation");
   await page.goto("/anomalies");
   await expect(page.getByRole("heading", { name: "Centre des anomalies" })).toBeVisible();
-  await expect(page.getByTestId("matching-anomaly-row")).toHaveCount(0);
+  await page.goto("/anomalies?kind=matching");
+  await expect(page.getByTestId("anomaly-row")).toHaveCount(0);
   await page.goto("/");
   await expect(page.getByTestId("matching-lines")).toContainText("Lignes comparées : 4");
   await console_.assertNone();

@@ -273,7 +273,7 @@ export function Dashboard() {
             </Panel>
             <Panel title="Répartition des anomalies" description="Par type, avec la gravité ci-dessous.">
               <Donut label="Anomalies par type" onPick={(key) => navigate(anomaliesLink({ kind: key }))} data={data.anomalies.by_kind.map((t, i) => ({ key: t.name, name: ANOMALY_KINDS[t.name] ?? t.name, value: t.value, color: PALETTE[(i + 2) % PALETTE.length]! }))} />
-              <ul className="mt-2 flex flex-wrap justify-center gap-2">{data.anomalies.by_severity.map((v) => <li key={v.name}><Link to={anomaliesLink({ severity: v.name })} title="Ouvrir la liste filtrée"><Badge tone={v.name === "high" ? "danger" : v.name === "medium" ? "warning" : "info"}>{SEVERITIES[v.name] ?? v.name} : {v.value}</Badge></Link></li>)}</ul>
+              <ul className="mt-2 flex flex-wrap justify-center gap-2">{data.anomalies.by_severity.map((v) => <li key={v.name}><Link to={anomaliesLink({ severity: v.name })} title="Ouvrir la liste filtrée"><Badge tone={v.name === "high" || v.name === "critical" ? "danger" : v.name === "medium" ? "warning" : "info"}>{SEVERITIES[v.name] ?? v.name} : {v.value}</Badge></Link></li>)}</ul>
             </Panel>
             <Panel title="Fournisseurs les plus signalés" description="Nombre d'anomalies actives, fournisseur saisi à l'import.">
               {data.anomalies.top_suppliers.length === 0 ? <Nothing>Aucune anomalie sur cette sélection.</Nothing> : (

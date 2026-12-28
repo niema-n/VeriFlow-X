@@ -83,7 +83,7 @@ class Corpus:
             total += step * rng.randint(5, 500)
             rule = "totals_mismatch"
         elif kind == "missing":
-            number, rule = None, "field_missing"
+            number, rule = None, "fields_incomplete"
         elif kind == "future":
             day, rule = date.today() + timedelta(days=rng.randint(10, 300)), "future_date"
         elif kind == "currency":

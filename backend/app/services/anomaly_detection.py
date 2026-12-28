@@ -110,7 +110,8 @@ def relation(a, b):
         if normal_a == normal_b:
             if a["date"] and b["date"] and abs((a["date"] - b["date"]).days) > PERIOD_DAYS:
                 return "possible" if same_total else None
-            if written_a == written_b and same_total:
+            dates_agree = a["date"] is None or b["date"] is None or same_date
+            if written_a == written_b and same_total and dates_agree:
                 return "exact"
             if a["currency"] != b["currency"]:
                 return "possible"
@@ -248,13 +249,11 @@ class Detector:
         common = {"document_id": document_id, "supplier": supplier}
         evidence = self.evidence(verification)
 
-        def field_problem(name, qualification, severity, title, message, rule):
-            column = COLUMN.get(name, name)
-            if name in accepted_fields:
-                return
-            self.add(finding(f"doc:{document_id}:field:{name}", rule, origin, "field", qualification, severity, title,
-                             message, field=LABELS.get(name, name), observed=text(values.get(column)),
-                             evidence=evidence.get(name), **common))
+        incomplete: dict[str, tuple[str, str]] = {}  # champ -> (état, gravité) : UNE anomalie par facture
+
+        def field_problem(name, state, severity):
+            if name not in accepted_fields:
+                incomplete.setdefault(name, (state, severity))
 
         for message in messages:
             if message == INCONSISTENT_TOTALS:
@@ -262,18 +261,14 @@ class Detector:
             if message.startswith(AMBIGUOUS):
                 name = message[len(AMBIGUOUS):].rstrip(".")
                 if FINANCIAL.search(name) or name == "currency" or name in LABELS:
-                    field_problem(name, "insufficient", self.severity("field_invalid"),
-                                  f"Valeur ambiguë ou invalide : {LABELS.get(name, name)}", french(message),
-                                  "field_invalid")
+                    field_problem(name, "ambigu ou invalide", self.rules["required_fields"].get(name)
+                                  or self.severity("field_invalid"))
                     continue
             if message.startswith(MISSING):
                 for name in (n.strip() for n in message[len(MISSING):].rstrip(".").split(",")):
                     required = self.rules["required_fields"].get(name)
                     if name and getattr(invoice, COLUMN.get(name, name), None) is None:
-                        field_problem(name, "insufficient", required or self.severity("field_missing_optional"),
-                                      f"Champ manquant : {LABELS.get(name, name)}",
-                                      f"Le champ « {LABELS.get(name, name)} » n'a pas pu être lu de façon fiable.",
-                                      "field_missing")
+                        field_problem(name, "non lu", required or self.severity("field_missing_optional"))
                 continue
             rule, qualification = "extraction_warning", "suspicion"
             title, category = "Avertissement de lecture", "field"
@@ -290,16 +285,27 @@ class Detector:
             column = COLUMN.get(name, name)
             if values.get(column) in (None, ""):
                 withheld = name in verification.get("withheld", [])
-                field_problem(name, "insufficient", severity, f"Champ manquant : {LABELS[name]}",
-                              f"Le champ « {LABELS[name]} » est " + ("ambigu : aucune valeur retenue."
-                              if withheld else "absent de la facture enregistrée."), "field_missing")
+                field_problem(name, "ambigu" if withheld else "absent", severity)
+
+        if incomplete:
+            order = list(anomaly_rules.SEVERITIES)
+            names = sorted(incomplete, key=lambda n: (order.index(incomplete[n][1]), n))
+            listed = ", ".join(f"{LABELS.get(n, n)} ({incomplete[n][0]})" for n in names)
+            self.add(finding(f"doc:{document_id}:fields", "fields_incomplete", origin, "field", "insufficient",
+                             incomplete[names[0]][1], f"Champ{'s' if len(names) > 1 else ''} à compléter",
+                             f"À compléter ou vérifier sur le document : {listed}.",
+                             field=", ".join(LABELS.get(n, n) for n in names),
+                             evidence="; ".join(f"{LABELS.get(n, n)} : {evidence[n]}" for n in names if n in evidence)
+                             or None, **common))
 
         self.financial(document_id, invoice, values, fields, messages, accepted_text, items, common, bool(history))
 
         if invoice.invoice_date and invoice.invoice_date > self.today + timedelta(
                 days=self.rules["future_date_tolerance_days"]):
-            field_problem("invoice_date", "suspicion", self.severity("future_date"), "Date de facture dans le futur",
-                          f"La facture est datée du {invoice.invoice_date:%d/%m/%Y}.", "future_date")
+            self.add(finding(f"doc:{document_id}:future_date", "future_date", origin, "field", "suspicion",
+                             self.severity("future_date"), "Date de facture dans le futur",
+                             f"La facture est datée du {invoice.invoice_date:%d/%m/%Y}.",
+                             field=LABELS["invoice_date"], observed=text(invoice.invoice_date), **common))
         if not supplier_confirmed(invoice, history) and invoice.supplier_name:
             if document.supplier == UNCONFIRMED_SUPPLIER:
                 self.add(finding(f"doc:{document_id}:supplier", "supplier_unconfirmed", origin, "field",
@@ -341,6 +347,9 @@ class Detector:
         def amount(value):
             return None if value is None else money.amount_text(value, currency)
 
+        def shown(value):  # message en français : virgule décimale ; les détails gardent l'écriture technique
+            return "—" if value is None else amount(value).replace(".", ",")
+
         # « lu incohérent » : avertissement encore ouvert, ou contrôle d'extraction en échec sans correction depuis.
         read_mismatch = INCONSISTENT_TOTALS in messages or (not corrected and fields.get("amounts_consistent") is False)
         if not financial_accepted:
@@ -349,8 +358,8 @@ class Detector:
                 gap = total - expected
                 severe = total and abs(gap) / abs(total) >= self.rules["critical_amount_gap_ratio"]
                 add("totals_mismatch", "confirmed", "HT + TVA différent du TTC",
-                    f"HT {amount(subtotal)} + TVA {amount(vat)} = {amount(expected)}, mais le TTC enregistré est "
-                    f"{amount(total)} {currency or ''}.".strip(), severity="critical" if severe else None,
+                    f"HT {shown(subtotal)} + TVA {shown(vat)} = {shown(expected)}, mais le TTC enregistré est "
+                    f"{shown(total)} {currency or ''}.".strip(), severity="critical" if severe else None,
                     expected=amount(expected), observed=amount(total), difference=amount(gap))
             elif read_mismatch:
                 add("totals_mismatch", "suspicion", "HT + TVA différent du TTC sur le document",
@@ -369,7 +378,7 @@ class Detector:
                 "Le TTC est négatif alors que le HT ou la TVA sont positifs.", observed=amount(total))
         if None not in (subtotal, vat) and subtotal > 0 and vat > subtotal:
             add("vat_exceeds_subtotal", "suspicion", "TVA supérieure au HT",
-                f"TVA {amount(vat)} pour un HT de {amount(subtotal)}.", observed=amount(vat), expected=amount(subtotal))
+                f"TVA {shown(vat)} pour un HT de {shown(subtotal)}.", observed=amount(vat), expected=amount(subtotal))
         lines = []
         for item in sorted(items, key=lambda i: i.line_number):
             quantity, price, discount, line_total = (None if v is None else Decimal(v) for v in (
@@ -384,14 +393,14 @@ class Detector:
                 if abs(line_total - expected) > a1.line_tolerance(currency, line_total):
                     add("line_arithmetic", "suspicion", "Ligne : quantité × prix différent du montant",
                         f"Ligne {item.line_number} : {quantity.normalize():f} × {price.normalize():f}"
-                        f"{f' − {discount.normalize():f} %' if discount else ''} = {amount(expected)}, montant "
-                        f"{amount(line_total)}.", key=f"line:{item.line_number}", expected=amount(expected),
+                        f"{f' − {discount.normalize():f} %' if discount else ''} = {shown(expected)}, montant "
+                        f"{shown(line_total)}.", key=f"line:{item.line_number}", expected=amount(expected),
                         observed=amount(line_total), difference=amount(line_total - expected))
         if lines and None not in lines and subtotal is not None:
             calculated = sum(lines, Decimal(0))
             if abs(calculated - subtotal) > a1.line_tolerance(currency, subtotal) * len(lines):  # arrondis cumulés
                 add("lines_subtotal_gap", "suspicion", "Somme des lignes différente du total HT",
-                    f"Somme des lignes {amount(calculated)}, total HT {amount(subtotal)} : remise, frais ou erreur.",
+                    f"Somme des lignes {shown(calculated)}, total HT {shown(subtotal)} : remise, frais ou erreur.",
                     expected=amount(calculated), observed=amount(subtotal), difference=amount(subtotal - calculated))
 
     def duplicates(self, identities) -> set[int]:
@@ -405,12 +414,13 @@ class Detector:
             covered.update(ids)
             listed = ", ".join(f"#{i}" for i in ids)
             numbers = sorted({i["shown_number"] or "sans numéro" for i in group})
-            reason = {"exact": "même fournisseur, même numéro et même montant",
-                      "probable": "même fournisseur et même numéro (écriture ou montant différents)",
-                      "possible": "même fournisseur, même montant et même date, numéro incertain"}[kind]
+            reason = {"exact": "même fournisseur, même numéro, même montant et même date",
+                      "probable": "même fournisseur et même numéro ; écriture, montant ou date différents",
+                      "possible": "même fournisseur et même montant, numéro incertain"}[kind]
             self.add(finding(
                 f"dup:{ids[0]}", rule, "finance", "duplicate", qualification, self.severity(rule),
-                f"{title} : {len(ids)} documents", f"Doublon probable ou avéré ({reason}) entre les documents {listed}.",
+                f"{title} : {len(ids)} documents", f"{title.replace('Factures en double', 'Doublon avéré')} ({reason}) entre "
+                f"les documents {listed}.",
                 document_id=ids[0], related=ids, supplier=group[0]["supplier"],
                 observed=", ".join(numbers), signature=digest(kind, ids, numbers, [str(i["total"]) for i in group]),
                 evidence="; ".join(f"#{i['document_id']} : {i['shown_number'] or 'sans numéro'}, "
