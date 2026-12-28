@@ -5,6 +5,7 @@ from sqlalchemy import JSON, BigInteger, CheckConstraint, ForeignKey, Integer, N
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.app.db.database import Base
+from backend.app.db.types import ExactNumeric
 
 
 # A2 : une seule ligne par numéro et par facture ; départage aussi deux enregistrements concurrents.
@@ -44,17 +45,17 @@ class InvoiceItem(Base):
     )
 
     quantity: Mapped[Decimal | None] = mapped_column(
-        Numeric(18, 3),
+        ExactNumeric(22, 6, min_places=3),
         nullable=True,
     )
 
     unit_price: Mapped[Decimal | None] = mapped_column(
-        Numeric(18, 2),
+        ExactNumeric(22, 6),
         nullable=True,
     )
 
     line_total: Mapped[Decimal | None] = mapped_column(
-        Numeric(18, 2),
+        ExactNumeric(20, 4),
         nullable=True,
     )
 
@@ -63,7 +64,7 @@ class InvoiceItem(Base):
     unit: Mapped[str | None] = mapped_column(String(30), nullable=True)
     discount_percent: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     vat_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
-    vat_amount: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
+    vat_amount: Mapped[Decimal | None] = mapped_column(ExactNumeric(20, 4), nullable=True)
     confidence: Mapped[str | None] = mapped_column(String(10), nullable=True)
     source: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     extraction_version: Mapped[str | None] = mapped_column(String(20), nullable=True)

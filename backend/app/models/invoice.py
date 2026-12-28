@@ -7,12 +7,12 @@ from sqlalchemy import (
     Date,
     ForeignKey,
     Integer,
-    Numeric,
     String,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.database import Base
+from backend.app.db.types import ExactNumeric
 
 
 class Invoice(Base):
@@ -53,17 +53,17 @@ class Invoice(Base):
     )
 
     subtotal_ht = mapped_column(
-        Numeric(18, 2),
+        ExactNumeric(20, 4),
         nullable=True,
     )
 
     vat_amount = mapped_column(
-        Numeric(18, 2),
+        ExactNumeric(20, 4),
         nullable=True,
     )
 
     total_ttc = mapped_column(
-        Numeric(18, 2),
+        ExactNumeric(20, 4),
         nullable=True,
     )
 

@@ -171,7 +171,7 @@ def test_invalid_amounts(correction_client, seeded_invoice, value):
     ("invoice_date", "31/01/2026"), ("invoice_date", "2026-02-30"),
     ("invoice_date", "20260101"), ("invoice_date", "2026-01-01T00:00:00Z"),
     ("invoice_number", "x" * 101), ("supplier_name", "x" * 201),
-    ("customer_name", ""), ("supplier_name", "A\nB"), ("currency", "USD"),
+    ("customer_name", ""), ("supplier_name", "A\nB"), ("currency", "XXQ"),
 ])
 def test_invalid_nonfinancial_values(correction_client, field, value):
     assert correction_client.patch(URL, json=payload(field, value)).status_code == 422

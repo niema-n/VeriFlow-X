@@ -29,6 +29,12 @@ describe("montants décimaux (BigInt, jamais de flottant)", () => {
     expect(formatCents(123456789n, "EUR")).toBe("1\u202f234\u202f567,89\u00a0€");
     expect(formatAmount("38.00", "EUR")).toBe("38,00\u00a0€");
     expect(formatAmount(null)).toBe("—");
+    expect(formatAmount("119.125", "TND")).toBe("119,125\u00a0TND");
+    expect(formatAmount("119.5000", "TND")).toBe("119,500\u00a0TND");
+    expect(formatAmount("1234500", "JPY")).toBe("1\u202f234\u202f500\u00a0JPY");
+    expect(formatAmount("0.125", "EUR")).toBe("0,125\u00a0€");
+    expect(formatCents(12500n, "TND")).toBe("12,500\u00a0TND");
+    expect(sumByCurrency([{ amount: "1.125", currency: "TND" }, { amount: "2", currency: "TND" }, { amount: "7", currency: "JPY" }])).toEqual({ TND: 3125n, JPY: 7n });
   });
 });
 
@@ -58,14 +64,17 @@ describe("corrections : mêmes règles que le serveur", () => {
     expect(validateCorrection({ field: "total_ttc", value: "45.60", clear: false, ...base }, "45.00")).toEqual({});
     expect(validateCorrection({ field: "total_ttc", value: "45,60", clear: false, ...base }, "45.00").value).toMatch(/Montant attendu/);
     expect(validateCorrection({ field: "total_ttc", value: "-1", clear: false, ...base }, "45.00").value).toMatch(/Montant attendu/);
-    expect(validateCorrection({ field: "total_ttc", value: "45.601", clear: false, ...base }, "45.00").value).toBeDefined();
+    expect(validateCorrection({ field: "total_ttc", value: "45.601", clear: false, ...base }, "45.00", "EUR").value).toMatch(/pas autant de décimales/);
+    expect(validateCorrection({ field: "total_ttc", value: "45.601", clear: false, ...base }, "45.00", "TND")).toEqual({});
+    expect(validateCorrection({ field: "total_ttc", value: "45.60", clear: false, ...base }, "45.600", "TND").value).toMatch(/identique/);
     expect(validateCorrection({ field: "total_ttc", value: "45.6", clear: false, ...base }, "45.60").value).toMatch(/identique/);
   });
   it("dates, devises, longueurs et motif obligatoire", () => {
     expect(validateCorrection({ field: "invoice_date", value: "2026-02-30", clear: false, ...base }, null).value).toMatch(/invalide/);
     expect(validateCorrection({ field: "invoice_date", value: "15/11/2026", clear: false, ...base }, null).value).toMatch(/AAAA-MM-JJ/);
     expect(validateCorrection({ field: "invoice_date", value: "2026-11-15", clear: false, ...base }, null)).toEqual({});
-    expect(validateCorrection({ field: "currency", value: "usd", clear: false, ...base }, "EUR").value).toMatch(/EUR ou MAD/);
+    expect(validateCorrection({ field: "currency", value: "usd", clear: false, ...base }, "EUR")).toEqual({});
+    expect(validateCorrection({ field: "currency", value: "xxq", clear: false, ...base }, "EUR").value).toMatch(/ISO 4217/);
     expect(validateCorrection({ field: "currency", value: "mad", clear: false, ...base }, "EUR")).toEqual({});
     expect(validateCorrection({ field: "invoice_number", value: "x".repeat(101), clear: false, ...base }, null).value).toMatch(/100/);
     expect(validateCorrection({ field: "invoice_number", value: "F1", clear: false, reason: "  " }, null).reason).toMatch(/Motif obligatoire/);

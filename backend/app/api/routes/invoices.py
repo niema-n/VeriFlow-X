@@ -17,7 +17,7 @@ from backend.app.schemas.invoice_correction import (
 )
 from backend.app.schemas.invoice_validation import InvoiceDecisionRequest, InvoiceDecisionResponse
 from backend.app.services.invoice_correction_service import (
-    InvoiceCorrectionConflict, InvoiceNotFound, correct_invoice, correct_invoice_fields, resolve_supplier,
+    InvoiceCorrectionConflict, InvoiceCorrectionInvalid, InvoiceNotFound, correct_invoice, correct_invoice_fields, resolve_supplier,
 )
 from backend.app.services import anomaly_service
 from backend.app.services.invoice_validation_service import (
@@ -95,6 +95,8 @@ def correct_invoice_endpoint(
     except InvoiceCorrectionConflict as error:
         audit.record(db, "invoice.correct", "conflict", actor=who, resource_type="invoice", resource_id=invoice_id, client_ip=client_ip(http))
         raise HTTPException(409, str(error)) from None
+    except InvoiceCorrectionInvalid as error:
+        raise HTTPException(422, str(error)) from None
     except ValueError:
         raise HTTPException(422, "Valeur de correction invalide.") from None
     except Exception:
@@ -127,6 +129,8 @@ def correct_invoice_fields_endpoint(body: BatchCorrection, http: Request,
         return result
     except InvoiceNotFound as error:
         raise HTTPException(404, str(error)) from None
+    except InvoiceCorrectionInvalid as error:
+        raise HTTPException(422, str(error)) from None
     except InvoiceCorrectionConflict as error:
         audit.record(db, "invoice.correct", "conflict", actor=who, resource_type="invoice", resource_id=invoice_id,
                      client_ip=client_ip(http))

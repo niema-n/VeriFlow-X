@@ -24,13 +24,15 @@ from pathlib import Path
 
 import pymupdf
 
+from backend.app.core import business_rules, money as currencies_reference
+from backend.app.core.money import Reading, number_format, read_number, resolve  # noqa: F401  (réexportés)
+
 
 METHOD = "pdf_native_layout"
 VERSION = "A1.1"
 MAX_PAGES = 50
 CENT = Decimal("0.01")
 HUNDRED = Decimal("100")
-LINE_TOLERANCE = CENT
 
 COLUMN_PATTERNS = (  # ordre significatif : « prix unitaire » avant « unité », « montant tva » avant « montant »
     ("vat_amount", r"(montant|mt|total) (de la )?tva|tva montant|vat amount|tax amount|vat"
@@ -71,10 +73,14 @@ TTC_LABEL = re.compile(
     r"|rechnungsbetrag|zu zahlen|total factura|importe total|total a pagar|المبلغ الاجمالي|المجموع الكلي|الإجمالي)$")
 GLOBAL_DISCOUNT_LABEL = re.compile(r"^(remise|discount|escompte|rabais|rabatt|descuento|الخصم)\b")
 
-CURRENCY_CODES = {"EUR": "EUR", "EURO": "EUR", "EUROS": "EUR", "USD": "USD", "GBP": "GBP", "MAD": "MAD",
-                  "DH": "MAD", "DHS": "MAD", "CHF": "CHF", "CAD": "CAD"}
-CURRENCY_SYMBOLS = {"€": "EUR", "£": "GBP"}
-AMBIGUOUS_SYMBOLS = {"$"}
+# Référentiel unique : codes ISO 4217 (hors codes qui sont aussi des mots) et écritures usuelles.
+CURRENCY_CODES = {
+    **{code: code for code in currencies_reference.MINOR_UNITS if code not in currencies_reference.KEYWORD_ONLY},
+    **{mark: code for mark, code in currencies_reference.ALIASES.items() if mark.isalpha() and mark != "DT"}}
+CURRENCY_SYMBOLS = {mark: code for mark, code in currencies_reference.ALIASES.items()
+                    if len(mark) == 1 and not mark.isalpha()}
+AMBIGUOUS_SYMBOLS = {"$", "¥"}
+SYMBOLS = "".join(CURRENCY_SYMBOLS) + "".join(AMBIGUOUS_SYMBOLS)
 UNIT_WORDS = {"kg", "g", "t", "l", "ml", "m", "m2", "m²", "m3", "m³", "cm", "mm", "km", "h", "heure", "heures",
               "j", "jour", "jours", "day", "days", "hr", "hrs", "hour", "hours", "pce", "pces", "pc", "pcs",
               "piece", "pieces", "pièce", "pièces", "u", "un", "unite", "unité", "unites", "unités", "unit",
@@ -152,16 +158,6 @@ class Column:
 
 
 @dataclass
-class Reading:
-    """Lecture d'un nombre : valeur, vote de format, ou ambiguïté à résoudre par le document."""
-    raw: str
-    value: Decimal | None = None
-    vote: str | None = None
-    candidates: dict | None = None
-    valid: bool = True
-
-
-@dataclass
 class Cell:
     raw: str = ""
     number: Reading | None = None
@@ -181,69 +177,22 @@ def normalize(text):
 
 # --- Lecture des nombres ---------------------------------------------------------------------------------
 
-def read_number(text):
-    text = text.strip()
-    sign = "-" if text.startswith("-") else ""
-    digits = text[1:] if text[:1] in "+-" else text
-    if not digits[:1].isdigit():
-        return Reading(text, valid=False)
-    if re.fullmatch(r"\d+", digits):
-        return Reading(text, Decimal(sign + digits))
-    single = re.fullmatch(r"(\d+)([.,])(\d+)", digits)
-    if single:
-        head, sep, tail = single.groups()
-        as_decimal = Decimal(f"{sign}{head}.{tail}")
-        as_thousands = Decimal(sign + head + tail)
-        if len(tail) == 3 and len(head) <= 3 and not head.startswith("0"):
-            # « 1,234 » : 1,234 (fr) ou 1234 (en) ; « 1.234 » : 1234 (fr) ou 1.234 (en).
-            fr, en = (as_decimal, as_thousands) if sep == "," else (as_thousands, as_decimal)
-            return Reading(text, candidates={"fr": fr, "en": en})
-        return Reading(text, as_decimal, "fr" if sep == "," else "en")
-    grouped = re.fullmatch(r"(\d{1,3}(?: \d{3})+)(?:([.,])(\d+))?", digits)
-    if grouped:
-        whole, sep, tail = grouped.groups()
-        value = whole.replace(" ", "") + (f".{tail}" if tail else "")
-        return Reading(text, Decimal(sign + value), {",": "fr", ".": "en"}.get(sep))
-    for pattern, thousands, decimal, vote in ((r"\d{1,3}(?:\.\d{3})+(?:,\d+)?", ".", ",", "fr"),
-                                              (r"\d{1,3}(?:,\d{3})+(?:\.\d+)?", ",", ".", "en")):
-        if re.fullmatch(pattern, digits):
-            return Reading(text, Decimal(sign + digits.replace(thousands, "").replace(decimal, ".")), vote)
-    return Reading(text, valid=False)
-
-
-def number_format(readings):
-    votes = {r.vote for r in readings if r.vote}
-    if votes == {"fr"}:
-        return "fr"
-    if votes == {"en"}:
-        return "en"
-    return "mixed" if votes else "unknown"
-
-
-def resolve(reading, fmt):
-    if reading is None or reading.candidates is None:
-        return reading
-    if fmt in ("fr", "en"):
-        reading.value = reading.candidates[fmt]
-    return reading
-
-
 def parse_cell(text):
     """Sépare devise, pourcentage, nombre et mots résiduels (unité, texte inattendu)."""
     cell = Cell(raw=text.strip())
     numbers = []
     for token in cell.raw.split():
         core = token
-        while core and core[0] in "€£$":
+        while core and core[0] in SYMBOLS:
             if core[0] in AMBIGUOUS_SYMBOLS:
                 cell.ambiguous_symbol = True
             else:
                 cell.currencies.add(CURRENCY_SYMBOLS[core[0]])
             core = core[1:]
-        while core and core[-1] in "€£$%":
+        while core and core[-1] in SYMBOLS + "%":
             if core[-1] == "%":
                 cell.percent = True
-            elif core[-1] == "$":
+            elif core[-1] in AMBIGUOUS_SYMBOLS:
                 cell.ambiguous_symbol = True
             else:
                 cell.currencies.add(CURRENCY_SYMBOLS[core[-1]])
@@ -251,9 +200,11 @@ def parse_cell(text):
         if not core:
             continue
         code = core.upper().rstrip(".")
-        if code in CURRENCY_CODES:
+        # Hors devises établies, un code doit être écrit en majuscules (« try », « top » sont des mots).
+        if code in CURRENCY_CODES and (code in currencies_reference.EVERYWHERE or code in currencies_reference.ALIASES
+                                       or core.rstrip(".") == code):
             cell.currencies.add(CURRENCY_CODES[code])
-        elif re.fullmatch(r"[+-]?[\d.,]+", core):
+        elif re.fullmatch(r"[+-]?[\d.,'’\u066b\u066c]+", core):
             numbers.append(core)
         else:
             cell.extra.append(core)
@@ -365,7 +316,7 @@ def ocr_table_headers(rows, reliable_rows):
             fmt = number_format([cell.number for cell in parsed])
             values = {kind: resolve(cell.number, fmt).value for kind, cell in zip(kinds[1:], parsed, strict=True)}
             if (None in values.values() or values["quantity"] <= 0
-                    or round_cent(values["quantity"] * values["unit_price"]) != values["amount"]):
+                    or round_amount(values["quantity"] * values["unit_price"], None, values["amount"]) != values["amount"]):
                 continue
             tracks.append((description[-1].x1, *((word.x0, word.x1) for word in number_words)))
         if len(tracks) < 2:
@@ -440,7 +391,7 @@ def recover_shifted_numbers(row, columns, original):
     numbers = [cell.number for cell in (qty, unit, total)]
     fmt = number_format(numbers)
     quantity, unit_price, amount = (resolve(number, fmt).value for number in numbers)
-    if None in (quantity, unit_price, amount) or quantity <= 0 or round_cent(quantity * unit_price) != amount:
+    if None in (quantity, unit_price, amount) or quantity <= 0 or round_amount(quantity * unit_price, None, amount) != amount:
         return original
     return candidate
 
@@ -462,7 +413,7 @@ def line_source(item):
 
 
 def is_value_token(token):
-    core = token.strip("€£$")
+    core = token.strip(SYMBOLS)
     return not core or core.upper().rstrip(".") in CURRENCY_CODES or bool(re.fullmatch(r"[+-]?[\d.,]+", core))
 
 
@@ -491,8 +442,21 @@ def money(value):
     return None if value is None else str(value)
 
 
-def round_cent(value):
-    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+def places_for(currency, printed=None) -> int:
+    """Décimales d'arrondi : celles de la devise ; devise inconnue : celles du montant imprimé (deux au moins)."""
+    if currencies_reference.is_currency(currency):
+        return currencies_reference.minor_units(currency)
+    return max(2, currencies_reference.significant_decimals(printed)) if printed is not None else 2
+
+
+def round_amount(value, currency=None, printed=None):
+    return value.quantize(Decimal(1).scaleb(-places_for(currency, printed)), rounding=ROUND_HALF_UP)
+
+
+def line_tolerance(currency=None, printed=None):
+    if currencies_reference.is_currency(currency):
+        return business_rules.tolerance("line_amount", currency)
+    return business_rules.tolerance("line_amount", None) * Decimal(1).scaleb(2 - places_for(None, printed))
 
 
 class Extraction:
@@ -504,6 +468,10 @@ class Extraction:
     def warn(self, message):
         if message not in self.warnings:
             self.warnings.append(message)
+
+    def document_currency(self):
+        known = {code for code in self.currencies if code}
+        return next(iter(known)) if len(known) == 1 else None
 
     def cell(self, text):
         parsed = parse_cell(text)
@@ -633,9 +601,10 @@ class Extraction:
             expected = quantity * unit_price
             if discount is not None:
                 expected = expected * (HUNDRED - discount) / HUNDRED
-            expected = round_cent(expected)
+            currency = self.document_currency()
+            expected = round_amount(expected, currency, line_total)
             difference = line_total - expected
-            ok = abs(difference) <= LINE_TOLERANCE
+            ok = abs(difference) <= line_tolerance(currency, line_total)
             arithmetic = {"status": "ok" if ok else "mismatch", "expected_line_total": money(expected),
                           "difference": money(difference)}
             if not ok:
@@ -646,10 +615,11 @@ class Extraction:
             arithmetic["reason"] = ("remise de nature inconnue" if discount_unknown
                                     else "valeurs absentes : " + ", ".join(missing))
 
-        vat_calculated = round_cent(line_total * vat_rate / HUNDRED) if None not in (line_total, vat_rate) else None
+        vat_calculated = (round_amount(line_total * vat_rate / HUNDRED, self.document_currency(), line_total)
+                          if None not in (line_total, vat_rate) else None)
         vat_check = "not_checkable"
         if vat_calculated is not None and vat_amount is not None:
-            vat_check = "ok" if abs(vat_amount - vat_calculated) <= LINE_TOLERANCE else "mismatch"
+            vat_check = "ok" if abs(vat_amount - vat_calculated) <= line_tolerance(self.document_currency(), line_total) else "mismatch"
             if vat_check == "mismatch":
                 issues.append("vat_amount_mismatch")
         if line_total is not None and line_total < 0:
@@ -765,17 +735,17 @@ class Extraction:
             rates_by_line.setdefault(rate, []).append(line["_values"]["line_total"])
         calculated_breakdown = {}
         if lines and None not in rates_by_line and all(None not in v for v in rates_by_line.values()):
-            calculated_breakdown = {rate: round_cent(sum(values, Decimal("0")) * rate / HUNDRED)
+            calculated_breakdown = {rate: round_amount(sum(values, Decimal("0")) * rate / HUNDRED, currency)
                                     for rate, values in rates_by_line.items()}
         for rate in sorted(set(calculated_breakdown) | set(document_rates)):
-            tolerance = CENT * max(1, len(rates_by_line.get(rate, [])))
+            tolerance = line_tolerance(currency) * max(1, len(rates_by_line.get(rate, [])))
             compare(f"vat_{rate}%", calculated_breakdown.get(rate), document_rates.get(rate), tolerance)
         document_vat = totals["vat_amount"]
         if document_vat is None and document_rates:
             document_vat = sum(document_rates.values(), Decimal("0"))
         calculated_vat = sum(calculated_breakdown.values(), Decimal("0")) if calculated_breakdown else None
         compare("vat_total_vs_lines", calculated_vat, document_vat,
-                CENT * max(1, len(lines)))
+                line_tolerance(currency) * max(1, len(lines)))
         document_ttc = (totals["subtotal_ht"] + document_vat
                         if None not in (totals["subtotal_ht"], document_vat) else None)
         compare("total_ttc_vs_subtotal_plus_vat", document_ttc, totals["total_ttc"])

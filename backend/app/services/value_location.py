@@ -5,23 +5,37 @@ import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
+from backend.app.core import money
+
 AMOUNTS = ("subtotal_ht", "vat_amount", "total_ttc")
 # Mots qui désignent la ligne d'un montant : départagent deux montants identiques (une ligne d'article et le total).
 LINE_HINTS = {"subtotal_ht": r"\b(h\.?t\.?|hors taxes?|sous.?total|subtotal|net)\b", "vat_amount": r"\b(tva|vat|tax|taxe)\b",
               "total_ttc": r"\b(t\.?t\.?c\.?|total|à payer|a payer|amount due)\b"}
-CURRENCY_TOKENS = {"MAD": ("mad", "dh", "dhs"), "EUR": ("eur", "€"), "USD": ("usd", "$", "us$"), "GBP": ("gbp", "£")}
+CURRENCY_TOKENS = {code: (code.casefold(), *(mark.casefold() for mark, other in money.ALIASES.items() if other == code))
+                   for code in money.MINOR_UNITS}
+CURRENCY_TOKENS["USD"] += ("$",)
 
 
-def parse_amount(text: str) -> Decimal | None:
-    """« 8 800,54 », « 8.800,54 », « 8,800.54 » ; deux décimales exigées."""
-    compact = re.sub(r"[\s  ]|[^0-9.,\-]", "", text)
-    match = re.fullmatch(r"(-?)((?:\d+[.,])*\d+)[.,](\d{2})", compact)
+def parse_amount(text: str, places: int = 2) -> Decimal | None:
+    """« 8 800,54 », « 8.800,54 », « 8,800.54 » ; « places » décimales exigées (3 pour le dinar tunisien)."""
+    text = money.normalize_number(text).replace(money.ARABIC_DECIMAL, ".")
+    compact = re.sub(r"\s|[^0-9.,\-]", "", text)
+    match = re.fullmatch(r"(-?)((?:\d+[.,])*\d+)[.,](\d{%d})" % places, compact)
     if not match:
         return None
     try:
         return Decimal(match[1] + re.sub(r"[.,]", "", match[2]) + "." + match[3])
     except InvalidOperation:
         return None
+
+
+def _writes(text: str, value: str, expected: Decimal) -> bool:
+    places = len(value.partition(".")[2])
+    if places:
+        return parse_amount(text, places) == expected
+    # Devise sans décimales : un entier court se confondrait avec une quantité, seuls les milliers sont localisés.
+    reading = money.read_number(re.sub(r"[^0-9.,\s]", "", money.normalize_number(text)))
+    return expected >= 1000 and expected in (reading.value, *(reading.candidates or {}).values())
 
 
 def _date_forms(value: str) -> set[str]:
@@ -48,7 +62,7 @@ def _matches(field: str, value: str, words: list[dict]):
                 # un séparateur de milliers lu comme une espace : groupes de trois chiffres après le premier
                 if len(group) > 1 and not all(re.match(r"\d{3}(\D|$)", part) for part in group[1:]):
                     break
-                if parse_amount("".join(group)) == expected and any(c.isdigit() for c in group[-1]):
+                if _writes("".join(group), value, expected) and any(c.isdigit() for c in group[-1]):
                     yield start, end
     elif field == "currency":
         for index, text in enumerate(texts):

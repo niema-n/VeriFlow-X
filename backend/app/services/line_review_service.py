@@ -176,13 +176,13 @@ def add_line(db: Session, document_id: int, values: dict, reason: str, expected_
              "reason": reason}], lines=[*review.lines, line])
 
 
-def line_check(line: dict) -> str:
+def line_check(line: dict, currency: str | None = None) -> str:
     quantity, price, total = (_decimal(line.get(f)) for f in ("quantity", "unit_price", "line_total"))
     if None in (quantity, price, total) or not line.get("description"):
         return "incomplete"
     discount = _decimal(line.get("discount_percent")) or Decimal("0")
-    expected = a1.round_cent(quantity * price * (Decimal("100") - discount) / Decimal("100"))
-    return "ok" if abs(total - expected) <= a1.CENT else "mismatch"
+    expected = a1.round_amount(quantity * price * (Decimal("100") - discount) / Decimal("100"), currency, total)
+    return "ok" if abs(total - expected) <= a1.line_tolerance(currency, total) else "mismatch"
 
 
 def controls(db: Session, review: LineReview) -> dict:
@@ -192,11 +192,13 @@ def controls(db: Session, review: LineReview) -> dict:
     totals = [_decimal(line.get("line_total")) for line in kept]
     computed = None if not kept or None in totals else sum(totals)
     subtotal = None if invoice is None else invoice.subtotal_ht
+    currency = (None if invoice is None else invoice.currency) or review.currency
+    rounded = lambda value: a1.round_amount(value, currency, value)
     problems = []
     if not kept:
         problems.append("Aucune ligne retenue.")
     for line in kept:
-        check = line_check(line)
+        check = line_check(line, currency)
         if check != "ok":
             problems.append(f"Ligne {line['line_number']} : " + (
                 "valeurs manquantes." if check == "incomplete" else "quantité × prix − remise ne donne pas le montant."))
@@ -206,10 +208,10 @@ def controls(db: Session, review: LineReview) -> dict:
         problems.append("Facture rejetée.")
     if subtotal is None and invoice is not None:
         problems.append("Sous-total HT absent sur la facture : corrigez-le dans la revue des champs.")
-    elif subtotal is not None and computed is not None and a1.round_cent(computed) != a1.round_cent(subtotal):
-        problems.append(f"Somme des lignes {a1.round_cent(computed)} différente du sous-total {a1.round_cent(subtotal)}.")
-    return {"computed_sum": None if computed is None else str(a1.round_cent(computed)),
-            "invoice_subtotal": None if subtotal is None else str(a1.round_cent(subtotal)),
+    elif subtotal is not None and computed is not None and rounded(computed) != rounded(subtotal):
+        problems.append(f"Somme des lignes {rounded(computed)} différente du sous-total {rounded(subtotal)}.")
+    return {"computed_sum": None if computed is None else str(rounded(computed)),
+            "invoice_subtotal": None if subtotal is None else str(rounded(subtotal)),
             "problems": problems, "admissible": not problems}
 
 
@@ -239,7 +241,8 @@ def view(db: Session, document_id: int) -> dict:
     if review is None:
         return {"document_id": document_id, "exists": False}
     originals = {line["line_number"]: line for line in review.original}
-    lines = [{**line, "check": line_check(line),
+    invoice_currency = db.scalar(select(Invoice.currency).where(Invoice.document_id == document_id))
+    lines = [{**line, "check": line_check(line, invoice_currency or review.currency),
               "original": {f: originals[line["line_number"]].get(f) for f in FIELDS}
               if line["line_number"] in originals else None} for line in review.lines]
     events = db.scalars(select(LineReviewEvent).where(LineReviewEvent.review_id == review.id)

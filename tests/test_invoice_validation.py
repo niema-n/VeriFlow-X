@@ -94,7 +94,7 @@ def test_missing_required_field_blocks_approval(correction_client, seeded_invoic
 
 @pytest.mark.parametrize("field,value", [
     ("total_ttc", Decimal("120.01")), ("subtotal_ht", Decimal("-1.00")),
-    ("currency", "USD"), ("supplier_name", "   "), ("invoice_number", ""),
+    ("currency", "XXQ"), ("supplier_name", "   "), ("invoice_number", ""),
 ])
 def test_invalid_or_inconsistent_values_block_approval(correction_client, seeded_invoice, field, value):
     ready(seeded_invoice)

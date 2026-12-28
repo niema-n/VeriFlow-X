@@ -1,3 +1,4 @@
+import { minorUnits } from "@/lib/currencies";
 import { ANOMALY_KINDS, EVENTS, MATCHING_STATUS, SEVERITIES } from "@/lib/dashboard";
 import { documentTypeLabel, fieldLabel, textSourceLabel, validationLabel } from "@/lib/labels";
 import type { Processing, Summary } from "@/lib/schemas";
@@ -7,7 +8,8 @@ export type Row = [section: string, indicator: string, value: Value, unit: strin
 
 /** Nombres lisibles par Excel en français : virgule décimale, aucun séparateur de milliers. */
 const number = (value: number | null | undefined) => (value === null || value === undefined ? "" : String(value).replace(".", ","));
-const amount = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
+/** « units » : plus petites unités de la devise (contrat du tableau de bord). */
+const amount = (units: number, currency: string) => (units / 10 ** minorUnits(currency)).toFixed(minorUnits(currency)).replace(".", ",");
 const ratio = (value: number | null) => (value === null ? "" : (value * 100).toFixed(2).replace(".", ","));
 
 /** Tout ce que le tableau de bord affiche, une ligne par valeur, avec les filtres appliqués en tête. */
@@ -33,7 +35,7 @@ export function dashboardRows(data: Summary, p: Processing | undefined, filters:
   for (const item of data.anomalies.top_suppliers) add("Fournisseurs les plus signalés", item.name, item.value, "anomalies");
 
   for (const [label, totals] of [["Facturé", data.amounts.billed], ["Approuvé", data.amounts.approved], ["En attente", data.amounts.pending]] as const)
-    for (const [currency, cents] of Object.entries(totals)) add("Montants TTC", `${label} ${currency}`, amount(cents), currency);
+    for (const [currency, cents] of Object.entries(totals)) add("Montants TTC", `${label} ${currency}`, amount(cents, currency), currency);
   add("Montants TTC", "Factures sans total ou sans devise", data.without_amount, "factures");
 
   for (const item of data.text_sources) add("Source du texte", textSourceLabel(item.name), item.value, "factures");
@@ -50,7 +52,7 @@ export function dashboardRows(data: Summary, p: Processing | undefined, filters:
     if (!point.documents && !Object.keys(point.amounts).length) continue;  // périodes vides : non listées
     add(data.timeline.monthly ? "Par mois" : "Par jour", `${point.bucket} documents`, point.documents, "documents");
     for (const [currency, cents] of Object.entries(point.amounts))
-      add(data.timeline.monthly ? "Par mois" : "Par jour", `${point.bucket} montant ${currency}`, amount(cents), currency);
+      add(data.timeline.monthly ? "Par mois" : "Par jour", `${point.bucket} montant ${currency}`, amount(cents, currency), currency);
   }
 
   const before = data.previous;
@@ -61,7 +63,7 @@ export function dashboardRows(data: Summary, p: Processing | undefined, filters:
     add("Période précédente", "Factures", before.invoices);
     add("Période précédente", "Anomalies", before.anomalies);
     for (const [label, totals] of [["Facturé", before.billed], ["Approuvé", before.approved_amount], ["En attente", before.pending_amount]] as const)
-      for (const [currency, cents] of Object.entries(totals)) add("Période précédente", `${label} ${currency}`, amount(cents), currency);
+      for (const [currency, cents] of Object.entries(totals)) add("Période précédente", `${label} ${currency}`, amount(cents, currency), currency);
   }
 
   if (!p) return rows;

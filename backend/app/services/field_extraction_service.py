@@ -2,13 +2,20 @@
 
 import re
 from datetime import datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
+
+from backend.app.core import money
 
 
-CURRENCY = r"(?:€|\bEUR\b|\bMAD\b|\bDHS?\b|\bdirhams?\b(?![ \t]+(?:des[ \t]+[ée]mirats|[ée]mirati|UAE))|درهم|د\.م\.?)"
-MONEY = re.compile(
-    r"(?<![\w.,])([+-]?[0-9OoIl][0-9A-Za-z \t.,]*?)[ \t]*" + CURRENCY,
-    re.IGNORECASE,
+# Marque de devise, avant ou après un montant : référentiel unique (backend/app/core/money.py).
+CURRENCY = r"(?:" + money.MARK.pattern + r")"
+_LOOSE_NUMBER = r"[+-]?[0-9OoIl][0-9A-Za-z \t.,'’\u066b\u066c]*?"
+_PRINTED_NUMBER = r"[+-]?\d(?:[\d.,'’\u066b\u066c \t]*\d)?"
+MONEY = re.compile(r"(?<![\w.,])(" + _LOOSE_NUMBER + r")[ \t]*" + CURRENCY)
+# Montant et sa marque : « USD 1,234.00 », « 1 234,00 CHF », « EUR 12,00 EUR ».
+MARKED_AMOUNT = re.compile(
+    r"(?<![\w.,])(?:" + CURRENCY + r"[ \t]*(" + _PRINTED_NUMBER + r")(?:[ \t]*" + CURRENCY + r")?"
+    r"|(" + _LOOSE_NUMBER + r")[ \t]*" + CURRENCY + r")"
 )
 FIELD_NAMES = (
     "invoice_number", "invoice_date", "supplier", "customer",
@@ -25,26 +32,33 @@ LABELS = re.compile(
     r"(?<!\w)(?:"
     r"(?P<subtotal_ht>(?:(?:sous|sub)[ -]?total(?![ \t]+T\.?T\.?C)(?:[ \t]+H\.?T\.?)?|"
     r"(?:total|montant)[ \t]+H\.?T\.?"
+    # Allemand, espagnol.
+    r"|nettobetrag|zwischensumme|(?:summe|gesamt)[ \t]*netto|base[ \t]+imponible"
     r"|(?:total|amount)[ \t]+(?:exclusive|excl(?:uding)?\.?(?:[ \t]+(?:vat|tax))?|before[ \t]+(?:vat|tax))))"
-    r"|(?P<vat_amount>(?:(?:montant|total)[ \t]+(?:de[ \t]+la[ \t]+)?)?"
+    r"|(?P<vat_amount>(?:(?:total[ \t]+|cuota[ \t]+(?:de[ \t]+)?)?IVA|(?:gesamt[ \t]+)?(?:MwSt|Mehrwertsteuer|Umsatzsteuer|USt)\.?(?![ \t]*-?[ \t]*id))"
+    r"(?:[ \t]*\(?[ \t]*\d+(?:[.,]\d+)?[ \t]*%[ \t]*\)?)?"
+    r"|(?:(?:montant|total)[ \t]+(?:de[ \t]+la[ \t]+)?)?"
     r"T\.?V\.?A\.?(?:[ \t]*(?:\([ \t]*\d+(?:[.,]\d+)?[ \t]*%[ \t]*\)|"
     r"\d+(?:[.,]\d+)?[ \t]*%))?"
     # Libellés anglo-saxons (P1.12) : « Sales Tax (7.5%) », « PA Sales Tax », « VAT », « GST ».
     r"|(?:(?-i:[A-Z]{2})[ \t]+)?(?:sales[ \t]+)?(?:tax|vat|gst)"
     r"(?![ \t]*(?:id\b|no\b|number|reg|code|identification|#))"
     r"(?:[ \t]*\([ \t]*\d+(?:[.,]\d+)?[ \t]*%[ \t]*\)|[ \t]+\d+(?:[.,]\d+)?[ \t]*%)?)"
-    r"|(?P<total_ttc>(?:total(?:[ \t]+T\.?T\.?C\.?)?|"
+    r"|(?P<total_ttc>(?:gesamtbetrag|bruttobetrag|rechnungsbetrag|zahlbetrag|zu[ \t]+zahlen|importe[ \t]+total"
+    r"|total[ \t]+(?:factura|a[ \t]+pagar)|total(?:[ \t]+T\.?T\.?C\.?)?|"
     r"montant[ \t]+T\.?T\.?C\.?|net[ \t]+[àa][ \t]+payer"
     r"|(?:grand|invoice)[ \t]+total|total[ \t]+(?:amount[ \t]+)?(?:due|payable)|(?:amount|balance)[ \t]+due))"
     r")(?!\w)",
     re.IGNORECASE,
 )
+_MONTH_WORD = r"[^\W\d_]{3,12}"
 DATE_VALUE = (r"(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{4}"
-              r"|[A-Za-zéûô]{3,9}\.?[ \t]+\d{1,2}(?:st|nd|rd|th)?,?[ \t]+\d{4}"
-              r"|\d{1,2}(?:st|nd|rd|th|er)?[ \t]+[A-Za-zéûô]{3,9}\.?,?[ \t]+\d{4})")
+              r"|" + _MONTH_WORD + r"\.?[ \t]+\d{1,2}(?:st|nd|rd|th)?,?[ \t]+\d{4}"
+              r"|\d{1,2}(?:st|nd|rd|th|er|\.)?[ \t]+(?:de[ \t]+)?" + _MONTH_WORD + r"\.?,?[ \t]+(?:del?[ \t]+)?\d{4})")
 DATE_LABEL = re.compile(
     r"(?<!due[ \t])(?<!payment[ \t])\b(?:date[ \t]+(?:de[ \t]+(?:facture|facturation)|d['’]?[ée]mission|facture)"
-    r"|invoice[ \t]+date|date)"
+    r"|invoice[ \t]+date|date|rechnungsdatum|ausstellungsdatum|datum"
+    r"|fecha(?:[ \t]+(?:de[ \t]+)?(?:la[ \t]+)?(?:factura|emisi[óo]n|expedici[óo]n))?)"
     r"[ \t]*:?[ \t]*(?:\n[ \t]*)?(" + DATE_VALUE + r")(?![\w/.-])",
     re.IGNORECASE,
 )
@@ -54,50 +68,31 @@ SERVICE = (r"(?:[ \t]+(?:d['’][ \t]*|de[ \t]+)?(?:eau|[ée]lectricit[ée]|gaz|
 INVOICE_LABEL = re.compile(
     r"^(?:facture" + SERVICE + r"[ \t]*(?:n[°ºo]\.?|num[ée]ro\b|#|:)"
     r"|num[ée]ro[ \t]+(?:de[ \t]+)?facture\b"
+    r"|rechnungs?[ \t]*-?[ \t]*(?:nr\b\.?|nummer\b|#|:)"
+    r"|(?:n[úu]mero[ \t]+(?:de[ \t]+)?factura\b|factura[ \t]*(?:n[°ºo]\.?|n[úu]m(?:ero\b|\.)|#|:))"
     r"|invoice[ \t]*(?:no\b\.?|number\b|#|:))[ \t]*:?[ \t]*",
     re.IGNORECASE,
 )
 REFERENCE_VALUE = re.compile(r"[A-Z0-9](?:[A-Z0-9/_.-]{0,62}[A-Z0-9])?", re.IGNORECASE | re.ASCII)
 OTHER_REFERENCE = re.compile(
     r"(?<!\S)(?:purchase order|p\.?o\.?|commande|bon de (?:commande|livraison)|delivery note|"
-    r"(?:n[°ºo]\.?[ \t]+)?tva|vat|siret|siren|customer|client|iban|bic|tel(?:ephone)?|phone)"
+    r"(?:n[°ºo]\.?[ \t]+)?tva|vat|siret|siren|customer|client|iban|bic|tel(?:ephone)?|phone|"
+    r"kundennummer|kunden-nr\.?|bestellnummer|ust-?idnr\.?|steuernummer|nif|cif|albar[áa]n|pedido)"
     r"(?:[ \t]+(?:n[°ºo]\.?|number|id|ref(?:erence)?))?[ \t]*(?:#|:)[ \t]*",
     re.IGNORECASE,
 )
 PARTY_LABEL = re.compile(
     r"(?im)^[ \t]*(?P<role>fournisseur|[ée]metteur|supplier|vendeur|"
-    r"client|customer|factur[ée][ \t]+[àa])"
+    r"client|customer|factur[ée][ \t]+[àa]|"
+    r"lieferant|verk[äa]ufer|rechnungssteller|proveedor|emisor|vendedor|"
+    r"kunde|rechnungsempf[äa]nger|rechnung[ \t]+an|cliente|facturar[ \t]+a|comprador)"
     r"(?:[ \t]*:[ \t]*(?:\n[ \t]*)?|[ \t]*\n[ \t]*)(?P<value>[^\n]*)"
 )
 
 
-def parse_amount(value: str) -> Decimal | None:
-    """Formats explicites uniquement ; « 0oo » et « 1,234 » restent ambigus."""
-    if not value:
-        return None
-    value = value.strip().replace("\u00a0", " ").replace("\u202f", " ")
-    value = re.sub(r"[ \t]+", " ", value)
-    if len(re.sub(r"\D", "", value)) > 18:
-        return None
-    sign = ""
-    if value[:1] in ("+", "-"):
-        sign, value = value[0], value[1:]
-    if re.fullmatch(r"\d+", value):
-        normalized = value
-    elif re.fullmatch(r"\d+[.,]\d{1,2}", value):
-        normalized = value.replace(",", ".")
-    elif re.fullmatch(r"\d{1,3}(?: \d{3})+(?:[.,]\d{1,2})?", value):
-        normalized = value.replace(" ", "").replace(",", ".")
-    elif re.fullmatch(r"\d{1,3}(?:\.\d{3})+,\d{1,2}", value):
-        normalized = value.replace(".", "").replace(",", ".")
-    elif re.fullmatch(r"\d{1,3}(?:,\d{3})+\.\d{1,2}", value):
-        normalized = value.replace(",", "")
-    else:
-        return None
-    try:
-        return Decimal(sign + normalized).quantize(Decimal("0.01"))
-    except InvalidOperation:
-        return None
+def parse_amount(value: str, currency: str | None = None, style: str = "unknown") -> Decimal | None:
+    """Formats explicites uniquement ; « 0oo » et « 1,234 » restent ambigus sans convention prouvée."""
+    return money.read_amount(value or "", currency, style)[0]
 
 
 def _unique(candidates: list, field: str, warnings: list[str]):
@@ -111,41 +106,42 @@ def _unique(candidates: list, field: str, warnings: list[str]):
     return candidates[0]
 
 
-CURRENCY_PREFIX = re.compile(r"^(?:N\$|[$£€]|USD|GBP|EUR|ZAR|NAD|CAD|AUD|CHF|R(?=[ \t]?\d))[ \t]*", re.IGNORECASE)
+CURRENCY_PREFIX = re.compile(r"^(?:" + CURRENCY + r"|R(?=[ \t]?\d))[ \t]*")
 
 
-def _bare_amount(line: str) -> Decimal | None:
-    """Montant avec symbole ou code monétaire devant : « $346.50 », « USD 1,234.00 »."""
-    return parse_amount(CURRENCY_PREFIX.sub("", line.strip(), count=1))
+def _bare_amount(line: str, currency, style) -> Decimal | None:
+    """Ligne sans marque reconnue en fin : « R 500 » ou nombre seul."""
+    return parse_amount(CURRENCY_PREFIX.sub("", line.strip(), count=1), currency, style)
 
 
-def _amount_values(segment: str, count: int) -> list[Decimal | None]:
+def _amount_values(segment: str, count: int, currency=None, style="unknown") -> list[Decimal | None]:
     lines = segment.strip(" \t:\r\n=").splitlines()
     values = []
     for line in lines:
         line = line.strip()
         if not line:
             continue
-        matches = list(MONEY.finditer(line))
+        matches = list(MARKED_AMOUNT.finditer(line))
         if matches:
             # Aucun nombre partiel : « 2 4S0 EUR » reste une erreur OCR.
             cursor = 0
             for match in matches:
                 if line[cursor:match.start()].strip(" \t;:"):
                     return [None] * count
-                values.append(parse_amount(match.group(1)))
+                values.append(parse_amount(match.group(1) or match.group(2), currency, style))
                 cursor = match.end()
             if line[cursor:].strip(" \t;"):
                 return [None] * count
         else:
-            values.append(_bare_amount(line))
+            values.append(_bare_amount(line, currency, style))
         if len(values) >= count:
             break
     return values if len(values) == count else [None] * count
 
 
-def _extract_amounts(text: str, warnings: list[str]) -> dict:
+def _extract_amounts(text: str, warnings: list[str], currency=None) -> dict:
     text = VAT_REGISTRATION.sub(" ", text)
+    style = money.document_number_style(text)
     candidates = {field: [] for field in AMOUNT_FIELDS}
     labels = list(LABELS.finditer(text))
     pending = []
@@ -161,7 +157,7 @@ def _extract_amounts(text: str, warnings: list[str]) -> dict:
                     candidates[field].append(None)
                 pending = []
             continue
-        values = _amount_values(segment, len(pending))
+        values = _amount_values(segment, len(pending), currency, style)
         for field, value in zip(pending, values):
             candidates[field].append(value)
         pending = []
@@ -176,11 +172,22 @@ def _extract_amounts(text: str, warnings: list[str]) -> dict:
 US_STATES = ("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI "
              "SC SD TN TX UT VT VA WA WV WI WY").split()
 US_ADDRESS = re.compile(r"(?<![A-Za-z])(?:" + "|".join(US_STATES) + r")[ \t]+\d{5}(?:-\d{4})?(?!\d)")
-FRENCH_CLUES = re.compile(r"€|\bEUR\b|\bMAD\b|\bTVA\b|\bTTC\b|\bfactur[ée]", re.IGNORECASE)
-MONTH_NUMBERS = {name: number for number, names in enumerate((
-    "january jan janvier janv", "february feb fevrier février fevr févr", "march mar mars", "april apr avril avr", "may mai",
-    "june jun juin", "july jul juillet juil", "august aug aout août", "september sept sep septembre", "october oct octobre",
-    "november nov novembre", "december dec decembre décembre"), 1) for name in names.split()}
+# Indices d'une convention jour/mois (français, allemand, espagnol).
+FRENCH_CLUES = re.compile(r"€|\bEUR\b|\bMAD\b|\bTVA\b|\bTTC\b|\bfactur[ée]|\bMwSt\b|\brechnung|\bIVA\b", re.IGNORECASE)
+MONTH_NAMES = (  # français, anglais, allemand, espagnol, arabe (usages oriental et maghrébin)
+    "january jan janvier janv januar enero ene يناير",
+    "february feb fevrier février fevr févr februar febrero فبراير",
+    "march mar mars märz marz marzo مارس",
+    "april apr avril avr abril abr أبريل ابريل إبريل",
+    "may mai mayo مايو ماي",
+    "june jun juin juni junio يونيو",
+    "july jul juillet juil juli julio يوليو يوليوز",
+    "august aug aout août agosto ago أغسطس اغسطس غشت",
+    "september sept sep septembre septiembre سبتمبر شتنبر",
+    "october oct octobre oktober okt octubre أكتوبر اكتوبر",
+    "november nov novembre noviembre نوفمبر نونبر",
+    "december dec decembre décembre dezember dez diciembre dic ديسمبر دجنبر")
+MONTH_NUMBERS = {name: number for number, names in enumerate(MONTH_NAMES, 1) for name in names.split()}
 
 
 def _date_order(text: str) -> str:
@@ -193,8 +200,8 @@ def _date_order(text: str) -> str:
 
 def _parse_date(value: str, order: str = "dmy") -> str | None:
     value = " ".join(value.split())
-    named = (re.fullmatch(r"([A-Za-zéûô]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})", value)
-             or re.fullmatch(r"(\d{1,2})(?:st|nd|rd|th|er)? ([A-Za-zéûô]{3,9})\.?,? (\d{4})", value))
+    named = (re.fullmatch(r"([^\W\d_]{3,12})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})", value)
+             or re.fullmatch(r"(\d{1,2})(?:st|nd|rd|th|er|\.)? (?:de )?([^\W\d_]{3,12})\.?,? (?:del? )?(\d{4})", value))
     if named:
         a, b, year = named.groups()
         month_name, day = (a, b) if a.isalpha() else (b, a)
@@ -271,7 +278,7 @@ def invoice_number_evidence(text: str) -> tuple[str | None, str | None, list[dic
     return value, None, candidates
 
 
-LEGAL_FORM = re.compile(r"\b(?:Inc\.?|LLC|Ltd\.?|Limited|Corp\.?|Corporation|Co\.?|Company|GmbH|S\.?A\.?R\.?L\.?|SAS|SA|PLC|Pty|B\.?V\.?)(?!\w)")
+LEGAL_FORM = re.compile(r"\b(?:Inc\.?|LLC|Ltd\.?|Limited|Corp\.?|Corporation|Co\.?|Company|GmbH|AG|S\.L\.?|S\.?A\.?R\.?L\.?|SAS|SA|PLC|Pty|B\.?V\.?)(?!\w)")
 
 
 def _header_company(text: str) -> str | None:
@@ -289,7 +296,7 @@ def _header_company(text: str) -> str | None:
     return found[0] if len(set(found)) == 1 else None
 
 
-NOT_A_NAME = re.compile(r"\b(?:invoice|facture|bill|ship|to|from|date|page|tax|vat|order|statement|credit|quote|receipt)\b", re.IGNORECASE)
+NOT_A_NAME = re.compile(r"\b(?:rechnung|factura|invoice|facture|bill|ship|to|from|date|page|tax|vat|order|statement|credit|quote|receipt)\b", re.IGNORECASE)
 
 
 def _block_company(text: str) -> str | None:
@@ -311,7 +318,8 @@ def _extract_parties(text: str, warnings: list[str]) -> dict:
     candidates = {"supplier": [], "customer": []}
     for match in PARTY_LABEL.finditer(text):
         role = match.group("role").casefold()
-        field = "customer" if role in ("client", "customer") or role.startswith("factur") else "supplier"
+        field = ("customer" if role in ("client", "customer", "cliente", "comprador") or role.startswith(("factur", "kunde", "rechnungsempf", "rechnung "))
+                 else "supplier")
         value = match.group("value").strip()
         # Un rôle explicite et une seule valeur sur sa ligne sont nécessaires.
         # Ne pas confondre un numéro client, une adresse ou un autre libellé.
@@ -335,6 +343,7 @@ def extract_invoice_fields(text: str) -> dict:
     """Valeurs absentes/ambiguës à None, montants JSON en chaînes décimales."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = text.replace("\u00a0", " ").replace("\u202f", " ")
+    text = text.translate(money.DIGITS)   # chiffres arabo-indiens et persans
     result = dict.fromkeys(FIELD_NAMES)
     warnings = []
     number, reason, _ = invoice_number_evidence(text)
@@ -346,18 +355,12 @@ def extract_invoice_fields(text: str) -> dict:
     result["invoice_date"] = _unique(dates, "invoice_date", warnings)
     result.update(_extract_parties(text, warnings))
 
-    currencies = []
-    for match in re.finditer(CURRENCY, text, re.IGNORECASE):
-        currencies.append("EUR" if match.group().upper() in ("€", "EUR") else "MAD")
-    for match in re.finditer(r"(?<![A-Za-z])(USD|GBP|ZAR|CAD|AUD|CHF)(?![A-Za-z])", text):
-        currencies.append(match.group(1))
-    if "£" in text:
-        currencies.append("GBP")
-    if "$" in text:  # « $ » seul est ambigu (USD, CAD, AUD...) : preuve américaine requise, sinon abstention
-        currencies.append("USD" if US_ADDRESS.search(text) or re.search(r"\bUSD\b", text) else None)
+    # Un symbole partagé que rien ne tranche compte comme une lecture ambiguë : la devise n'est pas affirmée.
+    currencies = [code if money.is_currency(code) else None
+                  for code in money.currency_evidence(text, us_address=bool(US_ADDRESS.search(text)))]
     result["currency"] = _unique(currencies, "currency", warnings)
 
-    amounts = _extract_amounts(text, warnings)
+    amounts = _extract_amounts(text, warnings, result["currency"])
     result["amounts_consistent"] = None
     if all(value is not None for value in amounts.values()):
         # Aucune conversion flottante ni reconstitution d'un champ manquant.
@@ -372,12 +375,12 @@ def extract_invoice_fields(text: str) -> dict:
         amounts["subtotal_ht"] = None
         warnings.append("Champ ambigu ou invalide : subtotal_ht.")
     result.update({
-        field: format(value, ".2f") if value is not None else None
+        field: money.amount_text(value, result["currency"])
         for field, value in amounts.items()
     })
 
     for match in MONEY.finditer(text):
-        if parse_amount(match.group(1)) is None:
+        if parse_amount(match.group(1), result["currency"], money.document_number_style(text)) is None:
             warnings.append(f"Montant potentiellement mal reconnu par OCR : {match.group().strip()}.")
     missing = [field for field in FIELD_NAMES if result[field] is None]
     if missing:

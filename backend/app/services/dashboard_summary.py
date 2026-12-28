@@ -16,6 +16,7 @@ from decimal import Decimal
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from backend.app.core import money
 from backend.app.models.document import Document
 from backend.app.models.extraction_result import ExtractionResult
 from backend.app.models.invoice import Invoice
@@ -27,6 +28,11 @@ from backend.app.services.export_service import UNCONFIRMED_SUPPLIER, _money, _o
 FINANCIAL = re.compile(r"montant|total|tva|incoh", re.IGNORECASE)
 MISSING_KEYS = ("invoice_number", "invoice_date", "supplier", "total_ttc", "currency")
 LEGAL = re.compile(r"\b(sarl|sa|sas|ltd|llc|inc|gmbh|plc|pty|limited|co|company|ste|societe)\b")
+
+
+def _minor(value: Decimal, currency: str) -> int:
+    """Montant en plus petites unités de sa devise (contrat du tableau de bord ; « centimes » pour EUR et MAD)."""
+    return int(money.round_money(value, currency).scaleb(money.minor_units(currency)))
 
 
 @dataclass(frozen=True)
@@ -86,7 +92,7 @@ def load(db: Session) -> list[dict]:
             was_corrected = invoice.id in corrected
             open_ = _open_anomalies(db, invoice, extraction, was_corrected)
             values = {"invoice_number": invoice.invoice_number, "invoice_date": invoice.invoice_date,
-                      "supplier": invoice.supplier_name, "total_ttc": _money(invoice.total_ttc),
+                      "supplier": invoice.supplier_name, "total_ttc": _money(invoice.total_ttc, invoice.currency),
                       "currency": invoice.currency}
             for message in open_:
                 record["anomalies"].append(("financial", "high") if FINANCIAL.search(message) else ("field", "medium"))
@@ -136,7 +142,7 @@ def aggregate(records: list[dict]) -> dict:
     groups = defaultdict(list)
     for record, invoice in invoices:
         if invoice["number"] and invoice["supplier"]:
-            total = "" if invoice["total"] is None else format(invoice["total"], ".2f")
+            total = "" if invoice["total"] is None else money.amount_text(invoice["total"])
             groups[(invoice["supplier"].strip().lower(), invoice["number"].strip().lower(), total)].append(record)
     anomalies += [(record["supplier"], "duplicate", "high")
                   for group in groups.values() if len(group) > 1 for record in group]
@@ -164,7 +170,7 @@ def aggregate(records: list[dict]) -> dict:
             "by_kind": _tally(kind for _, kind, _ in anomalies),
             "by_severity": _tally(severity for _, _, severity in anomalies),
             "top_suppliers": _tally(supplier for supplier, _, _ in anomalies if supplier != UNCONFIRMED_SUPPLIER)[:5]},
-        "amounts": {name: {currency: int(value * 100) for currency, value in sorted(by.items())}
+        "amounts": {name: {currency: _minor(value, currency) for currency, value in sorted(by.items())}
                     for name, by in amounts.items()},
         "without_amount": without,
         "text_sources": _tally(invoice["text_source"] for _, invoice in invoices),
@@ -193,7 +199,7 @@ def timeline(records: list[dict], filters: Filters, today: date) -> dict:
             point["amounts"][invoice["currency"]] += invoice["total"]
     return {"monthly": monthly, "points": [
         {"bucket": bucket, "documents": point["documents"],
-         "amounts": {currency: int(value * 100) for currency, value in point["amounts"].items()}}
+         "amounts": {currency: _minor(value, currency) for currency, value in point["amounts"].items()}}
         for bucket, point in points.items()]}
 
 

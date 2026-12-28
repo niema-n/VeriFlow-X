@@ -30,3 +30,18 @@ code OCR.
 
 **Référence :** comparaison reproductible `comparer-ocr-3ed4d.py` du laboratoire 3E-D4-D
 (résultats `ocr-comparaison-3ed4d.json`).
+
+## GEN — Généralisation (audit du 28/12, lot GEN.01–13)
+
+Branche `dev/generalisation-devises`, non fusionnée. Détail, périmètre et preuves : `v3/GEN-generalisation.md`.
+Les tâches sont rattachées aux éléments existants pour ne pas développer deux fois.
+
+| Tâches | Regroupées avec | Reste à faire |
+|---|---|---|
+| GEN.01–06 (devises, précision, formats, contrats, tolérances) | — | revue, fusion, migration `b8f4c2d9e1a7` ; faire valider les tolérances hors EUR |
+| GEN.07, GEN.11 (langues, non supporté) | OCR-01 (lecture des champs) | tableaux de lignes DE, ES, AR ; motifs d'abstention sur le moteur historique |
+| GEN.08 (chiffres arabo-indiens) | CAP.OCR.07, CAM.FIX.11 | **NO-GO** : autre modèle OCR (téléchargement à autoriser), puis mesure |
+| GEN.09 (fournisseur, client) | OCR-01, CAP.OCR.11–12 | branche `dev/cloture-documents-capture` |
+| GEN.10 (latence) | CAP.OCR.20, CAM.FIX.19 | branche `dev/cloture-documents-capture` |
+| GEN.12 (matrice, qualification) | CAP.OCR.26, CAM.18, DOC.38 | **NO-GO** : documents nouveaux réunis par une autre personne, protocole §5 |
+| Nouveau : photos à éclairage inégal | CAM.FIX (netteté, bruit) | **NO-GO** : 0 champ lu sur 24 photos simulées (Tesseract seul), avant comme après ce lot |

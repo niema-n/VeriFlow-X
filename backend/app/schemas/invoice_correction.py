@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationInfo, field_validator
 
 from backend.app.services.supplier_state import is_placeholder
+from backend.app.core import money
 
 
 CorrectionField = Literal[
@@ -19,7 +20,7 @@ EDITABLE_FIELDS = (
     "invoice_number", "invoice_date", "supplier_name", "customer_name",
     *AMOUNT_FIELDS, "currency",
 )
-MAX_AMOUNT = Decimal("9999999999999999.99")
+MAX_AMOUNT = Decimal("9999999999999999.9999")
 
 
 def parse_correction_value(field_name: str, value: str | None):
@@ -34,12 +35,12 @@ def parse_correction_value(field_name: str, value: str | None):
     if not value or any(ord(char) < 32 or ord(char) == 127 for char in value):
         raise ValueError("Valeur vide ou contenant des caractères de contrôle.")
     if field_name in AMOUNT_FIELDS:
-        if len(value) > 32 or not re.fullmatch(r"[0-9]+(?:\.[0-9]{1,2})?", value):
-            raise ValueError("Montant attendu : chaîne positive, point décimal et deux décimales maximum.")
+        if len(value) > 32 or not re.fullmatch(r"[0-9]+(?:\.[0-9]{1,4})?", value):
+            raise ValueError("Montant attendu : chaîne positive, point décimal et quatre décimales maximum.")
         amount = Decimal(value)
         if not amount.is_finite() or amount < 0 or amount > MAX_AMOUNT:
-            raise ValueError("Montant hors des limites NUMERIC(18,2).")
-        return amount.quantize(Decimal("0.01"))
+            raise ValueError("Montant hors des limites NUMERIC(20,4).")
+        return Decimal(money.amount_text(amount))
     if field_name == "invoice_date":
         if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
             raise ValueError("Date attendue au format AAAA-MM-JJ.")
@@ -48,8 +49,8 @@ def parse_correction_value(field_name: str, value: str | None):
         except ValueError:
             raise ValueError("Date invalide.") from None
     if field_name == "currency":
-        if value.upper() not in ("EUR", "MAD"):
-            raise ValueError("Devise autorisée : EUR ou MAD.")
+        if not money.is_currency(value.upper()):
+            raise ValueError("Devise attendue : un code ISO 4217 (par exemple EUR, MAD, USD, TND).")
         return value.upper()
     if field_name == "supplier_name" and is_placeholder(value):
         raise ValueError("« Fournisseur à confirmer » n'est pas un nom de fournisseur : saisissez le nom lu sur la facture.")
@@ -63,7 +64,7 @@ def serialize_correction_value(value) -> str | None:
     if value is None:
         return None
     if isinstance(value, Decimal):
-        return format(value, ".2f")
+        return money.amount_text(value)
     if isinstance(value, date):
         return value.isoformat()
     return value

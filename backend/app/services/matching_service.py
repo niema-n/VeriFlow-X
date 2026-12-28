@@ -25,13 +25,13 @@ from decimal import Decimal
 
 import pymupdf
 
+from backend.app.core import business_rules
 from backend.app.services import line_item_extraction_service as a1
 from backend.app.services import procurement_extraction_service as b1
 
 
 VERSION = "B2.1"
 CENT = a1.CENT
-PRICE_TOLERANCE = Decimal("0.005")  # prix unitaires nets : écart inférieur au demi-centime toléré
 UNIT_GROUPS = {  # variantes d'écriture d'une même unité ; aucune conversion entre unités différentes
     "piece": {"pc", "pcs", "pce", "pces", "piece", "pieces"},
     "unit": {"u", "un", "unite", "unites", "unit", "units", "ea", "each"},
@@ -275,9 +275,11 @@ def evaluate(entry, article, context):
         checks["amount"] = check("not_checkable", price_problem)
     else:
         difference = invoice_net - order_net
+        currency = context["currency_check"].get("invoice")
+        within = abs(difference) <= business_rules.tolerance("unit_price", currency, order_net)
         checks["unit_price"] = check(
-            "ok" if abs(difference) <= PRICE_TOLERANCE else "discrepancy",
-            None if abs(difference) <= PRICE_TOLERANCE else
+            "ok" if within else "discrepancy",
+            None if within else
             "Prix facturé supérieur au prix commandé." if difference > 0 else "Prix facturé inférieur au prix commandé.",
             invoice_net_unit_price=invoice_net.quantize(Decimal("0.0001")),
             order_net_unit_price=order_net.quantize(Decimal("0.0001")),
@@ -286,10 +288,11 @@ def evaluate(entry, article, context):
         if None in (invoiced, line_total):
             checks["amount"] = check("not_checkable", "Quantité ou montant absent sur la facture.")
         else:
-            expected = a1.round_cent(invoiced * order_net)
+            expected = a1.round_amount(invoiced * order_net, currency, line_total)
             difference = line_total - expected
-            checks["amount"] = check("ok" if abs(difference) <= CENT else "discrepancy",
-                                     None if abs(difference) <= CENT else "Montant différent du montant attendu "
+            matches = abs(difference) <= business_rules.tolerance("matching_amount", currency, expected)
+            checks["amount"] = check("ok" if matches else "discrepancy",
+                                     None if matches else "Montant différent du montant attendu "
                                      "au prix de commande.", invoice_line_total=line_total,
                                      expected_at_order_price=expected, difference=difference)
 
