@@ -1,0 +1,100 @@
+{
+  "checked_at_utc": "2026-12-29T00:14:56.995625+00:00",
+  "source_commit": "da962b6260c7026a901af4d20bdc7144537d48bb",
+  "python": "3.11.9",
+  "hash_algorithm": "sha256_utf8_lf",
+  "engine_hashes": {
+    "backend/app/services/line_item_extraction_service.py": {
+      "expected": "d0d27eee2693cfab0d432d0463db5b848d113b6a26b008b32c9ec6db734b9eb9",
+      "actual": "d0d27eee2693cfab0d432d0463db5b848d113b6a26b008b32c9ec6db734b9eb9"
+    },
+    "backend/app/services/procurement_extraction_service.py": {
+      "expected": "01cd10b8ba18ea5fd3f9fa6e7dcebd34eade6fb4dd0d171e76adc77887641316",
+      "actual": "01cd10b8ba18ea5fd3f9fa6e7dcebd34eade6fb4dd0d171e76adc77887641316"
+    },
+    "backend/app/services/table_structure.py": {
+      "expected": "ef17fae02986c4416ffdf04d9bb3c6d6634e8fff31bc2dd02689878431461b85",
+      "actual": "ef17fae02986c4416ffdf04d9bb3c6d6634e8fff31bc2dd02689878431461b85"
+    }
+  },
+  "database": {
+    "name": "veriflow_final_sm_20261229",
+    "revision": "e5c9f3b7a012",
+    "documents": 0,
+    "invoice_corrections": 0,
+    "matching_runs": 0
+  },
+  "protocol_file": "docs/v3/PROTOCOLE-SM-apres-FINAL-DOC.md",
+  "criteria": {
+    "false_consistent_max": 0,
+    "exact_status_min_percent": 90,
+    "expected_anomalies_min_percent": 90,
+    "median_seconds_max": 2,
+    "attempts_official": 1,
+    "status": "NOT_RUN_SM36_NO_GO"
+  },
+  "official_run": {
+    "started": false,
+    "attempts_consumed": 0,
+    "predictions": 0,
+    "admissible_cases_identified": 0,
+    "blocker": "NO_VERIFIABLE_INDEPENDENT_CORPUS_AND_ANNOTATIONS",
+    "metrics": {
+      "exact_status": {
+        "numerator": null,
+        "denominator": null,
+        "value": null
+      },
+      "expected_anomalies_detected": {
+        "numerator": null,
+        "denominator": null,
+        "value": null
+      },
+      "false_consistent": {
+        "numerator": null,
+        "denominator": null,
+        "value": null
+      },
+      "abstentions": {
+        "numerator": null,
+        "denominator": null,
+        "value": null
+      },
+      "extraction_errors": {
+        "numerator": null,
+        "denominator": null,
+        "value": null
+      }
+    },
+    "median_seconds": null
+  },
+  "sources_examined": [
+    "repository manifests and annotations",
+    "VeriFlowX-Dev/data",
+    "VeriFlowX-Dev/config",
+    "VeriFlowX-P7 corpus/qualification metadata",
+    "VeriFlowX-FinalDoc development fixtures"
+  ],
+  "excluded_sources": [
+    "qualification_matching.py",
+    "qualification2_matching.py",
+    "qualification3_matching.py",
+    "tests/",
+    "FINAL.DOC fixtures",
+    "P212 CV manifests unrelated to linked financial documents"
+  ],
+  "error_attribution": {
+    "ocr": null,
+    "table_reconstruction": null,
+    "semantic_ambiguity": null,
+    "matching_engine": null
+  },
+  "verdicts": {
+    "SM.36": "NO-GO retained; independent qualification not run",
+    "SM.CLOT.08": "partial retained"
+  },
+  "corpus_confirmation": {
+    "source": "user instruction during FINAL.SM",
+    "independent_annotated_corpus_available": false
+  }
+}

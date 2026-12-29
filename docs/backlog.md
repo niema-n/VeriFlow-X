@@ -86,3 +86,9 @@ TAB-01 : inférence prudente d'un rôle unique, preuves et confiance faible ; pl
 Maintenir : qualification indépendante après gel selon `v3/PROTOCOLE-SM-apres-FINAL-DOC.md`, SM.36 NO-GO, SM.CLOT.08 partiel, tableaux entièrement sans ancrage, plusieurs rôles inconnus, changement géométrique, remises globales/frais ambigus et OCR non qualifié. Conserver toutes les réserves Capture physique, Google réel et Exports. Aucun développement secondaire ajouté pour la soutenance.
 
 Les six DOC-NAV passent ensemble dans la vérification finale ; clôture ciblée de ce chantier navigateur. Cela ne requalifie pas la totalité P7/tableau de bord/conteneurs de SM.CLOT.08. Le moteur d'extraction est figé pour collecte indépendante ; les réserves listées ci-dessus restent ouvertes.
+
+## FINAL.SM — blocage de qualification indépendante (29/12/2026)
+
+Gel A1.2-final/B1.2-final vérifié, environnement PostgreSQL isolé prêt. Blocage : pièces et annotations indépendantes recevables non disponibles/vérifiées ; collecte et annotation par une personne extérieure aux corrections requises. Ne pas régénérer un quatrième corpus de développement sous le nom de qualification indépendante. Aucune exécution officielle ni prédiction : métriques N/D, tentative officielle non consommée. Voir `v3/FINAL-SM-qualification.md` et `v3/FINAL-SM-preflight.json`.
+
+SM.36 reste NO-GO, SM.CLOT.08 partiel. Capture physique, Google réel, Généralisation, Documents et réserves Exports demeurent inchangés. Prochaine action : recevoir/vérifier le manifeste indépendant, sceller les références et empreintes, puis une seule exécution officielle avec les seuils gelés.

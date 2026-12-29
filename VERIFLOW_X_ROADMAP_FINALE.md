@@ -150,3 +150,9 @@ Corrections ciblées : rôle de colonne par géométrie/types/relations et preuv
 SM.36 reste **NO-GO**, SM.CLOT.08 **partiel**. Aucune nouvelle qualification indépendante, aucune ancienne campagne OCR relancée. Capture physique, Google réel, réserves GEN et Exports conservés. Intégration autorisée conditionnée aux suites ciblées finales ; aucun GO production.
 
 Clôture technique FINAL.DOC : 1 102 backend réussis, 1 skip fcntl Windows, 49 Vitest et 10 Playwright (6 parcours + 4 préparations) passés ; condition d'intégration locale satisfaite. Aucun GO indépendant SM.36 ni levée de SM.CLOT.08. Gel et détails dans docs/v3/FINAL-DOC-documents.md.
+
+## FINAL.SM — qualification indépendante (29/12/2026)
+
+Moteur `da962b6`, A1.2-final/B1.2-final : les trois empreintes du gel sont conformes. Runtime validé et PostgreSQL isolé neuf préparés. **Qualification officielle non exécutée** : aucun corpus neuf avec collecte et annotations indépendantes vérifiables identifié/fourni pendant cette passe. Les trois corpus antérieurs, les fixtures et les pièces de développement sont exclus. Aucune prédiction, aucune tentative officielle consommée ; métriques non mesurées, pas de score de substitution.
+
+**SM.36 reste NO-GO ; SM.CLOT.08 reste partiel.** Les critères et les réserves des autres modules sont conservés. Rapport et preuves : [FINAL-SM-qualification.md](docs/v3/FINAL-SM-qualification.md), [préparation machine](docs/v3/FINAL-SM-preflight.json). Fournir le corpus indépendant et ses annotations avant de lancer l'unique exécution officielle.
