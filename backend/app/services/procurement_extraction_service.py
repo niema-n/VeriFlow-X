@@ -39,7 +39,7 @@ from backend.app.services.line_item_extraction_service import (
 
 
 METHOD = a1.METHOD
-VERSION = "B1.1"
+VERSION = "B1.2-final"
 PURCHASE_ORDER, DELIVERY_NOTE = "purchase_order", "delivery_note"
 SUPPORTED_TYPES = (PURCHASE_ORDER, DELIVERY_NOTE)
 
@@ -191,10 +191,30 @@ class ProcurementExtraction(Extraction):
         return not (quantity and values.get("description"))
 
     def scan(self, pages):
+        carry = None
         for page_number, rows in pages:
-            columns, previous, in_table, after = None, None, False, False
-            for row in rows:
+            columns, previous, in_table, after = carry, None, carry is not None, False
+            skip = None
+            for index, row in enumerate(rows):
+                if index == skip:
+                    continue
                 header = detect_header(row, self.document_type)
+                if header is None and not in_table and index+1 < len(rows) and rows[index+1].y0-row.y1 <= .8*row.height and not re.search(r'\d',row.text+rows[index+1].text):
+                    header = detect_header(a1.merge_header_rows(row,rows[index+1]),self.document_type)
+                    if header:
+                        skip = index + 1
+                if header is None and not in_table:
+                    from backend.app.services.table_structure import infer_header
+                    required = {'description','quantity'} if self.document_type == PURCHASE_ORDER else {'description','delivered_quantity'}
+                    def contextual_classify(text):
+                        kind, percent, currency = classify(text)
+                        if kind == 'quantity' and self.document_type == DELIVERY_NOTE:
+                            kind = 'delivered_quantity'
+                        if kind == 'ordered_quantity' and self.document_type == PURCHASE_ORDER:
+                            kind = 'quantity'
+                        return kind, percent, currency
+                    header = infer_header(row,rows[index+1:index+5],contextual_classify,required)
+                    if header: self.warn('En-tête inféré : revue requise.')
                 if header:
                     columns, in_table, after, previous = header, True, False, row
                     self.columns_seen = [c.kind for c in header]
@@ -212,7 +232,7 @@ class ProcurementExtraction(Extraction):
                     continue
                 values = assign(row, columns)
                 item = any(re.search(r"\d", values.get(k) or "") for k in NUMERIC_KINDS) \
-                    or re.fullmatch(r"\d{1,6}", values.get("line_no") or "") or values.get("reference")
+                    or re.fullmatch(r"\d{1,6}", values.get("line_no") or "")
                 identified = any(values.get(k) for k in ("description", "reference", "unit_price", "line_no")
                                  ) or any(values.get(k) for k in QUANTITY_KINDS)
                 if item and identified:
@@ -222,7 +242,7 @@ class ProcurementExtraction(Extraction):
                               f"« {row.text[:80]} ».")
                 elif (self.lines and self.lines[-1]["row"].page == row.page and values.get("description")
                       and {k for k, v in values.items() if v} == {"description"}
-                      and row.y0 - previous.y1 <= CONTINUATION_GAP * max(row.height, 1.0)):
+                      and previous is not None and row.y0 - previous.y1 <= CONTINUATION_GAP * max(row.height, 1.0)):
                     # Interligne serré uniquement : sur un bon de livraison, une ligne sans quantité ne doit pas
                     # être fondue dans la désignation de l'article précédent.
                     self.lines[-1].setdefault("continuations", []).append(row)
@@ -230,9 +250,9 @@ class ProcurementExtraction(Extraction):
                     self.ignored_rows += 1
                     self.warn(f"Texte ignoré dans le tableau (page {row.page}) : « {row.text[:80]} ».")
                 previous = row
+            carry = columns if in_table else None
             if in_table:
-                self.warn(f"Tableau sans fin explicite en page {page_number} : une suite sur la page suivante "
-                          "sans en-tête répété n'est pas prise en charge.")
+                self.warn(f"Tableau sans fin explicite en page {page_number} : continuation géométrique prudente, revue requise.")
 
     # Champs du document, uniquement sur libellé explicite.
     def document_fields(self):
@@ -279,6 +299,8 @@ class ProcurementExtraction(Extraction):
 
     def delivery_line(self, index, item, fmt):
         cells, issues = item["cells"], []
+        if any(hasattr(c, 'inference') for c in item['columns']):
+            issues.append('inferred_header')
 
         def number(kind):
             cell = cells.get(kind)
@@ -332,7 +354,7 @@ class ProcurementExtraction(Extraction):
                 issues.append("arithmetic_mismatch")
         issues = list(dict.fromkeys(issues))
         # quantity_mismatch reste « medium » : un reliquat peut intégrer des livraisons antérieures.
-        low = a1.LOW_CONFIDENCE_ISSUES | {"missing_quantity", "invalid_line_number"}
+        low = a1.LOW_CONFIDENCE_ISSUES | {"missing_quantity", "invalid_line_number", "inferred_header"}
         confidence = "low" if set(issues) & low else "high" if not issues else "medium"
         rows = [item["row"], *item.get("continuations", [])]
         return {
@@ -349,7 +371,7 @@ class ProcurementExtraction(Extraction):
             "checks": checks,
             "confidence": confidence,
             "issues": issues,
-            "source": {"page": item["row"].page, "rows": [r.source() for r in rows]},
+            "source": {"page": item["row"].page, "rows": [r.source() for r in rows], "header_inference": [c.inference for c in item["columns"] if hasattr(c,"inference")][:1]},
         }
 
     def order_line(self, index, item, fmt):

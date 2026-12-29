@@ -65,7 +65,7 @@ test("documents : recherche, filtres, import PDF, suivi du lot, viewer, téléch
   await page.goto("/documents");
   await expect(page.getByTestId("document-row").first()).toBeVisible();
   const before = (await apiJson<Doc[]>(request, "/api/v1/documents/")).length;
-  await page.getByLabel("Recherche").fill("F2026P0002");
+  await page.getByLabel("Recherche").fill(process.env.VERIFLOW_DOC_FIXTURES ? readFileSync(fixture("search-number.txt"),"utf-8").trim() : "F2026P0002");
   await expect(page.getByTestId("document-row")).toHaveCount(1);
   await page.getByLabel("Recherche").fill("");
   await page.getByLabel("Type", { exact: true }).selectOption("purchase_order");

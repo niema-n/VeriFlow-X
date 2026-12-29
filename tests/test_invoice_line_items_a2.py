@@ -116,13 +116,13 @@ def test_save_multiple_correct_lines_then_read_back(local, isolated_app, ready):
         (1, "Ramette papier A4 80 g, carton de 5", "2.000", "24.50", "49.00", "20.000"),
         (2, "Stylo bille bleu", "10.000", "1.20", "12.00", "20.000"),
         (3, "Livre technique", "1.000", "35.00", "35.00", "5.500")]
-    assert all(l["confidence"] == "high" and l["extraction_version"] == "A1.1" for l in body["lines"])
+    assert all(l["confidence"] == "high" and l["extraction_version"] == "A1.2-final" for l in body["lines"])
     assert body["lines"][0]["source"]["rows"][1]["text"] == "80 g, carton de 5"
     # Relecture indépendante (nouvelle requête, route de lecture sans garde d'écriture).
     saved = local.get(f"{BASE}/{document_id}/line-items/saved")
     assert saved.status_code == 200 and saved.json() == body
     with sessions() as db:
-        trace = db.scalars(select(ExtractionResult).where(ExtractionResult.extraction_method == "line_items_A1.1")).one()
+        trace = db.scalars(select(ExtractionResult).where(ExtractionResult.extraction_method == "line_items_A1.2-final")).one()
         assert trace.document_id == document_id and trace.extracted_fields["status"] == "complete"
         assert db.scalar(select(func.count()).select_from(InvoiceItem)) == 3
     assert snapshot(sessions)["invoices"] == invoice_before  # facture jamais modifiée

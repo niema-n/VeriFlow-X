@@ -78,7 +78,7 @@ PO_TOTALS = [("Total HT", "145,00 EUR"), ("TVA 20 %", "29,00 EUR"), ("Total TTC"
 def test_purchase_order_with_several_items(tmp_path):
     result = run(tmp_path, document(PO_HEADER, PO_FR, PO_ROWS, totals=PO_TOTALS), PO)
     assert result["status"] == "complete" and result["confidence"] == "high" and result["warnings"] == []
-    assert result["document_type"] == PO and result["persisted"] is False and result["version"] == "B1.1"
+    assert result["document_type"] == PO and result["persisted"] is False and result["version"] == "B1.2-final"
     assert (result["document_number"], result["document_date"]) == ("BC-2026-0142", "2026-03-12")
     assert result["supplier"] == "Atelier Synthétique" and result["currency"] == "EUR"
     assert result["purchase_order_reference"] is None and result["language"] == "fr"
@@ -345,7 +345,7 @@ def test_reuses_a1_engine_without_altering_it(tmp_path):
     for name in ("read_number", "parse_cell", "group_rows", "assign", "resolve", "number_format",
                  "split_label_value", "build_line", "read_totals", "collect_totals", "cell"):
         assert f"def {name}(" not in source
-    assert a1.VERSION == "A1.1"
+    assert a1.VERSION == "A1.2-final"
     # Le moteur facture A1 continue d'ignorer un tableau de livraison sans montant.
     data = document(DN_HEADER, DN_FR, DN_ROWS)
     path = tmp_path / "bl.pdf"

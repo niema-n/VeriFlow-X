@@ -11,8 +11,8 @@ du texte natif (PyMuPDF), puis interprété par des règles explicites :
 5. contrôles arithmétiques (quantité × prix unitaire × (1 − remise %) = montant HT, TVA, totaux) ;
 6. indicateur de confiance par ligne fondé sur des règles, statut global complet / partiel / abstention.
 
-Hors périmètre A1 : PDF scannés (OCR), tableaux sans en-tête, remises globales, tableaux poursuivis
-sur une page sans en-tête répété, texte pivoté.
+Les continuations sans en-tête sont lues prudemment avec la géométrie précédente et restent à revoir.
+Hors périmètre : nouveaux traitements OCR, tableaux sans ancrage identifiable, remises globales et texte pivoté.
 """
 
 import re
@@ -29,7 +29,7 @@ from backend.app.core.money import Reading, number_format, read_number, resolve 
 
 
 METHOD = "pdf_native_layout"
-VERSION = "A1.1"
+VERSION = "A1.2-final"
 MAX_PAGES = 50
 CENT = Decimal("0.01")
 HUNDRED = Decimal("100")
@@ -82,7 +82,7 @@ TOTAL_LABEL = re.compile(
     r"|zwischensumme|nettobetrag|summe|gesamtbetrag|gesamtsumme|rechnungsbetrag|zu zahlen|mwst|umsatzsteuer|rabatt"
     r"|base imponible|iva|cuota iva|importe total|descuento|المجموع|الإجمالي|المبلغ الاجمالي|المبلغ دون|الضريبة|ضريبة|الخصم)(\b|$)")
 SUBTOTAL_LABEL = re.compile(
-    r"^(sous total( ht)?|subtotal|sub total|total ht|montant ht|total hors taxes?|total excl vat|net ht"
+    r"^(sous total( ht)?|subtotal|sub total|total ht|montant ht|total hors taxes?|total excl vat|montant total ht|net ht"
     r"|base ht|total net ht|total net|net total|total net amount|gesamt netto|zwischensumme|nettobetrag|summe netto|netto gesamt|base imponible"
     r"|المجموع دون الرسوم|المبلغ دون الرسوم|المجموع الفرعي)$")
 VAT_RATE_LABEL = re.compile(r"^(total )?(tva|vat|tax|mwst|ust|umsatzsteuer|iva|ضريبة القيمة المضافة|الضريبة)\b.*?(\d+(?:[.,]\d+)?) ?%")
@@ -109,7 +109,7 @@ UNIT_WORDS = {"kg", "g", "t", "l", "ml", "m", "m2", "m²", "m3", "m³", "cm", "m
               "mois", "month", "months", "an", "year"}
 LOW_CONFIDENCE_ISSUES = {"arithmetic_mismatch", "ambiguous_number", "invalid_number", "missing_line_total",
                          "missing_description", "vat_amount_mismatch", "currency_conflict", "out_of_range",
-                         "unexpected_text"}
+                         "unexpected_text", "inferred_header"}
 
 
 # Tirets typographiques des PDF (trait d'union conditionnel, signe moins U+2212…) ramenés à « - ».
@@ -284,6 +284,13 @@ def classify_header_cell(text):
     for kind, pattern in COLUMN_PATTERNS:
         if re.fullmatch(pattern, label):
             return kind, percent, currency
+    # Un libell? compos? est un indice lexical : supprimer seulement les qualifiants, pas les r?les.
+    tokens = [t for t in label.split() if t not in {'goods','billed','invoiced','ordered','supplied','des','de','the','of'}]
+    simplified = ' '.join(tokens)
+    if simplified != label:
+        for kind, pattern in COLUMN_PATTERNS:
+            if re.fullmatch(pattern, simplified):
+                return kind, percent, currency
     return None, percent, currency
 
 
@@ -493,7 +500,7 @@ def recover_shifted_numbers(row, columns, original):
 def line_source(item):
     first = item["row"]
     continuations = item.get("continuations", [])
-    source = {"page": first.page, "rows": [row.source() for row in (first, *continuations)]}
+    source = {"header_inference": [c.inference for c in item["columns"] if hasattr(c, "inference")][:1], "page": first.page, "rows": [row.source() for row in (first, *continuations)]}
     if "words" in item:  # Procurement also uses build_line, with its original source contract.
         words = {kind: list(value) for kind, value in item["words"].items() if value}
         for row in continuations:
@@ -601,8 +608,10 @@ class Extraction:
         self.lines.append({"row": row, "columns": columns, "cells": cells, "words": words})
 
     def scan(self, pages, *, ocr_headers=None):
+        carry = None
         for page_number, rows in pages:
-            columns, previous, in_table, totals = None, None, False, False
+            columns, previous, in_table, totals = carry, None, carry is not None, False
+            continuing = carry is not None
             skip = None
             for i, row in enumerate(rows):
                 if i == skip:
@@ -613,7 +622,13 @@ class Extraction:
                     header = detect_header(merge_header_rows(row, rows[i + 1]))
                     if header:
                         skip, row = i + 1, rows[i + 1]
+                if header is None and ocr_headers is None and not in_table:
+                    from backend.app.services.table_structure import infer_header
+                    header = infer_header(row, rows[i+1:i+5], classify_header_cell, {'description','amount'})
+                    if header:
+                        self.warn('En-tête inféré par structure et valeurs : revue humaine requise.')
                 if header:
+                    continuing = False
                     columns, in_table, totals, previous = header, True, False, row
                     self.columns_seen = [c.kind for c in header]
                     for column in header:
@@ -624,6 +639,11 @@ class Extraction:
                     in_table, totals = False, True
                 if in_table:
                     values = assign(row, columns)
+                    if continuing:
+                        printed = [parse_cell(values.get(k, '')) for k in ('quantity','unit_price','amount')]
+                        if sum(p.number is not None for p in printed) < 2:
+                            self.warn(f'Continuation sans ancrage numérique ignorée (page {row.page}).')
+                            continue
                     # Une ligne d'article porte au moins un chiffre dans une colonne numérique, un numéro de
                     # ligne ou une référence : du texte qui déborde sur ces colonnes n'en est pas une.
                     numeric = any(re.search(r"\d", values.get(k) or "") for k in NUMERIC_COLUMNS) \
@@ -637,19 +657,21 @@ class Extraction:
                                   f"« {row.text[:80]} ».")
                     elif (self.lines and self.lines[-1]["row"].page == row.page and values.get("description")
                           and set(k for k, v in values.items() if v) == {"description"}
-                          and row.y0 - previous.y1 <= 1.2 * max(row.height, 1.0)):
+                          and previous is not None and row.y0 - previous.y1 <= 1.2 * max(row.height, 1.0)):
                         self.lines[-1].setdefault("continuations", []).append(row)
                     else:
                         self.warn(f"Texte ignoré dans le tableau (page {row.page}) : « {row.text[:80]} ».")
                     previous = row
                 elif totals:
                     self.totals_rows.append(row)
+            carry = columns if in_table else None
             if in_table:
-                self.warn(f"Tableau sans ligne de totaux en fin de page {page_number} : une suite sur la page "
-                          "suivante sans en-tête répété n'est pas prise en charge.")
+                self.warn(f"Tableau sans ligne de totaux en fin de page {page_number} : continuation géométrique prudente, revue requise.")
 
     def build_line(self, index, item, fmt):
         cells, issues = item["cells"], []
+        if any(hasattr(c, 'inference') for c in item['columns']):
+            issues.append('inferred_header')
         by_kind = {c.kind: c for c in item["columns"]}
 
         def number(kind):
@@ -764,7 +786,7 @@ class Extraction:
             issues.append("negative_amount")
 
         issues = list(dict.fromkeys(issues))
-        if set(issues) & LOW_CONFIDENCE_ISSUES:
+        if set(issues) & (LOW_CONFIDENCE_ISSUES | {'inferred_header'}):
             confidence = "low"
         elif arithmetic["status"] == "ok" and not issues:
             confidence = "high"

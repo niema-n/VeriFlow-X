@@ -44,3 +44,7 @@ abstention dès que deux lectures sont possibles.
    Critères inchangés : 0 faux « cohérent » (bloquant), statuts exacts ≥ 90 %, anomalies attendues ≥ 90 %, abstentions
    publiées et comptées, médiane ≤ 2 s par dossier. Une seule exécution officielle ; résultat conservé tel quel.
 4. Tant que le point 3 n'est pas atteint, **SM.36 reste NO-GO**.
+
+## Reprise FINAL.DOC (29/12/2026)
+
+Corrections développées, moteur gelé A1.2-final/B1.2-final. Le statut « non commencé » ci-dessus décrit l'ouverture historique du chantier. Résultats et réserves actuels : [FINAL-DOC-documents.md](FINAL-DOC-documents.md). TAB-03 corrigé par critère d'article générique ; TAB-02 partiellement traité seulement pour le HT explicite. Le critère initial de suite serveur complète n'est pas déclaré atteint par une suite ciblée. Le protocole indépendant et les seuils d'origine sont conservés ; SM.36 reste NO-GO.

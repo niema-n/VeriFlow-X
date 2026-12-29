@@ -62,7 +62,8 @@ ROUTES = {  # liste fermée : toute autre route renvoie 404 sans être relayée
         r"/api/v1/matching/preview", r"/api/v1/matching/runs", r"/api/v1/batches",
         r"/api/v1/matching/suggest", r"/api/v1/matching/batch",
         r"/api/v1/anomalies/bulk", r"/api/v1/anomalies/[1-9][0-9]{0,8}/action",
-        r"/api/v1/matching/runs/[1-9][0-9]{0,8}/decision",  # décision humaine, protégée côté API (rôle validateur) r"/api/v1/batches/inspect", BATCH + r"/retry",
+        r"/api/v1/matching/runs/[1-9][0-9]{0,8}/decision",  # décision humaine, protégée côté API
+        r"/api/v1/batches/inspect", BATCH + r"/retry",
         r"/api/v1/connectors", CONNECTOR + r"/connect", CONNECTOR + r"/disconnect", CONNECTOR + r"/sync", CONNECTOR + r"/import",
         r"/api/v1/stream/watcher/start", r"/api/v1/stream/watcher/stop",
         r"/api/v1/captures/preview", r"/api/v1/captures/analyze", r"/api/v1/captures/rectify", r"/api/v1/captures/video",

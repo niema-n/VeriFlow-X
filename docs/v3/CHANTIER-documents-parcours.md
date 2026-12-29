@@ -18,3 +18,7 @@ avec des lettres ; l'OCR les confond parfois sur les scans et la préparation é
 
 Chaque parcours réussit sur une pile isolée dont les données de départ sont créées par un script versionné, ou son
 échec est expliqué par un défaut identifié. Aucun test assoupli pour obtenir un succès.
+
+## Reprise FINAL.DOC (29/12/2026)
+
+Les six parcours sont repris sur copie PostgreSQL avec préparation native versionnée et historique par ID, sans OCR de recherche. La recherche utilise des références distinctes et neuves. Les routes d'inspection et de réessai avaient été placées après un commentaire dans le relais ; elles sont rétablies sous les gardes existantes. Approbation et audit sont exécutés sans assouplissement de sécurité. Les anciens constats ci-dessus sont conservés comme historique ; verdicts actuels dans [FINAL-DOC-documents.md](FINAL-DOC-documents.md). Cela ne lève pas SM.CLOT.08 ni les réserves des autres parcours.

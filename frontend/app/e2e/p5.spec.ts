@@ -213,6 +213,11 @@ test("approbation humaine : validateur seul, motif obligatoire, séparation des 
   await operator.page.getByRole("tab", { name: "Revue humaine" }).click();
   await expect(operator.page.getByText("Décision réservée aux validateurs")).toBeVisible();
   await expect(operator.page.getByRole("button", { name: /^(Approuver|Rejeter)$/ })).toHaveCount(0);
+  // Le refus doit être créé par ce parcours, pas hérité d'une ancienne campagne.
+  const denied = await operator.request.post(`/api/v1/invoices/${toApprove.invoice_id}/approve`, {
+    headers: await csrfHeaders(operator.request), data: { decision_reason: "Vérification du refus opérateur" },
+  });
+  expect(denied.status()).toBe(403);
   await operator.close();
 
   const validator = await asRole(browser, "validator");

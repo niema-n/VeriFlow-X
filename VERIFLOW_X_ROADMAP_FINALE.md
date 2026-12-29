@@ -142,3 +142,11 @@ Sur `dev/exports`, non fusionné : exports individuels/sélection/filtres CSV, J
 
 ## Intégration EXP (2026-12-28)
 La branche dev/exports jusqu'à 3beb483 est intégrée en fast-forward. GO technique avec réserves, détails et mesures dans docs/v3/EXP-exports-suivi.md. Migration e5c9f3b7a012 est unique tête Alembic et reste à autoriser avant toute application aux bases. Latence, charge concurrente, mémoire, Excel bureau et interruption brutale sont des réserves. SM.36 NO-GO, SM.CLOT.08 partiel, Google Drive réel et Capture physique restent réservés.
+
+## FINAL.DOC — clôture avant soutenance (29/12/2026)
+
+Corrections ciblées : rôle de colonne par géométrie/types/relations et preuves, lecture prudente des continuations, référence textuelle seule exclue des lignes de livraison (TAB-03), libellé HT explicite. En-tête inféré : confiance faible et revue requise. « Total amount » sans précision, plusieurs inconnus et géométrie changeante restent réservés. Six parcours Documents préparés/exécutés sur copie PostgreSQL. Détails : [rapport FINAL.DOC](docs/v3/FINAL-DOC-documents.md), gel et protocole indépendant dans `docs/v3/`.
+
+SM.36 reste **NO-GO**, SM.CLOT.08 **partiel**. Aucune nouvelle qualification indépendante, aucune ancienne campagne OCR relancée. Capture physique, Google réel, réserves GEN et Exports conservés. Intégration autorisée conditionnée aux suites ciblées finales ; aucun GO production.
+
+Clôture technique FINAL.DOC : 1 102 backend réussis, 1 skip fcntl Windows, 49 Vitest et 10 Playwright (6 parcours + 4 préparations) passés ; condition d'intégration locale satisfaite. Aucun GO indépendant SM.36 ni levée de SM.CLOT.08. Gel et détails dans docs/v3/FINAL-DOC-documents.md.

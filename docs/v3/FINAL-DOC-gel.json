@@ -1,0 +1,26 @@
+{
+  "frozen_at_utc": "2026-12-28T23:58:32.896541+00:00",
+  "versions": {
+    "invoice": "A1.2-final",
+    "procurement": "B1.2-final"
+  },
+  "sha256": {
+    "backend/app/services/line_item_extraction_service.py": "d0d27eee2693cfab0d432d0463db5b848d113b6a26b008b32c9ec6db734b9eb9",
+    "backend/app/services/procurement_extraction_service.py": "01cd10b8ba18ea5fd3f9fa6e7dcebd34eade6fb4dd0d171e76adc77887641316",
+    "backend/app/services/table_structure.py": "ef17fae02986c4416ffdf04d9bb3c6d6634e8fff31bc2dd02689878431461b85"
+  },
+  "independent_qualification": {
+    "false_consistent_max": 0,
+    "exact_status_min_percent": 90,
+    "expected_anomalies_min_percent": 90,
+    "median_seconds_max": 2,
+    "attempts_official": 1,
+    "status": "NOT_RUN_SM36_NO_GO"
+  },
+  "excluded_from_independent_evidence": [
+    "qualifications 1-3",
+    "all current development tests",
+    "all fixtures used for FINAL.DOC corrections"
+  ],
+  "hash_algorithm": "sha256_utf8_lf"
+}

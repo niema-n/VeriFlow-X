@@ -2,7 +2,7 @@ import { expect, type APIRequestContext, type Browser, type Page, type TestInfo 
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-export const FIXTURES = path.join(process.env.LOCALAPPDATA ?? "", "VeriFlowX-P4", "fixtures");
+export const FIXTURES = process.env.VERIFLOW_DOC_FIXTURES ?? path.join(process.env.LOCALAPPDATA ?? "", "VeriFlowX-P4", "fixtures");
 export const SHOTS = path.resolve(process.cwd(), "../../docs/v3/captures-p4");
 export const fixture = (name: string) => path.join(FIXTURES, name);
 

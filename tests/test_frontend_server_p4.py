@@ -90,6 +90,7 @@ def test_connector_export_and_capture_routes_are_relayed(stack):
                          ("POST", "/api/v1/connectors"), ("POST", f"/api/v1/connectors/{CID}/connect"), ("POST", f"/api/v1/connectors/{CID}/disconnect"),
                          ("POST", f"/api/v1/connectors/{CID}/sync"), ("POST", f"/api/v1/connectors/{CID}/import"),
                          ("POST", "/api/v1/stream/watcher/start"), ("POST", "/api/v1/stream/watcher/stop"),
+                         ("POST", "/api/v1/batches/inspect"), ("POST", "/api/v1/batches/11111111-1111-1111-1111-111111111111/retry"),
                          ("PUT", f"/api/v1/connectors/{CID}/schedule"), ("PUT", f"/api/v1/connectors/{CID}/scope"),
                          ("POST", "/api/v1/captures/analyze"), ("POST", "/api/v1/captures/rectify"), ("POST", "/api/v1/captures/video")):
         r, _ = call(stack, method, path, headers={"Content-Type": "application/json"} if method != "GET" else None, body=b"{}" if method != "GET" else None)

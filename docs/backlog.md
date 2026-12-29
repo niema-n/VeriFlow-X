@@ -78,3 +78,11 @@ Reste après cette livraison locale : revue puis autorisation de migration/dépl
 
 ## Intégration EXP — branche intégrée (28/12/2026)
 EXP.FIN 3beb483 intégré en fast-forward. GO technique avec réserves. Migration e5c9f3b7a012 est tête unique, non appliquée aux bases de démonstration. Réserves volume/concurrence/mémoire/Excel bureau/reprise brutale dans v3/EXP-exports-suivi.md. SM.36 NO-GO, SM.CLOT.08 partiel, Google réel réservé, Capture physique reste non qualifiée.
+
+## FINAL.DOC — extraction et parcours Documents (29/12/2026)
+
+TAB-01 : inférence prudente d'un rôle unique, preuves et confiance faible ; plusieurs inconnus restent réservés. TAB-02 : « Montant total HT » traité ; « Total amount » ambigu n'est pas promu en HT. TAB-03 : correction générique du faux article textuel dans les livraisons. DOC-NAV-01 à 06 : fixtures natives versionnées sur copie et relais inspection/réessai restauré ; résultats dans `v3/FINAL-DOC-documents.md`.
+
+Maintenir : qualification indépendante après gel selon `v3/PROTOCOLE-SM-apres-FINAL-DOC.md`, SM.36 NO-GO, SM.CLOT.08 partiel, tableaux entièrement sans ancrage, plusieurs rôles inconnus, changement géométrique, remises globales/frais ambigus et OCR non qualifié. Conserver toutes les réserves Capture physique, Google réel et Exports. Aucun développement secondaire ajouté pour la soutenance.
+
+Les six DOC-NAV passent ensemble dans la vérification finale ; clôture ciblée de ce chantier navigateur. Cela ne requalifie pas la totalité P7/tableau de bord/conteneurs de SM.CLOT.08. Le moteur d'extraction est figé pour collecte indépendante ; les réserves listées ci-dessus restent ouvertes.
