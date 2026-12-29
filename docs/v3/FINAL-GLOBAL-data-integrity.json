@@ -1,0 +1,124 @@
+[
+  {
+    "source": "veriflowx-p7-db-1",
+    "restored_database": "veriflow_global_restore_p7",
+    "schema_tables_equal": true,
+    "tables": {
+      "documents": {
+        "source_rows": 25,
+        "restored_rows": 25,
+        "source_sha256": "ba374011bced0b9fddab0487a2569d7aacadf79f7dcaceb00a4e78f3c2d43474",
+        "restored_sha256": "ba374011bced0b9fddab0487a2569d7aacadf79f7dcaceb00a4e78f3c2d43474",
+        "equal": true
+      },
+      "invoices": {
+        "source_rows": 23,
+        "restored_rows": 23,
+        "source_sha256": "5a150214c30551dce3ada1ac3bec7b4787adf790467a8f323809cd96299160de",
+        "restored_sha256": "5a150214c30551dce3ada1ac3bec7b4787adf790467a8f323809cd96299160de",
+        "equal": true
+      },
+      "invoice_items": {
+        "source_rows": 0,
+        "restored_rows": 0,
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restored_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "equal": true
+      },
+      "invoice_corrections": {
+        "source_rows": 3,
+        "restored_rows": 3,
+        "source_sha256": "5e83391f72b188134b255415a525deb585eadc62f89a67ad82e475dd4ba9f336",
+        "restored_sha256": "5e83391f72b188134b255415a525deb585eadc62f89a67ad82e475dd4ba9f336",
+        "equal": true
+      },
+      "invoice_validation_events": {
+        "source_rows": 2,
+        "restored_rows": 2,
+        "source_sha256": "1b1375af46f46b2711b176123a73e4c536e2fc6dac77060bc4b5f220fbdcdd8a",
+        "restored_sha256": "1b1375af46f46b2711b176123a73e4c536e2fc6dac77060bc4b5f220fbdcdd8a",
+        "equal": true
+      },
+      "extraction_results": {
+        "source_rows": 36,
+        "restored_rows": 36,
+        "source_sha256": "c7bcb8b24c22f4ae17ccbafe799e3029c4d1aa5076fefd9e034d24b0af99a02e",
+        "restored_sha256": "c7bcb8b24c22f4ae17ccbafe799e3029c4d1aa5076fefd9e034d24b0af99a02e",
+        "equal": true
+      },
+      "matching_runs": {
+        "source_rows": 0,
+        "restored_rows": 0,
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restored_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "equal": true
+      },
+      "anomaly_acceptances": {
+        "source_rows": 0,
+        "restored_rows": 0,
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restored_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "equal": true
+      }
+    }
+  },
+  {
+    "source": "veriflowx-vitrine-db-1",
+    "restored_database": "veriflow_global_restore_vitrine",
+    "schema_tables_equal": true,
+    "tables": {
+      "documents": {
+        "source_rows": 16,
+        "restored_rows": 16,
+        "source_sha256": "959b915ad28711e093cac9931e3b7a72bdd72898dbfd67c66dcefd3128a0ebe7",
+        "restored_sha256": "959b915ad28711e093cac9931e3b7a72bdd72898dbfd67c66dcefd3128a0ebe7",
+        "equal": true
+      },
+      "invoices": {
+        "source_rows": 12,
+        "restored_rows": 12,
+        "source_sha256": "4e2f81d017f50024ea26816aa59709a787c1c9c661545af598effe9e048e69f9",
+        "restored_sha256": "4e2f81d017f50024ea26816aa59709a787c1c9c661545af598effe9e048e69f9",
+        "equal": true
+      },
+      "invoice_items": {
+        "source_rows": 0,
+        "restored_rows": 0,
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restored_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "equal": true
+      },
+      "invoice_corrections": {
+        "source_rows": 1,
+        "restored_rows": 1,
+        "source_sha256": "e5d78013911b5c7134c57296aac4585a8d246f046678e4a19d36449926940ddb",
+        "restored_sha256": "e5d78013911b5c7134c57296aac4585a8d246f046678e4a19d36449926940ddb",
+        "equal": true
+      },
+      "invoice_validation_events": {
+        "source_rows": 2,
+        "restored_rows": 2,
+        "source_sha256": "1b1375af46f46b2711b176123a73e4c536e2fc6dac77060bc4b5f220fbdcdd8a",
+        "restored_sha256": "1b1375af46f46b2711b176123a73e4c536e2fc6dac77060bc4b5f220fbdcdd8a",
+        "equal": true
+      },
+      "extraction_results": {
+        "source_rows": 12,
+        "restored_rows": 12,
+        "source_sha256": "ed90df1053abf549ae85fa821fbf04c37349b3d7ab41d85789630b270cdd64af",
+        "restored_sha256": "ed90df1053abf549ae85fa821fbf04c37349b3d7ab41d85789630b270cdd64af",
+        "equal": true
+      },
+      "matching_runs": {
+        "source_present": false,
+        "restored_present": false,
+        "equal": true
+      },
+      "anomaly_acceptances": {
+        "source_present": false,
+        "restored_present": false,
+        "equal": true
+      }
+    }
+  }
+]

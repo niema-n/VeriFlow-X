@@ -1,0 +1,18 @@
+[
+  {
+    "restored_database": "veriflow_global_restore_p7",
+    "copied_files": 46,
+    "copied_bytes": 14965060,
+    "file_hashes_equal": true,
+    "documents": 25,
+    "missing_document_file_ids": []
+  },
+  {
+    "restored_database": "veriflow_global_restore_vitrine",
+    "copied_files": 16,
+    "copied_bytes": 7544510,
+    "file_hashes_equal": true,
+    "documents": 16,
+    "missing_document_file_ids": []
+  }
+]

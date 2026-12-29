@@ -1,0 +1,68 @@
+{
+  "checked_at_utc": "2026-12-29T00:43:11.024139+00:00",
+  "source_documentary_commit": "0d78a22",
+  "frozen_engine_commit": "da962b6",
+  "engine_hashes_match": true,
+  "backend_priority": {
+    "tests": 351,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 350,
+    "deselected_volume_cases": 4,
+    "seconds": 254.222,
+    "modules": {
+      "tests.test_connector_control": 22,
+      "tests.test_external_ingestion": 40,
+      "tests.test_ingestion_batches": 9,
+      "tests.test_p3_scheduler_and_hygiene": 8,
+      "tests.test_exports": 17,
+      "tests.test_export_final": 3,
+      "tests.test_final_tables": 5,
+      "tests.test_matching_b2": 50,
+      "tests.test_matching_final": 70,
+      "tests.test_dashboard": 9,
+      "tests.test_p5_security": 53,
+      "tests.test_p7_documents": 6,
+      "tests.test_captures": 14,
+      "tests.test_frontend_server_p4": 10,
+      "tests.test_anomaly_center": 35
+    },
+    "skips": [
+      {
+        "test": "test_easyocr_runs_one_at_a_time_across_processes",
+        "reason": "could not import 'fcntl': No module named 'fcntl'"
+      }
+    ]
+  },
+  "postgres_requested_suites": {
+    "test_matching_pg.py": 4,
+    "test_anomaly_pg.py": 3,
+    "passed": 7,
+    "skipped": 0,
+    "seconds": 83.85
+  },
+  "backend_exhaustive": {
+    "status": "interrupted_for_time_budget",
+    "passed_verdict": false,
+    "raw_log": "backend.log"
+  },
+  "frontend": {
+    "vitest_passed": 49,
+    "lint": "passed",
+    "typecheck": "passed",
+    "build": "passed"
+  },
+  "playwright": {
+    "startTime": "2026-12-29T00:22:24.772Z",
+    "duration": 133344.868,
+    "expected": 15,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "raw_artifacts_directory": "C:\\Users\\nassi\\AppData\\Local\\VeriFlowX-FinalGlobal",
+  "SM.36": "NO-GO ? no independent corpus",
+  "SM.CLOT.08": "partial",
+  "global_verdict": "targeted technical checks passed; exhaustive nonregression incomplete"
+}

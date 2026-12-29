@@ -44,3 +44,7 @@ Nouvelle tête sur `dev/exports` : `e5c9f3b7a012`, parent `e5c9f3b7a012`. Table 
 Montée/descente/remontée validées sur la copie PostgreSQL `veriflow_exp_fin_copy`. Les empreintes des documents, factures, lignes, corrections, Matching et extractions sont inchangées. Retour arrière refusé dès qu'un historique existe ; restauration de sauvegarde nécessaire. Aucune modification des bases de démonstration ni déploiement. Les réserves et statuts des migrations précédentes restent applicables.
 
 Après fast-forward de 3beb483, e5c9f3b7a012 est l'unique tête Alembic intégrée. Vérifié par lembic heads. Aucune migration appliquée à une base de démonstration.
+
+## FINAL.GLOBAL — contrôle final (29/12/2026)
+
+Tête unique e5c9f3b7a012 conservée, aucune nouvelle migration. Sept cas PostgreSQL de concurrence/décisions/migrations des modules Matching et Anomalies exécutés, sans skip. Bases P7 et vitrine sauvegardées et restaurées sur l'instance isolée dans leur schéma historique, sans migration de la source. Base candidate intégrée restaurée séparément à e5c9f3b7a012. Les règles de refus de perte et les réserves de déploiement précédentes demeurent applicables.

@@ -156,3 +156,9 @@ Clôture technique FINAL.DOC : 1 102 backend réussis, 1 skip fcntl Windows, 49 
 Moteur `da962b6`, A1.2-final/B1.2-final : les trois empreintes du gel sont conformes. Runtime validé et PostgreSQL isolé neuf préparés. **Qualification officielle non exécutée** : aucun corpus neuf avec collecte et annotations indépendantes vérifiables identifié/fourni pendant cette passe. Les trois corpus antérieurs, les fixtures et les pièces de développement sont exclus. Aucune prédiction, aucune tentative officielle consommée ; métriques non mesurées, pas de score de substitution.
 
 **SM.36 reste NO-GO ; SM.CLOT.08 reste partiel.** Les critères et les réserves des autres modules sont conservés. Rapport et preuves : [FINAL-SM-qualification.md](docs/v3/FINAL-SM-qualification.md), [préparation machine](docs/v3/FINAL-SM-preflight.json). Fournir le corpus indépendant et ses annotations avant de lancer l'unique exécution officielle.
+
+## FINAL.GLOBAL — candidate de soutenance (29/12/2026)
+
+Vérifications actuelles : 350 tests backend ciblés réussis, 1 skip fcntl Windows, 7 cas PostgreSQL Anomalies/Matching réussis, 49 Vitest et 15 Playwright (11 scénarios + 4 préparations). Lint, typecheck et build réussis ; huit modules accessibles sur copie isolée. Sauvegardes des deux bases de démonstration restaurées sur l'instance de test, données et pièces contrôlées, candidate e5c9f3b7a012 préparée.
+
+**Réserve globale : campagne backend exhaustive interrompue au budget, non déclarée réussie.** Candidate technique ciblée avec réserves uniquement. SM.36 NO-GO pour absence de corpus indépendant confirmé, SM.CLOT.08 partiel, Capture physique, Google réel, GEN et Exports conservés. Rapport : [FINAL-GLOBAL-soutenance.md](docs/v3/FINAL-GLOBAL-soutenance.md). Aucun push ni déploiement ; vitrines 18084/18091 préservées.

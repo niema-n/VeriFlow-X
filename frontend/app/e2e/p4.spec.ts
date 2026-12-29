@@ -12,6 +12,23 @@ interface Export { invoices: { invoice_id: number; document_id: number; fields: 
 
 test.describe.configure({ mode: "serial" });
 
+test("FINAL.GLOBAL : huit modules accessibles sur la copie isolée", async ({ browser }) => {
+  const admin=await asRole(browser,'admin');
+  try {
+    const modules=[['/','Tableau de bord'],['/documents','Documents'],['/capture','Capture caméra et vidéo'],['/matching','Smart Matching'],['/anomalies','Centre des anomalies'],['/integrations',"Hub d'intégrations"],['/exports','Exports et suivi'],['/system','État du système']];
+    for(const [route,title] of modules){
+      await admin.page.goto(route);
+      await expect(admin.page.getByRole('heading',{name:title,exact:true}).first()).toBeVisible();
+    }
+    for(const route of ['/health/ready','/dashboard/summary','/documents/search','/matching/runs','/anomalies','/connectors','/exports/history','/system/status']){
+      const response=await admin.request.get('/api/v1'+route);
+      expect(response.status(),route).toBe(200);
+    }
+    await admin.page.goto('/');
+    await shot(admin.page,'FINAL-GLOBAL-dashboard');
+  } finally {await admin.close();}
+});
+
 async function expectNoSeriousA11y(page: Page, label: string) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");

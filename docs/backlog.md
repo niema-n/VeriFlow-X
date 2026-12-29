@@ -92,3 +92,9 @@ Les six DOC-NAV passent ensemble dans la vérification finale ; clôture ciblée
 Gel A1.2-final/B1.2-final vérifié, environnement PostgreSQL isolé prêt. Blocage : pièces et annotations indépendantes recevables non disponibles/vérifiées ; collecte et annotation par une personne extérieure aux corrections requises. Ne pas régénérer un quatrième corpus de développement sous le nom de qualification indépendante. Aucune exécution officielle ni prédiction : métriques N/D, tentative officielle non consommée. Voir `v3/FINAL-SM-qualification.md` et `v3/FINAL-SM-preflight.json`.
 
 SM.36 reste NO-GO, SM.CLOT.08 partiel. Capture physique, Google réel, Généralisation, Documents et réserves Exports demeurent inchangés. Prochaine action : recevoir/vérifier le manifeste indépendant, sceller les références et empreintes, puis une seule exécution officielle avec les seuils gelés.
+
+## FINAL.GLOBAL — réserves finales de soutenance (29/12/2026)
+
+Candidate technique contrôlée : 350 backend ciblés + 7 PostgreSQL demandés, 49 frontend et 15 Playwright passés. Restaurations Git, données et fichiers vérifiées ; détails `v3/FINAL-GLOBAL-soutenance.md` et `v3/FINAL-GLOBAL-tests.json`.
+
+Reste : campagne exhaustive de non-régression backend interrompue au budget, test Unix fcntl sous Linux, corpus/annotations indépendants SM.36 (NO-GO), SM.CLOT.08 partiel, Capture physique et Google réel, réserves GEN/Exports inchangées. Aucune mise en production ou migration des bases de démonstration n'est autorisée par ce bilan.
