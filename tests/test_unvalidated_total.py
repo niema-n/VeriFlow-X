@@ -12,7 +12,7 @@ def read(value):
     return {"verification": {"fields": {"total_ttc": {"extracted": value}}}}
 
 
-INVOICE = SimpleNamespace(total_ttc=None)
+INVOICE = SimpleNamespace(total_ttc=None, currency=None)
 
 
 def test_printed_total_is_reported_when_nothing_is_retained():

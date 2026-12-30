@@ -24,6 +24,7 @@ from PIL import Image, ImageOps
 
 from backend.app.services import document_representation as representation
 from backend.app.services import ocr_engine_service, region_reading, value_location, vat_breakdown_service
+from backend.app.core import business_rules, money
 from backend.app.services import structured_extraction_service as structured
 from backend.app.services.document_file_service import (
     MAX_IMAGE_DIMENSION, MAX_IMAGE_PIXELS, InvalidDocument, check_image_size, load_document_image,
@@ -83,6 +84,11 @@ REASONS = {
     "implausible_date": "Date hors de la période plausible.",
     "other_currency_present": "Plusieurs devises figurent dans le document.",
     "negative_amount": "Montant négatif non pris en charge.",
+    "ambiguous_currency_symbol": "Symbole partagé par plusieurs devises et rien pour trancher.",
+    "multiple_currencies": "Plusieurs devises figurent dans le document.",
+    "unsupported_currency": "Devise hors du référentiel ISO 4217.",
+    "ambiguous_number_format": "Nombre lisible de deux façons (séparateur décimal ou de milliers) : non interprété.",
+    "amount_precision_exceeds_currency": "Plus de décimales que n'en admet la devise lue.",
     "invoice_value_ambiguous_or_invalid": "Le texte après le libellé n'est pas un numéro univoque.",
     "invoice_value_not_supported": "Le numéro n'est pas confirmé par son libellé.",
     "invoice_values_conflict": "Plusieurs numéros de facture différents.",
@@ -100,6 +106,8 @@ class EngineNotApplicable(ValueError):
 def _same(field, first, second):
     if field in structured.PARTIES:
         return first.casefold().strip() == second.casefold().strip()
+    if field in AMOUNTS:
+        return Decimal(first) == Decimal(second)
     return first == second
 
 
@@ -148,6 +156,16 @@ def _merge_sources(seen, legacy):
         for field in structured.PARTIES:
             values[field], reasons[field] = None, "same_supplier_and_customer"
     return values, evidence, reasons
+
+
+def _unread_amount(seen, field, currency):
+    for item in seen["observations"]:
+        if item["field"] == field and item["value"] is None and item.get("raw"):
+            bare = structured.CURRENCY_MARK.sub(" ", item["raw"]).strip(" :=|;")
+            reason = money.read_amount(bare, currency, seen["number_style"])[1]
+            if reason and reason != "not_a_number":
+                return [reason]
+    return None
 
 
 def _adjustment(observations):
@@ -286,7 +304,8 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
 
     adjustments = sorted({item["field"] for item in seen["observations"]
                           if item["field"] in ("discount", "fees", "deposit")})
-    controls = {"adjustments": adjustments, "vat_rates": [str(rate) for rate in seen["rates"]],
+    currency = guarded.get("currency") or seen["currency"]
+    controls = {"rules_version": business_rules.version(), "adjustments": adjustments, "vat_rates": [str(rate) for rate in seen["rates"]],
                 "vat_exemption_mentioned": seen["exempt"], "credit_note": seen["credit_note"],
                 "lines_sum": None, "vat_rate_check": "not_checkable"}
     printed = {name: (report.get(name) or {}).get("extracted") or guarded.get(name) for name in AMOUNTS}
@@ -298,19 +317,21 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
                  "explains_gap": False}
         if None not in printed.values():
             gap = Decimal(printed["total_ttc"]) - Decimal(printed["subtotal_ht"]) - Decimal(printed["vat_amount"])
-            other["explains_gap"] = gap != 0 and abs(gap - Decimal(proof["value"])) <= Decimal("0.01")
+            other["explains_gap"] = gap != 0 and abs(gap - Decimal(proof["value"])) <= business_rules.tolerance(
+                "other_taxes_gap", currency)
         controls["other_taxes"] = other
         corroborate_total(guarded, report, pages, Decimal(proof["value"]), evidence)
-    detail = vat_breakdown_service.breakdown(text.splitlines(), **printed)
+    detail = vat_breakdown_service.breakdown(text.splitlines(), currency=currency, **printed)
     controls["vat_breakdown"] = detail
     # une base imprimée par taux ou une part exonérée : le taux ne s'applique pas à tout le HT
     partial_base = bool(detail) and (detail["exempt_base"] is not None
                                      or any(row["base_source"] == "printed" and row["base"] for row in detail["rates"]))
     if len(seen["rates"]) == 1 and guarded["subtotal_ht"] and guarded["vat_amount"] and not adjustments \
             and not partial_base:
-        expected = (Decimal(guarded["subtotal_ht"]) * seen["rates"][0] / 100).quantize(Decimal("0.01"), ROUND_HALF_UP)
+        expected = money.round_money(Decimal(guarded["subtotal_ht"]) * seen["rates"][0] / 100, currency)
         difference = abs(expected - Decimal(guarded["vat_amount"]))
-        controls["vat_rate_check"] = "ok" if difference <= Decimal("0.05") else "mismatch"
+        within = difference <= business_rules.tolerance("vat_amount", currency, expected)
+        controls["vat_rate_check"] = "ok" if within else "mismatch"
         if controls["vat_rate_check"] == "mismatch":
             guarded["warnings"].append("Incohérence : TVA différente du taux imprimé.")
             if ocr_used:
@@ -344,6 +365,8 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
     for field, entry in report.items():
         if entry["status"] not in ("accepted", "verified"):
             codes = entry.get("reasons") or ["absent"]
+            if field in AMOUNTS and codes == ["absent"]:   # montant imprimé mais non interprétable : dire pourquoi
+                codes = _unread_amount(seen, field, currency) or codes
             explanations[field] = [REASONS.get(code, code) for code in codes]
     missing = [field for field in FIELD_NAMES if guarded.get(field) is None]
     warnings = [item for item in guarded["warnings"] if not item.startswith("Champs non détectés")]
@@ -641,7 +664,7 @@ def printed_inconsistency(fields, pages, images) -> bool:
                                                   ["-l", languages, "--psm", "7"])
         except (ocr_engine_service.TesseractUnavailable, OSError, ValueError, subprocess.SubprocessError):
             return False
-        if value_location.parse_amount(again) != Decimal(read[name]):
+        if value_location.parse_amount(again, len(read[name].partition(".")[2]) or 2) != Decimal(read[name]):
             return False
     return True
 

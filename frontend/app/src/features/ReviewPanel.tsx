@@ -32,7 +32,7 @@ export function ReviewPanel({ invoice }: { invoice: ExportedInvoiceRecord }) {
   const submit = () => {
     setServerError(null);
     setConflict(null);
-    const found = validateCorrection({ field, value, clear, reason }, current);
+    const found = validateCorrection({ field, value, clear, reason }, current, currentValue(invoice, "currency"));
     setErrors(found);
     if (Object.keys(found).length) return;
     // effacer une valeur est irréversible à l'écran : une seconde action explicite est demandée

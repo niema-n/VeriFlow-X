@@ -230,12 +230,12 @@ def test_missing_document_file_and_images(local, isolated_app):
 
 
 def test_values_needing_rounding_are_refused(local, isolated_app):
-    rows = [["1", "Visserie fine", "2", "1,2345", "20 %", "2,47"]]
+    rows = [["1", "Visserie fine", "2", "1,2345678", "20 %", "2,47"]]
     document_id = upload(local, invoice(FR_COLUMNS, rows, [("Total HT", "2,47 EUR")]))
     register_invoice(isolated_app["sessions"], document_id, subtotal_ht=Decimal("2.47"))
     response = local.post(f"{BASE}/{document_id}/line-items/save")
     assert response.status_code == 422
-    assert any("unit_price = 1.2345 non représentable" in r for r in response.json()["detail"]["reasons"])
+    assert any("unit_price = 1.2345678 non représentable" in r for r in response.json()["detail"]["reasons"])
     assert count(isolated_app["sessions"], InvoiceItem) == 0
 
 
@@ -466,7 +466,9 @@ def test_migration_is_single_head_and_additive(monkeypatch):
     model = InvoiceItem.__table__
     for name, column in added.items():
         assert column.nullable is True
-        assert column.type.compile(dialect=postgresql.dialect()) == model.c[name].type.compile(dialect=postgresql.dialect())
+        widened = {"vat_amount": "NUMERIC(18, 2)"}
+        assert column.type.compile(dialect=postgresql.dialect()) == widened.get(
+            name, model.c[name].type.compile(dialect=postgresql.dialect()))
     assert set(added) == {"reference", "unit", "discount_percent", "vat_rate", "vat_amount", "confidence",
                           "source", "extraction_version"}
     model_checks = {c.name: str(c.sqltext) for c in model.constraints if isinstance(c, sa.CheckConstraint)}

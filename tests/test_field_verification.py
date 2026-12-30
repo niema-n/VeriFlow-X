@@ -150,12 +150,15 @@ def test_single_currency_with_aliases_is_accepted(currency, text):
     assert status(verified, "currency") == "accepted"
 
 
-def test_unsupported_currency_is_reported_without_being_asserted():
-    verified = verify_invoice_fields(fields(), "Total due: USD 1,250.00", ocr_used=False)
-    assert verified["currency"] is None
-    report = verified["verification"]["fields"]["currency"]
-    assert report["status"] == "absent" and report["reasons"] == ["unsupported_currency_present"]
-    assert report["evidence"]["found"] == ["USD"]
+def test_ambiguous_or_multiple_currencies_are_reported_without_being_asserted():
+    # GEN.01/11 : toute devise ISO 4217 est prise en charge ; reste signalé ce qui ne peut pas être tranché.
+    for text, found, reason in (("Total due: $ 1,250.00", ["$"], "ambiguous_currency_symbol"),
+                                ("Total: 10 USD, soit 9 EUR", ["EUR", "USD"], "multiple_currencies")):
+        verified = verify_invoice_fields(fields(), text, ocr_used=False)
+        assert verified["currency"] is None
+        report = verified["verification"]["fields"]["currency"]
+        assert report["status"] == "absent" and report["reasons"] == [reason]
+        assert report["evidence"]["found"] == found
 
 
 def test_currency_evidence_normalises_aliases():

@@ -28,7 +28,10 @@ import unicodedata
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from backend.app.services.field_extraction_service import DATE_LABEL, US_ADDRESS, _parse_date, invoice_number_evidence
+from backend.app.core import money
+from backend.app.services.field_extraction_service import (
+    DATE_LABEL, MONTH_NAMES, US_ADDRESS, _parse_date, invoice_number_evidence,
+)
 
 VERSION = "P1.9-1"
 AMOUNTS = ("subtotal_ht", "vat_amount", "total_ttc")
@@ -39,28 +42,30 @@ OCR_CONFUSABLE_REFERENCE = re.compile(r"(?<=[0-9])[OIl](?=[0-9])")
 # Un nombre/nombre/année : l'ordre jour-mois n'est connu que par une preuve.
 NUMERIC_DATE = re.compile(r"(?<![\d/.-])(\d{1,2})([/.-])(\d{1,2})\2(\d{4})(?![\d/.-])")
 ISO_DATE = re.compile(r"(?<![\d-])\d{4}-\d{2}-\d{2}(?![\d-])")
-MONTHS = {
-    name: month for month, names in enumerate((
-        "january jan janvier janv", "february feb fevrier fevr", "march mar mars",
-        "april apr avril avr", "may mai", "june jun juin", "july jul juillet juil",
-        "august aug aout", "september sept sep septembre", "october oct octobre",
-        "november nov novembre", "december dec decembre",
-    ), 1) for name in names.split()
-}
-DAY_MONTH_TEXT = re.compile(r"(\d{1,2})(st|nd|rd|th|er)? ([a-z]+)\.? (\d{4})")
-MONTH_DAY_TEXT = re.compile(r"([a-z]+)\.? (\d{1,2})(st|nd|rd|th)?,? (\d{4})")
+
+
+def _plain(name: str) -> str:
+    return "".join(char for char in unicodedata.normalize("NFD", name) if not unicodedata.combining(char))
+
+
+MONTHS = {_plain(name): month for month, names in enumerate(MONTH_NAMES, 1) for name in names.split()}
+DAY_MONTH_TEXT = re.compile(r"(\d{1,2})(st|nd|rd|th|er|\.)? (?:de )?([^\W\d_]+)\.?,? (?:del? )?(\d{4})")
+MONTH_DAY_TEXT = re.compile(r"([^\W\d_]+)\.? (\d{1,2})(st|nd|rd|th)?,? (\d{4})")
 # Marqueurs d'un document rédigé en français : la convention JJ/MM y est la norme.
 FRENCH_MARKERS = re.compile(
     r"(?<!\w)(?:factur[ée]?s?|facturation|TVA|T\.T\.C\.?|TTC|fournisseur|net[ \t]+[àa][ \t]+payer|"
-    r"date[ \t]+d['’]?[ée]mission)(?!\w)",
+    r"date[ \t]+d['’]?[ée]mission|rechnung[a-zäöü]*|mwst|IVA|base[ \t]+imponible)(?!\w)",
     re.IGNORECASE,
 )
-# Codes en majuscules seulement : « mad » ou « cad » en minuscules sont des mots, pas des devises.
+# Référentiel unique (backend/app/core/money.py). Preuve écrite d'une devise : codes en majuscules et mots, puis
+# symboles. « mad » ou « cad » en minuscules loin d'un montant sont des mots, pas des devises.
 CURRENCY_CODES = re.compile(
-    r"(?<![A-Za-z])(EUR|MAD|(?i:DHS?|DIRHAMS?)|USD|GBP|ZAR|NAD|ZMW|BWP|CHF|CAD|AUD|NZD|JPY|CNY|XOF|XAF|TND|DZD|درهم|د\.م\.?)(?![A-Za-z])"
+    r"(?<![^\W\d_])(" + "|".join(sorted(money.EVERYWHERE))
+    + r"|(?i:DHS?|DIRHAMS?)|درهم|د\.م\.?|د\.ت\.?|دج|د\.إ\.?|ر\.س\.?)(?![^\W\d_])"
 )
-CURRENCY_SYMBOLS = {"€": "EUR", "£": "GBP", "$": "$", "¥": "¥"}
-ALIASES = {"DH": "MAD", "DHS": "MAD", "DIRHAM": "MAD", "DIRHAMS": "MAD", "درهم": "MAD", "د.م": "MAD", "د.م.": "MAD"}
+CURRENCY_SYMBOLS = {**{mark: code for mark, code in money.ALIASES.items() if len(mark) == 1 and not mark.isalpha()},
+                    "$": "$", "¥": "¥"}
+ALIASES = money.ALIASES
 
 
 MIN_PLAUSIBLE_YEAR = 2000
@@ -85,12 +90,8 @@ def _normalize(text: str) -> str:
 
 
 def currency_evidence(text: str) -> list[str]:
-    found = {ALIASES.get(code.upper(), code.upper()) for code in CURRENCY_CODES.findall(text)}
-    found |= {code for symbol, code in CURRENCY_SYMBOLS.items() if symbol in text}
-    if "$" in found and ("USD" in found or US_ADDRESS.search(text)):
-        found.discard("$")  # « $ » avec preuve américaine (code USD ou adresse US) vaut USD ; sinon il reste ambigu
-        found.add("USD")
-    return sorted(found)
+    """Codes établis, et symboles partagés que rien dans le document ne permet de trancher."""
+    return money.currency_evidence(text, us_address=bool(US_ADDRESS.search(text)))
 
 
 def _date_evidence(text: str) -> dict:
@@ -133,7 +134,7 @@ def normalize_contextual_date(raw: str) -> tuple[str | None, str]:
         if month is None:
             return None, "unknown_month"
         suffix = "th" if 11 <= day <= 13 else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
-        if ordinal and ordinal != suffix and not (day == 1 and ordinal == "er"):
+        if ordinal and ordinal != suffix and ordinal != "." and not (day == 1 and ordinal == "er"):
             return None, "invalid_ordinal"
         basis = "named_month"
     try:
@@ -172,8 +173,14 @@ def _check_date(value, text: str, ocr: bool, date_label_text=None) -> tuple[str,
 def _check_currency(value, text: str) -> tuple[str, list[str], dict]:
     evidence = {"found": currency_evidence(text)}
     if value is None:
-        unsupported = [c for c in evidence["found"] if c not in ("EUR", "MAD")]
-        return "absent", (["unsupported_currency_present"] if unsupported else []), evidence
+        reasons = []
+        if any(not money.is_currency(c) for c in evidence["found"]):
+            reasons = ["ambiguous_currency_symbol"]
+        elif len(evidence["found"]) > 1:
+            reasons = ["multiple_currencies"]
+        return "absent", reasons, evidence
+    if not money.is_currency(value):
+        return "withheld", ["unsupported_currency"], evidence
     others = [c for c in evidence["found"] if c != value]
     if others:
         return "withheld", ["other_currency_present"], evidence

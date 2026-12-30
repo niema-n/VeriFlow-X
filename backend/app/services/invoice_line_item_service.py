@@ -28,8 +28,8 @@ from backend.app.services.invoice_correction_service import is_concurrency_error
 COMPARED_FIELDS = ("line_number", "reference", "description", "quantity", "unit", "unit_price",
                    "discount_percent", "line_total", "vat_rate", "vat_amount")
 DECIMAL_FIELDS = {  # champ : (précision, échelle) des colonnes, pour refuser tout arrondi silencieux
-    "quantity": (18, 3), "unit_price": (18, 2), "line_total": (18, 2),
-    "discount_percent": (6, 3), "vat_rate": (6, 3), "vat_amount": (18, 2),
+    "quantity": (22, 6), "unit_price": (22, 6), "line_total": (20, 4),
+    "discount_percent": (6, 3), "vat_rate": (6, 3), "vat_amount": (20, 4),
 }
 TEXT_LENGTHS = {"description": 500, "reference": 100, "unit": 30}
 APPROVAL_NOTICE = "Lignes enregistrées après contrôle automatique : ce n'est pas une approbation financière."

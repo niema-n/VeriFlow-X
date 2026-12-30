@@ -13,6 +13,7 @@ import { toCsv } from "@/lib/csv";
 import { dashboardRows } from "@/lib/dashboard-export";
 import { ANOMALY_KINDS, bucketRange, delta, EVENTS, localDay, MATCHING_STATUS, PERIODS, periodRange, SEVERITIES, signed, type Period } from "@/lib/dashboard";
 import { documentTypeLabel, durationLabel, fieldLabel, providerLabel, scoreLabel, textSourceLabel, validationLabel } from "@/lib/labels";
+import { minorUnits } from "@/lib/currencies";
 import { formatCents } from "@/lib/money";
 import { useConnectors, useHealth, useProcessing, useSummary, useSystemStatus } from "@/lib/queries";
 import type { Processing, Summary } from "@/lib/schemas";
@@ -139,7 +140,7 @@ export function Dashboard() {
   const currencies = Object.keys(data?.amounts.billed ?? {});
   const currency = currencies.includes(chosenCurrency) ? chosenCurrency : (currencies[0] ?? "");
   const points = data?.timeline.points ?? [];
-  const amounts = points.filter((point) => point.amounts[currency] !== undefined).map((point) => ({ bucket: point.bucket, cents: point.amounts[currency]!, amount: point.amounts[currency]! / 100 }));
+  const amounts = points.filter((point) => point.amounts[currency] !== undefined).map((point) => ({ bucket: point.bucket, cents: point.amounts[currency]!, amount: point.amounts[currency]! / 10 ** minorUnits(currency) }));
   const loading = summary.isLoading;
   const error = summary.error;
   const updated = Math.max(summary.dataUpdatedAt, processing.dataUpdatedAt);

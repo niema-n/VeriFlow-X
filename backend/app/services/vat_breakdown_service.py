@@ -8,12 +8,14 @@ import re
 import unicodedata
 from decimal import ROUND_HALF_UP, Decimal
 
+from backend.app.core import business_rules, money
 from backend.app.services.value_location import parse_amount
 
-CENT = Decimal("0.01")
-TOLERANCE = Decimal("0.05")  # arrondis ligne à ligne, seuil déjà retenu par le contrôle du taux unique
 RATE = re.compile(r"(\d{1,2}(?:[.,]\d{1,2})?)\s*%")
-AMOUNT = re.compile(r"(?<![\d.,])-?\d{1,3}(?:(?:[   ]\d{3})+|(?:[.,]\d{3})+|\d*)[.,]\d{2}(?![\d%])")
+def _amount_pattern(places: int):
+    return re.compile(r"(?<![\d.,])-?\d{1,3}(?:(?:[ \u00a0\u202f]\d{3})+|(?:[.,]\d{3})+|\d*)[.,]\d{%d}(?![\d%%])" % places)
+
+
 VAT = re.compile(r"\b(t\.?v\.?a\.?|vat|tax)\b")
 BASE = re.compile(r"\b(base|assiette|taxable|montant h\.?t)\b")
 EXEMPT = re.compile(r"exonere|exoneration|vat exempt|tax exempt|hors champ|tva non applicable|autoliquidation")
@@ -27,19 +29,21 @@ def _fold(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
 
 
-def read_lines(lines: list[str]) -> dict:
+def read_lines(lines: list[str], places: int = 2) -> dict:
     """Bases, montants de TVA, exonération, remise et frais lus ; les valeurs contradictoires sont signalées."""
     bases: dict[Decimal, set] = {}
     vats: dict[Decimal, set] = {}
     exempt, discount, fees = set(), set(), set()
     summary = False
+    pattern = _amount_pattern(places)
+    read = lambda text: parse_amount(text, places)
     for line in lines:
-        folded = _fold(line)
+        folded = _fold(line).translate(money.DIGITS)
         if SUMMARY_HEADER.search(folded):
             summary = True
             continue
         rates = [Decimal(value.replace(",", ".")) for value in RATE.findall(folded)]
-        amounts = [value for value in (parse_amount(m) for m in AMOUNT.findall(RATE.sub(" ", folded))) if value is not None]
+        amounts = [value for value in (read(m) for m in pattern.findall(RATE.sub(" ", folded))) if value is not None]
         if not amounts:
             continue
         if len(rates) > 1 and len(set(rates)) == 1 and len(amounts) == len(rates) and BASE.search(folded) \
@@ -47,8 +51,8 @@ def read_lines(lines: list[str]) -> dict:
             # deux colonnes côte à côte (« Base HT 20 % : x   TVA 20 % : y ») : chaque montant va au libellé qui le précède
             labels = sorted([(m.start(), bases) for m in BASE.finditer(folded)] + [(m.start(), vats) for m in VAT.finditer(folded)],
                             key=lambda item: item[0])
-            for found in AMOUNT.finditer(RATE.sub(lambda m: " " * len(m[0]), folded)):
-                value = parse_amount(found[0])
+            for found in pattern.finditer(RATE.sub(lambda m: " " * len(m[0]), folded)):
+                value = read(found[0])
                 before = [target for start, target in labels if start < found.start()]
                 if value is not None and before:
                     before[-1].setdefault(rates[0], set()).add(value)
@@ -82,9 +86,14 @@ def _decimal(value) -> Decimal | None:
     return None if value is None else Decimal(str(value))
 
 
-def breakdown(lines: list[str], *, subtotal_ht=None, vat_amount=None, total_ttc=None) -> dict | None:
-    """None : aucune ventilation à contrôler. `subtotal_ht`, `vat_amount`, `total_ttc` : valeurs LUES."""
-    read = read_lines(lines)
+def breakdown(lines: list[str], *, subtotal_ht=None, vat_amount=None, total_ttc=None, currency=None) -> dict | None:
+    """None : aucune ventilation à contrôler. `subtotal_ht`, `vat_amount`, `total_ttc` : valeurs LUES.
+
+    Devise sans décimales : non contrôlée (des entiers se confondraient avec des quantités)."""
+    places = money.minor_units(currency)
+    if not places:
+        return None
+    read = read_lines(lines, places)
     rates = sorted({*read["bases"], *read["vats"]})
     if not rates and read["exempt_base"] is None:
         return None
@@ -96,12 +105,12 @@ def breakdown(lines: list[str], *, subtotal_ht=None, vat_amount=None, total_ttc=
         base, vat, source = read["bases"].get(rate), read["vats"].get(rate), "printed"
         if base is None and len(rates) == 1 and exempt is None and taxable is not None and rate not in read["ambiguous"]:
             base, source = taxable, "computed"
-        expected = None if base is None else (base * rate / 100).quantize(CENT, ROUND_HALF_UP)
+        expected = None if base is None else (base * rate / 100).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP)
         if rate in read["ambiguous"] or vat is None or base is None:
             status, gap = "incomplete", None
         else:
             gap = vat - expected
-            status = "ok" if abs(gap) <= TOLERANCE else "mismatch"
+            status = "ok" if abs(gap) <= business_rules.tolerance("vat_amount", currency, expected) else "mismatch"
         rows.append({"rate": str(rate), "base": None if base is None else str(base), "base_source": source,
                      "vat": None if vat is None else str(vat), "expected_vat": None if expected is None else str(expected),
                      "gap": None if gap is None else str(gap), "status": status})
@@ -110,7 +119,8 @@ def breakdown(lines: list[str], *, subtotal_ht=None, vat_amount=None, total_ttc=
     def check(label, printed, computed):
         if printed is not None:
             checks.append({"label": label, "printed": str(printed), "computed": str(computed),
-                           "gap": str(printed - computed), "ok": abs(printed - computed) <= TOLERANCE})
+                           "gap": str(printed - computed),
+                           "ok": abs(printed - computed) <= business_rules.tolerance("vat_amount", currency, computed)})
 
     complete = bool(rows) and all(row["status"] != "incomplete" for row in rows)
     if complete:

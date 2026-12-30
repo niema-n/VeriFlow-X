@@ -77,15 +77,16 @@ def file_digests(paths) -> list[str]:
 
 # --- Adaptateur InvoiceItem → contrat de ligne du moteur ----------------------------------------------------
 
-def item_to_line(item: dict) -> dict:
+def item_to_line(item: dict, currency: str | None = None) -> dict:
     """Ligne persistée au format attendu par B2. Les nuls restent nuls ; le contrôle arithmétique est recalculé
     (il n'est pas stocké) et dégrade la confiance s'il n'est pas concluant."""
     quantity, price, discount, total = (item[f] for f in ("quantity", "unit_price", "discount_percent", "line_total"))
     if None in (quantity, price, total):
         arithmetic = "not_checkable"
     else:
-        expected = a1.round_cent(quantity * price * (Decimal("100") - (discount or Decimal("0"))) / Decimal("100"))
-        arithmetic = "ok" if abs(total - expected) <= a1.CENT else "mismatch"
+        expected = a1.round_amount(quantity * price * (Decimal("100") - (discount or Decimal("0"))) / Decimal("100"),
+                                   currency, total)
+        arithmetic = "ok" if abs(total - expected) <= a1.line_tolerance(currency, total) else "mismatch"
     confidence = item["confidence"]
     if confidence is not None and arithmetic != "ok":
         confidence = "low" if arithmetic == "mismatch" else "medium"
@@ -110,8 +111,8 @@ def subtotal_check(lines, recorded_subtotal):
 
 
 def persisted_extraction(snapshot: dict, current: dict | None) -> dict:
-    lines = [item_to_line(item) for item in snapshot["items"]]
     invoice = snapshot["invoice"]
+    lines = [item_to_line(item, invoice["currency"]) for item in snapshot["items"]]
     check = subtotal_check(lines, invoice["subtotal_ht"])
     complete = all(l["confidence"] == "high" for l in lines) and check["status"] != "mismatch"
     currency = invoice["currency"] or (current or {}).get("currency")
@@ -158,7 +159,7 @@ def build_invoice_input(document_id, snapshot, current, order_reference, *, stab
     if reviewed is not None:  # une revue de lignes existe : elle seule fait foi, ou le rapprochement est bloqué
         provenance = REVIEWED
         consistency, differences = "not_compared", []
-        lines = [item_to_line(item) for item in reviewed["lines"] or []]
+        lines = [item_to_line(item, invoice["currency"]) for item in reviewed["lines"] or []]
         if reviewed["blocking"]:
             blocking.append(reviewed["blocking"])
             extraction = {"status": "abstained", "currency": None, "lines": [], "checks": [],

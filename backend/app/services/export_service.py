@@ -13,6 +13,7 @@ from decimal import Decimal, InvalidOperation
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from backend.app.core import money
 from backend.app.models import Document, ExtractionResult, Invoice, InvoiceCorrection
 from backend.app.schemas.invoice_correction import EDITABLE_FIELDS
 from backend.app.services import anomaly_service
@@ -40,8 +41,8 @@ def safe_cell(value) -> str:
 UNCONFIRMED_SUPPLIER = "Fournisseur à confirmer"
 
 
-def _money(value) -> str | None:
-    return None if value is None else format(Decimal(value), ".2f")
+def _money(value, currency=None) -> str | None:
+    return money.amount_text(value, currency)
 
 
 def _provenance(fields: dict | None) -> dict:
@@ -67,7 +68,7 @@ def _unvalidated_total(invoice: Invoice, fields: dict | None, corrections) -> st
         value = Decimal(str(read.get("extracted")))
     except InvalidOperation:
         return None
-    return format(value, ".2f") if value.is_finite() else None
+    return money.amount_text(value, invoice.currency) if value.is_finite() else None
 
 
 def merge_root_causes(messages: list[str]) -> list[str]:
@@ -134,8 +135,9 @@ def build_records(db: Session, *, status: str | None = None, limit: int = 1000,
         records.append({
             "invoice_id": invoice.id, "document_id": invoice.document_id, "filename": document.filename if document else None,
             "fields": {"invoice_number": invoice.invoice_number, "invoice_date": invoice.invoice_date.isoformat() if invoice.invoice_date else None,
-                       "supplier": invoice.supplier_name, "customer": invoice.customer_name, "subtotal_ht": _money(invoice.subtotal_ht),
-                       "vat_amount": _money(invoice.vat_amount), "total_ttc": _money(invoice.total_ttc), "currency": invoice.currency},
+                       "supplier": invoice.supplier_name, "customer": invoice.customer_name, "subtotal_ht": _money(invoice.subtotal_ht, invoice.currency),
+                       "vat_amount": _money(invoice.vat_amount, invoice.currency),
+                       "total_ttc": _money(invoice.total_ttc, invoice.currency), "currency": invoice.currency},
             "validation": {"status": invoice.validation_status, "requires_review": invoice.requires_review,
                            "supplier_confirmed": supplier_confirmed(invoice, corrections),
                            "human_corrections": [{"field": c.field_name, "old": c.old_value, "new": c.new_value, "reason": c.reason,

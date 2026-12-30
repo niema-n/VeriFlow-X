@@ -30,7 +30,8 @@ def test_subtotal_including_tax_is_neither_pre_tax_nor_the_total():
 def test_dirham_variants_are_mad_and_other_dirhams_are_not_assumed():
     for text in ("Total TTC 116,30 Dhs", "Total TTC 116,30 DH", "Total TTC 116,30 MAD", "Montants en dirhams"):
         assert legacy.extract_invoice_fields(text)["currency"] == "MAD", text
-    assert legacy.extract_invoice_fields("Amounts in dirhams UAE")["currency"] is None
+    # jamais MAD : un dirham des Émirats est reconnu pour ce qu'il est (ISO 4217, GEN.01)
+    assert legacy.extract_invoice_fields("Amounts in dirhams UAE")["currency"] == "AED"
 
 
 def test_inclusive_writing_is_not_a_customer_name():

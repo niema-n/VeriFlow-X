@@ -7,6 +7,8 @@ comme référence : `tests/test_dashboard_pg.py` compare les deux résultats sur
 
 from sqlalchemy import text
 
+from backend.app.core import money
+
 INCONSISTENT = "Incohérence : HT + TVA différent du TTC."
 NO_DETAIL = "L'extraction demande une revue sans détail des anomalies."
 LEGAL = r"\y(sarl|sa|sas|ltd|llc|inc|gmbh|plc|pty|limited|co|company|ste|societe)\y"
@@ -157,10 +159,22 @@ FILTERED = """
 """
 
 
+def _minor_factor() -> str:
+    """Facteur vers la plus petite unité de la devise de la ligne (100 pour EUR, 1000 pour TND, 1 pour JPY)."""
+    cases = []
+    for units in sorted(set(money.MINOR_UNITS.values()) - {money.DEFAULT_MINOR_UNITS}):
+        codes = ", ".join(f"'{code}'" for code, places in money.MINOR_UNITS.items() if places == units)
+        cases.append(f"when currency in ({codes}) then {10 ** units}")
+    return f"(case {' '.join(cases)} else {10 ** money.DEFAULT_MINOR_UNITS} end)"
+
+
+MINOR_FACTOR = _minor_factor()
+
+
 def _aggregate(name: str) -> str:
     """Objet JSON d'indicateurs pour l'ensemble « name » (période courante ou précédente)."""
     cents = lambda where: (f"(select coalesce(json_object_agg(currency, c), '{{}}') from (select currency, "
-                           f"(sum(total) * 100)::bigint as c from {name} where invoiced and total is not null "
+                           f"(sum(total) * {MINOR_FACTOR})::bigint as c from {name} where invoiced and total is not null "
                            f"and coalesce(currency, '') <> '' {where} group by currency) x)")
     tally = lambda column, where="true": (f"(select coalesce(json_object_agg(k, n), '{{}}') from (select {column} as k, "
                                           f"count(*) as n from {name} where {where} group by 1) x)")
@@ -213,7 +227,7 @@ select json_build_object(
                                                        'amounts', coalesce(a.amounts, '{{}}'))), '[]')
       from (select day, count(*) as n from current group by day) n
       left join (select day, json_object_agg(currency, cents) as amounts from (
-                   select day, currency, (sum(total) * 100)::bigint as cents from current
+                   select day, currency, (sum(total) * {MINOR_FACTOR})::bigint as cents from current
                    where invoiced and total is not null and coalesce(currency, '') <> '' group by day, currency) x
                  group by day) a on a.day = n.day),
   'suppliers', (select coalesce(json_agg(s order by s collate "C"), '[]') from (select distinct supplier s from facts where supplier <> 'Fournisseur à confirmer') x),

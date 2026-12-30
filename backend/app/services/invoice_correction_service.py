@@ -7,6 +7,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from backend.app.models.document import Document
+from backend.app.core import money
 from backend.app.models.extraction_result import ExtractionResult
 from backend.app.models.invoice import Invoice
 from backend.app.models.invoice_correction import InvoiceCorrection
@@ -53,6 +54,10 @@ def check_invoice_values(values: dict) -> FinancialChecks:
             normalized[field] = parse_correction_value(field, raw)
         except (ValueError, TypeError):
             invalid.append(field)
+    currency = normalized.get("currency")
+    # Un montant plus précis que sa devise n'est pas arrondi : il est signalé et bloque l'approbation.
+    invalid += [field for field in AMOUNT_FIELDS
+                if currency and normalized.get(field) is not None and not money.fits(normalized[field], currency)]
     consistent = None
     delta = None
     if all(field not in missing + invalid for field in AMOUNT_FIELDS):
@@ -76,6 +81,17 @@ def check_invoice_values(values: dict) -> FinancialChecks:
     )
 
 
+class InvoiceCorrectionInvalid(ValueError):
+    """Valeur refusée au regard de la facture (422) : aucune écriture."""
+
+
+def _require_precision(field: str, value, currency) -> None:
+    """Saisie refusée, sans arrondi, si la devise de la facture n'admet pas autant de décimales."""
+    if field in AMOUNT_FIELDS and value is not None and money.is_currency(currency) and not money.fits(value, currency):
+        raise InvoiceCorrectionInvalid(
+            f"{currency} admet {money.minor_units(currency)} décimale(s) : la saisie n'est pas arrondie, corrigez-la.")
+
+
 def correct_invoice(
     db: Session, invoice_id: int, correction: InvoiceCorrectionRequest, actor: str | None = None,
     record_unchanged: bool = False,
@@ -96,6 +112,7 @@ def correct_invoice(
             field = correction.field_name
             old_value = getattr(invoice, field)
             new_value = parse_correction_value(field, correction.new_value)
+            _require_precision(field, new_value, invoice.currency)
             if "expected_value" in correction.model_fields_set:
                 expected = parse_correction_value(field, correction.expected_value)
                 if old_value != expected:
@@ -198,6 +215,8 @@ def correct_invoice_fields(db: Session, invoice_id: int, corrections: list[Invoi
                 if new_value != before[field]:
                     after[field] = new_value
                     changed.append((item, before[field], new_value))
+            for item, _, new_value in changed:
+                _require_precision(item.field_name, new_value, after["currency"])
             checks = check_invoice_values(after)
             requires_review = invoice.requires_review
             if changed:

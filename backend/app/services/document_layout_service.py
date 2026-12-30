@@ -5,6 +5,7 @@ from decimal import Decimal
 import re
 from statistics import median
 
+from backend.app.core import money
 from backend.app.services.field_extraction_service import (
     AMOUNT_FIELDS, CURRENCY, FIELD_NAMES, INVOICE_LABEL, OTHER_REFERENCE, _valid_reference,
     parse_amount,
@@ -98,7 +99,7 @@ def _value(field, raw):
                 return None
             raw = (raw[:unit.start()] + raw[unit.end():]).strip()
         amount = parse_amount(raw)
-        return format(amount, ".2f") if amount is not None else None
+        return money.amount_text(amount)
     if (sum(char.isalpha() for char in raw) >= 3 and not re.match(r"^\d", raw)
             and not ADDRESS_OR_CONTACT.search(raw) and not OTHER_REFERENCE.search(raw)
             and not _anchor([{"text": raw}])
@@ -230,7 +231,7 @@ def _financial_review(fields, text):
     calculated = subtotal + tax
     difference = total - calculated
     return {**result, "status": "inconsistent" if difference else "consistent",
-            "calculated_total": format(calculated, ".2f"), "difference": format(difference, ".2f")}
+            "calculated_total": money.amount_text(calculated), "difference": money.amount_text(difference)}
 
 
 def qualify_contextual_invoice(extraction):
@@ -264,7 +265,7 @@ def qualify_contextual_invoice(extraction):
     if supplier and customer and supplier.casefold() == customer.casefold():
         result["supplier"] = result["customer"] = None
     currencies = currency_evidence(extraction["text"])
-    if len(currencies) == 1 and currencies[0] in {"EUR", "MAD"}:
+    if len(currencies) == 1 and money.is_currency(currencies[0]):
         result["currency"] = currencies[0]
     financial = _financial_review(result, extraction["text"])
     result.update(requires_review=True, amounts_consistent=None, warnings=[

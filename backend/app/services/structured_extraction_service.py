@@ -11,7 +11,8 @@ import unicodedata
 from decimal import Decimal
 from statistics import median
 
-from backend.app.services.field_extraction_service import DATE_VALUE, _date_order, _parse_date, _valid_reference
+from backend.app.core import money
+from backend.app.services.field_extraction_service import US_ADDRESS, DATE_VALUE, _date_order, _parse_date, _valid_reference
 from backend.app.services.line_item_extraction_service import classify_header_cell, number_format, read_number, resolve
 
 AMOUNTS = ("subtotal_ht", "vat_amount", "total_ttc")
@@ -77,6 +78,38 @@ LABELS = [
                          r"|(?:invoice\s+)?total\s+(?:amount\s+)?(?:due|payable)\b"),
     _label("total_ttc", 1, r"montant\s+total\b|total(?:\s+amount)?\b"),
 
+    # Allemand.
+    _label("other", 3, r"(?:kunden|bestell|liefer(?:schein)?|steuer|auftrags)[- ]?(?:nummer|nr)\b\.?|ust[- ]?id(?:[- ]?nr)?\.?"),
+    _label("other_date", 3, r"(?:fallig(?:keits)?(?:datum)?|zahlbar\s+bis|lieferdatum|leistungsdatum)\b"),
+    _label("invoice_number", 3, r"rechnungs?\s*-?\s*(?:nr\b\.?|nummer\b|#)"),
+    _label("invoice_date", 3, r"(?:rechnungs|ausstellungs)datum\b"),
+    _label("invoice_date", 1, r"datum\b"),
+    _label("supplier", 3, r"(?:lieferant|verkaufer|rechnungssteller)\b"),
+    _label("customer", 3, r"(?:kunde|rechnungsempfanger|rechnung\s+an)(?![a-z])"),
+    _label("subtotal_ht", 3, r"nettobetrag|zwischensumme|(?:summe|gesamt)\s*netto"),
+    _label("vat_amount", 2, r"(?:gesamt\s+)?(?:mwst|mehrwertsteuer|umsatzsteuer|ust)\b\.?(?![- ]?id)" + _RATE),
+    _label("total_ttc", 3, r"gesamtbetrag|bruttobetrag|rechnungsbetrag|(?:summe|gesamt)\s*brutto"),
+    _label("payable", 3, r"zahlbetrag|zu\s+zahlen(?:der\s+betrag)?"),
+    _label("discount", 3, r"(?:rabatt|skonto)\b" + _RATE),
+    _label("fees", 3, r"versandkosten"),
+    _label("deposit", 3, r"anzahlung"),
+    # Espagnol.
+    _label("other", 3, r"(?:n\s?[°ºo]\.?|numero|codigo)\s*(?:de\s+)?(?:cliente|pedido|albaran)\b|(?:nif|cif)\b"),
+    _label("other_date", 3, r"(?:fecha\s+de\s+)?(?:vencimiento|entrega|pedido)\b"),
+    _label("invoice_number", 3, r"(?:numero|num\.|n\s?[°ºo]\.?)\s*(?:de\s+)?factura\b|factura\s*(?:n\s?[°ºo]\.?|numero\b|num\.|#)"),
+    _label("invoice_date", 3, r"fecha\s+(?:de\s+)?(?:la\s+)?(?:factura|emision|expedicion)\b"),
+    _label("invoice_date", 1, r"fecha\b"),
+    _label("supplier", 3, r"(?:proveedor|emisor|vendedor)\b"),
+    _label("customer", 3, r"(?:cliente|facturar\s+a|comprador)(?![a-z])"),
+    _label("subtotal_ht", 3, r"base\s+imponible"),
+    _label("vat_amount", 3, r"(?:total|cuota)\s+(?:de\s+)?iva\b" + _RATE),
+    _label("vat_amount", 2, r"iva\b" + _RATE),
+    _label("total_ttc", 3, r"total\s+factura|importe\s+total"),
+    _label("payable", 3, r"(?:total|importe)\s+a\s+pagar"),
+    _label("discount", 3, r"descuento\b" + _RATE),
+    _label("fees", 3, r"gastos\s+de\s+envio"),
+    _label("deposit", 3, r"anticipo\b"),
+
     # Libellés arabes, sous leur forme pliée (sans hamza) : voir fold().
     _label("invoice_number", 3, r"رقم\s+الفاتورة|فاتورة\s+رقم"),
     _label("invoice_date", 3, r"تاريخ\s+(?:الفاتورة|الاصدار)"),
@@ -104,12 +137,10 @@ MONEY_FIELDS = (*AMOUNTS, "payable", "discount", "fees", "deposit", "other_taxes
 NEEDS_POSITION = {("invoice_date", 1), ("total_ttc", 1), ("vat_amount", 2), ("supplier", 3), ("supplier", 1),
                   ("customer", 3), ("discount", 3), ("fees", 3), ("deposit", 3), ("other_taxes", 2)}
 CREDIT_NOTE = re.compile(r"^(?:avoir\b(?!\s+(?:de|le|la|a)\b)|facture\s+d['’ ]?\s*avoir\b|note\s+de\s+credit\b|"
-                         r"credit\s+(?:note|memo)\b|nota\s+de\s+credito\b)", re.IGNORECASE)
+                         r"credit\s+(?:note|memo)\b|nota\s+de\s+credito\b|factura\s+rectificativa\b|gutschrift\b)", re.IGNORECASE)
 EXEMPTION = re.compile(r"exonere|exoneration|tva\s+non\s+applicable|autoliquidation|reverse\s+charge|vat\s+exempt|"
                        r"tax\s+exempt|zero[- ]rated", re.IGNORECASE)
-CURRENCY_MARK = re.compile(r"(?<![a-z])(?:درهم|د\.م\.?|eur|euros?|mad|dhs?|dirhams?|usd|gbp|zar|nad|zmw|bwp|chf|cad|aud|nzd|jpy|cny|xof|xaf|"
-                           r"tnd|dzd)(?![a-z])|n\$|[€£$¥]|(?<![a-z])r(?=\s?\d)", re.IGNORECASE)
-
+CURRENCY_MARK = re.compile(money.MARK.pattern + r"|(?<![A-Za-z])[Rr](?=\s?\d)")
 
 # Qualificatif entre un libellé et son séparateur (« Fournisseur agréé : », « TVA collectée (20 %) ») : il appartient au
 # libellé, pas à la valeur. Les mots qui changent le sens du libellé (échéance, livraison, commande…) n'en sont pas.
@@ -118,12 +149,12 @@ QUALIFIER = re.compile(r"(?:\s+(?!(?:echeance|limite|livraison|commande|paiement
 QUALIFIABLE = {"supplier", "customer", "invoice_date", "subtotal_ht", "vat_amount", "total_ttc"}
 # « N° F-0001 » seul dans sa colonne, sous un titre « Facture » : numéro de facture de dernier recours.
 BARE_NUMBER = re.compile(r"n\s?[°ºo*]\.?\s*:?\s*((?=[a-z0-9/_.-]*\d)[a-z0-9][a-z0-9/_.-]{2,})", re.IGNORECASE)
-TITLE = re.compile(r"(?:facture|invoice|note\s+de\s+facturation)\b", re.IGNORECASE)
+TITLE = re.compile(r"(?:facture|invoice|note\s+de\s+facturation|rechnung|factura)\b", re.IGNORECASE)
 
 
 # Chiffres arabes-indiens (et persans), séparateurs arabes : un caractère pour un caractère, positions conservées.
-ARABIC_DIGITS = {**{0x0660 + i: str(i) for i in range(10)}, **{0x06F0 + i: str(i) for i in range(10)},
-                 0x066B: ",", 0x066C: " "}
+# Le séparateur décimal arabe (U+066B) est conservé : lui seul est sans ambiguïté (voir money.read_number).
+ARABIC_DIGITS = {**money.DIGITS, 0x066C: " "}
 _ARABIC_LETTER = re.compile(r"[\u0621-\u064a]")
 _LATIN_LETTER = re.compile(r"[A-Za-z\u00c0-\u024f]")
 
@@ -223,33 +254,32 @@ def find_labels(line):
 
 # --- Lecture des valeurs ----------------------------------------------------------------------------------
 
-def parse_money(text, number_style="unknown"):
+def parse_money(text, number_style="unknown", currency=None):
     """Montant unique d'un segment (devise et taux retirés), ou None si autre chose s'y trouve."""
-    rest = re.sub(r"\(\s*\d{1,2}(?:[.,]\d+)?\s*%\s*\)|\d{1,2}(?:[.,]\d+)?\s*%", " ", fold(text))
-    rest = CURRENCY_MARK.sub(" ", rest).strip(" \t:=|;")
+    rest = re.sub(r"\(\s*\d{1,2}(?:[.,]\d+)?\s*%\s*\)|\d{1,2}(?:[.,]\d+)?\s*%", " ", text)
+    rest = fold(CURRENCY_MARK.sub(" ", rest)).strip(" \t:=|;")
     rest = " ".join(rest.split())
     negative = rest.startswith("(") and rest.endswith(")")
     if negative:
         rest = "-" + rest[1:-1].strip()
     rest = re.sub(r"^([+-])\s+", r"\1", rest).rstrip(".")
-    rest = re.sub(r"(?<=\d)['’](?=\d{3})", "", rest)
     if not rest or len(re.sub(r"\D", "", rest)) > 18:
         return None
     reading = read_number(rest)
     if not reading.valid:
         return None
     resolve(reading, number_style)
-    if reading.value is None or reading.value.as_tuple().exponent < -2:
+    if reading.value is None or money.significant_decimals(reading.value) > money.minor_units(currency):
         return None
-    return format(reading.value.quantize(Decimal("0.01")), ".2f")
+    return money.amount_text(reading.value, currency)
 
 
 def document_number_style(lines):
     readings = []
     for line in lines:
         for _, _, text in line.segments():
-            cleaned = CURRENCY_MARK.sub(" ", fold(text)).strip(" :=|;%()")
-            if re.fullmatch(r"-?\d[\d .,]*\d", cleaned):
+            cleaned = fold(CURRENCY_MARK.sub(" ", text)).strip(" :=|;%()")
+            if re.fullmatch(r"-?\d[\d .,'’\u066b]*\d", cleaned):
                 readings.append(read_number(cleaned))
     return number_format(readings)
 
@@ -286,14 +316,14 @@ def _party(text):
     return text
 
 
-def _parse(field, text, order, style):
+def _parse(field, text, order, style, currency=None):
     if field in ("invoice_number", "credit_number"):
         return _reference(text)
     if field == "invoice_date":
         return _date(text, order)
     if field in PARTIES:
         return _party(text)
-    return parse_money(text, style)
+    return parse_money(text, style, currency)
 
 
 def _plausible(field, text):
@@ -303,7 +333,7 @@ def _plausible(field, text):
     return any(c.isdigit() for c in text)
 
 
-def _inline(line, field, label, next_start):
+def _inline(line, field, label, next_start, currency=None):
     start, stop = label[0], label[1]
     segments = line.segments(stop, next_start)
     segments = [(a, b, t) for a, b, t in segments if t.strip(" :=|#.-–—")]
@@ -316,8 +346,8 @@ def _inline(line, field, label, next_start):
         if numeric:
             segments = [s for s in segments if numeric[0][0] <= s[0] <= numeric[-1][0]]
             # « 116,30  *JJ+al3 » : le montant suivi d'un débris. Un SECOND montant sur la ligne reste une ambiguïté.
-            if len(segments) > 1 and parse_money(" ".join(s[2] for s in segments)) is None \
-                    and parse_money(numeric[0][2].strip("*")) is not None \
+            if len(segments) > 1 and parse_money(" ".join(s[2] for s in segments), currency=currency) is None \
+                    and parse_money(numeric[0][2].strip("*"), currency=currency) is not None \
                     and not any(re.search(r"\d[.,]\d{2}(?!\d)", s[2]) for s in segments[1:]):
                 segments = [(numeric[0][0], numeric[0][1], numeric[0][2].strip("*"))]
         return segments[0][0], segments[-1][1], " ".join(t for _, _, t in segments)
@@ -357,6 +387,7 @@ def observe(pages):
                 lines.append(Line(page["number"], len(lines), tokens))
     text = "\n".join(line.text for line in lines)
     order, style = _date_order(text), document_number_style(lines)
+    currency = money.document_currency(text, us_address=bool(US_ADDRESS.search(text)))
     observations, rates = [], set()
     headers = {line.index for line in lines if is_column_header(line)}
     credit_note = any(CREDIT_NOTE.match(fold(segment)) and len(segment) <= 40
@@ -381,13 +412,13 @@ def observe(pages):
                 continue  # « Base HT 20 % » est la base d'un taux, pas le total HT du document
             if field == "vat_amount" and rate:
                 rates.add(Decimal(rate.group(1).replace(",", ".")))
-            found = _inline(line, field, label, next_start)
+            found = _inline(line, field, label, next_start, currency)
             where, value_line, value_span = "inline", line, None
             value = None
             if found:
                 value_span = (found[0], found[1])
                 raw = found[2]
-                value = _parse(field, raw, order, style)
+                value = _parse(field, raw, order, style, currency)
                 if value is None and field not in MONEY_FIELDS:
                     value = _parse(field, raw.split("  ")[0], order, style)
             else:
@@ -396,7 +427,7 @@ def observe(pages):
                 if below:
                     value_line, (a, b, raw) = below
                     value_span, where = (a, b), "below"
-                    value = _parse(field, raw, order, style)
+                    value = _parse(field, raw, order, style, currency)
                     if value is None:
                         continue  # ce qui se trouve dessous n'est pas une valeur de ce champ
             if value is None and not _plausible(field, raw):
@@ -427,6 +458,7 @@ def observe(pages):
                         "confidence": confidence_of(support), "value_confidence": confidence_of(support)})
     return {"observations": observations, "rates": sorted(rates), "credit_note": credit_note,
             "exempt": bool(EXEMPTION.search(fold(text))), "number_style": style, "date_order": order,
+            "currency": currency,
             "text": text, "lines": lines}
 
 

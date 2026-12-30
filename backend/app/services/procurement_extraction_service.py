@@ -32,7 +32,8 @@ from backend.app.services.line_item_extraction_service import (
     normalize,
     number_format,
     resolve,
-    round_cent,
+    line_tolerance,
+    round_amount,
     split_label_value,
 )
 
@@ -319,7 +320,8 @@ class ProcurementExtraction(Extraction):
         if None not in (ordered, delivered):
             checks["over_delivery"] = delivered > ordered  # fait métier signalé, pas une erreur d'extraction
         if None not in (delivered, unit_price, line_total):
-            checks["arithmetic"] = "ok" if abs(line_total - round_cent(delivered * unit_price)) <= a1.CENT \
+            checks["arithmetic"] = "ok" if abs(line_total - round_amount(delivered * unit_price, None, line_total)) \
+                <= line_tolerance(None, line_total) \
                 else "mismatch"
             if checks["arithmetic"] == "mismatch":
                 issues.append("arithmetic_mismatch")
