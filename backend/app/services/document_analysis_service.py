@@ -38,7 +38,7 @@ from backend.app.services.field_verification_service import (
 from backend.app.services.line_item_extraction_service import extract_line_items
 from backend.app.services.ocr_table_service import preview_lines
 
-PIPELINE_VERSION = "P7.7"
+PIPELINE_VERSION = "P7.8"
 MIN_TEXT_LENGTH = 50
 MAX_PAGES = 50
 RENDER_DPI = 200
@@ -51,11 +51,80 @@ DOCUMENT_REASONS = frozenset({"ocr_amount_amounts_inconsistent", "invoice_label_
                               "ocr_multiple_dates", "ambiguous_day_month", "unsupported_currency_present",
                               "ocr_single_currency_symbol"})
 CONFIRM_CONFIDENCE = 0.75      # relecture ciblée d'un montant avant de renoncer à la seconde lecture complète
+CONFUSABLE_TOTAL_MIN_CONFIDENCE = 0.60
 AMOUNTS = structured.AMOUNTS
 ARABIC_WORD = re.compile(r"[\u0621-\u064a]{3,}")
 MIN_ARABIC_WORDS = 8
 CONFUSABLE = re.compile(r"[OIl](?=\d)|(?<=\d)[OIl]")  # lettre confondable au contact d'un chiffre
 logger = logging.getLogger(__name__)
+
+
+def _layout_amount_matches(field, value, item, number_style, currency):
+    """Une valeur partielle peut être retenue si libellé et montant imprimé sont liés par la géométrie."""
+    if (not item or item.get("source") != "layout" or item.get("field") != field
+            or not item.get("label") or item.get("value") is None):
+        return False
+    confidence = item.get("value_confidence")
+    if confidence is None or confidence < ANCHORED_CONFIDENCE:
+        return False
+    parsed = structured.parse_money(item.get("raw", ""), number_style, currency)
+    try:
+        return parsed is not None and Decimal(parsed) == Decimal(str(value))
+    except Exception:  # une valeur invalide ne constitue jamais une preuve
+        return False
+
+
+def _corroborated_confusable_total(seen, values, evidence, table, currency):
+    """Corrige un O OCR en zéro seulement si les montants imprimés et les lignes donnent la même égalité."""
+    if currency is None or seen.get("credit_note"):
+        return None
+    if any(item.get("field") in ("discount", "fees", "deposit") for item in seen["observations"]):
+        return None
+    subtotal, vat = values.get("subtotal_ht"), values.get("vat_amount")
+    if subtotal is None or vat is None:
+        return None
+    if not all(_layout_amount_matches(name, values[name], evidence.get(name), seen["number_style"], currency)
+               for name in ("subtotal_ht", "vat_amount")):
+        return None
+    lines = (table or {}).get("lines") or []
+    if not lines or any(line.get("confidence") != "high" or line.get("ocr_confidence") is None
+                        or line["ocr_confidence"] < 0.55 or line.get("line_total") is None for line in lines):
+        return None
+    line_sum = sum((Decimal(str(line["line_total"])) for line in lines), Decimal("0"))
+    if line_sum != Decimal(str(subtotal)):
+        return None
+    rates = seen.get("rates", [])
+    if len(rates) != 1 or money.round_money(Decimal(str(subtotal)) * rates[0] / 100, currency) != Decimal(str(vat)):
+        return None
+    candidates = [item for item in seen["observations"]
+                  if item.get("field") == "total_ttc" and item.get("value") is None and item.get("raw")]
+    if len(candidates) != 1:
+        return None
+    item = candidates[0]
+    if item.get("strength", 0) < 3 or not item.get("label"):
+        return None
+    score = item.get("value_confidence")
+    if score is None or score < CONFUSABLE_TOTAL_MIN_CONFIDENCE:
+        return None
+    raw = item["raw"]
+    numeric = structured.CURRENCY_MARK.sub("", raw)
+    numeric = re.sub(r"\s+", "", numeric).upper()
+    places = money.minor_units(currency)
+    if numeric.count("O") != 1 or re.search(r"[IL]", numeric):
+        return None
+    if not re.fullmatch(r"[0-9O]+(?:[.,][0-9O]+)*[.,][0-9]{%d}" % places, numeric):
+        return None
+    normalized = numeric.replace("O", "0")
+    value = structured.parse_money(normalized, seen["number_style"], currency)
+    if value is None or Decimal(value) != Decimal(str(subtotal)) + Decimal(str(vat)):
+        return None
+    return value, {
+        **item,
+        "source": "layout",
+        "normalization": {"kind": "ocr_confusable_O_to_0", "raw": raw, "normalized": normalized},
+        "corroboration": {"subtotal_ht": str(subtotal), "vat_amount": str(vat),
+                          "line_items_sum": str(line_sum), "vat_rate": str(rates[0])},
+    }
 
 REASONS = {
     "absent": "Aucune valeur imprimée reconnue pour ce champ.",
@@ -244,6 +313,12 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
             evidence[field] = {"source": "address_block" if field == "customer" else "header_block",
                                **{key: found[key] for key in ("page", "value_box", "confidence", "raw")}}
 
+    if values.get("total_ttc") is None:
+        corrected = _corroborated_confusable_total(seen, values, evidence, table, legacy.get("currency"))
+        if corrected is not None:
+            values["total_ttc"], evidence["total_ttc"] = corrected
+            reasons.pop("total_ttc", None)
+
     result = dict.fromkeys(FIELD_NAMES)
     result.update(values)
     result["currency"] = legacy["currency"]
@@ -274,6 +349,25 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
     guarded = verify_invoice_fields(result, text, ocr_used=ocr_used, contextual_labels="\n".join(labels),
                                     contextual_date=contextual_date, adjustment=_adjustment(seen["observations"]))
     report = guarded["verification"]["fields"]
+    # Des valeurs imprimées HT/TVA restent exactes individuellement quand leur association géométrique est forte,
+    # même si le TTC imprimé est illisible. La revue demeure requise et amounts_consistent reste indéterminé.
+    for field in AMOUNTS:
+        entry = report.get(field, {})
+        candidate = entry.get("extracted")
+        if (entry.get("status") != "withheld" or entry.get("reasons") != ["ocr_amount_not_corroborated"]
+                or candidate is None or not _layout_amount_matches(field, candidate, evidence.get(field),
+                                                                    seen["number_style"], result.get("currency"))):
+            continue
+        guarded[field] = str(candidate)
+        entry.update(status="accepted", reasons=[], evidence={
+            "source": "layout", "label": evidence[field].get("label"), "raw": evidence[field].get("raw"),
+            "page": evidence[field].get("page"), "value_confidence": evidence[field].get("value_confidence"),
+        })
+        if field in guarded["verification"]["withheld"]:
+            guarded["verification"]["withheld"].remove(field)
+        warning = f"Champ ambigu ou invalide : {field}."
+        guarded["warnings"] = [item for item in guarded["warnings"] if item != warning]
+
     # Les libellés « Invoice No » / « Date » ci-dessus ne servent qu'au garde-fou : ils ne sont pas imprimés sur
     # la pièce et ne doivent jamais être présentés comme preuve (la preuve imprimée est dans « evidence »).
     report.get("invoice_number", {}).pop("evidence", None)
@@ -308,7 +402,7 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
     if ocr_used:
         for field in ("invoice_date", *structured.PARTIES, *AMOUNTS):
             score = evidence.get(field, {}).get("confidence")
-            if score is not None and score < MIN_CONFIDENCE:
+            if score is not None and score < MIN_CONFIDENCE and not evidence.get(field, {}).get("corroboration"):
                 withhold(field, "ocr_low_confidence")
         number = guarded.get("invoice_number")
         if number and number not in identifier_confirmed:
@@ -370,6 +464,18 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
         if ocr_used and wrong_rate:
             for field in AMOUNTS:
                 withhold(field, "vat_rate_mismatch")
+    if table and table.get("method") == "ocr_layout" and guarded.get("subtotal_ht") is not None:
+        refreshed = preview_lines(pages, subtotal_ht=guarded["subtotal_ht"])
+        table.clear()
+        table.update(refreshed)
+        totals = table.get("totals") or {}
+        for field, total_name in (("subtotal_ht", "document_subtotal_ht"),
+                                  ("vat_amount", "document_vat_amount"),
+                                  ("total_ttc", "document_total_ttc")):
+            if guarded.get(field) is not None:
+                totals[total_name] = guarded[field]
+        if table.get("totals") is not None:
+            table["totals"].update(totals)
     lines = (table or {}).get("lines") or []
     totals = [line.get("line_total") for line in lines]
     if lines and None not in totals and all(line.get("confidence") == "high" for line in lines):
@@ -417,6 +523,7 @@ def analyze_fields(pages, text, *, ocr_used, table=None, identifier_confirmed=()
             "value_area": representation.to_source(by_number[item["page"]], item.get("value_box"))}
            if item.get("page") in by_number else {})
         | {"raw": item["raw"].lstrip(" \t:=|") if item.get("raw") else item.get("raw"), "kind": "printed"}
+        | {key: item[key] for key in ("normalization", "corroboration") if key in item}
         for field, item in evidence.items() if guarded.get(field) is not None}
     return guarded
 

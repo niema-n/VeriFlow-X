@@ -13,7 +13,7 @@ from backend.app.services.document_representation import words_of
 from backend.app.services.line_item_extraction_service import Extraction, group_rows
 
 METHOD = "ocr_layout"
-VERSION = "P7.1"
+VERSION = "P7.2"
 MIN_CONFIDENCE = 0.55
 
 

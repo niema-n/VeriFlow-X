@@ -19,7 +19,7 @@ AMOUNTS = ("subtotal_ht", "vat_amount", "total_ttc")
 PARTIES = ("supplier", "customer")
 FIELDS = ("invoice_number", "invoice_date", "supplier", "customer", *AMOUNTS)
 
-_NUMBER_WORD = r"(?:num(?:ero|ber)?\b\.?|n\s?[°ºo*](?![a-z])\.?|ref(?:erence\b|\.)?|no\b\.?|#)"
+_NUMBER_WORD = r"(?:num(?:ero|ber)?\b\.?|n\s?(?:[°ºo*]|['\u2019])(?![a-z])\.?|ref(?:erence\b|\.)?|no\b\.?|#)"
 # nature du service entre « facture » et son numéro (texte sans accents)
 _SERVICE = (r"(?:\s+(?:d['’ ]?\s*|de\s+)?(?:eau|electricite|gaz|telephon(?:e|ique)|internet|mobile|fixe|consommation|"
             r"assainissement|abonnement))?")

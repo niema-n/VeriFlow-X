@@ -80,6 +80,37 @@ def test_purchase_order_and_customer_numbers_are_never_the_invoice_number():
     assert fields["invoice_number"] is None and fields["supplier"] is None
 
 
+def test_french_apostrophe_invoice_label_is_recognized():
+    fields = fields_of([[(40, "N' facture : QA-5531")], [(40, "Date de facture : 14/03/2026")]])
+    assert fields["invoice_number"] == "QA-5531"
+
+
+def test_confusable_total_is_normalized_only_with_independent_printed_amounts_and_lines():
+    seen = {
+        "credit_note": False,
+        "number_style": "fr",
+        "rates": [Decimal("20")],
+        "observations": [{"field": "total_ttc", "value": None, "raw": "3 00O,00 MAD",
+                          "strength": 3, "label": "Total TTC", "value_confidence": 0.654}],
+    }
+    values = {"subtotal_ht": "2500.00", "vat_amount": "500.00"}
+    evidence = {
+        "subtotal_ht": {"source": "layout", "field": "subtotal_ht", "label": "Total HT",
+                        "value": "2500.00", "raw": "2 500,00 MAD", "value_confidence": 0.924},
+        "vat_amount": {"source": "layout", "field": "vat_amount", "label": "TVA (20 %)",
+                       "value": "500.00", "raw": "500,00 MAD", "value_confidence": 0.928},
+    }
+    table = {"lines": [{"confidence": "high", "ocr_confidence": 0.947, "line_total": "900.00"},
+                       {"confidence": "high", "ocr_confidence": 0.810, "line_total": "350.00"},
+                       {"confidence": "high", "ocr_confidence": 0.858, "line_total": "1250.00"}]}
+    corrected = analysis._corroborated_confusable_total(seen, values, evidence, table, "MAD")
+    assert corrected[0] == "3000.00"
+    assert corrected[1]["normalization"] == {"kind": "ocr_confusable_O_to_0", "raw": "3 00O,00 MAD",
+                                             "normalized": "3000,00"}
+    table["lines"][0]["line_total"] = "901.00"
+    assert analysis._corroborated_confusable_total(seen, values, evidence, table, "MAD") is None
+
+
 def test_conflicting_values_abstain():
     fields = fields_of([[(40, "Total TTC : 120.00 EUR")], [(40, "Total TTC : 125.00 EUR")]])
     assert fields["total_ttc"] is None

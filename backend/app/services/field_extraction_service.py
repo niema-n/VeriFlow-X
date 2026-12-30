@@ -68,6 +68,7 @@ SERVICE = (r"(?:[ \t]+(?:d['’][ \t]*|de[ \t]+)?(?:eau|[ée]lectricit[ée]|gaz|
 INVOICE_LABEL = re.compile(
     r"^(?:facture" + SERVICE + r"[ \t]*(?:n[°ºo]\.?|num[ée]ro\b|#|:)"
     r"|num[ée]ro[ \t]+(?:de[ \t]+)?facture\b"
+    r"|n\s*['\u2019]\s*facture\b"
     r"|rechnungs?[ \t]*-?[ \t]*(?:nr\b\.?|nummer\b|#|:)"
     r"|(?:n[úu]mero[ \t]+(?:de[ \t]+)?factura\b|factura[ \t]*(?:n[°ºo]\.?|n[úu]m(?:ero\b|\.)|#|:))"
     r"|invoice[ \t]*(?:no\b\.?|number\b|#|:))[ \t]*:?[ \t]*",
